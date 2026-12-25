@@ -240,7 +240,7 @@ teeth, impulse jewel in fork slot, guard pin facing safety roller).
   exactly half a tooth (12° for 15T) per beat, dwell–unlock–impulse–
   drop–lock; every upstream shaft speed is *derived* by propagating
   that stepping constraint back through the mesh ratios. The UI shows
-  implied shaft periods (e.g. "centre wheel: 75 min per turn" after
+  implied shaft periods (e.g. "centre wheel: 48 min per turn" after
   swapping in a 96T spare — a designed aha-moment, Tier 3; the part
   inspector shows teeth/leaves, module, mesh partners, and implied
   vs canonical period). The barrel is the torque source standing
