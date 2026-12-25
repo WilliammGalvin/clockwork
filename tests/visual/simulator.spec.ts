@@ -15,8 +15,8 @@ import { stableStageGeometry, waitForSimulator } from '../e2e/helpers';
  * Determinism measures: the visual project emulates
  * prefers-reduced-motion (no typed caption reveal, landing gears at
  * rest) and every screenshot disables CSS animations. Simulator shots
- * wait for the example-train caption to expire (it auto-fades after
- * ~4 s, see captions.ts) so no transient caption text is captured,
+ * wait for the stage-anchored example-train caption to settle (it now
+ * stays until replaced, C1-20, so the same text is in every run),
  * and for the stage geometry to settle before zooming/shooting.
  * Simulator shots are taken paused (example train loads paused at
  * Study speed), so no gear is mid-motion.
@@ -35,14 +35,14 @@ async function settlePage(page: import('@playwright/test').Page): Promise<void> 
 }
 
 /**
- * Wait until the caption slot is empty (auto-fade expired), so the
- * 4 s caption lifetime cannot make two runs differ.
+ * Wait until the caption slot holds the example-train line, so runs
+ * differ by nothing transient (captions persist until replaced).
  */
 async function waitForCaptionExpired(page: import('@playwright/test').Page): Promise<void> {
   const captions = page.locator('.sim-captions');
   await expect
     .poll(async () => (await captions.textContent())?.trim() ?? '', { timeout: 20_000 })
-    .toBe('');
+    .not.toBe('');
 }
 
 test('example train at default framing (1440×900)', async ({ page }) => {

@@ -60,6 +60,7 @@ the baseline survives a `git clean` / worktree switch:
 - **Evidence:** `npm run check` output, verbatim: `src/ui/mount-simulator.ts:332:7 - error ts(2304): Cannot find name 'style'.` — Result (71 files): 1 error, 0 warnings, 22 hints. Line 332 is `style.remove();` inside `destroy()`; no `style` variable exists in scope (the stylesheet is imported at `mount-simulator.ts:47`, never assigned).
 - **Cited:** Impeccable audit §5 Implementation Integrity (P0 blocking — gate red).
 - **Proposed fix (Task 3):** delete the dangling `style.remove();` line in `src/ui/mount-simulator.ts:332` (or wire a real stylesheet handle if one is intended), then re-run `npm run check` to green.
+- **Disposition:** Fixed — removed dangling `style.remove()` in `mount-simulator.ts` destroy() (stylesheet is a bundled import, nothing to remove); `npm run check` 0 errors.
 
 ## Landing + global chrome (`src/layouts/BaseLayout.astro`, `src/pages/index.astro`)
 
@@ -68,30 +69,35 @@ the baseline survives a `git clean` / worktree switch:
 - **Evidence:** live measurement, both viewports, every page: nav/footer links render 14.4px font, bounding height **16px** (`BaseLayout.astro:75` `font-size: 0.9rem`, no padding/min-height). Screenshots `home-390x844.png` et al. show the same cramped row. 16px < WCAG 2.2 SC 2.5.8's 24×24px minimum and there is no spacing exception (targets stack vertically in the footer).
 - **Cited:** UI UX Pro Max Cat 2 (Touch & Interaction — "Target Size (Minimum)", 24px web floor / 44px touch guidance); Impeccable audit §4 Responsive (touch targets).
 - **Proposed fix:** in `src/layouts/BaseLayout.astro` give header/footer nav links `display:inline-flex; align-items:center; min-height:44px` (or at minimum 24px with verified spacing), keeping the visual row height sane via padding on the `ul`.
+- **Disposition:** Fixed — header/footer nav links `min-height:44px` inline-flex in BaseLayout; measured 44px at 390px.
 
 ### C1-02 — Content links render default purple-blue, not the site gold — **medium**
 - **Surface:** landing + all content pages. **Severity:** medium.
 - **Evidence:** computed style measured live: header/footer links `rgb(217,178,106)` (gold), body links `rgb(158,158,255)` on every page (`/`, `/learn/`, part pages, 404). Root cause: the `a { color: var(--gold) }` rule lives in a scoped `<style>` in `BaseLayout.astro:54-56` — Astro scopes it to layout-owned elements, so slot content falls back to the UA dark-scheme link colour. Contrast still passes (~7:1), so this is a consistency defect, not a contrast one. (Impeccable `detect`'s "overused font: arial" warning on `/simulator` is a false positive — the stack is `system-ui,…` and reads as Arial to the detector; ignore.)
 - **Cited:** Impeccable audit §3 Theming (inconsistent tokens) + critique H4 Consistency; UI UX Pro Max Cat 4 (Style consistency) / Cat 6 (semantic colour tokens).
 - **Proposed fix:** make the base link/typography rules global in `src/layouts/BaseLayout.astro` (`<style is:global>` for `a`, `body`, headings) so gold applies to slot content too; verify visited/hover states deliberately.
+- **Disposition:** Fixed — layout `<style>` is now `is:global`; body links take `--gold` (single accent per K-1); hover underline + selection tint added.
 
 ### C1-03 — Mobile landing drops the simulator CTAs but keeps a sentence that references them — **medium**
 - **Surface:** landing. **Severity:** medium.
 - **Evidence:** `home-390x844.png`: hero shows only "Best on desktop — Learn works anywhere." + "Start with Learn"; the desktop CTAs ("Enter the simulator", "Load the example train") are `display:none` under 900px (`index.astro:122-131`), yet the next line still reads "The example train starts paused, so nothing runs away from you." — referring to a link that is not there. Mobile simulator entry is left to the 16px header link (C1-01).
 - **Cited:** Impeccable critique H6 Recognition rather than recall / H1 Visibility of system status; UI UX Pro Max Cat 9 (Navigation — one clear primary action per view).
 - **Proposed fix:** in `src/pages/index.astro` keep a simulator CTA visible on mobile (the example-train link especially — links are cheap even if the plate is best on desktop), or hide the orphaned sentence with the desktop block. Prefer showing the CTA; update the mobile sub-copy accordingly.
+- **Disposition:** Fixed — mobile CTA row now includes “Load the example train” beside “Start with Learn”.
 
 ### C1-04 — Skip link does not move focus to `<main>` — **medium**
 - **Surface:** global. **Severity:** medium.
 - **Evidence:** live keyboard test: first Tab focuses "Skip to content" (`#main`); pressing Enter scrolls but `document.activeElement` remains `BODY` — `<main id="main">` (`BaseLayout.astro:117`) has no `tabindex="-1"`, so the next Tab restarts from the top of the document in several browsers. The revealed skip link also has no background/padding (`.skip-link:focus`, lines 61-64), so it sits transparently over the header nav.
 - **Cited:** UI UX Pro Max Cat 1 (Keyboard Navigation — logical, complete keyboard path); Impeccable audit §1 Accessibility (keyboard navigation).
 - **Proposed fix:** add `tabindex="-1"` to `<main>` in `src/layouts/BaseLayout.astro` and give `.skip-link:focus` a solid background, padding, and `z-index` so it reads as a bar over the page.
+- **Disposition:** Fixed — `<main tabindex="-1">` and solid-background padded skip-link bar on focus.
 
 ### C1-05 — No `aria-current="page"` (or visual active state) in site nav — **low**
 - **Surface:** global nav. **Severity:** low.
 - **Evidence:** `BaseLayout.astro:107-116,125-131` — all four header links styled identically on every page; no `aria-current` anywhere in `src/layouts`/`src/pages` (grep: zero hits). A screen-reader user gets no "you are here".
 - **Cited:** UI UX Pro Max Cat 9 (Navigation — Active State); Impeccable critique H1 Visibility of system status.
 - **Proposed fix:** set `aria-current="page"` on the matching header/footer link in `src/layouts/BaseLayout.astro` (compare `Astro.url.pathname`) with a subtle non-colour-only cue (underline/weight).
+- **Disposition:** Fixed — `aria-current="page"` on matching header/footer link (path-derived) with underline+weight cue.
 
 ## Learn index + part page (`src/pages/learn/index.astro`, `src/pages/learn/parts/[slug].astro`)
 
@@ -100,18 +106,21 @@ the baseline survives a `git clean` / worktree switch:
 - **Evidence:** built HTML `dist/learn/index.html`: `aria-labelledby="group-Going train"` with `id="group-Going train"` (also `group-Dial and hands`). IDs with spaces are invalid HTML and the labelledby token-list resolves to non-existent ids (`group-Going`, …), so those `<section>`s have no accessible name. Source: `index.astro:32-33` builds ids straight from the heading text. (Timeline part-page anchors use `slugify()` in `src/data/learn.ts:191-205` and are fine — the pattern exists, it just isn't used here.)
 - **Cited:** Impeccable audit §1 Accessibility (semantic HTML / ARIA); UI UX Pro Max Cat 1 (Accessibility — aria labelling must resolve).
 - **Proposed fix:** in `src/pages/learn/index.astro` generate ids with the existing `slugify()` helper from `src/data/learn.ts` for both `id` and `aria-labelledby`.
+- **Disposition:** Fixed — section ids/`aria-labelledby` now built with existing `slugify()`.
 
 ### C1-07 — Every citation link reads only "Source" — **medium**
 - **Surface:** part page History list + timeline (shared). **Severity:** medium.
 - **Evidence:** `part-escape-wheel-390x844.png` shows two identical "Source" links; timeline has eleven. Source: `[slug].astro:101`, `timeline.astro:148-150`. In a links list (or heading-jump navigation) a screen-reader user hears "Source, link" eleven times with no way to tell which date/part each supports without backing out.
 - **Cited:** UI UX Pro Max Cat 1 (accessible names must describe purpose); Impeccable critique H6 Recognition rather than recall.
 - **Proposed fix:** add `aria-label={`Source for ${item.date} — ${part.name}`}`-style labels in `src/pages/learn/parts/[slug].astro` and `src/pages/learn/timeline.astro` (keep visible text "Source").
+- **Disposition:** Fixed — aria-labels `Source for {date} — {part}` (part page) and `Source for {heading}` (timeline); visible text unchanged.
 
 ### C1-08 — Learn index promises an ending "button"; part pages end with plain text links — **low**
 - **Surface:** Learn index / part page. **Severity:** low.
 - **Evidence:** `src/pages/learn/index.astro:25`: "Each page ends with a button that puts that part in front of you in the simulator." — but `[slug].astro:109-122` renders "Try it" as ordinary inline links (see `part-escape-wheel-390x844.png`). Copy/behaviour mismatch; also the primary action of the page is visually the weakest element on it.
 - **Cited:** Impeccable critique H4 Consistency/standards; UI UX Pro Max Cat 4 (style consistency: primary action styled as such).
 - **Proposed fix:** style the Try-it link(s) as buttons in `src/pages/learn/parts/[slug].astro` (a scoped `<style>` block is fine), or correct the sentence in `src/pages/learn/index.astro` — styling is preferred; note the no-copy-rewrite constraint (styling needs no copy change).
+- **Disposition:** Fixed — Try-it links styled as 44px bordered button links (preferred option; no copy change).
 
 ## Timeline (`src/pages/learn/timeline.astro`)
 
@@ -120,6 +129,7 @@ the baseline survives a `git clean` / worktree switch:
 - **Evidence:** `timeline-390x844.png` is a single 700-year scroll with no contents list or jump links; entries are `<section>`s (`timeline.astro:127`) reachable only by scrolling. Secondary per-part anchors are empty `<span id=…/>` (line 138) — a deep link from a part page lands on a zero-height span inside the previous entry's link row, not on a heading. Primary anchors are fine.
 - **Cited:** UI UX Pro Max Cat 9 (Navigation — predictable, indexable structure); Impeccable critique H6 Recognition rather than recall.
 - **Proposed fix:** add a compact date index at the top of `src/pages/learn/timeline.astro` linking to each primary anchor; keep secondary anchors as-is or move them onto the section. No new content needed.
+- **Disposition:** Fixed — compact date index nav at top of timeline linking each primary anchor; secondary anchors unchanged.
 
 ## Simulator chrome (`src/ui/simulator.css` + tray/inspector/transport/help/onboarding/captions)
 
@@ -135,78 +145,91 @@ synthesised touch + keyboard.
 - **Evidence:** `simulator-1440x900.png` and `simulator-meshed-390x844.png`: the caption ("Mainspring barrel — drag it onto the plate." / "Power is waiting…") sits over the Mainplate/Gear-train tabs, hiding their labels. Cause: `.sim-captions` is `position:absolute; top:.5rem; left:.5rem; z-index:20` in the shell (`simulator.css:4`), and its anchor is `display:contents` in normal flow order before the layers mount (`mount-simulator.ts:100-103,137-139`), so "top-left of shell" = on top of the layer row (grid row 1). `pointer-events:none` keeps tabs clickable but their labels — and any focused tab's ring — are visually obscured. On mobile the caption stretches `left:.4rem;right:.4rem` (css:46) across the whole tab row.
 - **Cited:** UI UX Pro Max Cat 1 (Focus Not Obscured) + Cat 5 (Layout/No overlap); Impeccable audit §4 Responsive + §1 (focus obscured by author content).
 - **Proposed fix:** anchor captions inside the stage instead of the shell — append the caption anchor to the stage element in `src/ui/mount-simulator.ts` (or reserve a caption row above the stage in `simulator.css` grid) so they overlay the plate corner, never the layer controls.
+- **Disposition:** Fixed — caption anchor mounted inside the stage; captions overlay the plate corner, layer tabs fully visible desktop+mobile.
 
 ### C1-11 — Mobile parts tray is a 3×-wide horizontal scroll; groups clipped with no affordance — **high**
 - **Surface:** simulator tray, ≤899px. **Severity:** high.
 - **Evidence:** measured `.sim-tray` at 390px: `scrollWidth 1118` vs `clientWidth 366`. `simulator-meshed-390x844.png`: "Power" and "Going train" columns are side-by-side giants; "Escapement" is cut to a lone "E" at the right edge. Cause: `.sim-tray { display:flex; flex-direction:row; overflow-x:auto }` with each group `flex:0 0 auto` (css:38-40) — six vertical groups laid out as six horizontal columns. No fade, shadow, or partial-item cue tells the user more exists off-screen right; vertical tray items (`min-width:8.5rem`) make each column tall, so the strip is both wide and tall.
 - **Cited:** UI UX Pro Max Cat 5 (Horizontal Scroll — content must fit viewport / affordance required); Impeccable audit §4 Responsive (broken mobile layout).
 - **Proposed fix:** in `simulator.css` mobile block, make the tray a single horizontally scrolling row of tray *items* (groups become inline headings or a wrapping 2-column grid), or a vertically stacked accordion-limited tray. Any fix must keep all 13 parts reachable without undiscoverable horizontal paging; add a right-edge fade/shadow if horizontal scroll remains.
+- **Disposition:** Fixed — mobile tray is a 2-column grid (no horizontal scroll; measured scrollWidth==clientWidth 366 at 390px), all 13 parts reachable by vertical scroll.
 
 ### C1-12 — Mobile transport overflows horizontally; speed badge wraps into a column — **high**
 - **Surface:** simulator transport, ≤899px. **Severity:** high.
 - **Evidence:** measured `.sim-transport` at 390px: `scrollWidth 912` vs `clientWidth 366`. `simulator-390x844.png`: "Study speed · 10× slower" badge stacks vertically between Play and the presets; "Real time" is cut at the right edge and Fit view / Open help / Load example / Go home / status are entirely off-screen. Cause: `.sim-transport { flex-wrap:nowrap; overflow-x:auto }` (css:44) with nine controls in one row.
 - **Cited:** UI UX Pro Max Cat 5 (no horizontal scroll) + Cat 9 (primary controls reachable); Impeccable audit §4 Responsive.
 - **Proposed fix:** in `simulator.css` mobile block let `.sim-transport` wrap (`flex-wrap:wrap` — the desktop rule) with the badge on its own full-width row, and give transport buttons the C1-13 minimum size. Primary actions (Play/Pause, presets, Help) must be visible without scrolling the bar.
+- **Disposition:** Fixed — mobile transport wraps, speed badge on its own full-width row; measured no overflow at 390px, all controls visible.
 
 ### C1-13 — Every simulator button is 21px tall (WCAG target-size floor is 24px; touch guidance 44px) — **high**
 - **Surface:** simulator layers/transport/inspector buttons. **Severity:** high.
 - **Evidence:** measured live (desktop and mobile): layer tabs, Solo buttons, Play, speed presets, mute, Fit/Help/Load/Go-home all **21px** bounding height, 13.3px font (`simulator.css` sets no button size; mobile transport padding is only `.3rem .55rem`, css:45). Solo buttons are 43px wide × 21px tall and sit ~6px apart. These are standalone controls, not inline-text exceptions.
 - **Cited:** UI UX Pro Max Cat 2 (Target Size Minimum 24px web / 44pt touch; Touch Spacing ≥8px); Impeccable audit §4 (touch targets <44px).
 - **Proposed fix:** in `src/ui/simulator.css` add `.sim-shell button { min-height:44px; min-width:24px; padding:.45rem .8rem }` (44px height preferred for touch; 24px is the hard WCAG floor) and keep ≥8px gaps in `.sim-layers`/`.sim-transport`. Re-check the shell grid rows after the size change.
+- **Disposition:** Fixed — `.sim-shell button {min-height:44px; min-width:24px; padding:.45rem .8rem}`, inspector Learn-more link likewise, ≥8px gaps; measured 44px.
 
 ### C1-14 — Tapping a tray item places nothing (tap ≠ drag, tap ≠ Enter) — **high**
 - **Surface:** simulator tray (touch/mouse). **Severity:** high.
 - **Evidence:** live touch test at 390px: tapping the Mainspring-barrel tray item left 0 placed-parts buttons and only the caption "Mainspring barrel — drag it onto the plate." Cause: `tray.ts:85-89` — click handler fires only the Tier-1 encounter; placement happens on Enter/Space keydown (lines 78-84) or via the app's tray *drag* pointer wiring (`simulator-app.ts:1399` `onTrayPointerDown`). A tap that doesn't drag is indistinguishable from a dead button, and there is no `:active` pressed feedback in `simulator.css` to say otherwise. Keyboard users are fine (Enter places, focus moves to stage — `mount-simulator.ts:170-177`); touch users who tap — the most natural gesture — are not.
 - **Cited:** UI UX Pro Max Cat 2 (no hover/drag-only reliance; tap feedback within 80–150ms); Impeccable critique H3 User control/H7 Flexibility.
 - **Proposed fix:** in `src/ui/tray.ts` make click/tap place the part at plate centre (same `trayPlaceEdit` as the keydown path), keeping drag-to-position working; add a pressed state (`.sim-tray-item:active`) in `simulator.css`.
+- **Disposition:** Fixed — tray click/tap places at plate centre via same `trayPlaceEdit`; drag placement suppresses the trailing click via `data-drag-placed`; `:active` pressed state added. Unit + e2e tests.
 
 ### C1-15 — Help dialog: `aria-modal` but Tab escapes to the page behind; focus not restored on close — **high**
 - **Surface:** simulator help overlay. **Severity:** high.
 - **Evidence:** live test: opening help focuses Close (`help.ts:166` ✓), but after 6 Tabs focus was **outside** the dialog (on the site "Home" link) while the modal was still open, and after Escape-close focus landed on "Home" too, not back on "Open help". Cause: `help.ts:153-156` handles only Escape; there is no Tab trap and `close()` (lines 168-173) never returns focus to the trigger. Background content stays interactive behind an `aria-modal="true"` dialog (line 85).
 - **Cited:** UI UX Pro Max Cat 1 (Focus States — including inside modals; no keyboard traps *or* leaks); Impeccable audit §1 (keyboard navigation).
 - **Proposed fix:** in `src/ui/help.ts` trap Tab/Shift+Tab within the dialog while open, and restore focus to the opening control on close (capture `document.activeElement` in `open()`). Same treatment should be checked for the confirm-replace bar (C1-21).
+- **Disposition:** Fixed — help traps Tab/Shift+Tab inside dialog and restores focus to the opening control on close (Escape or Close). E2e test.
 
 ### C1-16 — Simulator tab order ≠ visual order (layers are visually first, tabbed fourth) — **medium**
 - **Surface:** simulator chrome (keyboard). **Severity:** medium.
 - **Evidence:** DOM append order in `mount-simulator.ts:100-139` is tray → stage → inspector → layers → transport, while the CSS grid presents layers (row 1) → tray/stage/inspector → transport. A keyboard user tabs through all 13 tray items and the inspector before ever reaching the layer tabs sitting at the top of the screen. Focus order should follow the visual layout the help overlay itself describes ("tab follows it there", `help.ts:117-118`).
 - **Cited:** UI UX Pro Max Cat 1 (tab order aligned with visual order); Impeccable critique H4 Consistency.
 - **Proposed fix:** reorder the appends in `src/ui/mount-simulator.ts` to layers → tray → stage → inspector → transport → onboarding (CSS grid placement is unchanged); add/adjust a keyboard-order e2e assertion in `tests/e2e` if one exists for this flow.
+- **Disposition:** Fixed — DOM append order now layers → tray → stage → inspector → transport (grid placement unchanged). E2e DOM-order test.
 
 ### C1-17 — The plate canvas has no accessible name or text alternative — **medium**
 - **Surface:** simulator stage. **Severity:** medium.
 - **Evidence:** `simulator-app.ts:1334-1337` creates `<canvas data-sim-canvas>` with no `role`, `aria-label`, or fallback text; the focusable stage (`mount-simulator.ts:110-118`, `tabindex="-1"`) is a bare `<div>` with no label. Keyboard placement moves focus to this unlabelled stage. Mitigation exists (inspector text state, captions, transport status) — hence medium, not high — but nothing announces the plate itself or its contents as a whole.
 - **Cited:** Impeccable audit §1 (alt text / ARIA for meaningful visuals); UI UX Pro Max Cat 1 (meaningful non-text content needs a text alternative) + Cat 10 (data exposed as text).
 - **Proposed fix:** give the stage/canvas `role="img"` with an `aria-label` summarising the plate (e.g. "Movement plate: 2 parts placed, barrel meshed with centre wheel") updated on selection/mesh changes — in `src/ui/simulator-app.ts` where the canvas is created, driven from the same session state the inspector uses.
+- **Disposition:** Fixed — stage is `role="img"` with live-updated aria-label (parts placed, mesh count, conflict, selection) from session state in simulator-app; canvases aria-hidden.
 
 ### C1-18 — Mobile inspector is height-clipped; action buttons run together — **medium**
 - **Surface:** simulator inspector, ≤899px. **Severity:** medium.
 - **Evidence:** `simulator-meshed-390x844.png`: the inspector's gold top-border strikes through the "Meshed, waiting for the escapement" line (content scrolled inside the box, heading gone), and Duplicate / Remove / "Learn more" are jammed edge-to-edge with no gap. Cause: `.sim-inspector { max-height:8.5rem; overflow-y:auto }` (css:42) plus an unclassed actions container in `inspector.ts:164-172` with no flex gap.
 - **Cited:** UI UX Pro Max Cat 5 (content not clipped by its own container) + Cat 2 (touch spacing); Impeccable audit §4 Responsive.
 - **Proposed fix:** in `simulator.css` raise/remove the mobile inspector `max-height` (or make the whole inspector page-scroll instead of internally scrolled), give the actions row `display:flex; gap:.5rem; flex-wrap:wrap` via a class in `src/ui/inspector.ts`, and ensure the selected part's State line is fully visible without inner scrolling.
+- **Disposition:** Fixed — mobile inspector max-height/overflow removed; `.sim-inspector-actions` flex wrap with .5rem gap.
 
 ### C1-19 — Canvas state (in-tolerance / conflict) is colour-and-pulse only — **medium**
 - **Surface:** simulator plate rendering. **Severity:** medium.
 - **Evidence:** help overlay legend (`help.ts:122-124`): "green and brighter means in tolerance · a pulsing red loop means remove one link in it · a lit path means power is flowing." Hue + brightness + pulse are the only carriers; red/green is the classic colour-vision failure pair, and "brighter" vanishes for low-vision users. The legend's own words mitigate for readers of the help text, and the inspector states mesh state in words — but at a glance on the plate there is no shape/icon/text redundancy.
 - **Cited:** UI UX Pro Max Cat 10 (colour alone never conveys meaning; pair with icon/shape/label) + Cat 1 (Color Only); Impeccable audit §1.
 - **Proposed fix:** add a redundant cue in the renderer/overlay for the two states (e.g. mesh tick/check glyph at a contact, dashed vs solid conflict loop) — presentation-layer work in `src/ui/simulator-app.ts` overlay drawing only (in-tolerance/conflict presentation logic, e.g. `MagnetWindow` at `simulator-app.ts:202`; overlay canvas at `simulator-app.ts:1338`) — no `src/sim/**` edits. Verified under a deuteranopia simulation and with reduced-motion (pulse must have a static equivalent). Do not change simulation behaviour.
+- **Disposition:** Fixed (presentation only, src/ui/simulator-app.ts) — check tick drawn at each meshed contact; conflicts redrawn dashed with × marks at link midpoints. No src/sim or render changes; static cues work under reduced-motion/deuteranopia. Help legend copy left as-is per copy doc (note).
 
 ### C1-20 — Captions auto-dismiss after 4s; transport status is `aria-live="off"` — **medium**
 - **Surface:** simulator captions/transport SR experience. **Severity:** medium.
 - **Evidence:** `captions.ts:322-330`: every caption (including first-encounter teaching text like "Mainspring barrel — drag it onto the plate.") is deleted after 4000ms. `transport.ts:95`: the beat/phase status span is `aria-live="off"`, so paused-phase changes ("Paused — locked") are never announced. A slow reader or SR user who arrives late gets silence where the only explanation of what just happened was.
 - **Cited:** UI UX Pro Max Cat 8 (Feedback must persist/ be recoverable); Impeccable critique H1 Visibility of system status.
 - **Proposed fix:** in `src/ui/captions.ts` keep the latest caption visible until replaced (drop the blind 4s delete, or extend and pause dismissal while focus/hover is inside the shell); in `src/ui/transport.ts` announce phase *changes* politely (live region on status text changes at pause/preset change, not per-beat).
+- **Disposition:** Fixed — captions stay until replaced/dismissed (no 4s delete); transport announces phase/preset changes via a polite sr-only live region, beat readout stays aria-live="off".
 
 ### C1-21 — Confirm-replace bar focuses the destructive button first; no Escape path — **low**
 - **Surface:** simulator (deep-link confirm). **Severity:** low.
 - **Evidence:** `simulator-app.ts:778-813`: `role="alertdialog"` focuses `replaceBtn` ("Replace…") on open — the irreversible choice gets initial focus, so a reflexive Enter destroys the user's build. No Escape-to-cancel handler. (Credit: a confirm exists at all, and Keep is adjacent.)
 - **Cited:** Impeccable critique H5 Error prevention; UI UX Pro Max Cat 8 (destructive-action confirmation defaults to the safe choice).
 - **Proposed fix:** in `src/ui/simulator-app.ts` focus the Keep button on open and add Escape → keep, mirroring the help dialog's Escape handling.
+- **Disposition:** Fixed — confirm-replace focuses Keep mine first; Escape cancels to keep.
 
 ### C1-22 — Onboarding "Dismiss" is unqualified; two polite live regions compete — **low**
 - **Surface:** simulator onboarding/captions. **Severity:** low.
 - **Evidence:** `onboarding.ts:79` sets `aria-label="Dismiss"` on a button whose visible text is also just "Dismiss" — in a button list it reads as dismissing *what*? The onboarding region is `aria-live="polite"` (line 73) at the same time as the caption region (`captions.ts:312`), so placement/mesh moments can double-announce.
 - **Cited:** UI UX Pro Max Cat 1 (descriptive accessible names); Impeccable critique H6 Recognition rather than recall.
 - **Proposed fix:** in `src/ui/onboarding.ts` label it "Dismiss tips" and consider `aria-live="off"` on the onboarding container (captions already cover announcements), keeping the text visible.
+- **Disposition:** Fixed — dismiss button aria-label “Dismiss tips”; onboarding region aria-live="off" (captions announce).
 
 ## 404 (`src/pages/404.astro`)
 
@@ -215,6 +238,7 @@ synthesised touch + keyboard.
 - **Evidence:** `404-390x844.png` + `404.astro:11-17`: body links are Home · Learn · Simulator (no Timeline, though header/footer both carry it), and Learn points to `/learn` without the trailing slash used everywhere else (`/learn/`). A lost visitor's recovery set differs from the site's own nav.
 - **Cited:** UI UX Pro Max Cat 9 (error recovery: predictable next steps); Impeccable critique H9 Error recovery.
 - **Proposed fix:** in `src/pages/404.astro` add the Timeline link and normalise to `/learn/` (and consider matching the footer set exactly).
+- **Disposition:** Fixed — 404 adds Timeline link, Learn href normalised to `/learn/` (e2e expectation updated).
 
 ## Inspiration: krillion.io — decisions for the fix cycle (not counted above)
 
