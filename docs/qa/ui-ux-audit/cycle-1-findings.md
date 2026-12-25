@@ -328,3 +328,101 @@ receding. Mapped to Clockwork (no Krillion branding/assets):
   concrete fix naming the file to edit ✓.
 - Counts above were recomputed from the IDs in this file ✓.
 - No source files edited; only this findings file was created ✓.
+
+## Cycle 1 verification (Task 4, independent verifier, 2026-12-25)
+
+Gates: `validate:content` PASS · `npm run check` PASS (0 errors, 22 hints) ·
+`npm test` PASS (199) · `test:e2e` PASS (13/13) · `test:a11y` PASS (5/5) ·
+`test:visual` PASS (4/4). (a11y/visual needed the stale preview daemon
+stopped between runs — `astro preview stop` — then passed; no gate failure.)
+
+Screenshots: 14 PNGs re-shot into `docs/qa/ui-ux-audit/cycle-1/` (same
+routes/viewports/naming as baseline, reduced-motion, meshed state asserted
+via inspector text before capture) and eyeballed. Left uncommitted, same
+rule as baseline (recorded here to survive `git clean`):
+
+| File | sha256 |
+|---|---|
+| 404-1440x900.png | d8dd4dee01f8f3b70f8de99f09aa44841535a80315327feecda4ab3e5452584b |
+| 404-390x844.png | 71b8e70e6c6c65beda0373dbc0e74b2ce510d2a164743092327cfdcd8ad9a39e |
+| home-1440x900.png | 5b5ea8af43b4babac23c08588b6ad022a72652c558e87d7280b54c1f4b6da6d4 |
+| home-390x844.png | f702b7ddafbe10236ffcfe7551057edd450ba112fb9e23a50db4516439bc22cc |
+| learn-1440x900.png | 31ae6d7764633e7a2a9f428fe41bf5ee09144a4c689e81b6b0154c53f2e09ba8 |
+| learn-390x844.png | 423ab77bc9cb1b692968cd91f4b137553b566729b8db7fb82672b5f3066e503f |
+| part-escape-wheel-1440x900.png | e11897c1c560fa939b6247fa1119a1094b55e32770c37d4c79c89c2e0afb440e |
+| part-escape-wheel-390x844.png | ad89d333e343de358020953b9f936eace15f534ed948dd439deeed5f82b0d67d |
+| simulator-1440x900.png | 781e80d73c3218d320a9c0cf52de3d96f0af58dde361023c8d1a5f0da3d49fb0 |
+| simulator-390x844.png | 82089be055aad41fccdaf668a028a8015c743b09bd747182a2abea83d739e17b |
+| simulator-meshed-1440x900.png | e304069e8acab7147b00d9a1889b182c92d16d58d6b516b7bf9267a7e5bdf6b0 |
+| simulator-meshed-390x844.png | 2d48d943f326847635f1bca058d730c679a460cbf2dc2146391e36ebb40d2a25 |
+| timeline-1440x900.png | bfd05074bcc8ec77892f99ff8c4de77fddde868edd50caf731789127bbcf3105 |
+| timeline-390x844.png | 30a1162aaa1e7750b7b761fa45718c5978f67afcfed6717af7aace1b64b446c4 |
+
+Per-finding verification (live probes at 390×844 unless stated; e2e =
+`tests/e2e/keyboard.spec.ts`/`deep-links.spec.ts`):
+
+- C1-00 VERIFIED — `npm run check`: 0 errors (Result 71 files).
+- C1-01 VERIFIED — header/footer nav links measured 44px tall (7/7).
+- C1-02 VERIFIED — body links computed `rgb(217,178,106)` (gold) on home.
+- C1-03 VERIFIED — mobile home shows "Load the example train" beside
+  "Start with Learn" (screenshot `home-390x844.png`).
+- C1-04 VERIFIED — first Tab = skip link; Enter → `activeElement` is
+  `MAIN#main tabindex=-1`.
+- C1-05 VERIFIED — `aria-current="page"` = Home on `/`, Learn on `/learn/`;
+  underline+weight cue visible in shots.
+- C1-06 VERIFIED — all 6 `aria-labelledby` ids resolve (`group-going-train`
+  etc.), no spaces.
+- C1-07 VERIFIED — part page labels "Source for {date} — Escape wheel" ×2;
+  timeline "Source for {heading}".
+- C1-08 VERIFIED — `.try-it-link` button-style, measured 60px tall ×2.
+- C1-09 VERIFIED — timeline date index (11 anchor links) at top.
+- C1-10 VERIFIED — caption inside stage top; caption∩layer-tab overlap =
+  false; tabs fully labelled in both simulator shots.
+- C1-11 VERIFIED — tray `scrollWidth==clientWidth` 366/366 at 390px;
+  2-column grid, all groups visible by page scroll.
+- C1-12 VERIFIED — transport 366/366; wraps, badge own row, all controls
+  visible without horizontal scroll (`simulator-390x844.png`).
+- C1-13 VERIFIED — min visible `.sim-shell button` height 44px (33 buttons,
+  none <44px) at 390px.
+- C1-14 VERIFIED — e2e tap/click test passes; own probe: click placed
+  1 inspector item.
+- C1-15 VERIFIED — own probe: 8 Tabs stay inside help dialog; Escape
+  restores focus to "Open help". E2e test also passes.
+- C1-16 VERIFIED — DOM order layers→tray→stage→inspector→transport
+  (`compareDocumentPosition` all FOLLOWING); live tab sequence starts
+  skip→nav→layer tabs→Solo→tray(13)→transport; focus ring on transport
+  asserted by e2e (2px solid gold outline).
+- C1-17 VERIFIED — stage `role="img"`, label "Movement plate: 2 parts
+  placed, 1 mesh, selected Centre wheel"; caption live region outside
+  the img (e2e); canvases `aria-hidden` (code).
+- C1-18 VERIFIED — mobile inspector `scrollHeight==clientHeight` (517px,
+  no inner scroll/clip); State line + Duplicate/Remove/Learn-more present
+  in DOM text at 390px.
+- C1-19 VERIFIED — white check tick at the meshed contact visible in
+  `simulator-meshed-390x844.png` (shape cue, hue-independent); conflict
+  dashed-loop + × marks verified by code inspection
+  (`drawStateCues`, `simulator-app.ts` diff) — conflict state not
+  reproduced visually in this pass.
+- C1-20 VERIFIED — caption still present after 5s (no 4s delete); polite
+  `aria-live` caption region; transport phase announced via sr-only
+  polite region, beat readout stays `aria-live=off`.
+- C1-21 VERIFIED — own probe: same-tab `?train=example` on 1-part build →
+  focus lands on "Keep mine"; Escape dismisses bar, build intact (1 item).
+- C1-22 VERIFIED — onboarding region live-probed `aria-live="off"`;
+  dismiss button `aria-label="Dismiss tips"` (`onboarding.ts:81`, appended
+  on the cold-visit mount path; queue-path tips route via captions).
+- C1-23 VERIFIED — 404 body links Home · Learn(`/learn/`) · Timeline ·
+  Simulator.
+
+Review Focus: (a) keyboard path tray→canvas→inspector→transport logical
+with visible focus; help trap/restore works. (b) 390px: ≥44px targets, no
+overflow anywhere measured, tray/inspector reachable by page scroll.
+(c) reduced-motion: `media` true, 0 running animations on home and
+simulator; escapement stills readable. (d) colour-not-alone: mesh tick +
+inspector words + stage label; gold is sole accent (no cyan/pink/VT323/
+uppercase CSS added — grep clean). (e) presentation-only: `git diff
+700fba1..HEAD` touches no `src/sim/**`, no `package.json` change; session
+diff lines are read-only (label/cue drawing) plus the tray click-placement
+presentation path.
+
+Result: 24/24 VERIFIED, 0 FAILED.
