@@ -6,122 +6,315 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title="Clockwork — build a watch, piece by piece"
   description="Place the parts of a watch movement, mesh the gears, and watch the escapement tick. A quiet, hands-on way to learn how a watch actually works."
 >
-  <h1>Build a watch, piece by piece.</h1>
-  <svg
-    class="hero-art"
-    viewBox="0 0 320 120"
-    role="img"
-    aria-label="A pixelated watch movement, exploded into its parts."
-  >
-    <title>A pixelated watch movement, exploded into its parts.</title>
-    <g class="gear gear-slow" aria-hidden="true">
-      <circle cx="70" cy="60" r="34" />
-      <circle cx="70" cy="60" r="12" />
-    </g>
-    <g class="gear gear-slower" aria-hidden="true">
-      <circle cx="170" cy="60" r="44" />
-      <circle cx="170" cy="60" r="14" />
-    </g>
-    <g class="gear gear-slow" aria-hidden="true">
-      <circle cx="262" cy="60" r="26" />
-      <circle cx="262" cy="60" r="9" />
-    </g>
-  </svg>
-  <p class="hero-sub hero-sub--desktop">
-    Place the parts, listen for the mesh, and watch the escapement cut time —
-    at your own pace. No scores, no timers. Just you, a plate, and a train of
-    brass wheels waiting to be set in motion.
-  </p>
-  <p class="hero-sub hero-sub--mobile">Best on desktop — Learn works anywhere.</p>
-  <p class="hero-ctas hero-ctas--desktop">
-    <a href="/simulator">Enter the simulator</a>
-    {' · '}
-    <a href="/simulator?train=example">Load the example train</a>
-  </p>
-  <p class="hero-ctas hero-ctas--mobile">
-    <a href="/learn/">Start with Learn</a>
-    {' · '}
-    <a href="/simulator?train=example">Load the example train</a>
-  </p>
-  <p>The example train starts paused, so nothing runs away from you.</p>
+  <!-- Concept 3D "Aubergine + Brass": pixel-terminal hero (left menu rail,
+       huge pixel headline, balance-wheel glyph, terse status line).
+       Page-scoped aubergine theme; BaseLayout header/footer stay for
+       site-wide nav consistency. -->
+  <div class="terminal">
+    <nav class="rail" aria-label="Start here">
+      <p class="rail-logo" aria-hidden="true">Clock<span>work</span></p>
+      <p class="rail-eyebrow" aria-hidden="true">Menu</p>
+      <ul>
+        <li>
+          <a class="rail-item is-active" href="/simulator">
+            The movement
+            <small>place parts · mesh gears</small>
+          </a>
+        </li>
+        <li>
+          <a class="rail-item" href="/learn/">
+            Learn the parts
+            <small>barrel to balance</small>
+          </a>
+        </li>
+        <li>
+          <a class="rail-item" href="/learn/timeline/">
+            Timeline
+            <small>seven centuries in eleven entries</small>
+          </a>
+        </li>
+        <li>
+          <a class="rail-item" href="/simulator?train=example">
+            Example train
+            <small>starts paused · nothing runs away</small>
+          </a>
+        </li>
+      </ul>
+      <p class="rail-note">No account · nothing leaves this tab</p>
+    </nav>
+    <div class="hero">
+      <svg
+        class="wheel"
+        viewBox="0 0 100 100"
+        width="150"
+        height="150"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g fill="currentColor">
+          <rect x="46" y="4" width="8" height="16" />
+          <rect x="46" y="4" width="8" height="16" transform="rotate(60 50 50)" />
+          <rect x="46" y="4" width="8" height="16" transform="rotate(120 50 50)" />
+          <rect x="46" y="4" width="8" height="16" transform="rotate(180 50 50)" />
+          <rect x="46" y="4" width="8" height="16" transform="rotate(240 50 50)" />
+          <rect x="46" y="4" width="8" height="16" transform="rotate(300 50 50)" />
+          <circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="6" />
+          <rect x="47" y="20" width="6" height="26" />
+          <circle cx="50" cy="50" r="5" />
+        </g>
+      </svg>
+      <p class="eyebrow">One gear at a time</p>
+      <h1>Build a watch, piece by piece.</h1>
+      <p class="hero-sub hero-sub--desktop">
+        Place the parts, listen for the mesh, and watch the escapement cut time —
+        at your own pace. No scores, no timers. Just you, a plate, and a train of
+        brass wheels waiting to be set in motion.
+      </p>
+      <p class="hero-sub hero-sub--mobile">Best on desktop — Learn works anywhere.</p>
+      <p class="hero-ctas hero-ctas--desktop">
+        <a href="/simulator">Enter the simulator</a>
+        {' · '}
+        <a href="/simulator?train=example">Load the example train</a>
+      </p>
+      <p class="hero-ctas hero-ctas--mobile">
+        <a href="/learn/">Start with Learn</a>
+        {' · '}
+        <a href="/simulator?train=example">Load the example train</a>
+      </p>
+      <p class="hero-note">The example train starts paused, so nothing runs away from you.</p>
+      <p class="status" aria-hidden="true">winding…<span class="cursor">▌</span></p>
+    </div>
+  </div>
 
-  <h2>Three small steps</h2>
-  <ol>
-    <li>
-      <strong>Place the parts.</strong> Drag wheels, the barrel and the
-      escapement onto the plate, layer by layer.
-    </li>
-    <li>
-      <strong>Mesh the gears.</strong> When teeth meet at the right distance
-      and height, they snap together and the power can cross.
-    </li>
-    <li>
-      <strong>Press Play.</strong> Slow motion first — watch each tooth land,
-      then bring it up to real time.
-    </li>
-  </ol>
+  <div class="below">
+    <h2>Three small steps</h2>
+    <ol>
+      <li>
+        <strong>Place the parts.</strong> Drag wheels, the barrel and the
+        escapement onto the plate, layer by layer.
+      </li>
+      <li>
+        <strong>Mesh the gears.</strong> When teeth meet at the right distance
+        and height, they snap together and the power can cross.
+      </li>
+      <li>
+        <strong>Press Play.</strong> Slow motion first — watch each tooth land,
+        then bring it up to real time.
+      </li>
+    </ol>
 
-  <h2>Or start with the textbook</h2>
-  <p>
-    Every part has a short page: what it does, how it connects to its
-    neighbours, and a little of its history. Read one, then go and hold it in
-    the simulator.
-  </p>
-  <p><a href="/learn/">Browse the parts</a></p>
-
-  <h2>Seven hundred years in eleven entries</h2>
-  <p>
-    From the first verge escapements to silicon hairsprings, the short
-    history of the parts in this simulator — each date with its source.
-  </p>
-  <p><a href="/learn/timeline/">Read the timeline</a></p>
-
-  <noscript>
+    <h2>Or start with the textbook</h2>
     <p>
-      This page works without JavaScript to read, but the simulator needs it
-      to run. The Learn pages are all here if you'd like to read first.
+      Every part has a short page: what it does, how it connects to its
+      neighbours, and a little of its history. Read one, then go and hold it in
+      the simulator.
     </p>
-  </noscript>
+    <p><a href="/learn/">Browse the parts</a></p>
+
+    <h2>Seven hundred years in eleven entries</h2>
+    <p>
+      From the first verge escapements to silicon hairsprings, the short
+      history of the parts in this simulator — each date with its source.
+    </p>
+    <p><a href="/learn/timeline/">Read the timeline</a></p>
+
+    <noscript>
+      <p>
+        This page works without JavaScript to read, but the simulator needs it
+        to run. The Learn pages are all here if you'd like to read first.
+      </p>
+    </noscript>
+  </div>
 </BaseLayout>
 
 <style>
-  .hero-art {
-    display: block;
-    width: min(100%, 20rem);
-    height: auto;
-    margin: 1.5rem 0;
+  /* Page-scoped aubergine theme (homepage only). */
+  :global(body:has(.terminal)) {
+    background: #120b16;
+  }
+  :global(body:has(.terminal) main) {
+    max-width: 72rem;
+  }
+  :global(body:has(.terminal) .site-header),
+  :global(body:has(.terminal) footer) {
+    max-width: 72rem;
+  }
+  .terminal {
+    position: relative;
+    display: grid;
+    grid-template-columns: 21rem 1fr;
+    border: 2px solid #33203f;
+    background: #120b16;
+    margin-bottom: 3rem;
+  }
+  /* Softened scanlines from the concept (decorative, non-interactive). */
+  .terminal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.14) 0 2px,
+      transparent 2px 5px
+    );
+  }
+  .rail {
+    background: #1a1120;
+    border-right: 2px solid #33203f;
+    padding: 1.75rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .rail-logo {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.4rem;
+    color: #f0e6f5;
+    margin: 0 0 0.25rem;
+  }
+  .rail-logo span {
     color: var(--gold);
   }
-  .hero-art circle {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 8;
-    stroke-dasharray: 6 5;
+  .rail-eyebrow {
+    color: #b094c4;
+    letter-spacing: 0.4em;
+    font-size: 0.8rem;
+    margin: 0 0 1.5rem;
   }
-  .hero-art circle:last-child {
-    stroke-width: 3;
-    stroke-dasharray: none;
+  .rail ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
   }
-  .gear {
-    transform-box: fill-box;
-    transform-origin: center;
+  .rail-item {
+    display: block;
+    border: 2px solid #33203f;
+    padding: 0.8rem 1rem;
+    min-height: 44px;
+    color: #b094c4;
+    text-decoration: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
   }
-  .gear-slow {
+  .rail-item small {
+    display: block;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 0.82rem;
+    margin-top: 0.2rem;
+    color: #a583ba;
+  }
+  .rail-item:hover {
+    border-color: #b094c4;
+    text-decoration: none;
+  }
+  .rail-item.is-active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgb(217 178 106 / 0.08);
+  }
+  .rail-item:focus-visible,
+  .hero a:focus-visible,
+  .below a:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .rail-note {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    color: #a583ba;
+    font-size: 0.85rem;
+  }
+  .hero {
+    position: relative;
+    padding: 4rem 3.5rem;
+  }
+  .wheel {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    width: 120px;
+    height: 120px;
+    color: var(--gold);
+    opacity: 0.55;
     animation: turn 48s linear infinite;
-  }
-  .gear-slower {
-    animation: turn 72s linear infinite reverse;
   }
   @keyframes turn {
     to {
       transform: rotate(360deg);
     }
   }
+  .eyebrow {
+    font-family: 'Silkscreen', monospace;
+    color: var(--gold);
+    letter-spacing: 0.4em;
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+  }
+  .hero h1 {
+    color: #f0e6f5;
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    line-height: 1.12;
+    max-width: 12ch;
+    margin: 0 0 1.5rem;
+  }
+  .hero-sub {
+    color: #b094c4;
+    font-size: 1.12rem;
+    max-width: 36rem;
+  }
+  .hero-ctas {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.1rem;
+    margin-top: 1.75rem;
+  }
+  .hero-note {
+    color: #b094c4;
+    font-size: 0.95rem;
+  }
+  .status {
+    font-family: 'Silkscreen', monospace;
+    color: var(--gold);
+    margin-top: 2.25rem;
+    font-size: 1rem;
+  }
+  .cursor {
+    margin-left: 0.35rem;
+    animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .below {
+    max-width: 44rem;
+  }
+  .below h2 {
+    margin-top: 2.5rem;
+  }
   .hero-sub--mobile,
   .hero-ctas--mobile {
     display: none;
   }
   @media (max-width: 899px) {
+    .terminal {
+      grid-template-columns: 1fr;
+    }
+    .rail {
+      border-right: none;
+      border-bottom: 2px solid #33203f;
+    }
+    .hero {
+      padding: 2.25rem 1.25rem;
+    }
+    .wheel {
+      width: 72px;
+      height: 72px;
+      bottom: 1.25rem;
+      right: 1.25rem;
+    }
     .hero-sub--desktop,
     .hero-ctas--desktop {
       display: none;
@@ -132,8 +325,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gear-slow,
-    .gear-slower {
+    .wheel,
+    .cursor {
       animation: none;
     }
   }
