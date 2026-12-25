@@ -11,6 +11,17 @@ const isPlaceholderDomain = SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes(
 const canonical = isPlaceholderDomain
   ? undefined
   : `https://${SITE_DOMAIN}${Astro.url.pathname}`;
+const pathname = Astro.url.pathname;
+const currentPage =
+  pathname === '/'
+    ? 'home'
+    : pathname.startsWith('/learn/timeline')
+      ? 'timeline'
+      : pathname.startsWith('/learn/')
+        ? 'learn'
+        : pathname.startsWith('/simulator')
+          ? 'simulator'
+          : undefined;
 ---
 
 <!doctype html>
@@ -25,7 +36,7 @@ const canonical = isPlaceholderDomain
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {canonical && <meta property="og:url" content={canonical} />}
-    <style>
+    <style is:global>
       @font-face {
         font-family: 'Silkscreen';
         src: url('/fonts/Silkscreen-Regular.ttf') format('truetype');
@@ -53,6 +64,26 @@ const canonical = isPlaceholderDomain
       }
       a {
         color: var(--gold);
+        text-underline-offset: 0.2em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      header.site-header nav a,
+      footer nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        min-width: 24px;
+      }
+      nav a[aria-current='page'] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        font-weight: 600;
+      }
+      ::selection {
+        background: var(--gold);
+        color: var(--background);
       }
       .skip-link {
         position: absolute;
@@ -61,6 +92,15 @@ const canonical = isPlaceholderDomain
       .skip-link:focus {
         left: 1rem;
         top: 1rem;
+        z-index: 100;
+        background: var(--gold);
+        color: var(--background);
+        padding: 0.6rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
+      }
+      main:focus {
+        outline: none;
       }
       main {
         max-width: 44rem;
@@ -107,14 +147,14 @@ const canonical = isPlaceholderDomain
     <header class="site-header">
       <nav aria-label="Site">
         <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/learn/">Learn</a></li>
-          <li><a href="/learn/timeline/">Timeline</a></li>
-          <li><a href="/simulator">Simulator</a></li>
+          <li><a href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>Home</a></li>
+          <li><a href="/learn/" aria-current={currentPage === 'learn' ? 'page' : undefined}>Learn</a></li>
+          <li><a href="/learn/timeline/" aria-current={currentPage === 'timeline' ? 'page' : undefined}>Timeline</a></li>
+          <li><a href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulator</a></li>
         </ul>
       </nav>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <footer>
@@ -124,9 +164,9 @@ const canonical = isPlaceholderDomain
       </p>
       <nav aria-label="Footer">
         <ul>
-          <li><a href="/learn/">Learn</a></li>
-          <li><a href="/learn/timeline/">Timeline</a></li>
-          <li><a href="/simulator">Simulator</a></li>
+          <li><a href="/learn/" aria-current={currentPage === 'learn' ? 'page' : undefined}>Learn</a></li>
+          <li><a href="/learn/timeline/" aria-current={currentPage === 'timeline' ? 'page' : undefined}>Timeline</a></li>
+          <li><a href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulator</a></li>
         </ul>
       </nav>
     </footer>
