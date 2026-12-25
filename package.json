@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/build-captions.mjs && astro build",
     "test": "astro build && vitest run",
-    "validate:content": "node -e \"process.exit(0)\"",
+    "validate:content": "node scripts/validate-content.mjs",
     "check": "astro check"
   },
   "dependencies": {
