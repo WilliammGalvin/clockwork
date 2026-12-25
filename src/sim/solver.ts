@@ -100,6 +100,26 @@ function buildEdges(
   return edges;
 }
 
+/**
+ * Deduplicated meshed shaft pairs, in edge order. Session edit diffing
+ * (meshed/unmeshed events) consumes this; it is the same edge set the
+ * solver uses, so the two can never disagree about what meshes.
+ */
+export function meshPairs(
+  instances: Instance[],
+  defsBySlug: ReadonlyMap<string, PartDef> = PART_BY_SLUG,
+): [string, string][] {
+  const seen = new Set<string>();
+  const pairs: [string, string][] = [];
+  for (const e of buildEdges(instances, defsBySlug)) {
+    const key = e.aId < e.bId ? `${e.aId}\0${e.bId}` : `${e.bId}\0${e.aId}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    pairs.push([e.aId, e.bId]);
+  }
+  return pairs;
+}
+
 interface Component {
   ids: string[];
   edges: MeshEdge[];
