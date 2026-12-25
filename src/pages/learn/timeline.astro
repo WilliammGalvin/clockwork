@@ -247,6 +247,9 @@ function sourceUrlFor(from: { slug: string; date: string }): string | undefined 
     line-height: 1.3;
     scroll-margin-top: 6rem;
   }
+  .entry-refs span[id] {
+    scroll-margin-top: 6rem;
+  }
   .entry-text {
     margin: 0 0 0.75rem;
     color: var(--text);
@@ -267,7 +270,8 @@ function sourceUrlFor(from: { slug: string; date: string }): string | undefined 
     .panel {
       padding: 1rem;
     }
-    .entry h2 {
+    .entry h2,
+    .entry-refs span[id] {
       scroll-margin-top: 10.5rem;
     }
   }
