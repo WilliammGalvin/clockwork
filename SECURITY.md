@@ -18,6 +18,11 @@ HTML, and misleading links.
   `npm ci`. Dependabot proposes weekly npm and Actions updates.
 - `npm audit` runs in CI as an informational job (see the workflow for
   the current, recorded advisory exception).
+- `.env*` files are gitignored and a `git ls-files` guard in
+  `tests/security-config.test.ts` fails if env, key, or credential files
+  are ever tracked; the same suite asserts the exact CSP/cache headers
+  in `vercel.json` and that `?debug=1` readout markers are absent from
+  the production build output.
 
 ## Reporting
 
