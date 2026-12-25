@@ -1,4 +1,6 @@
-# Timepiece simulator
+# Clockwork
+
+**Live site:** https://clockwork.williamgalvin.me
 
 A quiet, hands-on way to build a watch movement in the browser: place the
 parts, mesh the gears, and watch the escapement cut time at your own pace.
@@ -88,10 +90,9 @@ Production project config, recorded for the person who links the project:
   URL to record yet. This is the previews-only position until a human links
   the repository: when Git integration is connected, the first deployment
   from `main` becomes production, as noted above.
-- **Domain:** `<custom-domain-TBD>` remains in the single config constant
-  in `site.config.ts` (`SITE_DOMAIN`) until a human buys a domain. Until
-  then the `*.vercel.app` address is production and all links in the site
-  stay relative.
+- **Domain:** `clockwork.williamgalvin.me`, held in the single config
+  constant in `site.config.ts` (`SITE_DOMAIN`). Canonical and Open Graph
+  URLs are built from it; internal links in the site stay relative.
 - **Static only:** no functions, database, accounts, or analytics in v1,
   and no environment variables are needed.
 
@@ -111,8 +112,8 @@ for HTML.
 - that internal links in the built Learn pages are relative, and that the
   only external links are history source links carrying `rel="noopener"`;
 - that this README keeps recording the production settings above;
-- that `site.config.ts` still holds `<custom-domain-TBD>` until a domain
-  is chosen.
+- that `site.config.ts` holds `clockwork.williamgalvin.me` as the single
+  domain source.
 
 ## Licence
 
