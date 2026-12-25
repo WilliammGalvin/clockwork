@@ -299,21 +299,21 @@ export function captionForEvent(
 /**
  * DOM region: an aria-live="polite" single slot, top-left in the shell.
  * Typed reveal is applied only on a first encounter, and never under
- * prefers-reduced-motion. Auto-fades after ~4 s unless replaced/dismissed.
+ * prefers-reduced-motion. The latest caption stays visible until it
+ * is replaced or dismissed, so slow readers never lose it (C1-20);
+ * `fadeMs` is accepted for call-site compatibility and ignored.
  */
 export function mountCaptionRegion(
   root: HTMLElement,
   queue: CaptionQueue,
-  opts: { fadeMs?: number } = {},
+  _opts: { fadeMs?: number } = {},
 ): { destroy(): void; element: HTMLElement } {
-  const fadeMs = opts.fadeMs ?? 4000;
   const region = document.createElement('div');
   region.className = 'sim-captions';
   region.setAttribute('aria-live', 'polite');
   region.setAttribute('aria-atomic', 'true');
   root.appendChild(region);
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
   const reducedMotion =
     typeof globalThis.matchMedia === 'function' &&
     globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -321,18 +321,12 @@ export function mountCaptionRegion(
   const unsubscribe = queue.subscribe((caption) => {
     region.textContent = caption.text;
     region.classList.toggle('sim-captions--typed', caption.firstEncounter && !reducedMotion);
-    if (timer !== undefined) clearTimeout(timer);
-    timer = setTimeout(() => {
-      queue.dismiss();
-      region.textContent = '';
-    }, fadeMs);
   });
 
   return {
     element: region,
     destroy() {
       unsubscribe();
-      if (timer !== undefined) clearTimeout(timer);
       region.remove();
     },
   };

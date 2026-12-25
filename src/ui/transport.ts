@@ -93,6 +93,14 @@ export function mountTransport(
   const status = document.createElement('span');
   status.className = 'sim-transport-status';
   status.setAttribute('aria-live', 'off');
+  // Polite announcements for phase/preset changes only (C1-20); the
+  // visible beat readout above stays aria-live="off" so beats are
+  // never announced one by one.
+  const live = document.createElement('span');
+  live.className = 'sim-sr-only';
+  live.setAttribute('aria-live', 'polite');
+  live.setAttribute('aria-atomic', 'true');
+  let lastAnnounced = '';
   const muteBtn = document.createElement('button');
   muteBtn.type = 'button';
   muteBtn.className = 'sim-transport-mute';
@@ -114,8 +122,17 @@ export function mountTransport(
       el.classList.toggle('sim-speed-preset--active', id === preset);
     }
     const phase = status.getAttribute('data-phase') ?? undefined;
-    status.textContent =
-      opts.statusText ?? formatPhaseStatus(playing, phase);
+    const visualStatus = opts.statusText ?? formatPhaseStatus(playing, phase);
+    status.textContent = visualStatus;
+    const announcement = playing
+      ? badgeForPreset(preset)
+      : visualStatus.startsWith('Paused')
+        ? visualStatus
+        : 'Paused';
+    if (announcement && announcement !== lastAnnounced) {
+      lastAnnounced = announcement;
+      live.textContent = announcement;
+    }
   }
 
   function togglePlay() {
@@ -180,6 +197,7 @@ export function mountTransport(
   action('Go home', 'Go home', opts.onHome);
 
   bar.appendChild(status);
+  bar.appendChild(live);
   root.appendChild(bar);
 
   // Space toggles play/pause except when a control already owns Space.

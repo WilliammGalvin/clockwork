@@ -229,6 +229,21 @@ describe('tray keyboard placement', () => {
 
     handle.destroy();
   });
+
+  test('click/tap places at plate centre (C1-14)', () => {
+    const { root } = installFakeDocument();
+    const edits: Edit[] = [];
+    const handle = mountTray(root as never, {
+      onEdit: (e) => edits.push(e),
+      session: createSession(),
+    });
+    const buttons = root.findAll((el) => el.tagName === 'BUTTON');
+    const barrel = buttons.find((b) => b.textContent.includes('Mainspring barrel'));
+    expect(barrel).toBeDefined();
+    barrel!.dispatch('click');
+    expect(edits).toEqual([{ kind: 'place', slug: 'mainspring-barrel', x: PLATE_CENTRE.x, y: PLATE_CENTRE.y }]);
+    handle.destroy();
+  });
 });
 
 describe('transport presets and badges', () => {

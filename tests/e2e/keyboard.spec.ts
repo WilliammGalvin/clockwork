@@ -112,6 +112,47 @@ test('transport buttons show a visible focus ring when reached by keyboard', asy
   expect(outline.color).not.toBe('rgb(0, 0, 0)');
 });
 
+test('tap/click on a tray item places it at plate centre (C1-14)', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  await trayItem(page, 'mainspring-barrel').click();
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
+  await expect(page.locator('.sim-inspector-heading')).toHaveText('Barrel 1');
+});
+
+test('layer tabs precede tray items in tab order (C1-16)', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  const order = await page.evaluate(() => {
+    const layer = document.querySelector('.sim-layer-tab');
+    const tray = document.querySelector('[data-slug]');
+    if (!layer || !tray) return -1;
+    // DOCUMENT_POSITION_FOLLOWING (4) on layer vs tray means tray follows layer.
+    return layer.compareDocumentPosition(tray);
+  });
+  expect(order & 4).toBeTruthy();
+});
+
+test('help traps Tab and restores focus to the trigger (C1-15)', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  const openHelp = page.locator('.sim-transport-action', { hasText: 'Open help' });
+  await openHelp.click();
+  const dialog = page.locator('.sim-help');
+  await expect(dialog).toBeVisible();
+  const closeBtn = page.locator('.sim-help-close');
+  await expect(closeBtn).toBeFocused();
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+  const insideAfterTabs = await page.evaluate(
+    (el) => el.contains(document.activeElement),
+    await dialog.elementHandle(),
+  );
+  expect(insideAfterTabs).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(openHelp).toBeFocused();
+});
+
 // Grid-step constant is part of the mesh arithmetic above; keep the
 // import referenced so a future step change fails compilation here too.
 void PLACEMENT_GRID_STEP_MM;

@@ -150,9 +150,29 @@ export function mountHelp(
 
   root.appendChild(overlay);
 
+  let returnFocusTo: HTMLElement | null = null;
+  const trapTab = (event: KeyboardEvent) => {
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => !el.hasAttribute('disabled'));
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !dialog.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
   const onKeyDown = (event: KeyboardEvent) => {
     if (!controller.isOpen()) return;
     if (event.key === 'Escape') handle.close();
+    else if (event.key === 'Tab') trapTab(event);
   };
   if (typeof globalThis.addEventListener === 'function') {
     globalThis.addEventListener('keydown', onKeyDown as EventListener);
@@ -161,6 +181,12 @@ export function mountHelp(
   const handle: HelpHandle = {
     element: overlay,
     open() {
+      if (controller.isOpen()) return;
+      returnFocusTo =
+        typeof HTMLElement !== 'undefined' &&
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
       controller.open();
       overlay.hidden = false;
       closeBtn.focus();
@@ -169,7 +195,11 @@ export function mountHelp(
       const wasOpen = controller.isOpen();
       controller.close();
       overlay.hidden = true;
-      if (wasOpen) opts.onClose?.();
+      if (wasOpen) {
+        opts.onClose?.();
+        if (returnFocusTo?.isConnected) returnFocusTo.focus();
+        returnFocusTo = null;
+      }
     },
     toggle() {
       if (controller.isOpen()) handle.close();

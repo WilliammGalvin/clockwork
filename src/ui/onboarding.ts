@@ -70,13 +70,15 @@ export function mountOnboarding(
   const state = createOnboardingState({ coldVisit: opts.coldVisit });
   const region = document.createElement('div');
   region.className = 'sim-onboarding';
-  region.setAttribute('aria-live', 'polite');
+  // Captions already cover announcements; a second polite region
+  // would double-announce placement/mesh moments (C1-22).
+  region.setAttribute('aria-live', 'off');
 
   const dismissBtn = document.createElement('button');
   dismissBtn.type = 'button';
   dismissBtn.className = 'sim-onboarding-dismiss';
   dismissBtn.textContent = 'Dismiss';
-  dismissBtn.setAttribute('aria-label', 'Dismiss');
+  dismissBtn.setAttribute('aria-label', 'Dismiss tips');
   const onDismissClick = () => handle.dismiss();
   dismissBtn.addEventListener('click', onDismissClick);
 

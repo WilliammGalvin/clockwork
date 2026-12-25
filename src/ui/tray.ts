@@ -75,17 +75,30 @@ export function mountTray(
       item.appendChild(name);
       item.appendChild(sub);
 
+      // Tap/click places at plate centre (same edit as Enter); a real
+      // drag ends with the app setting data-drag-placed, which
+      // suppresses this click so a drag does not place twice.
+      let lastPlacedAt = 0;
+      const placeAtCentre = () => {
+        const now = Date.now();
+        if (now - lastPlacedAt < 400) return;
+        lastPlacedAt = now;
+        opts.onTier1Encounter?.(def.slug);
+        opts.onEdit(trayPlaceEdit(def.slug));
+      };
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          opts.onTier1Encounter?.(def.slug);
-          opts.onEdit(trayPlaceEdit(def.slug));
+          placeAtCentre();
         }
       };
       const onClick = () => {
-        // Click/focus selects the item (Tier-1 encounter); placement is
-        // Enter (keyboard path) or the Task 11 tray drag.
-        opts.onTier1Encounter?.(def.slug);
+        const dragPlacedAt = Number(item.getAttribute('data-drag-placed') ?? 0);
+        if (dragPlacedAt && Date.now() - dragPlacedAt < 1000) {
+          item.removeAttribute('data-drag-placed');
+          return;
+        }
+        placeAtCentre();
       };
       item.addEventListener('keydown', onKeyDown);
       item.addEventListener('click', onClick);

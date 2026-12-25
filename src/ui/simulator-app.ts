@@ -31,7 +31,12 @@ import {
 } from '../sim/session';
 import type { Instance } from '../sim/types';
 import { BALANCE_RIM_RADIUS_MM } from '../render/geometry';
-import { drawOverlay, worldToScreen, type OverlayCamera } from '../render/overlay';
+import {
+  drawOverlay,
+  overlayMeshPairs,
+  worldToScreen,
+  type OverlayCamera,
+} from '../render/overlay';
 import { createRenderer, type RendererHandle } from '../render/renderer';
 import { partDisplayName, poweredUngatedCaption } from './captions';
 import {
@@ -797,9 +802,18 @@ export function mountSimulatorApp(
     disposers.push(() => keepBtn.removeEventListener('click', onKeep));
     bar.appendChild(replaceBtn);
     bar.appendChild(keepBtn);
+    // Safe choice gets initial focus; Escape keeps the current build.
+    const onBarKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        hideConfirmReplace();
+      }
+    };
+    bar.addEventListener('keydown', onBarKeyDown);
+    disposers.push(() => bar.removeEventListener('keydown', onBarKeyDown));
     confirmBar = bar;
     root.appendChild(bar);
-    replaceBtn.focus();
+    keepBtn.focus();
   }
   function hideConfirmReplace(): void {
     confirmBar?.remove();
@@ -852,7 +866,77 @@ export function mountSimulatorApp(
         { ...camera, width: w, height: h },
       );
       drawDragHighlight(ctx, w, h);
+      drawStateCues(ctx, w, h, chain.solve.conflicts);
     }
+    updateStageLabel(chain.solve.conflicts);
+  }
+
+  /** Text summary of the plate for the focusable stage (C1-17). */
+  function updateStageLabel(conflicts: string[][]): void {
+    const stageEl = handle?.stage;
+    if (!stageEl) return;
+    const count = session.instances.length;
+    const meshed = overlayMeshPairs(session.instances).length;
+    const selected = session.instances.find((i) => i.id === session.selectedId);
+    let label = `Movement plate: ${count} ${count === 1 ? 'part' : 'parts'} placed`;
+    if (meshed > 0) label += `, ${meshed} ${meshed === 1 ? 'mesh' : 'meshes'}`;
+    if (conflicts.length > 0) label += ', conflict loop present';
+    if (selected) label += `, selected ${partDisplayName(selected.slug)}`;
+    stageEl.setAttribute('aria-label', label);
+  }
+
+  /**
+   * Redundant non-colour cues over the colour states (C1-19,
+   * presentation only): a check tick at each meshed contact and a
+   * dashed loop with × marks for conflicts — readable without hue
+   * and without relying on the pulse.
+   */
+  function drawStateCues(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    conflicts: string[][],
+  ): void {
+    const byId = new Map(session.instances.map((i) => [i.id, i]));
+    const midpoint = (a: Instance, b: Instance) =>
+      worldToScreen((a.x + b.x) / 2, (a.y + b.y) / 2, camera, w, h);
+    ctx.save();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(245, 240, 225, 0.95)';
+    for (const [a, b] of overlayMeshPairs(session.instances)) {
+      const p = midpoint(a, b);
+      ctx.beginPath();
+      ctx.moveTo(p.x - 6, p.y);
+      ctx.lineTo(p.x - 2, p.y + 4);
+      ctx.lineTo(p.x + 7, p.y - 5);
+      ctx.stroke();
+    }
+    if (conflicts.length > 0) {
+      ctx.strokeStyle = 'rgba(245, 240, 225, 0.95)';
+      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([8, 6]);
+      for (const cycle of conflicts) {
+        for (let i = 0; i < cycle.length; i++) {
+          const a = byId.get(cycle[i]);
+          const b = byId.get(cycle[(i + 1) % cycle.length]);
+          if (!a || !b) continue;
+          const p = worldToScreen(a.x, a.y, camera, w, h);
+          const q = worldToScreen(b.x, b.y, camera, w, h);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+          const m = midpoint(a, b);
+          ctx.beginPath();
+          ctx.moveTo(m.x - 5, m.y - 5);
+          ctx.lineTo(m.x + 5, m.y + 5);
+          ctx.moveTo(m.x + 5, m.y - 5);
+          ctx.lineTo(m.x - 5, m.y + 5);
+          ctx.stroke();
+        }
+      }
+      if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+    }
+    ctx.restore();
   }
 
   function drawDragHighlight(ctx: CanvasRenderingContext2D, w: number, h: number): void {
@@ -1275,6 +1359,10 @@ export function mountSimulatorApp(
       renderFrame();
       return;
     }
+    // Suppress the tray item's click-to-place for this drag (C1-14).
+    root
+      .querySelector(`[data-slug="${slug}"]`)
+      ?.setAttribute('data-drag-placed', String(Date.now()));
     if (res) {
       applySimulatorEdit({ kind: 'place', slug, x: res.position.x, y: res.position.y });
     } else {
@@ -1333,10 +1421,12 @@ export function mountSimulatorApp(
   if (webglOK) {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('data-sim-canvas', '');
+    canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
     stage.appendChild(canvas);
     const overlay = document.createElement('canvas');
     overlay.setAttribute('data-sim-overlay', '');
+    overlay.setAttribute('aria-hidden', 'true');
     overlay.style.cssText =
       'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
     stage.appendChild(overlay);
