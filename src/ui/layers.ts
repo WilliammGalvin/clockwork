@@ -28,9 +28,13 @@ export function homeLayerForSlug(slug: string): LayerId | undefined {
   return PART_BY_SLUG.get(slug)?.homeLayer;
 }
 
-/** Solo toggle aria-label, copy doc §5 pattern transcribed. */
+/**
+ * Solo toggle aria-label: copy doc §5 pattern ("Show only the {layer}
+ * layer") prefixed with the visible "Solo" text so the accessible name
+ * contains the visible label (WCAG 2.5.3 Label in Name; axe serious).
+ */
 export function soloAriaLabel(id: LayerId): string {
-  return `Show only the ${layerLabel(id)} layer`;
+  return `Solo — show only the ${layerLabel(id)} layer`;
 }
 
 export interface LayersHandle {
@@ -56,12 +60,16 @@ export function mountLayers(
 
   const bar = document.createElement('div');
   bar.className = 'sim-layers';
-  bar.setAttribute('role', 'tablist');
+  // A labelled group of toggle buttons, not a tablist: layer switching
+  // is view-only over one shared stage (there is no tabpanel per
+  // layer), and each tab sits beside its Solo toggle, which a tablist
+  // may not contain (axe aria-required-children, critical).
+  bar.setAttribute('role', 'group');
   bar.setAttribute('aria-label', 'Layers');
 
   const refresh = () => {
     for (const [id, el] of tabEls) {
-      el.setAttribute('aria-selected', id === active ? 'true' : 'false');
+      el.setAttribute('aria-pressed', id === active ? 'true' : 'false');
       el.classList.toggle('sim-layer-tab--active', id === active);
     }
     for (const [id, el] of soloEls) {
@@ -74,7 +82,6 @@ export function mountLayers(
     const tab = document.createElement('button');
     tab.type = 'button';
     tab.className = 'sim-layer-tab';
-    tab.setAttribute('role', 'tab');
     tab.textContent = def.label;
     const onTab = () => {
       active = def.id;

@@ -93,7 +93,7 @@ const SHELL_CSS = `
 .sim-transport-mount { grid-column: 1 / -1; grid-row: 3; }
 .sim-onboarding-mount { grid-column: 1 / -1; grid-row: 4; }
 .sim-tray { overflow-y: auto; }
-.sim-tray-group-heading { color: #d9b26a; font-weight: 600; font-size: 0.95rem; margin: 0.6rem 0 0.3rem; }
+.sim-tray-group-heading { color: #d9b26a; font-family: inherit; font-weight: 600; font-size: 0.95rem; margin: 0.6rem 0 0.3rem; }
 .sim-tray-item { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 0.375rem; padding: 0.35rem 0.5rem; cursor: pointer; }
 .sim-tray-item:hover, .sim-tray-item--highlighted { border-color: #d9b26a; }
 .sim-tray-item-sub { opacity: 0.8; font-size: 0.85rem; }
@@ -159,6 +159,11 @@ export function mountSimulator(
   const stage = document.createElement('div');
   stage.className = 'sim-stage';
   stage.setAttribute('data-sim-stage', '');
+  // Programmatic focus target after keyboard tray placement (below):
+  // tabindex=-1 keeps it out of the Tab order while letting focus land
+  // here so arrow-key nudging and the Space play/pause shortcut apply
+  // to the just-placed selection instead of the tray button.
+  stage.setAttribute('tabindex', '-1');
   shell.appendChild(stage);
 
   const inspectorMount = document.createElement('aside');
@@ -211,6 +216,14 @@ export function mountSimulator(
         }
       }
       opts.onEdit(e);
+      if (e.kind === 'place') {
+        // Keyboard tray placement (Enter/Space on the tray item) leaves
+        // focus on that button, where the app's arrow-key nudge and the
+        // transport's Space-to-play shortcuts deliberately do not fire.
+        // Move focus to the stage so the placed selection can be nudged
+        // and played with the keyboard path the help overlay documents.
+        stage.focus({ preventScroll: true });
+      }
     },
   });
 

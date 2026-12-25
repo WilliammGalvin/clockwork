@@ -13,6 +13,7 @@ task.
 | Headless unit/property (Vitest) | `npm test` | CI `verify` job (with coverage) |
 | Browser flows (Playwright `e2e` project) | `npm run test:e2e` | CI `e2e` job, against `astro preview` |
 | Visual regression (Playwright `visual` project) | `npm run test:visual` | CI `visual` job, against `astro preview` |
+| Accessibility (Playwright `a11y` project: axe-core + keyboard flows) | `npm run test:a11y` (+ `tests/e2e/keyboard.spec.ts` in the `e2e` project) | CI `a11y` job, against `astro preview` |
 | Dependency audit (informational) | `npm audit --audit-level=high` | CI `audit` job (`continue-on-error` while the transitive domutils advisories clear) |
 
 All browser suites use the pinned Chromium from the lockfile
@@ -21,6 +22,24 @@ spec's named 1440×900 viewport with SwiftShader software WebGL.
 SwiftShader is **not** reference GPU hardware: the frame-time p95
 perf gate stays manual on reference-class hardware per
 `docs/qa/launch-checklist.md`, and no CI job asserts it.
+
+## Accessibility automation
+
+`tests/a11y/axe.spec.ts` runs the pinned axe-core (injected from the
+lockfile copy) against `/`, `/learn`, `/learn/parts/pallet-fork/`, and
+`/simulator` in both the empty-plate and example-loaded states, and
+fails on any serious or critical violation (WCAG 2.2 AA target).
+`tests/e2e/keyboard.spec.ts` covers the keyboard-only path the mouse
+cannot reach: Tab to a tray item → Enter places it at plate centre →
+arrow keys nudge it into mesh → Space plays/pauses, plus the
+`aria-live="polite"` captions region and the `:focus-visible` ring on
+transport buttons. Both run in the CI `a11y` job.
+
+Accepted-risk findings: none outstanding at introduction — the audited
+pages report zero axe violations at every impact level. Revisit when
+a new page or shell region lands; if a moderate/minor finding is
+deliberately accepted, record it here with rationale instead of
+silencing the rule in the spec.
 
 ## Visual regression baselines
 

@@ -29,6 +29,11 @@ export default defineConfig({
       testMatch: '**/*.spec.ts',
       use: { reducedMotion: 'reduce' },
     },
+    {
+      name: 'a11y',
+      testDir: './tests/a11y',
+      testMatch: '**/*.spec.ts',
+    },
   ],
   use: {
     baseURL: 'http://127.0.0.1:4321',

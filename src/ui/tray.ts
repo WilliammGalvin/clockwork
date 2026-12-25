@@ -54,7 +54,9 @@ export function mountTray(
   for (const { group, defs } of TRAY_GROUPS) {
     const section = document.createElement('section');
     section.className = 'sim-tray-group';
-    const heading = document.createElement('h3');
+    // h2, not h3: the tray precedes the inspector's h2 in DOM order,
+    // so h3 group headings would skip a level (axe heading-order).
+    const heading = document.createElement('h2');
     heading.className = 'sim-tray-group-heading';
     heading.textContent = group;
     section.appendChild(heading);

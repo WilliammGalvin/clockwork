@@ -9,6 +9,7 @@
     "test": "astro build && vitest run",
     "test:e2e": "playwright test --project=e2e",
     "test:visual": "playwright test --project=visual",
+    "test:a11y": "playwright test --project=a11y",
     "validate:content": "node scripts/validate-content.mjs",
     "check": "astro check"
   },
@@ -22,6 +23,7 @@
     "@types/node": "25.5.0",
     "@types/three": "0.188.0",
     "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

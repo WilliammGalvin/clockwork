@@ -2,9 +2,9 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // Playwright specs (Tasks 3–4) run under `npm run test:e2e` /
-    // `npm run test:visual`, never Vitest.
-    exclude: ['**/node_modules/**', '**/tests/e2e/**', '**/tests/visual/**'],
+    // Playwright specs (Tasks 3–5) run under `npm run test:e2e` /
+    // `npm run test:visual` / `npm run test:a11y`, never Vitest.
+    exclude: ['**/node_modules/**', '**/tests/e2e/**', '**/tests/visual/**', '**/tests/a11y/**'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

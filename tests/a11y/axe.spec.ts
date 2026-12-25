@@ -1,0 +1,105 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { waitForSimulator } from '../e2e/helpers';
+
+/**
+ * axe-core is injected from the pinned lockfile copy (the axe-core
+ * package ships no Playwright builder entry in 4.14.x), then run in the
+ * page context as `window.axe.run()`.
+ */
+const AXE_SOURCE = readFileSync(
+  new URL('../../node_modules/axe-core/axe.min.js', import.meta.url),
+  'utf8',
+);
+
+interface AxeViolationLike {
+  id: string;
+  impact: string | null;
+  nodes: { target: string[] }[];
+}
+
+async function runAxe(page: import('@playwright/test').Page): Promise<AxeViolationLike[]> {
+  await page.addScriptTag({ content: AXE_SOURCE });
+  return page.evaluate(async () => {
+    const axe = (window as unknown as { axe: { run: () => Promise<{ violations: AxeViolationLike[] }> } }).axe;
+    const results = await axe.run();
+    return results.violations;
+  });
+}
+
+/**
+ * Accessibility automation (plan Task 5): zero serious/critical axe
+ * violations (WCAG 2.2 AA target, design spec Accessibility) on the
+ * landing, Learn index, one part page, and the simulator in both the
+ * empty-plate and example-loaded states. Moderate/minor findings are
+ * reported in the test output but do not fail the suite; any accepted
+ * risk is recorded in docs/qa/test-strategy.md with rationale.
+ */
+
+async function expectNoSeriousOrCritical(
+  page: import('@playwright/test').Page,
+  label: string,
+): Promise<void> {
+  const violations = await runAxe(page);
+  // Non-blocking findings are surfaced in output for the accepted-risk
+  // record in docs/qa/test-strategy.md; only serious/critical fail.
+  console.log(
+    `${label} axe (all impacts): ${JSON.stringify(
+      violations.map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.map((n) => n.target) })),
+    )}`,
+  );
+  const blocking = violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  );
+  expect(
+    blocking,
+    `${label}: serious/critical axe violations:\n${JSON.stringify(
+      blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target) })),
+      null,
+      2,
+    )}`,
+  ).toEqual([]);
+}
+
+test('landing page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Build a watch, piece by piece.' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/');
+});
+
+test('Learn index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(
+    page.getByRole('heading', { name: 'Learn — the parts of a watch movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn');
+});
+
+test('Learn part page (pallet fork) has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/');
+});
+
+test('simulator empty plate has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(0);
+  // Exact copy-doc §5 empty-selection line proves the shell mounted.
+  await expect(page.locator('.sim-inspector')).toContainText(
+    'Nothing selected. Select a part to see its numbers, or drag one in from the tray.',
+  );
+  await expectNoSeriousOrCritical(page, '/simulator (empty)');
+});
+
+test('simulator with the example train loaded has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/simulator?train=example');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+  await expect(page.locator('.sim-captions')).toContainText(
+    'Example train — now take it apart and rebuild it, piece by piece.',
+  );
+  await expectNoSeriousOrCritical(page, '/simulator?train=example');
+});
