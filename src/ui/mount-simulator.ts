@@ -97,10 +97,12 @@ export function mountSimulator(
   shell.className = 'sim-shell';
   root.appendChild(shell);
 
-  const captionAnchor = document.createElement('div');
-  captionAnchor.className = 'sim-caption-anchor';
-  shell.appendChild(captionAnchor);
-  const captionRegion = mountCaptionRegion(captionAnchor, queue);
+  // DOM order follows the visual grid (layers → tray → stage →
+  // inspector → transport) so Tab order matches what is on screen;
+  // CSS grid placement is unchanged.
+  const layersMount = document.createElement('div');
+  layersMount.className = 'sim-layers-mount';
+  shell.appendChild(layersMount);
 
   const trayMount = document.createElement('aside');
   trayMount.className = 'sim-tray';
@@ -115,16 +117,20 @@ export function mountSimulator(
   // here so arrow-key nudging and the Space play/pause shortcut apply
   // to the just-placed selection instead of the tray button.
   stage.setAttribute('tabindex', '-1');
+  stage.setAttribute('role', 'img');
+  stage.setAttribute('aria-label', 'Movement plate: no parts placed');
   shell.appendChild(stage);
+
+  // Captions overlay the stage corner, never the layer tabs (C1-10).
+  const captionAnchor = document.createElement('div');
+  captionAnchor.className = 'sim-caption-anchor';
+  stage.appendChild(captionAnchor);
+  const captionRegion = mountCaptionRegion(captionAnchor, queue);
 
   const inspectorMount = document.createElement('aside');
   inspectorMount.className = 'sim-inspector-mount';
   inspectorMount.setAttribute('aria-label', 'Part inspector');
   shell.appendChild(inspectorMount);
-
-  const layersMount = document.createElement('div');
-  layersMount.className = 'sim-layers-mount';
-  shell.appendChild(layersMount);
 
   const transportMount = document.createElement('div');
   transportMount.className = 'sim-transport-mount';
@@ -329,7 +335,6 @@ export function mountSimulator(
       onboarding.destroy();
       helpHandle.destroy();
       captionRegion.destroy();
-      style.remove();
       shell.remove();
       void EMPTY_SELECTION_LINE;
       void PLATE_CENTRE;
