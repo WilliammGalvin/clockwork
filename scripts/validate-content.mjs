@@ -10,6 +10,8 @@
 // - seeAlso entries are known Learn slugs or timeline#<anchor> links whose
 //   anchor is derived from a history item (see historyAnchor).
 // Part pages having a ?part=<slug> link is checked in Task 4 build output.
+// Task 8 (headless determinism probe) needs no gate here: CI runs the
+// vitest determinism test alongside validate:content.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
