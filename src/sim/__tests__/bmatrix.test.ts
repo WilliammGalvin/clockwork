@@ -106,9 +106,12 @@ describe('partial-chain matrix B1-B10', () => {
   });
 
   test('B4_barrelEscapeNoForkSpinsDownInSeconds', () => {
+    // Geared five only: EXAMPLE_TRAIN now also carries the coupled fork
+    // and balance, which this no-fork scenario must exclude.
+    const gearedTrain = EXAMPLE_TRAIN.filter((p) => PART_BY_SLUG.get(p.slug)?.geared);
     const { session } = placeAll(
       createSession(),
-      EXAMPLE_TRAIN.map((p) => ({ kind: 'place', slug: p.slug, x: p.x, y: p.y }) as Edit),
+      gearedTrain.map((p) => ({ kind: 'place', slug: p.slug, x: p.x, y: p.y }) as Edit),
     );
     const chain = chainState(session.instances);
     expect(chain.powered).toBe(true);
@@ -128,8 +131,11 @@ describe('partial-chain matrix B1-B10', () => {
 
   test('B5_escapeForkEngagedBalanceAbsentLockedAtPallets', () => {
     const { fork } = escapementSpots();
+    // Geared five plus an engaged fork, balance absent (EXAMPLE_TRAIN
+    // itself now also places a balance, which this scenario excludes).
+    const gearedTrain = EXAMPLE_TRAIN.filter((p) => PART_BY_SLUG.get(p.slug)?.geared);
     const { session } = placeAll(createSession(), [
-      ...EXAMPLE_TRAIN.map((p) => ({ kind: 'place', slug: p.slug, x: p.x, y: p.y }) as Edit),
+      ...gearedTrain.map((p) => ({ kind: 'place', slug: p.slug, x: p.x, y: p.y }) as Edit),
       { kind: 'place', slug: 'pallet-fork', x: fork.x, y: fork.y },
     ]);
     const coupling = couplingState(session.instances);

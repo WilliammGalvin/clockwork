@@ -1,38 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import { EXAMPLE_TRAIN } from '../../data/parts';
-import {
-  BALANCE_DISTANCE_MM,
-  PALLET_DISTANCE_MM,
-} from '../session';
 import type { Instance } from '../types';
 import { runHeadless } from './harness';
 
-/** Canonical complete build: EXAMPLE_TRAIN plus a coupled fork and balance. */
+/** Canonical complete build: EXAMPLE_TRAIN now includes the coupled fork and balance. */
 function canonicalBuild(): Instance[] {
-  const instances: Instance[] = EXAMPLE_TRAIN.map((p) => ({
+  return EXAMPLE_TRAIN.map((p) => ({
     id: `${p.slug}-1`,
     slug: p.slug,
     x: p.x,
     y: p.y,
     shaftAngle: 0,
   }));
-  const escape = instances.find((i) => i.slug === 'escape-wheel')!;
-  const fork: Instance = {
-    id: 'pallet-fork-1',
-    slug: 'pallet-fork',
-    x: escape.x + PALLET_DISTANCE_MM,
-    y: escape.y,
-    shaftAngle: 0,
-  };
-  instances.push(fork);
-  instances.push({
-    id: 'balance-wheel-1',
-    slug: 'balance-wheel',
-    x: fork.x + BALANCE_DISTANCE_MM,
-    y: fork.y,
-    shaftAngle: 0,
-  });
-  return instances;
 }
 
 describe('headless determinism probe', () => {

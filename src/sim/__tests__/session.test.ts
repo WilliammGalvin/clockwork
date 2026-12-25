@@ -5,6 +5,7 @@ import {
   BALANCE_DISTANCE_MM,
   PALLET_DISTANCE_MM,
   applyEdit,
+  chainState,
   couplingState,
   createSession,
   displayName,
@@ -47,11 +48,8 @@ function placeExampleTrain(session: Session): Session {
 }
 
 function placeCompleteChain(session: Session): Session {
-  const { fork, balance } = escapementSpots();
-  return placeAll(placeExampleTrain(session), [
-    { kind: 'place', slug: 'pallet-fork', x: fork.x, y: fork.y },
-    { kind: 'place', slug: 'balance-wheel', x: balance.x, y: balance.y },
-  ]).session;
+  // EXAMPLE_TRAIN already places the coupled fork and balance.
+  return placeExampleTrain(session);
 }
 
 const bySlug = (session: Session, slug: string): Instance => {
@@ -163,6 +161,12 @@ describe('session edits', () => {
     expect(loaded.events.some((e) => e.kind === 'milestone')).toBe(false);
     expect(loaded.session.milestones.size).toBe(0);
     expect(loaded.session.simTimeS).toBe(0);
+    // B1: the loaded example is nevertheless a complete coupled build,
+    // eligible to beat as soon as the user presses Play.
+    const chain = chainState(loaded.session.instances);
+    expect(chain.coupled).toBe(true);
+    expect(chain.powered).toBe(true);
+    expect(chain.eligible).toBe(true);
 
     // A user place that meshes does fire milestones.
     const user = placeAll(createSession(), [

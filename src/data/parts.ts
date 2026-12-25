@@ -146,7 +146,9 @@ export function planeTable(): {
  * radii above (deterministic layout, not solver output). The barrel sits
  * at the origin; each next shaft is a centre distance away along its
  * segment bearing, so consecutive distances equal the sum of the mating
- * pitch radii exactly.
+ * pitch radii exactly. The pallet fork and balance wheel follow east of
+ * the escape wheel at the exact B3 coupling distances (below), so the
+ * example train is a complete, coupled, runnable build.
  */
 const CHAIN: { slug: string; bearingDeg: number }[] = [
   { slug: 'centre-wheel', bearingDeg: 20 },
@@ -178,5 +180,22 @@ export const EXAMPLE_TRAIN: { slug: string; x: number; y: number }[] = ((): {
     });
     prevSlug = step.slug;
   }
+  // Coupled escapement east of the escape wheel, at the exact B3
+  // distances from src/sim/session.ts (kept local here to avoid a
+  // data→sim import cycle): escape centre → pallet arbor at 1.155R
+  // (R = escape pitch radius; couplingState allows ±3% of R) and
+  // pallet arbor → balance staff at fork length + roller jewel radius
+  // (3.5 mm + 0.5 mm; tolerance ±0.15 mm).
+  const escape = placements[placements.length - 1]!;
+  const escapeR = PART_BY_SLUG.get('escape-wheel')!.wheel!.pitchRadiusMm;
+  const palletDistanceMm = 1.155 * escapeR;
+  const balanceDistanceMm = 3.5 + 0.5;
+  const fork = { x: escape.x + palletDistanceMm, y: escape.y };
+  placements.push({ slug: 'pallet-fork', x: fork.x, y: fork.y });
+  placements.push({
+    slug: 'balance-wheel',
+    x: fork.x + balanceDistanceMm,
+    y: fork.y,
+  });
   return placements;
 })();

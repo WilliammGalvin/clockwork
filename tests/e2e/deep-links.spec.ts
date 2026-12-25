@@ -56,12 +56,12 @@ test('?part= on a non-empty plate highlights without clearing; ?train=example as
   await expect(bar).toBeHidden();
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
 
-  // Ask again and Replace: the example train loads (5 geared parts).
+  // Ask again and Replace: the example train loads (7 parts incl. fork/balance).
   await navigateSameTab(page, '/simulator?train=example');
   await expect(bar).toBeVisible();
   await bar.getByRole('button', { name: 'Replace' }).click();
   await expect(bar).toBeHidden();
-  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(5);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-captions')).toContainText(
     'Example train — now take it apart and rebuild it, piece by piece.',
   );

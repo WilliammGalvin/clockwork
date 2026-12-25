@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
   BALANCE_RIM_RADIUS_MM,
-  coupledEscapementSpots,
   trayDragToWorld,
   waitForSimulator,
   worldToClient,
@@ -11,20 +10,20 @@ import {
  * Critical user flows (plan Task 3). Assertions use exact copy-doc
  * strings (docs/superpowers/specs/2026-12-25-timepiece-copy.md).
  *
- * Note on flow (a): the plan's literal "load example → Play → ticking"
- * cannot beat as defined — EXAMPLE_TRAIN is the five-wheel geared
- * chain with no pallet fork/balance, and chain eligibility requires a
- * coupled escapement; the design spec's B1 rule also states an example
- * load must not fire milestones 2–5 by itself. This flow therefore
- * completes the escapement the way a user would (fork + balance at the
- * coupled distances west of the escape wheel) before pressing Play.
+ * Note on flow (a) and B1: EXAMPLE_TRAIN now includes the coupled
+ * pallet fork and balance, so the example build is complete and
+ * eligible to beat. The load edit itself fires no milestones 2–5
+ * (asserted headlessly in session.test exampleLoadFiresNoMilestones);
+ * at UI level the load shows only the example-train caption. The
+ * ticking caption then appears via the app's first-beat path when
+ * the user presses Play — current behaviour, asserted as-is.
  */
 
 const captions = (page: import('@playwright/test').Page) => page.locator('.sim-captions');
 const transportStatus = (page: import('@playwright/test').Page) =>
   page.locator('.sim-transport-status');
 
-test('landing → example train → coupled escapement → Play at Study ticks, pause freezes the phase label', async ({
+test('landing → example train → Play at Study ticks, pause freezes the phase label', async ({
   page,
 }) => {
   await page.goto('/');
@@ -32,22 +31,18 @@ test('landing → example train → coupled escapement → Play at Study ticks, 
   await expect(page).toHaveURL(/\/simulator\?train=example/);
   await waitForSimulator(page);
 
-  // Example load caption (copy doc §6.3) and STUDY badge (copy doc §5).
+  // B1 at UI level: the load alone shows only the example-train caption
+  // (copy doc §6.3) — no ticking milestone before Play — and the loaded
+  // build is the complete seven-part train including fork and balance.
   await expect(captions(page)).toContainText(
     'Example train — now take it apart and rebuild it, piece by piece.',
   );
+  await expect(captions(page)).not.toContainText("It's ticking — this is where time is cut.");
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-speed-badge')).toContainText('Study speed · 10× slower');
 
-  const spots = coupledEscapementSpots();
-  // Inside the B3 coupling tolerances (pallet ±3% of R=1.875 mm, balance ±0.15 mm).
-  expect(spots.palletErrorMm).toBeLessThan(0.05625);
-  expect(spots.balanceErrorMm).toBeLessThan(0.15);
-
-  await trayDragToWorld(page, 'pallet-fork', spots.fork);
-  await trayDragToWorld(page, 'balance-wheel', spots.balance);
-  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
-
-  // Play at Study (default preset) → first-beat milestone caption (§6.1 #5).
+  // Play at Study (default preset) → first-beat caption (§6.1 #5) via
+  // the app's first-beat path during Play.
   await page.locator('.sim-transport-play').click();
   await expect(captions(page)).toContainText("It's ticking — this is where time is cut.");
   // While playing, the beat readout shows the raw phase word at the

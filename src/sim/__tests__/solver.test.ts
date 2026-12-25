@@ -180,7 +180,7 @@ describe('solveTrain', () => {
       // Second barrel mirrored across the centre pinion: same true mesh distance.
       inst('barrel-2', 'mainspring-barrel', 2 * centre.x - barrel.x, 2 * centre.y - barrel.y),
     ];
-    expect(dist(instances[5], instances[1])).toBeCloseTo(10.5 + 1.5, 9);
+    expect(dist(instances[instances.length - 1]!, instances[1]!)).toBeCloseTo(10.5 + 1.5, 9);
     const result = solveTrain(instances, 'escape-wheel');
     expect(result.conflicts).toEqual([]);
     for (const id of ['mainspring-barrel', 'barrel-2', 'centre-wheel', 'escape-wheel']) {

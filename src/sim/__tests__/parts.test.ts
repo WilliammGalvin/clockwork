@@ -6,6 +6,9 @@ import {
   planeTable,
 } from '../../data/parts';
 import type { ElementDef, PartDef } from '../../data/types';
+import { chainState, couplingState } from '../session';
+import { solveTrain } from '../solver';
+import type { Instance } from '../types';
 
 const bySlug = (slug: string): PartDef => {
   const def = PART_BY_SLUG.get(slug);
@@ -139,6 +142,8 @@ describe('part registry', () => {
       'third-wheel',
       'fourth-wheel',
       'escape-wheel',
+      'pallet-fork',
+      'balance-wheel',
     ]);
     for (const mate of MATES) {
       const driver = bySlug(mate.from)[mate.fromEl]!;
@@ -146,6 +151,48 @@ describe('part registry', () => {
       const expected = driver.pitchRadiusMm + driven.pitchRadiusMm;
       const actual = dist(placement(mate.from), placement(mate.to));
       expect(Math.abs(actual - expected), `${mate.from}->${mate.to}`).toBeLessThan(1e-9);
+    }
+  });
+
+  test('EXAMPLE_TRAIN escapement is coupled and the solved train runs', () => {
+    const instances: Instance[] = EXAMPLE_TRAIN.map((p) => ({
+      id: `${p.slug}-1`,
+      slug: p.slug,
+      x: p.x,
+      y: p.y,
+      shaftAngle: 0,
+    }));
+    // B3 coupling distances hold (exact placements: zero distance error,
+    // well inside the ±3% of R pallet and ±0.15 mm balance tolerances).
+    const escapeR = bySlug('escape-wheel').wheel!.pitchRadiusMm;
+    const palletActual = dist(placement('escape-wheel'), placement('pallet-fork'));
+    expect(Math.abs(palletActual - 1.155 * escapeR)).toBeLessThan(0.03 * escapeR);
+    const balanceActual = dist(placement('pallet-fork'), placement('balance-wheel'));
+    expect(Math.abs(balanceActual - (3.5 + 0.5))).toBeLessThan(0.15);
+
+
+    const coupling = couplingState(instances);
+    expect(coupling.coupled).toBe(true);
+    expect(coupling.palletOk).toBe(true);
+    expect(coupling.balanceOk).toBe(true);
+
+    const chain = chainState(instances);
+    expect(chain.coupled).toBe(true);
+    expect(chain.powered).toBe(true);
+    expect(chain.eligible).toBe(true);
+
+    const solved = solveTrain(instances, 'escape-wheel-1');
+    expect(solved.conflicts).toEqual([]);
+    for (const [slug, periodS] of [
+      ['mainspring-barrel', 25200],
+      ['centre-wheel', 3600],
+      ['third-wheel', 450],
+      ['fourth-wheel', 60],
+      ['escape-wheel', 5],
+    ] as const) {
+      const shaft = solved.shafts.get(`${slug}-1`);
+      expect(shaft?.state, slug).toBe('running');
+      expect(shaft?.periodS, slug).toBe(periodS);
     }
   });
 

@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { EXAMPLE_TRAIN } from '../../src/data/parts';
-import { BALANCE_DISTANCE_MM, PALLET_DISTANCE_MM } from '../../src/sim/session';
 
 /**
  * E2E interaction helpers (plan Task 3).
@@ -139,57 +138,4 @@ export async function placeViaTrayEnter(page: Page, slug: string): Promise<void>
 /** Wait until the simulator shell (transport) is mounted. */
 export async function waitForSimulator(page: Page): Promise<void> {
   await page.locator('.sim-transport-play').waitFor({ state: 'visible', timeout: 30_000 });
-}
-
-/**
- * Grid-snapped coupled escapement spots west of the example escape
- * wheel: the fork at PALLET_DISTANCE_MM from the escape centre and the
- * balance BALANCE_DISTANCE_MM west of the fork (the same distances the
- * coupling rule checks in src/sim/session.ts). Returns the placement
- * errors so tests can assert they sit inside the coupling tolerances
- * (pallet ±3% of the escape pitch radius, balance ±0.15 mm).
- */
-export function coupledEscapementSpots(): {
-  fork: Point;
-  balance: Point;
-  palletErrorMm: number;
-  balanceErrorMm: number;
-} {
-  const escape = EXAMPLE_TRAIN.find((p) => p.slug === 'escape-wheel');
-  if (!escape) throw new Error('EXAMPLE_TRAIN has no escape-wheel placement');
-  const grid = (v: number): number =>
-    Math.round(v / PLACEMENT_GRID_STEP_MM) * PLACEMENT_GRID_STEP_MM;
-  const nearestGrid = (ideal: Point, from: Point, distanceMm: number): { point: Point; err: number } => {
-    let best: { point: Point; err: number } | undefined;
-    for (let dx = -3; dx <= 3; dx++) {
-      for (let dy = -3; dy <= 3; dy++) {
-        const point = {
-          x: grid(ideal.x) + dx * PLACEMENT_GRID_STEP_MM,
-          y: grid(ideal.y) + dy * PLACEMENT_GRID_STEP_MM,
-        };
-        const err = Math.abs(
-          Math.hypot(point.x - from.x, point.y - from.y) - distanceMm,
-        );
-        if (!best || err < best.err) best = { point, err };
-      }
-    }
-    if (!best) throw new Error('no grid point found');
-    return best;
-  };
-  const forkBest = nearestGrid(
-    { x: escape.x - PALLET_DISTANCE_MM, y: escape.y },
-    escape,
-    PALLET_DISTANCE_MM,
-  );
-  const balanceBest = nearestGrid(
-    { x: forkBest.point.x - BALANCE_DISTANCE_MM, y: forkBest.point.y },
-    forkBest.point,
-    BALANCE_DISTANCE_MM,
-  );
-  return {
-    fork: forkBest.point,
-    balance: balanceBest.point,
-    palletErrorMm: forkBest.err,
-    balanceErrorMm: balanceBest.err,
-  };
 }
