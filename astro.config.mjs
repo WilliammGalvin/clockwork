@@ -11,4 +11,8 @@ const isPlaceholder = !domain || domain.includes('TBD') || domain.includes('<');
 
 export default defineConfig({
   ...(isPlaceholder ? {} : { site: `https://${domain}` }),
+  // CSP (vercel.json) forbids inline <style> elements under
+  // default-src 'self'; force external stylesheets so production
+  // styling survives the Content-Security-Policy header.
+  build: { inlineStylesheets: 'never' },
 });

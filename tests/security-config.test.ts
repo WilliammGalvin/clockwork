@@ -24,7 +24,7 @@ const walkFiles = (dir: string, include: (name: string) => boolean): string[] =>
 };
 
 describe('CSP header value is exact (Task 7)', () => {
-  test("vercel.json sends exactly default-src 'self' on the catch-all route", () => {
+  test('vercel.json sends the exact strict CSP on the catch-all route', () => {
     const cfg = loadVercel();
     const values: string[] = [];
     for (const entry of cfg.headers ?? []) {
@@ -34,7 +34,23 @@ describe('CSP header value is exact (Task 7)', () => {
     }
     // Exactly one CSP definition, with exactly this value — no loosening
     // directives (unsafe-inline/eval, wildcard hosts) may creep in.
-    expect(values).toEqual(["default-src 'self'"]);
+    // Styles ship as external files (astro inlineStylesheets: 'never'),
+    // so style-src needs no 'unsafe-inline'.
+    expect(values).toEqual([
+      "default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+    ]);
+  });
+});
+
+describe('no inline <style> in built pages (CSP production regression)', () => {
+  test('dist HTML links external stylesheets and contains no <style> blocks', () => {
+    const htmlFiles = walkFiles('dist', (n) => n.endsWith('.html'));
+    expect(htmlFiles.length).toBeGreaterThan(0);
+    for (const f of htmlFiles) {
+      const html = readFileSync(f, 'utf8');
+      expect(html, `${f} has an inline <style> block — blocked by CSP in production`).not.toContain('<style');
+      expect(html, `${f} has no external stylesheet link`).toMatch(/<link[^>]+rel="stylesheet"/);
+    }
   });
 });
 

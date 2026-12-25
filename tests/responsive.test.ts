@@ -11,14 +11,23 @@ const readDist = (rel: string): string => {
   return readFileSync(path, 'utf8');
 };
 
-/** All simulator JS chunks plus the simulator page HTML, concatenated. */
+/** All simulator JS/CSS chunks plus the simulator page HTML, concatenated.
+ * Styles ship as external files (inlineStylesheets: 'never') so the
+ * production CSP allows them — bundle text must include the CSS. */
 const simulatorBundleText = (): string => {
   const parts = [readDist('simulator/index.html')];
   const assetsDir = join(DIST, '_astro');
   for (const name of readdirSync(assetsDir)) {
-    if (name.endsWith('.js')) parts.push(readFileSync(join(assetsDir, name), 'utf8'));
+    if (name.endsWith('.js') || name.endsWith('.css')) parts.push(readFileSync(join(assetsDir, name), 'utf8'));
   }
   return parts.join('\n');
+};
+
+/** CSS text of stylesheets linked from a dist HTML page. */
+const linkedCssText = (html: string): string => {
+  const hrefs = [...html.matchAll(/<link[^>]+href="(\/_astro\/[^"]+\.css)"/g)].map((m) => m[1]);
+  expect(hrefs.length, 'page should link external stylesheets').toBeGreaterThan(0);
+  return hrefs.map((h) => readFileSync(join(DIST, h), 'utf8')).join('\n');
 };
 
 describe('landing mobile variant (<900px, copy doc §1)', () => {
@@ -31,8 +40,9 @@ describe('landing mobile variant (<900px, copy doc §1)', () => {
 
   test('landing CSS switches copy below the 900px breakpoint', () => {
     const html = readDist('index.html');
+    const css = linkedCssText(html);
     // Astro's CSS minifier may rewrite max-width to range syntax.
-    expect(html).toMatch(/(max-width:\s*899px|width<=899px)/);
+    expect(css).toMatch(/(max-width:\s*899px|width<=899px)/);
     expect(html).toContain('hero-sub--mobile');
     expect(html).toContain('hero-ctas--mobile');
   });
@@ -41,12 +51,15 @@ describe('landing mobile variant (<900px, copy doc §1)', () => {
 describe('simulator narrow-viewport behaviour', () => {
   test('ships breakpoint CSS for tray strip, inspector sheet and compact transport', () => {
     const bundle = simulatorBundleText();
-    expect(bundle).toMatch(/max-width:\s*899px/);
+    expect(bundle).toMatch(/(max-width:\s*899px|width<=899px)/);
     // Tray becomes a bottom strip, inspector a collapsed bottom sheet,
     // transport compacts — all inside the narrow media query block.
-    const narrowStart = bundle.indexOf('@media (max-width: 899px)');
-    expect(narrowStart).toBeGreaterThanOrEqual(0);
-    const narrowBlock = bundle.slice(narrowStart, narrowStart + 4000);
+    // Several files ship a 899px block (layout, landing, simulator);
+    // the simulator shell's block is the one carrying its classes.
+    const narrowBlock = [...bundle.matchAll(/@media \((max-width:\s*899px|width<=899px)\)/g)]
+      .map((m) => bundle.slice(m.index, m.index + 4000))
+      .find((block) => block.includes('.sim-tray')) ?? '';
+    expect(narrowBlock.length).toBeGreaterThan(0);
     expect(narrowBlock).toContain('.sim-tray');
     expect(narrowBlock).toContain('.sim-inspector');
     expect(narrowBlock).toContain('.sim-transport');

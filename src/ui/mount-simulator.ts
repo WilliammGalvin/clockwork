@@ -42,6 +42,9 @@ import type {
   SimEvent,
 } from '../sim/session';
 import { chainState } from '../sim/session';
+// Shell styles ship as a real stylesheet (CSP forbids inline <style>
+// elements under default-src 'self' — see vercel.json).
+import './simulator.css';
 
 export interface MountSimulatorOpts {
   session: Session;
@@ -75,56 +78,7 @@ export interface SimulatorHandle {
   tray: ReturnType<typeof mountTray>;
 }
 
-const SHELL_CSS = `
-.sim-shell { position: relative; display: grid; grid-template-columns: 13rem minmax(0,1fr) 15rem; grid-template-rows: auto minmax(0,1fr) auto; gap: 0.5rem; color: #f2ede3; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
-.sim-shell button, .sim-shell a { color: #f2ede3; }
-.sim-shell button:focus-visible, .sim-shell a:focus-visible { outline: 2px solid #d9b26a; outline-offset: 2px; }
-.sim-captions { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 20; max-width: 26rem; font-size: 16px; line-height: 1.45; color: #f2ede3; background: rgba(23,20,16,0.82); padding: 0.45rem 0.7rem; border-radius: 0.375rem; pointer-events: none; }
-.sim-captions:empty { display: none; }
-.sim-captions--typed { animation: sim-caption-reveal 1.2s steps(28, end); }
-@keyframes sim-caption-reveal { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .sim-captions--typed { animation: none; } }
-.sim-stage { position: relative; min-height: 24rem; }
-.sim-caption-anchor, .sim-help-mount { display: contents; }
-.sim-layers-mount { grid-column: 1 / -1; grid-row: 1; }
-.sim-tray { grid-column: 1; grid-row: 2; }
-.sim-stage { grid-column: 2; grid-row: 2; }
-.sim-inspector-mount { grid-column: 3; grid-row: 2; }
-.sim-transport-mount { grid-column: 1 / -1; grid-row: 3; }
-.sim-onboarding-mount { grid-column: 1 / -1; grid-row: 4; }
-.sim-tray { overflow-y: auto; }
-.sim-tray-group-heading { color: #d9b26a; font-family: inherit; font-weight: 600; font-size: 0.95rem; margin: 0.6rem 0 0.3rem; }
-.sim-tray-item { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 0.375rem; padding: 0.35rem 0.5rem; cursor: pointer; }
-.sim-tray-item:hover, .sim-tray-item--highlighted { border-color: #d9b26a; }
-.sim-tray-item-sub { opacity: 0.8; font-size: 0.85rem; }
-.sim-layers { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
-.sim-layer-tab--active { border-color: #d9b26a; }
-.sim-transport { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; grid-column: 1 / -1; }
-.sim-speed-badge { color: #d9b26a; }
-.sim-speed-preset--active { border-color: #d9b26a; }
-.sim-inspector-heading { color: #d9b26a; font-size: 1.05rem; margin: 0 0 0.4rem; }
-.sim-onboarding { grid-column: 1 / -1; display: flex; gap: 0.6rem; align-items: center; font-size: 16px; }
-.sim-help-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(10,8,6,0.72); }
-.sim-help-overlay[hidden] { display: none; }
-.sim-help { max-width: 34rem; background: #211c16; padding: 1.2rem 1.4rem; border-radius: 0.5rem; font-size: 16px; }
-.sim-help-heading { color: #d9b26a; }
-@media (max-width: 899px) {
-  .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto auto auto; gap: 0.4rem; }
-  .sim-layers-mount { grid-column: 1; grid-row: 1; }
-  .sim-stage { grid-column: 1; grid-row: 2; min-height: 16rem; }
-  .sim-transport-mount { grid-column: 1; grid-row: 3; }
-  .sim-tray { grid-column: 1; grid-row: 4; display: flex; flex-direction: row; align-items: flex-start; overflow-x: auto; overflow-y: hidden; }
-  .sim-tray-group { flex: 0 0 auto; padding-right: 0.5rem; }
-  .sim-tray-item { width: auto; min-width: 8.5rem; }
-  .sim-inspector-mount { grid-column: 1; grid-row: 5; }
-  .sim-inspector { max-height: 8.5rem; overflow-y: auto; border-top: 1px solid #d9b26a; padding-top: 0.4rem; }
-  .sim-onboarding-mount { grid-column: 1; grid-row: 6; }
-  .sim-transport { flex-wrap: nowrap; overflow-x: auto; padding: 0.2rem 0; }
-  .sim-transport button { flex: 0 0 auto; padding: 0.3rem 0.55rem; }
-  .sim-captions { left: 0.4rem; right: 0.4rem; top: 0.4rem; max-width: none; }
-  .sim-help { max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); overflow-y: auto; }
-}
-`;
+
 
 export function mountSimulator(
   root: HTMLElement,
@@ -138,9 +92,6 @@ export function mountSimulator(
   const homeCaptionShownFor = new Set<LayerId>();
   const disposers: (() => void)[] = [];
 
-  const style = document.createElement('style');
-  style.textContent = SHELL_CSS;
-  root.appendChild(style);
 
   const shell = document.createElement('div');
   shell.className = 'sim-shell';
