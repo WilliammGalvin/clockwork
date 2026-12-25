@@ -565,8 +565,11 @@ Grabbing the centre moves it instead."
 Layers (three lines): "Each part drops onto its own layer, and the tab
 follows it there. Switching layers changes only what you see — the
 watch keeps running."
-Signal legend: green **and** brighter means in tolerance · a pulsing red
-loop means remove one link in it · a lit path means power is flowing.
+Signal legend: green **and** brighter means in tolerance · a lit path means
+power is flowing. (Cycle-2 C2-02: the former "pulsing red loop" clause was
+removed — with the shipped part set a solver conflict is unreachable, see
+`docs/qa/ui-ux-audit/cycle-2-findings.md` Catch-up 1. The conflict cue code
+and its captions stay as defence for future part sets.)
 Session honesty line: "Your build lives in this tab. Learn pages open in
 a new tab so it survives."
 

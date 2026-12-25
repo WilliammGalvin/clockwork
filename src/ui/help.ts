@@ -119,8 +119,9 @@ export function mountHelp(
   dialog.appendChild(layers);
 
   const legend = document.createElement('p');
+  // C2-02 (copy doc §5): no red-loop clause — unreachable with shipped parts.
   legend.textContent =
-    'green and brighter means in tolerance · a pulsing red loop means remove one link in it · a lit path means power is flowing.';
+    'green and brighter means in tolerance · a lit path means power is flowing.';
   dialog.appendChild(legend);
 
   const honesty = document.createElement('p');
