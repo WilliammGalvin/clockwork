@@ -23,9 +23,9 @@ import {
   forkStoneLayout,
   buildGearGeometry,
   buildHandGeometry,
+  buildHairspringGeometry,
   disposeGeometryCache,
   geometryCacheStats,
-  hairspringPoints,
 } from './geometry';
 import type { GearOptions } from './geometry';
 import type { OverlayCamera } from './overlay';
@@ -234,6 +234,11 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
 
   gl.setPixelRatio(1);
   gl.shadowMap.enabled = false;
+  // Colour pipeline pinned explicitly (ASSET-GENERATION-RECORD v2): the
+  // pixelated simulator stage intentionally uses NoToneMapping/sRGB; the
+  // higher-quality gallery masters use NeutralToneMapping instead.
+  gl.toneMapping = THREE.NoToneMapping;
+  gl.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x17142b);
@@ -393,14 +398,13 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
       jewel.position.set(BALANCE_JEWEL_OFFSET_MM, 0, z + 0.18);
       group.add(jewel);
     } else if (inst.slug === 'hairspring') {
-      const points = hairspringPoints().map((p) => new THREE.Vector3(p.x, p.y, 0));
-      const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
-      const line = new THREE.Line(
-        lineGeometry,
-        new THREE.LineBasicMaterial({ color: 0x5b8dff, transparent: true, opacity: 0.9 }),
+      // Tube along the hairspring spiral (same centreline as hairspringPoints,
+      // plus the overcoil rise) — one mesh, so the draw-call count is unchanged.
+      addMesh(
+        buildHairspringGeometry(),
+        'pinion',
+        layerZ + 4 * SUBPLANE_Z_STEP_MM + 1.15,
       );
-      line.position.z = layerZ + 4 * SUBPLANE_Z_STEP_MM + 1.15;
-      group.add(line);
     } else if (inst.slug === 'bridges-and-cocks') {
       addMesh(buildBridgeGeometry(), 'bridge', layerZ);
       for (const offsetX of [-3, 3]) {

@@ -158,22 +158,28 @@ export function buildGearShape(el: ElementDef, opts: GearOptions = {}): THREE.Sh
 
   const spokes = Math.max(0, Math.floor(opts.spokes ?? 0));
   if (spokes > 0) {
-    const rIn = Math.max(boreRadius + 0.28, rootRadiusMm * 0.3);
+    const rIn = Math.max(boreRadius + 0.28, rootRadiusMm * 0.22);
     const rOut = rootRadiusMm - Math.max(0.3, el.moduleMm * 1.2);
     if (rOut > rIn + 0.3) {
+      // Tapered crossings with arc-sampled inner/outer edges, as on real
+      // going-train wheels (demo footage): narrow at the hub, widening
+      // toward the rim, with curved fillet-like ends instead of the
+      // previous straight rectangular cut-outs.
       const sector = (2 * Math.PI) / spokes;
-      const halfWidth = sector * 0.29;
+      const steps = 6;
       for (let s = 0; s < spokes; s++) {
         const centre = (s + 0.5) * sector;
         const hole = new THREE.Path();
-        const p1 = polar(centre - halfWidth, rIn);
-        const p2 = polar(centre + halfWidth, rIn);
-        const p3 = polar(centre + halfWidth, rOut);
-        const p4 = polar(centre - halfWidth, rOut);
-        hole.moveTo(p1.x, p1.y);
-        hole.lineTo(p2.x, p2.y);
-        hole.lineTo(p3.x, p3.y);
-        hole.lineTo(p4.x, p4.y);
+        const arcPts: THREE.Vector2[] = [];
+        const halfIn = sector * 0.29;
+        const halfOut = sector * 0.34;
+        for (let i = 0; i <= steps; i++) {
+          arcPts.push(polar(centre - halfIn + (2 * halfIn * i) / steps, rIn));
+        }
+        for (let i = steps; i >= 0; i--) {
+          arcPts.push(polar(centre - halfOut + (2 * halfOut * i) / steps, rOut));
+        }
+        arcPts.forEach((v, i) => (i === 0 ? hole.moveTo(v.x, v.y) : hole.lineTo(v.x, v.y)));
         hole.closePath();
         shape.holes.push(hole);
       }
@@ -428,6 +434,20 @@ export function buildBalanceGeometry(): THREE.BufferGeometry {
   }
   parts.push(discGeometry(0.5, 0.5));
 
+  // Four rim timing screws seated on the rim face (inside the rim radius,
+  // so the overall max radial extent stays the rim). Visible in both demos
+  // as the small heads around the gold balance rim.
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    const screw = discGeometry(0.24, 0.52, 0);
+    screw.translate(
+      (BALANCE_RIM_RADIUS_MM - 0.28) * Math.cos(a),
+      (BALANCE_RIM_RADIUS_MM - 0.28) * Math.sin(a),
+      0,
+    );
+    parts.push(screw);
+  }
+
   // Impulse roller (large) at fork height, safety roller (small) below it.
   const roller = discGeometry(BALANCE_ROLLER_RADIUS_MM, 0.28, -0.15);
   parts.push(roller);
@@ -459,18 +479,51 @@ export function hairspringPoints(
   return points;
 }
 
-/** Bridge/cock bar: rounded-rect plate with a jewel seat at each end. */
+/**
+ * Sculpted finger bridge/cock: wide screw foot tapering to a rounded jewel
+ * end, with a gentle waist — the silhouette of the train bridges and the
+ * balance cock in both demos (previously a plain rounded rectangle).
+ */
 export function buildBridgeGeometry(lengthMm = 9, widthMm = 2.2): THREE.BufferGeometry {
   const shape = new THREE.Shape();
   const hl = lengthMm / 2;
   const hw = widthMm / 2;
+  const waist = hw * 0.68;
   shape.moveTo(-hl + hw, -hw);
-  shape.lineTo(hl - hw, -hw);
-  shape.absarc(hl - hw, 0, hw, -Math.PI / 2, Math.PI / 2, false);
+  shape.lineTo(hl - hw * 0.4, -waist);
+  shape.quadraticCurveTo(hl + hw * 0.15, -waist * 0.95, hl + hw * 0.35, 0);
+  shape.quadraticCurveTo(hl + hw * 0.15, waist * 0.95, hl - hw * 0.4, waist);
   shape.lineTo(-hl + hw, hw);
   shape.absarc(-hl + hw, 0, hw, Math.PI / 2, Math.PI * 1.5, false);
   shape.closePath();
   return extrude(shape, 0.4);
+}
+
+/**
+ * Hairspring as a real tube along the flat spiral centreline, with a raised
+ * Breguet-style overcoil terminal turn. Same spiral law as hairspringPoints
+ * (so placement/simulator phase are unchanged), but renderable as a mesh
+ * with a proper ribbon-like section instead of a 1px line.
+ */
+export function buildHairspringGeometry(
+  turns = 5.5,
+  innerRadiusMm = 0.55,
+  outerRadiusMm = 3.1,
+  tubeRadiusMm = 0.045,
+): THREE.BufferGeometry {
+  const pts = hairspringPoints(turns, innerRadiusMm, outerRadiusMm, 48).map(
+    (p) => new THREE.Vector3(p.x, p.y, 0),
+  );
+  const startAngle = turns * Math.PI * 2;
+  const overSteps = 36;
+  for (let i = 1; i <= overSteps; i++) {
+    const t = i / overSteps;
+    const a = startAngle + t * Math.PI * 1.5;
+    const r = outerRadiusMm - t * 0.85;
+    pts.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), t * 0.5));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  return new THREE.TubeGeometry(curve, 340, tubeRadiusMm, 6, false);
 }
 
 /** Simple tapered hand pointing +x from the arbor. */
