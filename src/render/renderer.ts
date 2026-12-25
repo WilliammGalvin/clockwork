@@ -12,7 +12,7 @@
  * dial & hands).
  */
 import * as THREE from 'three';
-import { PART_BY_SLUG } from '../data/parts';
+import { PART_DEFS, PART_BY_SLUG } from '../data/parts';
 import type { ElementDef, LayerId } from '../data/types';
 import type { Instance } from '../sim/types';
 import {
@@ -24,8 +24,10 @@ import {
   buildGearGeometry,
   buildHandGeometry,
   disposeGeometryCache,
+  geometryCacheStats,
   hairspringPoints,
 } from './geometry';
+import type { GearOptions } from './geometry';
 import type { OverlayCamera } from './overlay';
 
 export type RenderCamera = OverlayCamera;
@@ -107,6 +109,92 @@ const FAMILY_STYLE: Record<
 interface PartGroup {
   group: THREE.Group;
   slug: string;
+}
+
+export type GearElementKind = 'greatWheel' | 'wheel' | 'pinion';
+
+/** Render options for one gear element: club teeth only on the escape wheel. */
+export function gearRenderOptions(
+  slug: string,
+  kind: GearElementKind,
+  el: ElementDef,
+): GearOptions {
+  return {
+    club: slug === 'escape-wheel' && kind === 'wheel',
+    spokes: kind === 'pinion' ? 0 : slug === 'escape-wheel' ? 4 : el.pitchRadiusMm >= 5 ? 5 : 0,
+  };
+}
+
+/** Stated per-part draw-call cap for the perf smoke budgets (Task 6). */
+export const MAX_DRAW_CALLS_PER_PART = 5;
+/** Per-frame draws outside placed parts: mainplate disc + placement grid + pixelation quad. */
+export const STATIC_DRAW_CALLS_PER_FRAME = 3;
+
+/**
+ * Estimated draw calls for one placed instance of `slug`, mirroring the
+ * mesh/line creations in `buildPart` below (one mesh per gear element, +1
+ * barrel drum behind a great wheel, plus the per-slug accents). Pure and
+ * GPU-free so CI budget tests can assert it headlessly.
+ */
+export function partDrawCallEstimate(slug: string): number {
+  const def = PART_BY_SLUG.get(slug);
+  if (!def) return 0;
+  let count =
+    (def.greatWheel ? 2 : 0) + // great-wheel mesh + barrel drum
+    (def.wheel ? 1 : 0) +
+    (def.pinion ? 1 : 0);
+  switch (slug) {
+    case 'pallet-fork':
+      count += 3; // fork mesh + 2 ruby pallet-stone accents
+      break;
+    case 'balance-wheel':
+      count += 2; // balance mesh + ruby impulse-jewel accent
+      break;
+    case 'hairspring':
+      count += 1; // spiral line
+      break;
+    case 'bridges-and-cocks':
+      count += 5; // bridge mesh + 2x (ruby jewel + screw)
+      break;
+    case 'mainplate-and-jewels':
+      count += 2; // decorative disc + ruby jewel
+      break;
+    case 'dial':
+      count += 1; // dial disc
+      break;
+    case 'hands':
+      count += 2; // minute + seconds hands
+      break;
+    default:
+      break;
+  }
+  return count;
+}
+
+export interface RendererStats {
+  distinctGearGeometries: number;
+  gearGeometryCacheKeys: string[];
+  drawCallsPerPart: Readonly<Record<string, number>>;
+  maxDrawCallsPerPart: number;
+  staticDrawCallsPerFrame: number;
+  estimatedDrawCallsForParts(slugs: readonly string[]): number;
+}
+
+/** Test-only renderer budget snapshot (geometry cache + draw-call estimates). */
+export function rendererStats(): RendererStats {
+  const cache = geometryCacheStats();
+  const drawCallsPerPart: Record<string, number> = {};
+  for (const def of PART_DEFS) drawCallsPerPart[def.slug] = partDrawCallEstimate(def.slug);
+  return {
+    distinctGearGeometries: cache.distinct,
+    gearGeometryCacheKeys: cache.keys,
+    drawCallsPerPart,
+    maxDrawCallsPerPart: Math.max(...Object.values(drawCallsPerPart)),
+    staticDrawCallsPerFrame: STATIC_DRAW_CALLS_PER_FRAME,
+    estimatedDrawCallsForParts(slugs) {
+      return STATIC_DRAW_CALLS_PER_FRAME + slugs.reduce((sum, s) => sum + partDrawCallEstimate(s), 0);
+    },
+  };
 }
 
 export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
@@ -242,12 +330,6 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     return out;
   };
 
-  const spokesFor = (slug: string, kind: string, el: ElementDef): number => {
-    if (kind === 'pinion') return 0;
-    if (slug === 'escape-wheel') return 4;
-    return el.pitchRadiusMm >= 5 ? 5 : 0;
-  };
-
   function buildPart(inst: Instance): THREE.Group {
     const group = new THREE.Group();
     const def = PART_BY_SLUG.get(inst.slug);
@@ -268,10 +350,7 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     const els = elementsOf(inst.slug);
     for (const { el, kind } of els) {
       const isPinion = kind === 'pinion';
-      const geometry = buildGearGeometry(el, {
-        club: inst.slug === 'escape-wheel' && kind === 'wheel',
-        spokes: spokesFor(inst.slug, kind, el),
-      });
+      const geometry = buildGearGeometry(el, gearRenderOptions(inst.slug, kind, el));
       addMesh(
         geometry,
         isPinion ? 'pinion' : inst.slug === 'escape-wheel' ? 'steel' : 'brass',

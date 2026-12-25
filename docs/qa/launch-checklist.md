@@ -92,6 +92,23 @@ serves the production build, so the readout is absent there too — the
 conservative direction, and the dev build is the measurement environment
 named in the spec.
 
+## Perf smoke budgets in CI (Task 6)
+
+`src/render/__tests__/budgets.test.ts` asserts the budgets CI can actually
+run headlessly, with no GPU dependence: distinct cached gear geometries
+equal the distinct `(type, teeth, module)` variants used (8 for the current
+registry; duplicate instances do not grow the cache), per-part draw-call
+estimates stay within a stated cap of 5 (worst case at the 64-part soft cap:
+3 static + 64 × 5 = 323 calls per frame), shadow maps stay disabled
+(spec B12), and the overlay stays a single 2D canvas layer in the simulator
+stage.
+
+These CI budgets do **not** replace the frame-time gate above: p95 < 16.7 ms
+at REAL remains a manual measurement on reference-class integrated-GPU /
+M-series-class hardware via the dev-build `?debug=1` readout. CI runners and
+SwiftShader software rendering are not representative hardware, so no
+frame-time number from CI is an acceptance result.
+
 ## Still outstanding before launch
 
 - Perf p95 < 16.7 ms at REAL on reference-class integrated-GPU hardware

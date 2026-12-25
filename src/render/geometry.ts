@@ -265,6 +265,18 @@ export function buildGearGeometry(el: ElementDef, opts: GearOptions = {}): THREE
   return geometry;
 }
 
+export interface GeometryCacheStats {
+  /** Number of distinct cached gear geometries. */
+  distinct: number;
+  /** Cache keys currently held, in insertion order. */
+  keys: string[];
+}
+
+/** Test-only snapshot of the gear geometry cache (perf smoke budgets). */
+export function geometryCacheStats(): GeometryCacheStats {
+  return { distinct: geometryCache.size, keys: [...geometryCache.keys()] };
+}
+
 /** Drop every cached geometry (renderer dispose calls this). */
 export function disposeGeometryCache(): void {
   for (const geometry of geometryCache.values()) {
