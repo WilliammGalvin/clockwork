@@ -18,11 +18,14 @@ Run all four gates before opening a pull request — CI runs the same set.
 ## Testing
 
 - Headless suites live next to the code (`src/**/__tests__/`) and in
-  `tests/` (build-output, responsive, Vercel config). `npm test` is the
-  whole local suite today.
-- The full test-suite plan (property/fuzz solver tests, Playwright E2E,
-  visual baselines, accessibility automation, coverage gates) is
-  `docs/qa/test-strategy.md` once Task 8 lands; until then follow
+  `tests/` (build-output, responsive, Vercel/security config, fuzz).
+  `npm test` runs them all; add `-- --coverage` for the coverage gates.
+- Browser suites run under Playwright against `astro preview`:
+  `npm run test:e2e`, `npm run test:visual`, `npm run test:a11y`
+  (the CI `a11y` job also runs `tests/e2e/keyboard.spec.ts`).
+- The suite map — what runs where, measured runtimes, coverage-threshold
+  rationale, baseline-update procedure and the manual gates — is
+  `docs/qa/test-strategy.md`; the build-out plan is
   `docs/superpowers/plans/2026-12-25-test-suite-ci-docs.md`.
 - Manual gates that automation cannot cover (GPU frame-time on reference
   hardware, the 3-of-4 user test) are recorded in

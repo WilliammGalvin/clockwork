@@ -11,8 +11,8 @@ export default defineConfig({
       exclude: ['src/**/__tests__/**', 'src/**/*.test.ts'],
       reporter: ['text', 'html', 'json-summary'],
       reportsDirectory: 'coverage',
-      // Lines thresholds set at the measured baseline (2026-12-25, floored):
-      // src/sim 95.48%, src/ui 20.76%, src/render 46.45%. Ratchet upward only.
+      // Lines thresholds set at the measured baseline (2026-12-25, floored;
+      // re-measured at Task 8: src/render lines now 50.76%). Ratchet upward only.
       thresholds: {
         'src/sim/**': { lines: 95 },
         'src/ui/**': { lines: 20 },

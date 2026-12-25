@@ -9,6 +9,13 @@ Task 12 of `docs/superpowers/plans/2026-12-25-timepiece-simulator-implementation
   over CDP against `astro dev` (127.0.0.1:4399), plus the production build
   (`npm run build`) for the stripped-debug grep. Screenshots were taken in
   `/tmp/opencode/` (qa-01…qa-09) and inspected directly.
+- Suite map: `docs/qa/test-strategy.md` records what runs where
+  (including the Playwright e2e/visual/a11y suites, coverage gates and
+  security/config gates added after this checklist's gate counts
+  below were recorded), measured runtimes, the baseline-update
+  procedure, and which gates remain manual. The automated-gate
+  counts in this checklist are the as-run record for the commit
+  above; current counts live in the strategy doc and CI.
 
 ## Automated gates
 

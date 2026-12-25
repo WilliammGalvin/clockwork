@@ -40,17 +40,27 @@ site and runs the headless and build-output suites.
 
 ## Testing and CI
 
-- `npm test` — headless core, session/B-matrix, determinism probe,
-  captions, build-output, responsive and Vercel-config suites.
-- `npm run validate:content` — content gates (slug parity, sourced
-  history items, Tier-1 length, no ALL-CAPS app copy).
-- CI (`.github/workflows/ci.yml`) runs validate → check → test → build
-  on every pull request and push to `main`, plus an informational
-  dependency-audit job. Dependabot proposes weekly npm/Actions updates.
-- The roadmap to a full suite (property/fuzz solver tests, Playwright
-  E2E and visual baselines, accessibility automation, coverage gates)
-  is `docs/superpowers/plans/2026-12-25-test-suite-ci-docs.md`; manual
-  gates that automation cannot cover live in `docs/qa/`.
+- `npm test` — headless core, solver fuzz/property invariants,
+  session/B-matrix, determinism probe, captions, build-output,
+  responsive, render-budget and Vercel/security-config suites. CI
+  runs it as `npm test -- --coverage` with per-directory line
+  thresholds (`src/sim/**`, `src/ui/**`, `src/render/**`) that
+  ratchet only upward from the measured baseline.
+- `npm run test:e2e` / `npm run test:visual` / `npm run test:a11y` —
+  Playwright against `astro preview`: critical user flows, visual
+  regression against committed baselines, and axe-core accessibility
+  checks (the CI `a11y` job also runs the keyboard-flow spec).
+- `npm run validate:content` — content and copy gates (slug parity,
+  sourced history items, Tier-1 length, no ALL-CAPS app copy).
+- CI (`.github/workflows/ci.yml`) runs five jobs on every pull
+  request and push to `main`: `verify` (validate → check → test with
+  coverage → build), `e2e`, `visual`, `a11y`, and an informational
+  dependency-audit job. Dependabot proposes weekly npm/Actions
+  updates.
+- The suite map — what runs where, measured runtimes, coverage
+  rationale, how to update visual baselines, and the manual gates
+  automation cannot cover — is `docs/qa/test-strategy.md`. Build-out
+  history: `docs/superpowers/plans/2026-12-25-test-suite-ci-docs.md`.
 
 See `CONTRIBUTING.md` for the development loop and copy rules, and
 `SECURITY.md` for the (small) security surface.
