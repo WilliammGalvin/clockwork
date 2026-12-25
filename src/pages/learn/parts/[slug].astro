@@ -70,7 +70,19 @@ const layerLabel: Record<string, string> = {
 
   <section class="panel" aria-labelledby="part-role-heading">
     <h2 id="part-role-heading">What it does</h2>
-    <p>{part.role}</p>
+    <div class="part-role-with-image">
+      <p>{part.role}</p>
+      <figure class="part-reference-image">
+        <img
+          src={`/assets/learn/${part.slug}.png`}
+          alt={`${part.name} — reference illustration`}
+          width="900"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
   </section>
 
   <section class="panel" aria-labelledby="part-connections-heading">
@@ -228,6 +240,27 @@ const layerLabel: Record<string, string> = {
     margin: 0;
     color: var(--text);
   }
+  .part-role-with-image {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .part-role-with-image p {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .part-reference-image {
+    flex: 0 0 300px;
+    margin: 0;
+  }
+  .part-reference-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: #17142b;
+  }
   .key-numbers {
     margin: 0;
     padding: 0;
@@ -376,6 +409,14 @@ const layerLabel: Record<string, string> = {
   @media (max-width: 899px) {
     .panel {
       padding: 1rem;
+    }
+    .part-role-with-image {
+      flex-direction: column;
+    }
+    .part-reference-image {
+      flex-basis: auto;
+      width: 100%;
+      max-width: 360px;
     }
   }
 </style>

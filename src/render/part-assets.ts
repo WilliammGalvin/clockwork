@@ -15,7 +15,7 @@
  * Component `zMm` is applied by the caller as the mesh z offset.
  */
 import * as THREE from 'three';
-import { PART_BY_SLUG } from '../data/parts';
+import { EXAMPLE_TRAIN, PART_BY_SLUG } from '../data/parts';
 import type { ElementDef } from '../data/types';
 import {
   buildBalanceGeometry,
@@ -769,6 +769,36 @@ function braceletAsset(): AssetComponent[] {
   return [comp('steel', mergeBufferGeometries(geos)), comp('bridge', mergeBufferGeometries(centre))];
 }
 
+/**
+ * Going-train overview (Learn page only — not a PartDef): the canonical
+ * barrel → centre → third → fourth → escape chain at the exact
+ * EXAMPLE_TRAIN centre distances, components merged per material family.
+ * Geometries are cloned before translation so cached gear geometry is
+ * never mutated.
+ */
+function goingTrainAsset(): AssetComponent[] {
+  const chainSlugs = ['mainspring-barrel', 'centre-wheel', 'third-wheel', 'fourth-wheel', 'escape-wheel'];
+  const placements = EXAMPLE_TRAIN.filter((p) => chainSlugs.includes(p.slug));
+  const cx = (Math.min(...placements.map((p) => p.x)) + Math.max(...placements.map((p) => p.x))) / 2;
+  const cy = (Math.min(...placements.map((p) => p.y)) + Math.max(...placements.map((p) => p.y))) / 2;
+  const byFamily = new Map<string, THREE.BufferGeometry[]>();
+  const push = (family: string, geometry: THREE.BufferGeometry, zMm: number, x: number, y: number) => {
+    const g = geometry.clone();
+    g.translate(x - cx, y - cy, zMm);
+    const list = byFamily.get(family) ?? [];
+    list.push(g);
+    byFamily.set(family, list);
+  };
+  for (const p of placements) {
+    const parts = p.slug === 'mainspring-barrel' ? barrelAsset() : wheelAssembly(p.slug);
+    const planeZ = (PART_BY_SLUG.get(p.slug)!.greatWheel ?? PART_BY_SLUG.get(p.slug)!.wheel)!.planeY * 0.35;
+    for (const c of parts) push(c.family, c.geometry, planeZ + c.zMm, p.x, p.y);
+  }
+  return [...byFamily.entries()].map(([family, geos]) =>
+    comp(family as AssetFamily, mergeBufferGeometries(geos)),
+  );
+}
+
 const gearDefs: [string, string][] = [
   ['centre-wheel', 'Centre wheel & pinion'],
   ['third-wheel', 'Third wheel & pinion'],
@@ -799,6 +829,14 @@ export const PART_ASSETS: PartAssetDef[] = [
     description:
       'Light steel club-tooth wheel (15T canonical) with four crossings, pointed leaning tips and its 10-leaf pinion below. AP footage shows the large black spiky wheel locking against the pink pallet stones.',
     build: () => wheelAssembly('escape-wheel'),
+  },
+  {
+    id: 'going-train',
+    title: 'Going train (overview)',
+    source: 'Learn READING_ORDER overview; canonical EXAMPLE_TRAIN placements from src/data/parts.ts',
+    description:
+      'The barrel → centre → third → fourth → escape chain laid out at true mesh centre distances (each wheel one sub-plane higher), centred on the chain midpoint. Learn-page overview asset; not a placeable PartDef.',
+    build: goingTrainAsset,
   },
   {
     id: 'pallet-fork',

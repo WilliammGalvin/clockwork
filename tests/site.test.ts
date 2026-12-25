@@ -63,6 +63,15 @@ describe('learn part pages', () => {
     }
   });
 
+  test('every part page shows its reference image and the asset resolves in dist', () => {
+    for (const slug of LEARN_SLUGS) {
+      const html = read(`learn/parts/${slug}/index.html`);
+      expect(html).toContain(`src="/assets/learn/${slug}.png"`);
+      expect(existsSync(join(DIST, `assets/learn/${slug}.png`)), `${slug} image in dist/`).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/learn/${slug}.png`)), `${slug} image in public/`).toBe(true);
+    }
+  });
+
   test('part template blocks appear in spec order', () => {
     const html = read('learn/parts/pallet-fork/index.html');
     const headings = [

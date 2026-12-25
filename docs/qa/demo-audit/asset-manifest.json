@@ -152,7 +152,7 @@
     "cloudai-x/threejs-skills@threejs-asset-pipeline (28.8K: gltf-transform inspect/validate/optimize, meshopt last, decoder wiring)",
     "roble3/cc-blender-skill@blender-rendering (4.8K: AgX/Filmic over Standard, supersample-then-downscale, lossless PNG masters)"
   ],
-  "asset_count": 31,
+  "asset_count": 32,
   "assets": [
     {
       "id": "balance-wheel",
@@ -357,6 +357,18 @@
       "glb": "public/assets/parts/fourth-wheel.glb",
       "glb_sha256": "9695a67124b15afa2e143e8b01a7142a25db51bad3b89bd7a79376bc687c86aa",
       "glb_bytes": 104388
+    },
+    {
+      "id": "going-train",
+      "png": "docs/qa/demo-audit/parts/going-train.png",
+      "png_sha256": "21ee6262c7016942038ca90cc977a8fe50b59fa656e75de9bb9f7b4ee810e688",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/going-train.glb",
+      "glb_sha256": "28e3cf7b786074b6996db977845ffb6fa38bbd8b7b3f421f8900ee0a3bfe3760",
+      "glb_bytes": 342488
     },
     {
       "id": "hairspring",
