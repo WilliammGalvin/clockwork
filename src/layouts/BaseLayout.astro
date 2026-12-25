@@ -88,6 +88,11 @@ const currentPage =
       .skip-link {
         position: absolute;
         left: -9999px;
+        /* Padding at rest (C2-04) so :focus only moves/colours the link
+           instead of growing it ~42px on reveal. */
+        padding: 0.6rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
       }
       .skip-link:focus {
         left: 1rem;
@@ -95,12 +100,12 @@ const currentPage =
         z-index: 100;
         background: var(--gold);
         color: var(--background);
-        padding: 0.6rem 1rem;
-        border-radius: 0.25rem;
-        font-weight: 600;
       }
+      /* C2-04: visible landing cue for skip-link focus (was outline:none).
+         Inset outline shifts no layout. */
       main:focus {
-        outline: none;
+        outline: 2px solid var(--gold);
+        outline-offset: -2px;
       }
       main {
         max-width: 44rem;
