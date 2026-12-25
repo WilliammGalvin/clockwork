@@ -1,0 +1,562 @@
+/**
+ * Three.js renderer: orthographic top-down scene, Y layers as real Z offsets,
+ * materials per part family, no shadow maps, and the pixelation pass — the
+ * scene renders into one target at ~0.4x device pixels and is upscaled with a
+ * fullscreen nearest-neighbour quad. Overlay rings live outside this pass
+ * (see overlay.ts) and stay crisp.
+ *
+ * Camera: { cx, cy } is the world centre in mm (1 unit = 1 mm), `zoom` is
+ * CSS pixels per mm. Layer Z order: mainplate 0, gear train above it with
+ * each element's sub-plane stepping up, bridges above the train, dial above
+ * bridges. Inactive layers ghost at 35% / 25% / 20% (gear train / bridges /
+ * dial & hands).
+ */
+import * as THREE from 'three';
+import { PART_BY_SLUG } from '../data/parts';
+import type { ElementDef, LayerId } from '../data/types';
+import type { Instance } from '../sim/types';
+import {
+  BALANCE_JEWEL_OFFSET_MM,
+  buildBalanceGeometry,
+  buildBridgeGeometry,
+  buildForkGeometry,
+  forkStoneLayout,
+  buildGearGeometry,
+  buildHandGeometry,
+  disposeGeometryCache,
+  hairspringPoints,
+} from './geometry';
+import type { OverlayCamera } from './overlay';
+
+export type RenderCamera = OverlayCamera;
+
+export interface RenderSnapshot {
+  instances: Instance[];
+  /** Absolute shaft angles by instance id; falls back to Instance.shaftAngle. */
+  shaftAngles?: ReadonlyMap<string, number>;
+  activeLayer?: LayerId;
+  selectedId?: string;
+  conflicts?: string[][];
+}
+
+export interface RendererHandle {
+  render(snap: RenderSnapshot): void;
+  setCamera(c: { cx: number; cy: number; zoom: number }): void;
+  dispose(): void;
+  webglOK: boolean;
+}
+
+/** Base pixelation scale: internal target at 0.4x linear device-pixel size. */
+export const PIXELATION_SCALE = 0.4;
+const ZOOM_FULL_SCALE_PX_PER_MM = 80;
+const ZOOM_BASE_SCALE_PX_PER_MM = 20;
+
+export function pixelBlockSize(devicePixelRatio: number, zoom = 1): number {
+  const base = Math.min(4, Math.max(1, Math.round(devicePixelRatio || 1)));
+  const zoomFactor = Math.max(1, zoom);
+  return Math.min(4, Math.max(1, Math.round(base / zoomFactor)));
+}
+
+/**
+ * Internal render scale for a camera zoom (CSS px per mm): 0.4 at default
+ * framing, rising toward 1 as the user zooms in so the pixel block shrinks
+ * and teeth stay legible (legibility wins over chunk).
+ */
+export function pixelationScaleForZoom(zoomPxPerMm: number): number {
+  const t = Math.min(
+    1,
+    Math.max(
+      0,
+      (zoomPxPerMm - ZOOM_BASE_SCALE_PX_PER_MM) /
+        (ZOOM_FULL_SCALE_PX_PER_MM - ZOOM_BASE_SCALE_PX_PER_MM),
+    ),
+  );
+  return PIXELATION_SCALE + (1 - PIXELATION_SCALE) * t;
+}
+
+const LAYER_Z_MM: Record<LayerId, number> = {
+  mainplate: 0,
+  'gear-train': 1.2,
+  bridges: 4.2,
+  'dial-hands': 5.6,
+};
+const SUBPLANE_Z_STEP_MM = 0.35;
+const GHOST_OPACITY: Record<LayerId, number> = {
+  mainplate: 0.5,
+  'gear-train': 0.35,
+  bridges: 0.25,
+  'dial-hands': 0.2,
+};
+const PLATE_RADIUS_MM = 52;
+
+type MaterialFamily = 'brass' | 'steel' | 'pinion' | 'ruby' | 'plate' | 'dial' | 'bridge';
+
+const FAMILY_STYLE: Record<
+  MaterialFamily,
+  { color: number; metalness: number; roughness: number; emissive?: number }
+> = {
+  brass: { color: 0xc9a24b, metalness: 0.85, roughness: 0.38 },
+  steel: { color: 0xb9bdc6, metalness: 0.9, roughness: 0.32 },
+  pinion: { color: 0x6d7fb8, metalness: 0.85, roughness: 0.35 },
+  ruby: { color: 0xb01e32, metalness: 0.1, roughness: 0.25, emissive: 0x30040a },
+  plate: { color: 0x2d2942, metalness: 0.35, roughness: 0.75 },
+  dial: { color: 0x1d2a52, metalness: 0.4, roughness: 0.5 },
+  bridge: { color: 0x9aa0ad, metalness: 0.85, roughness: 0.45 },
+};
+
+interface PartGroup {
+  group: THREE.Group;
+  slug: string;
+}
+
+export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
+  let camera: RenderCamera = { cx: 0, cy: 0, zoom: 20 };
+  let lastSnap: RenderSnapshot | null = null;
+  let webglOK = true;
+  let renderer: THREE.WebGLRenderer | null = null;
+
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    webglOK = false;
+  }
+  if (!renderer) {
+    webglOK = false;
+  }
+
+  const noop: RendererHandle = {
+    webglOK: false,
+    render(snap) {
+      lastSnap = snap;
+    },
+    setCamera(c) {
+      camera = { ...camera, ...c };
+    },
+    dispose() {
+      lastSnap = null;
+    },
+  };
+  if (!webglOK || !renderer) return noop;
+  const gl = renderer;
+
+  gl.setPixelRatio(1);
+  gl.shadowMap.enabled = false;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x17142b);
+
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  ortho.position.set(0, 0, 60);
+  ortho.up.set(0, 1, 0);
+
+  // Tiny generated gradient environment via PMREM (no external HDR).
+  let envTexture: THREE.Texture | null = null;
+  try {
+    const envScene = new THREE.Scene();
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(10, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0x3a3560, side: THREE.BackSide }),
+    );
+    envScene.add(glow);
+    const panels: [number, number, number, number][] = [
+      [0xfff2d8, 0, 8, 0],
+      [0xbfd4ff, -8, 2, 4],
+      [0xffd9a0, 8, 3, -2],
+    ];
+    for (const [color, x, y, z] of panels) {
+      const panel = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 3),
+        new THREE.MeshBasicMaterial({ color }),
+      );
+      panel.position.set(x, y, z);
+      panel.lookAt(0, 0, 0);
+      envScene.add(panel);
+    }
+    const pmrem = new THREE.PMREMGenerator(gl);
+    envTexture = pmrem.fromScene(envScene, 0.04).texture;
+    scene.environment = envTexture;
+    pmrem.dispose();
+  } catch {
+    envTexture = null;
+  }
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.6);
+  keyLight.position.set(18, 24, 40);
+  scene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0xbfd4ff, 0.5);
+  fillLight.position.set(-24, -10, 30);
+  scene.add(fillLight);
+
+  const materials = new Map<string, THREE.Material>();
+  const materialFor = (family: MaterialFamily, opacity: number): THREE.MeshStandardMaterial => {
+    const key = `${family}:${opacity.toFixed(2)}`;
+    const existing = materials.get(key);
+    if (existing) return existing as THREE.MeshStandardMaterial;
+    const style = FAMILY_STYLE[family];
+    const material = new THREE.MeshStandardMaterial({
+      color: style.color,
+      metalness: style.metalness,
+      roughness: style.roughness,
+      emissive: style.emissive ?? 0x000000,
+      transparent: opacity < 1,
+      opacity,
+      depthWrite: opacity >= 1,
+    });
+    materials.set(key, material);
+    return material;
+  };
+
+  // Mainplate disc + fine placement grid (visual reference only).
+  const plateGroup = new THREE.Group();
+  const plate = new THREE.Mesh(
+    new THREE.CylinderGeometry(PLATE_RADIUS_MM, PLATE_RADIUS_MM, 0.5, 72),
+    materialFor('plate', 1),
+  );
+  plate.rotation.x = Math.PI / 2;
+  plate.position.z = LAYER_Z_MM.mainplate - 0.45;
+  plateGroup.add(plate);
+  const grid = new THREE.GridHelper(PLATE_RADIUS_MM * 1.42, PLATE_RADIUS_MM * 1.42, 0x6b639b, 0x453f6e);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = LAYER_Z_MM.mainplate - 0.18;
+  const gridMat = grid.material as THREE.Material;
+  gridMat.transparent = true;
+  (gridMat as THREE.LineBasicMaterial).opacity = 0.16;
+  plateGroup.add(grid);
+  scene.add(plateGroup);
+
+  const parts = new Map<string, PartGroup>();
+
+  const elementsOf = (slug: string): { el: ElementDef; kind: 'greatWheel' | 'wheel' | 'pinion' }[] => {
+    const def = PART_BY_SLUG.get(slug);
+    if (!def) return [];
+    const out: { el: ElementDef; kind: 'greatWheel' | 'wheel' | 'pinion' }[] = [];
+    if (def.greatWheel) out.push({ el: def.greatWheel, kind: 'greatWheel' });
+    if (def.wheel) out.push({ el: def.wheel, kind: 'wheel' });
+    if (def.pinion) out.push({ el: def.pinion, kind: 'pinion' });
+    return out;
+  };
+
+  const spokesFor = (slug: string, kind: string, el: ElementDef): number => {
+    if (kind === 'pinion') return 0;
+    if (slug === 'escape-wheel') return 4;
+    return el.pitchRadiusMm >= 5 ? 5 : 0;
+  };
+
+  function buildPart(inst: Instance): THREE.Group {
+    const group = new THREE.Group();
+    const def = PART_BY_SLUG.get(inst.slug);
+    const homeLayer: LayerId = def?.homeLayer ?? 'gear-train';
+    const layerZ = LAYER_Z_MM[homeLayer];
+    const addMesh = (
+      geometry: THREE.BufferGeometry,
+      family: MaterialFamily,
+      zMm: number,
+      opacity = 1,
+    ) => {
+      const mesh = new THREE.Mesh(geometry, materialFor(family, opacity));
+      mesh.position.z = zMm;
+      group.add(mesh);
+      return mesh;
+    };
+
+    const els = elementsOf(inst.slug);
+    for (const { el, kind } of els) {
+      const isPinion = kind === 'pinion';
+      const geometry = buildGearGeometry(el, {
+        club: inst.slug === 'escape-wheel' && kind === 'wheel',
+        spokes: spokesFor(inst.slug, kind, el),
+      });
+      addMesh(
+        geometry,
+        isPinion ? 'pinion' : inst.slug === 'escape-wheel' ? 'steel' : 'brass',
+        layerZ + el.planeY * SUBPLANE_Z_STEP_MM,
+      );
+      if (kind === 'greatWheel') {
+        // Barrel drum behind the great wheel.
+        const drum = new THREE.Mesh(
+          new THREE.CylinderGeometry(el.pitchRadiusMm * 0.92, el.pitchRadiusMm * 0.92, 0.55, 48),
+          materialFor('brass', 1),
+        );
+        drum.rotation.x = Math.PI / 2;
+        drum.position.z = layerZ + el.planeY * SUBPLANE_Z_STEP_MM - 0.35;
+        group.add(drum);
+      }
+    }
+
+    if (inst.slug === 'pallet-fork') {
+      const escapeEl = PART_BY_SLUG.get('escape-wheel')?.wheel;
+      const z = layerZ + (escapeEl?.planeY ?? 4) * SUBPLANE_Z_STEP_MM + 0.18;
+      addMesh(buildForkGeometry(), 'steel', z);
+      for (const stone of forkStoneLayout().stonePositionsMm) {
+        const accent = new THREE.Mesh(
+          new THREE.BoxGeometry(0.34, 0.2, 0.5),
+          materialFor('ruby', 1),
+        );
+        accent.position.set(stone.x, stone.y, z + 0.28);
+        accent.rotation.z = Math.atan2(stone.y, stone.x);
+        group.add(accent);
+      }
+    } else if (inst.slug === 'balance-wheel') {
+      const z = layerZ + 4 * SUBPLANE_Z_STEP_MM + 0.6;
+      addMesh(buildBalanceGeometry(), 'brass', z);
+      // Ruby impulse jewel accent on the roller.
+      const jewel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.17, 0.17, 0.75, 16),
+        materialFor('ruby', 1),
+      );
+      jewel.rotation.x = Math.PI / 2;
+      jewel.position.set(BALANCE_JEWEL_OFFSET_MM, 0, z + 0.18);
+      group.add(jewel);
+    } else if (inst.slug === 'hairspring') {
+      const points = hairspringPoints().map((p) => new THREE.Vector3(p.x, p.y, 0));
+      const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+      const line = new THREE.Line(
+        lineGeometry,
+        new THREE.LineBasicMaterial({ color: 0x5b8dff, transparent: true, opacity: 0.9 }),
+      );
+      line.position.z = layerZ + 4 * SUBPLANE_Z_STEP_MM + 1.15;
+      group.add(line);
+    } else if (inst.slug === 'bridges-and-cocks') {
+      addMesh(buildBridgeGeometry(), 'bridge', layerZ);
+      for (const offsetX of [-3, 3]) {
+        const jewel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.55, 0.55, 0.5, 24),
+          materialFor('ruby', 1),
+        );
+        jewel.rotation.x = Math.PI / 2;
+        jewel.position.set(offsetX, 0, layerZ + 0.45);
+        group.add(jewel);
+        const screw = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.42, 0.3, 20),
+          materialFor('pinion', 1),
+        );
+        screw.rotation.x = Math.PI / 2;
+        screw.position.set(offsetX * 1.25, 0.8, layerZ + 0.5);
+        group.add(screw);
+      }
+    } else if (inst.slug === 'mainplate-and-jewels') {
+      const disc = new THREE.Mesh(
+        new THREE.CylinderGeometry(6, 6, 0.4, 48),
+        materialFor('plate', 1),
+      );
+      disc.rotation.x = Math.PI / 2;
+      disc.position.z = layerZ + 0.1;
+      group.add(disc);
+      const jewel = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.8, 0.8, 0.5, 24),
+        materialFor('ruby', 1),
+      );
+      jewel.rotation.x = Math.PI / 2;
+      jewel.position.z = layerZ + 0.35;
+      group.add(jewel);
+    } else if (inst.slug === 'dial') {
+      const dial = new THREE.Mesh(
+        new THREE.CylinderGeometry(7.5, 7.5, 0.35, 64),
+        materialFor('dial', 1),
+      );
+      dial.rotation.x = Math.PI / 2;
+      dial.position.z = layerZ;
+      group.add(dial);
+    } else if (inst.slug === 'hands') {
+      addMesh(buildHandGeometry(6), 'steel', layerZ + 0.3);
+      addMesh(buildHandGeometry(4.4), 'pinion', layerZ + 0.5);
+    }
+
+    return group;
+  }
+
+  function ghostOpacityFor(slug: string, activeLayer: LayerId): number {
+    const def = PART_BY_SLUG.get(slug);
+    const home = def?.homeLayer ?? 'gear-train';
+    if (home === activeLayer) return 1;
+    if (home === 'mainplate') return 1;
+    return GHOST_OPACITY[home];
+  }
+
+  function angleFor(inst: Instance, snap: RenderSnapshot): number {
+    return snap.shaftAngles?.get(inst.id) ?? inst.shaftAngle;
+  }
+
+  function forkBaseAngle(fork: Instance, snap: RenderSnapshot): number {
+    const escape = snap.instances.find((i) => i.slug === 'escape-wheel');
+    const balance = snap.instances.find((i) => i.slug === 'balance-wheel');
+    if (balance) return Math.atan2(balance.y - fork.y, balance.x - fork.x);
+    if (escape) return Math.atan2(fork.y - escape.y, fork.x - escape.x);
+    return 0;
+  }
+
+  function sync(snap: RenderSnapshot): void {
+    const activeLayer = snap.activeLayer ?? 'gear-train';
+    const seen = new Set<string>();
+    for (const inst of snap.instances) {
+      seen.add(inst.id);
+      let part = parts.get(inst.id);
+      if (!part || part.slug !== inst.slug) {
+        if (part) {
+          // Shared cached gear geometry is disposed at renderer dispose.
+          scene.remove(part.group);
+        }
+        part = { group: buildPart(inst), slug: inst.slug };
+        parts.set(inst.id, part);
+        scene.add(part.group);
+      }
+      part.group.position.set(inst.x, inst.y, 0);
+      let angle = angleFor(inst, snap);
+      if (inst.slug === 'pallet-fork') {
+        angle = forkBaseAngle(inst, snap) + angle;
+      }
+      part.group.rotation.z = angle;
+
+      const opacity = ghostOpacityFor(inst.slug, activeLayer);
+      part.group.traverse((obj) => {
+        const mesh = obj as THREE.Mesh & { material?: THREE.Material | THREE.Material[] };
+        if (!mesh.material || Array.isArray(mesh.material)) return;
+        const mat = mesh.material as THREE.MeshStandardMaterial & {
+          userData: { baseFamily?: MaterialFamily };
+        };
+        // Swap to the opacity bucket for this family: recover the family from
+        // the stored bucket key when first tagged.
+        const family: MaterialFamily | undefined =
+          mat.userData.baseFamily ?? familyForMaterial(mat, materials);
+        if (family) {
+          mat.userData.baseFamily = family;
+          (mesh as THREE.Mesh).material = materialFor(family, opacity);
+        }
+      });
+    }
+    for (const [id, part] of [...parts]) {
+      if (!seen.has(id)) {
+        scene.remove(part.group);
+        parts.delete(id);
+      }
+    }
+  }
+
+  function familyForMaterial(
+    mat: THREE.Material,
+    table: Map<string, THREE.Material>,
+  ): MaterialFamily | undefined {
+    for (const [key, value] of table) {
+      if (value === mat) return key.split(':')[0] as MaterialFamily;
+    }
+    return undefined;
+  }
+
+  // Pixelation pass: scene -> low-res target -> fullscreen nearest quad.
+  let target: THREE.WebGLRenderTarget | null = null;
+  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quadScene = new THREE.Scene();
+  const quadMaterial = new THREE.MeshBasicMaterial({ toneMapped: false });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadMaterial);
+  quadScene.add(quad);
+
+  function cssSize(): { w: number; h: number } {
+    const w = canvas.clientWidth || canvas.width || 1;
+    const h = canvas.clientHeight || canvas.height || 1;
+    return { w: Math.max(1, w), h: Math.max(1, h) };
+  }
+
+  function resize(): void {
+    const { w, h } = cssSize();
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const scale = pixelationScaleForZoom(camera.zoom);
+    const targetW = Math.max(1, Math.floor(w * dpr * scale));
+    const targetH = Math.max(1, Math.floor(h * dpr * scale));
+    if (!target || target.width !== targetW || target.height !== targetH) {
+      target?.dispose();
+      target = new THREE.WebGLRenderTarget(targetW, targetH, {
+        minFilter: THREE.NearestFilter,
+        magFilter: THREE.NearestFilter,
+        generateMipmaps: false,
+        depthBuffer: true,
+      });
+      quadMaterial.map = target.texture;
+      quadMaterial.needsUpdate = true;
+    }
+    gl.setSize(w, h, false);
+    const halfW = w / (2 * camera.zoom);
+    const halfH = h / (2 * camera.zoom);
+    ortho.left = -halfW;
+    ortho.right = halfW;
+    ortho.top = halfH;
+    ortho.bottom = -halfH;
+    ortho.position.set(camera.cx, camera.cy, 60);
+    ortho.lookAt(camera.cx, camera.cy, 0);
+    ortho.updateProjectionMatrix();
+  }
+
+  function drawFrame(): void {
+    if (!target) resize();
+    if (!target) return;
+    gl.setRenderTarget(target);
+    gl.render(scene, ortho);
+    gl.setRenderTarget(null);
+    gl.render(quadScene, quadCamera);
+  }
+
+  const onWindowResize = () => resize();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', onWindowResize);
+  }
+  let resizeObserver: ResizeObserver | null = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => resize());
+    resizeObserver.observe(canvas);
+  }
+
+  resize();
+  gl.setAnimationLoop(() => {
+    if (lastSnap) drawFrame();
+  });
+
+  return {
+    webglOK: true,
+    render(snap: RenderSnapshot) {
+      lastSnap = snap;
+      sync(snap);
+      resize();
+      drawFrame();
+    },
+    setCamera(c: { cx: number; cy: number; zoom: number }) {
+      camera = { ...camera, cx: c.cx, cy: c.cy, zoom: c.zoom };
+      resize();
+    },
+    dispose() {
+      gl.setAnimationLoop(null);
+      resizeObserver?.disconnect();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', onWindowResize);
+      }
+      for (const part of parts.values()) {
+        scene.remove(part.group);
+      }
+      parts.clear();
+      for (const material of materials.values()) {
+        material.dispose();
+      }
+      materials.clear();
+      scene.traverse((obj) => {
+        // Plate/grid geometries are renderer-owned; cached gear geometry is
+        // disposed via disposeGeometryCache below. Line geometries (hairspring)
+        // belong to parts, so dispose them here.
+        const line = obj as THREE.Line;
+        if (obj instanceof THREE.Line) line.geometry.dispose();
+        const mat = (obj as THREE.Mesh).material as THREE.Material | undefined;
+        if (mat && !(mat instanceof THREE.MeshStandardMaterial)) mat.dispose();
+      });
+      disposeGeometryCache();
+      target?.dispose();
+      target = null;
+      quad.geometry.dispose();
+      quadMaterial.dispose();
+      envTexture?.dispose();
+      gl.dispose();
+    },
+  };
+}
