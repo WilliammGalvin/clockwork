@@ -1,0 +1,314 @@
+---
+name: Clockwork
+description: "One quiet aubergine-and-brass workshop system across landing, Learn, and simulator pages."
+colors:
+  bg: "#120b16"
+  panel: "#1a1120"
+  panel-deep: "#0d0714"
+  border: "#33203f"
+  brass: "#d9b26a"
+  text: "#f0e6f5"
+  muted: "#b094c4"
+  faint: "#a583ba"
+typography:
+  display:
+    fontFamily: "Silkscreen, monospace"
+    fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)"
+    fontWeight: 400
+    lineHeight: 1.12
+  headline:
+    fontFamily: "Silkscreen, monospace"
+    fontSize: "clamp(1.6rem, 4vw, 2.25rem)"
+    fontWeight: 400
+    lineHeight: 1.25
+  title:
+    fontFamily: "Silkscreen, monospace"
+    fontSize: "1.3rem"
+    fontWeight: 400
+    lineHeight: 1.3
+  body:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "1rem"
+    lineHeight: 1.6
+  label:
+    fontFamily: "Silkscreen, monospace"
+    fontSize: "0.95rem"
+    lineHeight: 1.4
+rounded:
+  panel: "0.375rem"
+  chip: "0.375rem"
+  skip-link: "0.25rem"
+spacing:
+  shell: "72rem"
+  read: "44rem"
+  simulator: "80rem"
+  gutter: "1.25rem"
+components:
+  nav-link:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.chip}"
+    height: "44px"
+    padding: "0 0.9rem"
+  button-primary:
+    backgroundColor: "{colors.brass}"
+    textColor: "{colors.panel-deep}"
+    rounded: "{rounded.panel}"
+    height: "44px"
+    padding: "0.5rem 1.1rem"
+  button-secondary:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.brass}"
+    rounded: "{rounded.panel}"
+    height: "44px"
+    padding: "0.5rem 1.1rem"
+  panel:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.panel}"
+    padding: "1.25rem"
+---
+
+# Design System: Clockwork
+
+## Overview
+
+**Creative North Star: "The Night Workbench"**
+
+Clockwork is one product in one dark workshop: deep aubergine surfaces, a
+single brass accent (the metal of the wheels), and pixel-set Silkscreen
+headings over calm system-ui body text. The same tokens, header, footer,
+and panel language serve every page; only the layout density changes with
+the page's job. The landing persuades, the Learn pages are read, and the
+simulator is operated — restraint increases as the user moves from
+browsing to building.
+
+The system is defined once in `src/layouts/BaseLayout.astro` (`:root` custom
+properties plus global header/footer/nav styles) and consumed everywhere.
+Page components use `var(--*)` tokens only — no raw hex in page styles —
+so a token change re-skins the whole site, simulator chrome included
+(`src/ui/simulator.css` declares colours/borders/backgrounds only).
+
+**Key Characteristics:**
+
+- One token set, one brass accent, no second accent colour anywhere.
+- One sticky formatted header and one echoing footer on every page.
+- Three explicit widths: 72rem shell, 44rem reading measure, 80rem simulator.
+- Flat tonal layering (bg → panel → panel-deep), 1px borders, no shadows.
+- Every text/background pair ≥4.5:1 (verified); every target ≥44px.
+
+## Colors
+
+Aubergine Night and Brass: near-black plum surfaces warmed by a single
+muted-brass accent. Brass `#d9b26a` is the sole accent — links, active
+states, focus rings, and filled CTAs.
+
+### Primary
+
+- **Brass** (`#d9b26a`, `--brass`): the only accent. Links, eyebrow labels,
+  current nav state, focus outlines, filled primary buttons (with
+  `--panel-deep` text on it, 9.95:1).
+
+### Neutral
+
+- **Night** (`#120b16`, `--bg`): page background; nav-link fill.
+- **Panel** (`#1a1120`, `--panel`): header band, cards/panels, simulator
+  tray/inspector/transport mounts, button fills.
+- **Panel Deep** (`#0d0714`, `--panel-deep`): footer band, hero band,
+  note panels, text on filled brass.
+- **Border** (`#33203f`, `--border`): 1px dividers and box borders only.
+  Non-text decoration (1.24:1 on panel, 1.31:1 on bg) — never carries text
+  or meaning alone.
+- **Text** (`#f0e6f5`, `--text`): primary text and headings on hero.
+- **Muted** (`#b094c4`, `--muted`): secondary text, panel body copy, footer
+  tagline.
+- **Faint** (`#a583ba`, `--faint`): tertiary text; still ≥5.73:1 on every
+  surface it sits on.
+
+Contrast (WCAG relative-luminance, verified in Task 1; every text pair
+≥4.5:1, most ≥ AAA):
+
+| Foreground | on `--bg` | on `--panel` | on `--panel-deep` |
+|---|---|---|---|
+| `--text` | 15.98:1 | 15.15:1 | 16.40:1 |
+| `--brass` | 9.70:1 | 9.19:1 | 9.95:1 |
+| `--muted` | 7.26:1 | 6.88:1 | 7.45:1 |
+| `--faint` | 6.04:1 | 5.73:1 | 6.20:1 |
+
+Filled-brass pairs: `--panel-deep` on `--brass` 9.95:1; `--bg` on `--brass`
+9.70:1. Simulator captions (text on panel-deep at 85% over the stage) are
+≥11.22:1 even over a white or brass plate.
+
+### Named Rules
+
+**The One Accent Rule.** Brass is the only accent. If a state is not
+brass, it is not interactive/active — colour changes never introduce a
+second hue.
+
+**The Border Is Silent Rule.** `--border` (1.24–1.31:1) is decoration
+only. It never carries text, and never is the sole signal of state.
+
+## Typography
+
+**Display / Label Font:** Silkscreen (400, monospace fallback) — pixel
+letterforms for headings, wordmark, eyebrows, and button labels. Its
+glyphs render caps-like by design; no CSS `text-transform: uppercase` is
+ever applied to copy labels (eyebrows stay sentence-case text).
+
+**Body Font:** system-ui stack (`system-ui, -apple-system, 'Segoe UI',
+sans-serif`), line-height 1.6 — quiet, legible prose.
+
+### Hierarchy
+
+- **Display** (Silkscreen, `clamp(2.4rem, 5.5vw, 4.2rem)`, 1.12): landing
+  hero h1 only; `--text` on `--panel-deep`, max-width 14ch.
+- **Headline** (Silkscreen, `clamp(1.6rem, 4vw, 2.25rem)`, 1.25): page h1s;
+  `--brass` via the global h1/h2 rule.
+- **Title** (Silkscreen, 1.3–1.5rem, 1.3): panel/section h2s, step numbers
+  (1.25rem brass CSS counter on the landing).
+- **Body** (system-ui, 1–1.075rem lead, 1.6): prose; leads 1.075rem;
+  hero sub 1.12rem `--muted` at max-width 36rem.
+- **Label** (Silkscreen, 0.95rem, 1.4): eyebrows (`--brass`), wordmark
+  (1.25rem `--text`), nav/buttons (1.05rem on hero CTAs).
+- **Small** (system-ui, 0.85–0.95rem): tray sub-labels, hero note, panel
+  secondary text — always a token colour ≥4.5:1 on its actual surface.
+
+## Layout
+
+One shell, three named widths — all explicit tokens/rules, never one-offs:
+
+- **Shell 72rem** (`main`, header/footer inner boxes): every page's outer
+  measure. Header and footer bands are full-width; their inner boxes align
+  to the same 72rem.
+- **Read 44rem** (`main.read` via the BaseLayout `read` prop): Learn index,
+  part pages, timeline, 404. Legibility measure inside the shell.
+- **Simulator 80rem** (`:global(#main)` in `simulator.astro`): the working
+  width for tray + stage + inspector. Explicit exception, not a hack.
+
+Container behaviour: `margin: 0 auto`, padding 3rem/1.25rem desktop
+(1.5rem/1rem ≤899px). Breakpoint is a single 899px (`max-width: 899px`)
+everywhere. At ≤899px the header stacks (wordmark row, then one nav row;
+nav boxes slim to 0.6rem horizontal padding so all four links fit one line
+at 390px with 44–46px targets), grids collapse to one column, and there is
+no horizontal scroll at 390px on any page.
+
+Spacing rhythm: 1rem/1.25rem panel padding and gaps; 3rem hero-to-content
+separation on the landing; footer tagline capped at 44rem.
+
+Anchor landing: `main` carries `scroll-margin-top` (4.75rem desktop,
+10.5rem ≤899px) so the skip-link lands clear of the sticky header; timeline
+entry headings and secondary ref anchors carry 6rem / 10.5rem likewise.
+
+## Elevation & Depth
+
+Flat. No box shadows for elevation anywhere in chrome (one exception:
+the inset `--panel-deep` ring marking the current filled Simulator CTA,
+where colour alone would be invisible against the brass fill).
+
+Depth is tonal layering only: `--bg` page → `--panel` raised surfaces
+(header, panels, simulator mounts) → `--panel-deep` recessed/full-bleed
+bands (footer, hero, notes). The 1px `--border` edge separates each step.
+The sticky header (z-index 50) floats over scrolled content with no
+shadow — its `--panel` fill and bottom border do the separating.
+
+## Shapes
+
+Small, consistent radius: 0.375rem (6px) on panels, nav boxes, buttons,
+chips, and the hero band — one rounded vocabulary across the site. The
+skip-link is 0.25rem. Everything else is square-edged; hairline 1px
+`--border` outlines define boxes rather than shadows.
+
+## Components
+
+### Header / Navigation (signature)
+
+Sticky full-width band (`--panel`, bottom 1px border), 72rem inner box:
+Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover),
+boxed nav right. Each `.nav-link` is a 44px-minimum bordered box (`--bg`
+fill, `--text`) that turns brass-bordered/brass-text on hover; the current
+page gets brass border + text + weight 600. `Simulator` is a filled brass
+CTA (`.nav-cta`, `--panel-deep` text); when current it gains an inset deep
+ring plus underline so state is never colour-alone. Footer echoes the
+header: wordmark, tagline (verbatim copy, `--muted`, 44rem cap), and the
+same four boxed links. Mobile: two rows, slimmer boxes, targets still
+44px+. Focus: global 2px brass `:focus-visible` outline, 2px offset.
+
+### Panel
+
+The recurring content surface: `--panel` fill, 1px `--border`, 0.375rem
+radius, 1.25rem padding (1rem ≤899px). Carries Learn part rows, timeline
+entries, landing steps (numbered via CSS counter, brass Silkscreen
+numeral) and landing cards. Body copy `--muted`; strong leads `--text`.
+Note variant uses `--panel-deep`. Panels are flat neighbours — no nesting
+cards inside cards.
+
+### Buttons & CTAs
+
+Minimum 44px tall, 0.375rem radius, Silkscreen label. Primary: filled
+`--brass`, `--panel-deep` text. Secondary/boxed: `--panel` fill, brass
+border and text; hover fills brass. Exactly one filled primary per
+viewport (Persuade rule) — hero CTAs, nav Simulator CTA. `:focus-visible`
+2px brass outline, 2px offset, on every button and link.
+
+### Eyebrow / Chips
+
+Eyebrow: Silkscreen 0.95rem `--brass` sentence-case label above a heading
+(no uppercase transform). Date/part chips: boxed `--panel` links (44px)
+with tabular numerals on the timeline; hover turns brass border/text.
+
+### Simulator chrome (Operate)
+
+CSS-variable-only restyle (`src/ui/simulator.css`): tray, inspector, and
+transport mounts sit on `--panel`; shell buttons fill `--panel` (seamless
+in panel regions, intentional dark chips elsewhere) so text contrast never
+depends on the UA button face; brass accents via token; active tray fill
+is brass at 18% (`color-mix`); captions are `--panel-deep` at 85% with
+`--text`. Layout, tab order, markup, and behaviour are untouched — only
+colour/background/border declarations changed. Canvas colours live in the
+renderer and are outside this token pass.
+
+### Focus, targets, motion (cross-cutting rules)
+
+- **Focus:** every interactive element shows a 2px solid `--brass`
+  `:focus-visible` outline (offset 2px; `main:focus` uses an inset outline
+  so the skip-link landing is visible without shifting layout).
+- **Targets:** ≥44px height and width for nav, buttons, chips, tray items.
+- **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables
+  the hero wheel's 48s turn and the `winding…` cursor blink; no transitions
+  or reveal animations exist elsewhere. The sticky header itself never
+  animates.
+
+## Per-Mode Notes
+
+- **Persuade — landing (`/`):** one dominant filled-brass CTA per viewport
+  ("Enter the simulator" desktop, "Start with Learn" mobile), full-bleed
+  `--panel-deep` hero band inside the 72rem shell with decorative wheel
+  glyph and status line, then numbered step panels and two CTA cards.
+  Motion (wheel, blink) is decorative-only and off under reduced-motion.
+- **Read — Learn / timeline / part / 404:** 44rem measure (`read` prop),
+  eyebrow → brass Silkscreen h1 → lead, panels/rows for scanning, boxed
+  chip navigation, ≥5.73:1 for every text token on its panel background.
+- **Operate — simulator:** 80rem working width, tokens only. Restraint is
+  the design: the tray/stage/inspector layout a returning user knows is
+  byte-identical in geometry, order, and behaviour; only chrome colours
+  moved to the shared tokens.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** use `var(--bg/--panel/--panel-deep/--border/--brass/--text/--muted/--faint)` for every colour in page styles; no raw hex outside `:root`.
+- **Do** keep brass (`#d9b26a`) as the sole accent and the filled-CTA colour.
+- **Do** verify every text pair ≥4.5:1 on its actual surface (panel included, not just page bg) and record the ratio.
+- **Do** keep targets ≥44px and focus a 2px brass `:focus-visible` outline on every interactive element.
+- **Do** respect the three widths: 72rem shell, 44rem `read`, 80rem simulator.
+- **Do** disable wheel/blink animation under `prefers-reduced-motion`.
+
+### Don't:
+
+- **Don't** add a second accent colour, new fonts, or raw hex in components.
+- **Don't** apply CSS `text-transform: uppercase` to copy labels; Silkscreen renders caps-like by design.
+- **Don't** use `--border` for text or as the only signal of state (1.24:1 — decoration only).
+- **Don't** introduce shadows for elevation; layer `--bg`/`--panel`/`--panel-deep` tonally instead.
+- **Don't** change simulator layout, markup, ARIA, or behaviour for a colour pass — tokens only (`src/sim/**` untouched).
+- **Don't** rewrite pinned copy (h1s, hero mobile variants, footer tagline) as part of a styling change.
