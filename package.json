@@ -7,6 +7,7 @@
     "dev": "astro dev",
     "build": "node scripts/build-captions.mjs && astro build",
     "test": "astro build && vitest run",
+    "test:e2e": "playwright test",
     "validate:content": "node scripts/validate-content.mjs",
     "check": "astro check"
   },
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.66.1",
     "@types/node": "25.5.0",
     "@types/three": "0.188.0",
     "@vitest/coverage-v8": "5.1.2",

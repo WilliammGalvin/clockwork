@@ -1,0 +1,135 @@
+import { expect, test } from '@playwright/test';
+import {
+  BALANCE_RIM_RADIUS_MM,
+  coupledEscapementSpots,
+  trayDragToWorld,
+  waitForSimulator,
+  worldToClient,
+} from './helpers';
+
+/**
+ * Critical user flows (plan Task 3). Assertions use exact copy-doc
+ * strings (docs/superpowers/specs/2026-12-25-timepiece-copy.md).
+ *
+ * Note on flow (a): the plan's literal "load example → Play → ticking"
+ * cannot beat as defined — EXAMPLE_TRAIN is the five-wheel geared
+ * chain with no pallet fork/balance, and chain eligibility requires a
+ * coupled escapement; the design spec's B1 rule also states an example
+ * load must not fire milestones 2–5 by itself. This flow therefore
+ * completes the escapement the way a user would (fork + balance at the
+ * coupled distances west of the escape wheel) before pressing Play.
+ */
+
+const captions = (page: import('@playwright/test').Page) => page.locator('.sim-captions');
+const transportStatus = (page: import('@playwright/test').Page) =>
+  page.locator('.sim-transport-status');
+
+test('landing → example train → coupled escapement → Play at Study ticks, pause freezes the phase label', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Load the example train' }).click();
+  await expect(page).toHaveURL(/\/simulator\?train=example/);
+  await waitForSimulator(page);
+
+  // Example load caption (copy doc §6.3) and STUDY badge (copy doc §5).
+  await expect(captions(page)).toContainText(
+    'Example train — now take it apart and rebuild it, piece by piece.',
+  );
+  await expect(page.locator('.sim-speed-badge')).toContainText('Study speed · 10× slower');
+
+  const spots = coupledEscapementSpots();
+  // Inside the B3 coupling tolerances (pallet ±3% of R=1.875 mm, balance ±0.15 mm).
+  expect(spots.palletErrorMm).toBeLessThan(0.05625);
+  expect(spots.balanceErrorMm).toBeLessThan(0.15);
+
+  await trayDragToWorld(page, 'pallet-fork', spots.fork);
+  await trayDragToWorld(page, 'balance-wheel', spots.balance);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+
+  // Play at Study (default preset) → first-beat milestone caption (§6.1 #5).
+  await page.locator('.sim-transport-play').click();
+  await expect(captions(page)).toContainText("It's ticking — this is where time is cut.");
+  // While playing, the beat readout shows the raw phase word at the
+  // landing instant ("Beat 10 · lock"); the copy-doc §6.4 word forms
+  // (locked/unlocking/impulse/drop) are the paused labels asserted below.
+  await expect(transportStatus(page)).toHaveText(
+    /^Beat \d+ · (lock|unlock|impulse|drop|locked|unlocking)$/,
+  );
+
+  // Pause mid-beat freezes the phase label (§6.4) and it stays frozen.
+  await page.locator('.sim-transport-play').click();
+  await expect(transportStatus(page)).toHaveText(/^Paused — (locked|unlocking|impulse|drop)$/);
+  const frozen = (await transportStatus(page).textContent())?.trim();
+  expect(frozen).toBeTruthy();
+  await page.waitForTimeout(1300);
+  await expect(transportStatus(page)).toHaveText(frozen!);
+});
+
+test('drag barrel → centre wheel magnet-snaps into mesh with the Power is waiting caption', async ({
+  page,
+}) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+
+  // Barrel onto the plate, centre wheel aimed just off the exact 12 mm
+  // centre distance (84T great wheel r=10.5 + 12-leaf pinion r=1.5) so
+  // the release exercises the magnet snap onto the ideal distance.
+  await trayDragToWorld(page, 'mainspring-barrel', { x: 0, y: 0 });
+  await trayDragToWorld(page, 'centre-wheel', { x: 12.1, y: 0 });
+
+  // First powered pair milestone (copy doc §6.1 #3).
+  await expect(captions(page)).toContainText(
+    'Power is waiting. The fork will let it through, beat by beat.',
+  );
+
+  // The dropped centre wheel is selected, meshed with the barrel and
+  // ungated (waiting for the escapement) — the snap landed in tolerance.
+  const inspector = page.locator('.sim-inspector');
+  await expect(inspector.locator('.sim-inspector-heading')).toHaveText('Centre wheel 1');
+  await expect(inspector).toContainText('Meshes with');
+  await expect(inspector).toContainText('Barrel 1');
+  await expect(inspector).toContainText('Meshed, waiting for the escapement');
+});
+
+test('rim-flick on the balance sets the inspector amplitude readout above zero', async ({
+  page,
+}) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+
+  await trayDragToWorld(page, 'balance-wheel', { x: 0, y: 0 });
+  const inspector = page.locator('.sim-inspector');
+  await expect(inspector.locator('.sim-inspector-heading')).toHaveText('Balance wheel 1');
+  await expect(inspector).toContainText('Amplitude ≈0° — at rest');
+
+  // Grab the rim and sweep tangentially in a small arc (≥20° classifies
+  // as a flick; a centre grab would move the part instead).
+  const centre = await worldToClient(page, { x: 0, y: 0 });
+  // Convert a world radius to pixels via two known world points.
+  const probe = await worldToClient(page, { x: BALANCE_RIM_RADIUS_MM, y: 0 });
+  const pxPerMm = Math.abs(probe.x - centre.x) / BALANCE_RIM_RADIUS_MM;
+  const arcPoint = (deg: number): { x: number; y: number } => {
+    const rad = (deg * Math.PI) / 180;
+    return {
+      x: centre.x + BALANCE_RIM_RADIUS_MM * pxPerMm * Math.cos(rad),
+      y: centre.y - BALANCE_RIM_RADIUS_MM * pxPerMm * Math.sin(rad),
+    };
+  };
+
+  const start = arcPoint(0);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let deg = 10; deg <= 90; deg += 10) {
+    const p = arcPoint(deg);
+    await page.mouse.move(p.x, p.y, { steps: 4 });
+  }
+  await page.mouse.up();
+
+  await expect(inspector).toContainText(/Amplitude ≈[1-9]\d*°/);
+  const text = (await inspector.textContent()) ?? '';
+  const match = text.match(/Amplitude ≈(\d+)°/);
+  expect(match).not.toBeNull();
+  expect(Number(match![1])).toBeGreaterThan(0);
+  expect(Number(match![1])).toBeLessThanOrEqual(315);
+});
