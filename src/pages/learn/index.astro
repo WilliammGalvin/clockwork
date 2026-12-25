@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LEARN_GROUPS } from '../../data/learn';
+
+const entries = await getCollection('parts');
+const bySlug = new Map(entries.map((e) => [e.data.slug, e.data]));
+const groups = LEARN_GROUPS.map((group) => ({
+  ...group,
+  parts: group.slugs
+    .map((slug) => bySlug.get(slug))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d)),
+}));
+---
+
+<BaseLayout
+  title="Learn — the parts of a watch movement"
+  description="Short, sourced pages on each part of a watch movement: what it does, how it connects, and how to try it in the simulator."
+>
+  <h1>Learn — the parts of a watch movement</h1>
+  <p>
+    A watch movement is a chain of small decisions. Power starts in the
+    mainspring, is multiplied through the gear train, and is cut into even
+    beats by the escapement. Read in order, or jump to the part you're
+    holding. Each page ends with a button that puts that part in front of you
+    in the simulator.
+  </p>
+  <p>New here? Start with the barrel, and follow the power along.</p>
+
+  {
+    groups.map((group) => (
+      <section aria-labelledby={`group-${group.heading}`}>
+        <h2 id={`group-${group.heading}`}>{group.heading}</h2>
+        <p>{group.intro}</p>
+        <ul>
+          {group.parts.map((part) => (
+            <li>
+              <a href={`/learn/parts/${part.slug}/`}>{part.name}</a> —{' '}
+              {part.tier1}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  <p><a href="/learn/timeline/">Read the timeline</a></p>
+</BaseLayout>

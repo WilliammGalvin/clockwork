@@ -7,6 +7,26 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="Place the parts of a watch movement, mesh the gears, and watch the escapement tick. A quiet, hands-on way to learn how a watch actually works."
 >
   <h1>Build a watch, piece by piece.</h1>
+  <svg
+    class="hero-art"
+    viewBox="0 0 320 120"
+    role="img"
+    aria-label="A pixelated watch movement, exploded into its parts."
+  >
+    <title>A pixelated watch movement, exploded into its parts.</title>
+    <g class="gear gear-slow" aria-hidden="true">
+      <circle cx="70" cy="60" r="34" />
+      <circle cx="70" cy="60" r="12" />
+    </g>
+    <g class="gear gear-slower" aria-hidden="true">
+      <circle cx="170" cy="60" r="44" />
+      <circle cx="170" cy="60" r="14" />
+    </g>
+    <g class="gear gear-slow" aria-hidden="true">
+      <circle cx="262" cy="60" r="26" />
+      <circle cx="262" cy="60" r="9" />
+    </g>
+  </svg>
   <p>
     Place the parts, listen for the mesh, and watch the escapement cut time —
     at your own pace. No scores, no timers. Just you, a plate, and a train of
@@ -18,6 +38,38 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <a href="/simulator?train=example">Load the example train</a>
   </p>
   <p>The example train starts paused, so nothing runs away from you.</p>
+
+  <h2>Three small steps</h2>
+  <ol>
+    <li>
+      <strong>Place the parts.</strong> Drag wheels, the barrel and the
+      escapement onto the plate, layer by layer.
+    </li>
+    <li>
+      <strong>Mesh the gears.</strong> When teeth meet at the right distance
+      and height, they snap together and the power can cross.
+    </li>
+    <li>
+      <strong>Press Play.</strong> Slow motion first — watch each tooth land,
+      then bring it up to real time.
+    </li>
+  </ol>
+
+  <h2>Or start with the textbook</h2>
+  <p>
+    Every part has a short page: what it does, how it connects to its
+    neighbours, and a little of its history. Read one, then go and hold it in
+    the simulator.
+  </p>
+  <p><a href="/learn/">Browse the parts</a></p>
+
+  <h2>Seven hundred years in eleven entries</h2>
+  <p>
+    From the first verge escapements to silicon hairsprings, the short
+    history of the parts in this simulator — each date with its source.
+  </p>
+  <p><a href="/learn/timeline/">Read the timeline</a></p>
+
   <noscript>
     <p>
       This page works without JavaScript to read, but the simulator needs it
@@ -25,3 +77,44 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </p>
   </noscript>
 </BaseLayout>
+
+<style>
+  .hero-art {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    margin: 1.5rem 0;
+    color: var(--gold);
+  }
+  .hero-art circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 8;
+    stroke-dasharray: 6 5;
+  }
+  .hero-art circle:last-child {
+    stroke-width: 3;
+    stroke-dasharray: none;
+  }
+  .gear {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .gear-slow {
+    animation: turn 48s linear infinite;
+  }
+  .gear-slower {
+    animation: turn 72s linear infinite reverse;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gear-slow,
+    .gear-slower {
+      animation: none;
+    }
+  }
+</style>

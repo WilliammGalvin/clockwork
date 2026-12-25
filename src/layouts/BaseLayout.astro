@@ -67,16 +67,42 @@ const canonical = isPlaceholderDomain
         margin: 0 auto;
         padding: 3rem 1.25rem;
       }
+      header.site-header,
       footer {
         max-width: 44rem;
         margin: 0 auto;
-        padding: 0 1.25rem 3rem;
+        padding: 0 1.25rem;
         font-size: 0.9rem;
+      }
+      header.site-header {
+        padding-top: 1.25rem;
+      }
+      header.site-header nav ul,
+      footer nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      footer {
+        padding-bottom: 3rem;
       }
     </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav aria-label="Site">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/learn/">Learn</a></li>
+          <li><a href="/learn/timeline/">Timeline</a></li>
+          <li><a href="/simulator">Simulator</a></li>
+        </ul>
+      </nav>
+    </header>
     <main id="main">
       <slot />
     </main>
@@ -85,6 +111,13 @@ const canonical = isPlaceholderDomain
         Your build lives in this tab. Refreshing starts with an empty plate —
         nothing is uploaded anywhere.
       </p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/learn/">Learn</a></li>
+          <li><a href="/learn/timeline/">Timeline</a></li>
+          <li><a href="/simulator">Simulator</a></li>
+        </ul>
+      </nav>
     </footer>
   </body>
 </html>

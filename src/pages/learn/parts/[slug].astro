@@ -1,0 +1,171 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { PART_BY_SLUG } from '../../../data/parts';
+import {
+  EXAMPLE_TRAIN_PART_SLUGS,
+  READING_ORDER,
+  TRY_IT_TEXT,
+  firstSentence,
+  goingTrainKeyNumbers,
+  historyAnchor,
+  keyNumbersFor,
+  truncateAtWord,
+} from '../../../data/learn';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('parts');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data: part } = entry;
+const { Content } = await render(entry);
+
+const bySlug = new Map(
+  (await getCollection('parts')).map((e) => [e.data.slug, e.data]),
+);
+
+const def = PART_BY_SLUG.get(part.slug);
+const keyNumbers = def ? keyNumbersFor(def) : goingTrainKeyNumbers();
+
+const index = READING_ORDER.indexOf(part.slug as (typeof READING_ORDER)[number]);
+const prevSlug = index > 0 ? READING_ORDER[index - 1] : undefined;
+const nextSlug =
+  index >= 0 && index < READING_ORDER.length - 1
+    ? READING_ORDER[index + 1]
+    : undefined;
+const prevPart = prevSlug ? bySlug.get(prevSlug) : undefined;
+const nextPart = nextSlug ? bySlug.get(nextSlug) : undefined;
+
+const title = `${part.name} — what it does | timepiece simulator`;
+const description = truncateAtWord(
+  `${part.tier1} ${firstSentence(part.role)}`,
+  155,
+);
+
+const tryItText = TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator';
+const tryItHref =
+  part.slug === 'going-train'
+    ? '/simulator?train=example'
+    : `/simulator?part=${part.slug}`;
+const showExampleLink =
+  part.slug !== 'going-train' && EXAMPLE_TRAIN_PART_SLUGS.includes(part.slug);
+
+const layerLabel: Record<string, string> = {
+  mainplate: 'Mainplate',
+  'gear-train': 'Gear train',
+  bridges: 'Bridges',
+  'dial-hands': 'Dial and hands',
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <p><a href="/learn/">Learn</a></p>
+  <h1>{part.name}</h1>
+  <p>{part.tier1}</p>
+
+  <h2>What it does</h2>
+  <p>{part.role}</p>
+
+  <h2>How it connects</h2>
+  <p>{part.connections}</p>
+
+  <h2>In the simulator</h2>
+  <p>{part.inSimulator}</p>
+
+  <h2>Key numbers</h2>
+  {
+    keyNumbers.length > 0 ? (
+      <ul>
+        {keyNumbers.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    ) : (
+      <p>None.</p>
+    )
+  }
+  {def && <p>Home layer: {layerLabel[def.homeLayer] ?? def.homeLayer}.</p>}
+
+  <h2>History</h2>
+  {
+    part.history.length > 0 ? (
+      <ul>
+        {part.history.map((item) => (
+          <li>
+            {item.date} — {item.text}{' '}
+            <a href={item.sourceUrl} rel="noopener">Source</a>
+          </li>
+        ))}
+      </ul>
+    ) : null
+  }
+  <Content />
+
+  <h2>Try it</h2>
+  <p>
+    <a href={tryItHref}>{tryItText}</a>
+    {
+      showExampleLink && (
+        <>
+          {' · '}
+          <a href={`/simulator?train=example&part=${part.slug}`}>
+            Load the example train
+          </a>
+        </>
+      )
+    }
+  </p>
+
+  <h2>See also</h2>
+  {
+    part.seeAlso.length > 0 ? (
+      <ul>
+        {part.seeAlso.map((ref) => {
+          if (ref.startsWith('timeline#')) {
+            const anchor = ref.slice('timeline#'.length);
+            const dated = part.history.find(
+              (h) => historyAnchor(part.slug, h.date) === anchor,
+            );
+            return (
+              <li>
+                <a href={`/learn/timeline/#${anchor}`}>
+                  Timeline{dated ? ` — ${dated.date}` : ''}
+                </a>
+              </li>
+            );
+          }
+          const target = bySlug.get(ref);
+          return (
+            <li>
+              <a href={`/learn/parts/${ref}/`}>{target?.name ?? ref}</a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p>Nothing here yet.</p>
+    )
+  }
+
+  <nav aria-label="Reading order">
+    <ul>
+      {prevPart && prevSlug && (
+        <li>
+          <a href={`/learn/parts/${prevSlug}/`}>
+            Previous: {prevPart.name}
+          </a>
+        </li>
+      )}
+      {nextPart && nextSlug && (
+        <li>
+          <a href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}</a>
+        </li>
+      )}
+    </ul>
+  </nav>
+</BaseLayout>

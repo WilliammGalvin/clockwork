@@ -1,0 +1,148 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const ROOT = join(import.meta.dirname, '..');
+const DIST = join(ROOT, 'dist');
+
+const read = (rel: string): string => {
+  const path = join(DIST, rel);
+  expect(existsSync(path), `${rel} should exist in dist/`).toBe(true);
+  return readFileSync(path, 'utf8');
+};
+
+const LEARN_SLUGS = [
+  'mainspring-barrel',
+  'centre-wheel',
+  'third-wheel',
+  'fourth-wheel',
+  'going-train',
+  'escape-wheel',
+  'pallet-fork',
+  'balance-wheel',
+  'hairspring',
+  'bridges-and-cocks',
+  'mainplate-and-jewels',
+  'dial',
+  'hands',
+];
+
+describe('landing page', () => {
+  test('contains both CTA hrefs', () => {
+    const html = read('index.html');
+    expect(html).toContain('href="/simulator"');
+    expect(html).toContain('href="/simulator?train=example"');
+    expect(html).toContain('Build a watch, piece by piece.');
+    expect(html).toContain(
+      'Place the parts, listen for the mesh, and watch the escapement cut time',
+    );
+  });
+});
+
+describe('learn part pages', () => {
+  test('pallet-fork page exists with Try it deep link', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('Try it');
+    expect(html).toContain('href="/simulator?part=pallet-fork"');
+    expect(html).toContain('href="/simulator?train=example&amp;part=pallet-fork"');
+  });
+
+  test('hairspring page contains 1795', () => {
+    const html = read('learn/parts/hairspring/index.html');
+    expect(html).toContain('1795');
+  });
+
+  test('all 13 part pages exist, each with its Try it link', () => {
+    for (const slug of LEARN_SLUGS) {
+      const html = read(`learn/parts/${slug}/index.html`);
+      if (slug === 'going-train') {
+        expect(html).toContain('href="/simulator?train=example"');
+      } else {
+        expect(html).toContain(`href="/simulator?part=${slug}"`);
+      }
+    }
+  });
+
+  test('part template blocks appear in spec order', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    const headings = [
+      'What it does',
+      'How it connects',
+      'In the simulator',
+      'Key numbers',
+      'History',
+      'Try it',
+      'See also',
+    ];
+    const positions = headings.map((h) => html.indexOf(h));
+    for (const [i, pos] of positions.entries()) {
+      expect(pos, headings[i]).toBeGreaterThanOrEqual(0);
+    }
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  test('key numbers are generated for a geared part', () => {
+    const html = read('learn/parts/centre-wheel/index.html');
+    expect(html).toContain('80');
+    expect(html).toContain('12');
+  });
+
+  test('prev/next follows reading order', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('href="/learn/parts/escape-wheel/"');
+    expect(html).toContain('href="/learn/parts/balance-wheel/"');
+  });
+});
+
+describe('learn index and timeline', () => {
+  test('learn index links to every part', () => {
+    const html = read('learn/index.html');
+    for (const slug of LEARN_SLUGS) {
+      expect(html).toContain(`href="/learn/parts/${slug}/"`);
+    }
+  });
+
+  test('timeline carries every history anchor referenced by seeAlso', () => {
+    const html = read('learn/timeline/index.html');
+    const anchors = [
+      'c-1400-1430-mainspring-barrel',
+      '15th-century-mainspring-barrel',
+      'late-17th-century-centre-wheel',
+      'late-17th-century-dial',
+      'late-17th-century-hands',
+      'late-13th-century-escape-wheel',
+      'c-1754-1756-escape-wheel',
+      'c-1754-1756-pallet-fork',
+      '1675-balance-wheel',
+      '2006-balance-wheel',
+      '1675-hairspring',
+      '1795-hairspring',
+      '1704-bridges-and-cocks',
+      '1934-bridges-and-cocks',
+      '1704-mainplate-and-jewels',
+      '1902-mainplate-and-jewels',
+      '1934-pallet-fork',
+    ];
+    for (const anchor of anchors) {
+      expect(html).toContain(`id="${anchor}"`);
+    }
+    expect(html).toContain('1795');
+  });
+});
+
+describe('sitemap and 404', () => {
+  test('404 page exists at dist/404.html', () => {
+    const html = read('404.html');
+    expect(html).toContain('This page has run down.');
+  });
+
+  test('sitemap lists all routes', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/learn/parts/pallet-fork');
+    expect(xml).toContain('/learn/timeline');
+    expect(xml).toContain('/simulator');
+    for (const slug of LEARN_SLUGS) {
+      expect(xml).toContain(`/learn/parts/${slug}`);
+    }
+  });
+});

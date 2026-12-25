@@ -1,0 +1,164 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { historyAnchor } from '../../data/learn';
+
+const entries = await getCollection('parts');
+const bySlug = new Map(entries.map((e) => [e.data.slug, e.data]));
+
+interface TimelineEntry {
+  heading: string;
+  text: string;
+  /** (part slug, content history date) pairs whose anchors land on this entry. */
+  refs: { slug: string; date: string }[];
+  /** History item supplying the cited sourceUrl. */
+  sourceFrom: { slug: string; date: string };
+}
+
+// Eleven entries transcribed from copy doc §4, in order. Each content
+// history item (the seeAlso timeline anchors) is attached to the entry
+// for its date, so every anchor referenced from a part page exists here.
+const timeline: TimelineEntry[] = [
+  {
+    heading: 'Late 13th century',
+    text: 'The verge escapement appears in Europe, the oldest known mechanical escapement. With a foliot, it makes the first all-mechanical clocks possible — and recoils a little with every swing, the flaw later escapements exist to fix.',
+    refs: [{ slug: 'escape-wheel', date: 'Late 13th century' }],
+    sourceFrom: { slug: 'escape-wheel', date: 'Late 13th century' },
+  },
+  {
+    heading: 'c. 1430',
+    text: 'Coiled springs replace hanging weights in clocks. The oldest surviving mainspring clock dates to around this year; there is no single inventor to credit.',
+    refs: [{ slug: 'mainspring-barrel', date: 'c. 1400–1430' }],
+    sourceFrom: { slug: 'mainspring-barrel', date: 'c. 1400–1430' },
+  },
+  {
+    heading: '15th century',
+    text: "The fusee, a cone that evens out the mainspring's fading pull, appears beside the first spring-driven clocks.",
+    refs: [{ slug: 'mainspring-barrel', date: '15th century' }],
+    sourceFrom: { slug: 'mainspring-barrel', date: '15th century' },
+  },
+  {
+    heading: '1675',
+    text: 'Huygens publishes the spiral hairspring and protects his priority with an anagram. Hooke claims he thought of it years earlier. Who was first is still argued; accuracy improves from hours a day to minutes.',
+    refs: [
+      { slug: 'balance-wheel', date: '1675' },
+      { slug: 'hairspring', date: '1675' },
+    ],
+    sourceFrom: { slug: 'balance-wheel', date: '1675' },
+  },
+  {
+    heading: 'Late 17th century',
+    text: 'Minute hands reach pocket watches — possible only once hairspring watches could show minutes reliably.',
+    refs: [
+      { slug: 'centre-wheel', date: 'Late 17th century' },
+      { slug: 'dial', date: 'Late 17th century' },
+      { slug: 'hands', date: 'Late 17th century' },
+    ],
+    sourceFrom: { slug: 'hands', date: 'Late 17th century' },
+  },
+  {
+    heading: '1704',
+    text: 'Fatio patents a way to drill pierced jewel bearings. Rubies at the pivots begin their three-century career.',
+    refs: [
+      { slug: 'bridges-and-cocks', date: '1704' },
+      { slug: 'mainplate-and-jewels', date: '1704' },
+    ],
+    sourceFrom: { slug: 'mainplate-and-jewels', date: '1704' },
+  },
+  {
+    heading: 'c. 1754–1756',
+    text: 'Thomas Mudge invents the lever escapement. The balance is touched only near the centre of its swing; the Swiss lever in this simulator descends from it.',
+    refs: [
+      { slug: 'escape-wheel', date: 'c. 1754–1756' },
+      { slug: 'pallet-fork', date: 'c. 1754–1756' },
+    ],
+    sourceFrom: { slug: 'pallet-fork', date: 'c. 1754–1756' },
+  },
+  {
+    heading: '1795',
+    text: "Breguet raises the hairspring's last coil into its own plane, curving it inward so the spring breathes concentrically. (His tourbillon patent follows in 1801 — a different invention.)",
+    refs: [{ slug: 'hairspring', date: '1795' }],
+    sourceFrom: { slug: 'hairspring', date: '1795' },
+  },
+  {
+    heading: '1902',
+    text: "Verneuil's flame-fusion process makes synthetic ruby cheap and uniform. Modern jewel bearings are almost all synthetic.",
+    refs: [{ slug: 'mainplate-and-jewels', date: '1902' }],
+    sourceFrom: { slug: 'mainplate-and-jewels', date: '1902' },
+  },
+  {
+    heading: '1934',
+    text: 'Incabloc patents the lyre-spring shock protection carried by balance cocks like ours: a knock moves the jewel bushing, and the spring recentres it.',
+    refs: [
+      { slug: 'bridges-and-cocks', date: '1934' },
+      { slug: 'pallet-fork', date: '1934' },
+    ],
+    sourceFrom: { slug: 'bridges-and-cocks', date: '1934' },
+  },
+  {
+    heading: '2006',
+    text: 'Silicon hairsprings reach wristwatches: immune to magnetism, resistant to corrosion — the modern chapter beyond our steel spring.',
+    refs: [{ slug: 'balance-wheel', date: '2006' }],
+    sourceFrom: { slug: 'balance-wheel', date: '2006' },
+  },
+];
+
+function sourceUrlFor(from: { slug: string; date: string }): string | undefined {
+  const part = bySlug.get(from.slug);
+  return part?.history.find((h) => h.date === from.date)?.sourceUrl;
+}
+---
+
+<BaseLayout
+  title="Timeline — seven hundred years of keeping time"
+  description="Eleven dates that explain the parts in this simulator. Each one carries its source; where historians argue, the page says so."
+>
+  <h1>Timeline — seven hundred years of keeping time</h1>
+  <p>
+    Eleven dates that explain the parts in this simulator. Each one carries
+    its source; where historians argue, the page says so.
+  </p>
+
+  {
+    timeline.map((entry) => {
+      const primary = entry.refs[0];
+      const sourceUrl = sourceUrlFor(entry.sourceFrom);
+      return (
+        <section aria-labelledby={historyAnchor(primary.slug, primary.date)}>
+          <h2 id={historyAnchor(primary.slug, primary.date)}>
+            {entry.heading}
+          </h2>
+          <p>{entry.text}</p>
+          <p>
+            {entry.refs.map((ref, i) => {
+              const part = bySlug.get(ref.slug);
+              return (
+                <>
+                  {i > 0 && ' · '}
+                  {i > 0 && <span id={historyAnchor(ref.slug, ref.date)} />}
+                  <a href={`/learn/parts/${ref.slug}/`}>
+                    {part?.name ?? ref.slug}
+                  </a>
+                </>
+              );
+            })}
+            {sourceUrl && (
+              <>
+                {' · '}
+                <a href={sourceUrl} rel="noopener">
+                  Source
+                </a>
+              </>
+            )}
+          </p>
+        </section>
+      );
+    })
+  }
+
+  <p>
+    Not dated on purpose: Geneva stripes and perlage (finishing techniques,
+    described not invented on a date), and "Swiss lever" as a single moment
+    (it is Mudge's lever plus a century of Swiss development).
+  </p>
+</BaseLayout>
