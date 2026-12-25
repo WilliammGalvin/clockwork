@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { EXAMPLE_TRAIN, PART_BY_SLUG } from '../../data/parts';
 import type { Instance } from '../../sim/types';
@@ -21,6 +22,15 @@ const inst = (id: string, slug: string, x: number, y: number): Instance => ({
   x,
   y,
   shaftAngle: 0,
+});
+
+describe('caption live region vs role="img" stage (C1-17/C1-20 fix round 1)', () => {
+  test('caption anchor is a shell sibling of the stage, never its child', () => {
+    const src = readFileSync(new URL('../mount-simulator.ts', import.meta.url), 'utf8');
+    expect(src).toContain("stage.setAttribute('role', 'img')");
+    expect(src).toContain('shell.appendChild(captionAnchor)');
+    expect(src).not.toContain('stage.appendChild(captionAnchor)');
+  });
 });
 
 describe('parseBootParams allowlist table', () => {

@@ -13,7 +13,10 @@
 @keyframes sim-caption-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sim-captions--typed { animation: none; } }
 .sim-stage { position: relative; min-height: 24rem; }
-.sim-caption-anchor, .sim-help-mount { display: contents; }
+.sim-help-mount { display: contents; }
+/* Sibling of the role="img" stage in the same grid cell, so captions
+   sit over the plate corner without being its children (C1-10). */
+.sim-caption-anchor { grid-column: 2; grid-row: 2; position: relative; z-index: 20; min-height: 0; pointer-events: none; }
 .sim-layers-mount { grid-column: 1 / -1; grid-row: 1; }
 .sim-tray { grid-column: 1; grid-row: 2; }
 .sim-stage { grid-column: 2; grid-row: 2; }
@@ -41,6 +44,7 @@
   .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto auto auto; gap: 0.4rem; }
   .sim-layers-mount { grid-column: 1; grid-row: 1; }
   .sim-stage { grid-column: 1; grid-row: 2; min-height: 16rem; }
+  .sim-caption-anchor { grid-column: 1; grid-row: 2; }
   .sim-transport-mount { grid-column: 1; grid-row: 3; }
   .sim-tray { grid-column: 1; grid-row: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; overflow: visible; }
   .sim-tray-group { min-width: 0; }

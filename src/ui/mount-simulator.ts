@@ -122,9 +122,13 @@ export function mountSimulator(
   shell.appendChild(stage);
 
   // Captions overlay the stage corner, never the layer tabs (C1-10).
+  // The anchor is a sibling grid item in the stage's cell — NOT a
+  // child of the stage: the stage carries role="img", whose children
+  // are presentational in the accessibility tree, which would prune
+  // the caption live region's announcements (C1-17/C1-20 round 1).
   const captionAnchor = document.createElement('div');
   captionAnchor.className = 'sim-caption-anchor';
-  stage.appendChild(captionAnchor);
+  shell.appendChild(captionAnchor);
   const captionRegion = mountCaptionRegion(captionAnchor, queue);
 
   const inspectorMount = document.createElement('aside');

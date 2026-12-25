@@ -133,6 +133,26 @@ test('layer tabs precede tray items in tab order (C1-16)', async ({ page }) => {
   expect(order & 4).toBeTruthy();
 });
 
+test('caption live region is not inside the role="img" stage (C1-17/C1-20 r1)', async ({ page }) => {
+  await page.goto('/simulator?train=example');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-captions')).toContainText('Example train');
+  const structural = await page.evaluate(() => {
+    const img = document.querySelector('[data-sim-stage][role="img"]');
+    const caption = document.querySelector('.sim-captions');
+    return {
+      hasImg: !!img,
+      label: img?.getAttribute('aria-label') ?? '',
+      captionInsideImg: !!img && !!caption && img.contains(caption),
+      captionLive: caption?.getAttribute('aria-live') ?? '',
+    };
+  });
+  expect(structural.hasImg).toBe(true);
+  expect(structural.label).toContain('Movement plate:');
+  expect(structural.captionInsideImg).toBe(false);
+  expect(structural.captionLive).toBe('polite');
+});
+
 test('help traps Tab and restores focus to the trigger (C1-15)', async ({ page }) => {
   await page.goto('/simulator');
   await waitForSimulator(page);
