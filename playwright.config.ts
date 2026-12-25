@@ -1,17 +1,35 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * Playwright E2E against the built site served by `astro preview`
- * (plan Task 3). One Chromium project at the spec's named desktop
- * viewport (1440×900). Later tasks (visual/a11y) extend this config.
+ * Playwright E2E + visual regression against the built site served by
+ * `astro preview` (plan Tasks 3–4). Chromium projects at the spec's
+ * named desktop viewport (1440×900): `e2e` (tests/e2e) and `visual`
+ * (tests/visual, baselines in tests/visual/__snapshots__). The visual
+ * project emulates prefers-reduced-motion so landing gears and caption
+ * reveals are at rest in screenshots.
  */
 export default defineConfig({
-  testDir: './tests/e2e',
+  testDir: './tests',
+  snapshotDir: 'tests/visual/__snapshots__',
+  snapshotPathTemplate: '{snapshotDir}/{arg}{ext}',
   timeout: 90_000,
   expect: { timeout: 15_000 },
   workers: 1,
   reporter: [['list']],
   outputDir: 'test-results',
+  projects: [
+    {
+      name: 'e2e',
+      testDir: './tests/e2e',
+      testMatch: '**/*.spec.ts',
+    },
+    {
+      name: 'visual',
+      testDir: './tests/visual',
+      testMatch: '**/*.spec.ts',
+      use: { reducedMotion: 'reduce' },
+    },
+  ],
   use: {
     baseURL: 'http://127.0.0.1:4321',
     viewport: { width: 1440, height: 900 },
