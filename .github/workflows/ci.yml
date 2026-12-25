@@ -28,8 +28,15 @@ jobs:
         run: npm run validate:content
       - name: Type and template check
         run: npx astro check
-      - name: Test suite
-        run: npm test
+      - name: Test suite with coverage gates
+        run: npm test -- --coverage
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: error
+          retention-days: 7
       - name: Build
         run: npm run build
       - name: Upload built site
