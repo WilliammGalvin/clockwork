@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Simulator — build a watch, piece by piece"
+  description="Place the parts of a watch movement, mesh the gears, and watch the escapement tick. A quiet, hands-on way to learn how a watch actually works."
+>
+  <h1>Simulator</h1>
+  <p data-sim-loading id="sim-loading">Loading the movement…</p>
+  <div id="sim-root"></div>
+  <div id="sim-chunk-failure" hidden>
+    <h2>The movement didn't load.</h2>
+    <p>Something interrupted the download. Your Learn pages are unaffected.</p>
+    <button type="button" id="sim-retry">Reload the movement</button>
+  </div>
+  <noscript>
+    <p>
+      This page works without JavaScript to read, but the simulator needs it
+      to run. The Learn pages are all here if you'd like to read first.
+    </p>
+    <p><a href="/learn/">Read the Learn pages</a></p>
+  </noscript>
+</BaseLayout>
+
+<style>
+  :global(#main) {
+    max-width: 80rem;
+  }
+  #sim-root {
+    min-height: 24rem;
+  }
+</style>
+
+<script>
+  const root = document.getElementById('sim-root');
+  const failure = document.getElementById('sim-chunk-failure');
+  const retry = document.getElementById('sim-retry');
+  retry?.addEventListener('click', () => location.reload());
+
+  async function boot() {
+    try {
+      const mod = await import('../ui/simulator-app');
+      if (root) mod.mountSimulatorApp(root);
+    } catch {
+      document.getElementById('sim-loading')?.remove();
+      if (failure) failure.hidden = false;
+    }
+  }
+  void boot();
+</script>

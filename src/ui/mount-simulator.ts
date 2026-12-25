@@ -67,6 +67,8 @@ export interface SimulatorHandle {
   notifyFirstBeat(): void;
   setPlaying(playing: boolean): void;
   setPreset(preset: SpeedPresetId): void;
+  /** Transport status line (e.g. the paused phase label), Task 11. */
+  setStatusText(text: string): void;
   captionQueue: CaptionQueue;
   /** Element Task 11 mounts canvas + overlay into. */
   stage: HTMLElement;
@@ -83,6 +85,13 @@ const SHELL_CSS = `
 @keyframes sim-caption-reveal { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sim-captions--typed { animation: none; } }
 .sim-stage { position: relative; min-height: 24rem; }
+.sim-caption-anchor, .sim-help-mount { display: contents; }
+.sim-layers-mount { grid-column: 1 / -1; grid-row: 1; }
+.sim-tray { grid-column: 1; grid-row: 2; }
+.sim-stage { grid-column: 2; grid-row: 2; }
+.sim-inspector-mount { grid-column: 3; grid-row: 2; }
+.sim-transport-mount { grid-column: 1 / -1; grid-row: 3; }
+.sim-onboarding-mount { grid-column: 1 / -1; grid-row: 4; }
 .sim-tray { overflow-y: auto; }
 .sim-tray-group-heading { color: #d9b26a; font-weight: 600; font-size: 0.95rem; margin: 0.6rem 0 0.3rem; }
 .sim-tray-item { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 0.375rem; padding: 0.35rem 0.5rem; cursor: pointer; }
@@ -150,9 +159,11 @@ export function mountSimulator(
   shell.appendChild(transportMount);
 
   const onboardingMount = document.createElement('div');
+  onboardingMount.className = 'sim-onboarding-mount';
   shell.appendChild(onboardingMount);
 
   const helpMount = document.createElement('div');
+  helpMount.className = 'sim-help-mount';
   shell.appendChild(helpMount);
 
   const onboarding = mountOnboarding(onboardingMount, {
@@ -325,6 +336,9 @@ export function mountSimulator(
     setPreset(next) {
       preset = next;
       transport.setState({ preset: next });
+    },
+    setStatusText(text) {
+      transport.setState({ statusText: text });
     },
     destroy() {
       for (const dispose of disposers) dispose();
