@@ -191,6 +191,15 @@ and `#f2ede3` hexes (see Krillion judgement).
   or a top border), and give `.skip-link` its padding at rest (off-screen)
   so `:focus` only changes position/background. Also scope-check the
   `is:global` block while there (see verified-good note on breadth).
+- **Disposition: Fixed.** `main:focus` now
+  `outline: 2px solid var(--gold); outline-offset: -2px` (no layout
+  shift); `.skip-link` padding/border-radius/font-weight moved to rest
+  so `:focus` only changes position/background. E2E:
+  `skip-link landing shows a visible focus indicator on main (C2-04)`
+  (computed outline solid, non-zero width, `MAIN#main` focused).
+- **Note (weakest contrast pair):** sim-button text 4.57:1 passes AA;
+  no C2 fix naturally passed through that rule, so palette left
+  unchanged (recorded per controller note, not churned).
 
 ## Simulator chrome
 
@@ -219,6 +228,16 @@ and `#f2ede3` hexes (see Krillion judgement).
   `aria-label="Dismiss tips"` and `aria-live="off"`. Add an e2e assertion
   that a fresh `/simulator` visit contains a visible "Dismiss tips"
   button — the absence is exactly what unit-level checks missed.
+- **Disposition: Fixed.** Rendering model **(a)** chosen explicitly:
+  the queue branch now also appends `dismissBtn`, and the button's
+  visible text is "Dismiss tips" (not a lone "Dismiss"), while the tip
+  text itself stays only in the caption slot via `CaptionQueue` — so
+  there is one rendering of the tip (no visual duplication) and the
+  control exists beside what it dismisses. Model (b) (region renders
+  text+button) was rejected because it would duplicate the caption text
+  visually. `aria-live="off"` and `aria-label="Dismiss tips"` kept.
+  Proven by e2e `cold visit shows a working Dismiss tips button on the
+  queue path (C2-01)` (fresh `/simulator`, visible, click hides region).
 
 ### C2-02 — Help legend and caption machinery describe a conflict state users cannot reach — **low**
 
@@ -244,6 +263,22 @@ and `#f2ede3` hexes (see Krillion judgement).
   (keep the cue code as defence for future part sets), or (b) record a
   deliberate decision in the copy doc that the legend is forward-looking.
   Do not remove the cue drawing — it is correct and tested at solver level.
+- **Disposition: Fixed (option a).** Copy doc §5 legend softened first
+  (red-loop clause removed, rationale recorded there), then
+  `src/ui/help.ts` legend matched. Cue drawing/caption code untouched.
+  Algebra (lean evidence, not the deleted 4,000-assembly probe): shipped
+  geared parts are a single chain — barrel 84T great wheel → centre
+  12T pinion/80T wheel → third 10T/60T → fourth 8T/120T → escape 10T
+  pinion (`src/data/parts.ts:27-75`), one shared module (`parts.ts:16`)
+  with pinion planes staircasing to the driver's wheel plane
+  (`parts.ts:36-64`). Solver edges need cross-kind + plane overlap +
+  exact centre distance (`src/sim/solver.ts:54-101`, escape wheel itself
+  excluded at `solver.ts:61-63`), so every possible edge is between
+  consecutive stages with a factor depending only on the stage pair
+  (`solver.ts:94`); around any closed loop forward/backward crossings
+  of each cut cancel, product ≡ 1, and `analyseComponent`
+  (`solver.ts:185-202`) can never find an inconsistent edge. Hence no
+  shipped placement can conflict; the legend no longer promises one.
 
 ### C2-03 — Changing speed preset while paused is not announced — **low**
 
@@ -268,6 +303,10 @@ and `#f2ede3` hexes (see Krillion judgement).
   `Paused — {badge}` (or badge alone) when the preset changes while
   paused, e.g. track preset separately in the announcement composition
   so a preset change while paused yields `"Paused · Real time"`.
+- **Disposition: Fixed.** Paused announcement is now
+  `{visualStatus} · {badge}` (e.g. "Paused · Real time"); dedup still
+  applies to the composed string. E2E: `changing speed preset while
+  paused announces the new speed (C2-03)`.
 
 ### C2-05 — Default camera frames part centres, so large wheels clip at the stage edge — **low**
 
@@ -291,6 +330,14 @@ and `#f2ede3` hexes (see Krillion judgement).
   instance's max pitch radius (presentation-only camera change; keep the
   0.8-fill legibility intent by framing the gear-train area *including*
   radii rather than centres).
+- **Disposition: Fixed.** New `boundsOfParts`/`maxPitchRadiusMm`
+  (`src/ui/simulator-app.ts`) expands bounds by each part's max pitch
+  radius (balance uses its rim radius); used by
+  `defaultSimulatorCamera` (still 0.8 fill) and `fitAllCamera`.
+  Presentation-only; e2e helper replica updated to match. Unit tests
+  assert expanded centre/bounds (fourth wheel ±15mm) and Fit coverage.
+  Visual baselines `example-train-default.png` and
+  `escapement-max-zoom.png` regenerated for this + C2-01 (see report).
 
 ## Cycle-1 fixes verified good (re-audited live in Cycle 2)
 
