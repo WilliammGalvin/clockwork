@@ -19,6 +19,42 @@ npx astro check
 `npm run dev` starts the local development server. `npm test` rebuilds the
 site and runs the headless and build-output suites.
 
+## How it is built
+
+- **Site:** Astro + TypeScript, prerendered static pages (landing, Learn,
+  timeline, 404) plus one simulator page at `/simulator` that lazily
+  loads the Three.js chunk. No backend, accounts, or analytics.
+- **Simulation core:** pure TypeScript in `src/sim/` (mesh-graph solver
+  with exact-rational ratios seeded backwards from the escapement,
+  phase-driven escapement kinematics, session edits with undo). It has
+  no Three.js or DOM imports, so it is tested headlessly.
+- **Renderer:** procedural gear/fork/balance geometry from the same part
+  parameters the physics uses, rendered top-down and forced through a
+  low-resolution pixelation pass to match the demo look.
+- **Content:** part data in `src/data/parts.ts` is the single source for
+  numbers; Learn prose and captions come from the content files under
+  `src/content/parts/`, generated into a captions-only JSON for the
+  simulator. All copy is specified in
+  `docs/superpowers/specs/2026-12-25-timepiece-copy.md` — change it there
+  first, then in code.
+
+## Testing and CI
+
+- `npm test` — headless core, session/B-matrix, determinism probe,
+  captions, build-output, responsive and Vercel-config suites.
+- `npm run validate:content` — content gates (slug parity, sourced
+  history items, Tier-1 length, no ALL-CAPS app copy).
+- CI (`.github/workflows/ci.yml`) runs validate → check → test → build
+  on every pull request and push to `main`, plus an informational
+  dependency-audit job. Dependabot proposes weekly npm/Actions updates.
+- The roadmap to a full suite (property/fuzz solver tests, Playwright
+  E2E and visual baselines, accessibility automation, coverage gates)
+  is `docs/superpowers/plans/2026-12-25-test-suite-ci-docs.md`; manual
+  gates that automation cannot cover live in `docs/qa/`.
+
+See `CONTRIBUTING.md` for the development loop and copy rules, and
+`SECURITY.md` for the (small) security surface.
+
 ## Production on Vercel
 
 Production project config, recorded for the person who links the project:
@@ -67,6 +103,12 @@ for HTML.
 - that this README keeps recording the production settings above;
 - that `site.config.ts` still holds `<custom-domain-TBD>` until a domain
   is chosen.
+
+## Licence
+
+MIT — see `LICENSE`. The pixel display font in `public/fonts/` is under
+the SIL Open Font License (`public/fonts/OFL.txt`), which governs the
+font only.
 
 ## User testing
 

@@ -2,11 +2,21 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
+  verify:
+    name: Validate, test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,7 +24,37 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run validate:content
-      - run: npm test
-      - run: npm run build
-      - run: npx astro check
+      - name: Content and copy gates
+        run: npm run validate:content
+      - name: Type and template check
+        run: npx astro check
+      - name: Test suite
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Upload built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  audit:
+    name: Dependency audit (informational)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Advisory note (2026-12-25): domutils (transitive via cheerio/astro)
+    # carries high-severity DoS advisories whose only fix is a breaking
+    # astro downgrade. Keep informational until Dependabot or an astro
+    # release clears domutils without breaking changes; see
+    # docs/superpowers/plans/2026-12-25-test-suite-ci-docs.md.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
