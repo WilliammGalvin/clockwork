@@ -1,0 +1,130 @@
+/**
+ * First-run onboarding (S8): a 3-beat dismissible caption sequence
+ * (never a modal) for a first visit that places the barrel, or the
+ * one-line shortened variant on a cold visit. Lines transcribed from
+ * copy doc §6.3.
+ */
+import { CaptionQueue } from './captions';
+
+export const ONBOARDING_BEATS: string[] = [
+  'Mainspring barrel — drag it onto the plate.',
+  "Centre wheel — settle its pinion into the barrel's teeth.",
+  'Meshed — the teeth are talking now.',
+];
+
+export const COLD_VISIT_LINE =
+  'Drag parts on. Mesh them. Press Play — or load the example train.';
+
+export interface OnboardingState {
+  beatIndex(): number;
+  isDismissed(): boolean;
+  /** Caption to show next, or undefined when onboarding is done/dismissed. */
+  notifyPlaced(slug: string): string | undefined;
+  notifyMeshed(): string | undefined;
+  dismiss(): void;
+}
+
+export function createOnboardingState(opts: {
+  coldVisit?: boolean;
+}): OnboardingState {
+  let beat = opts.coldVisit ? 3 : 0;
+  let dismissed = false;
+  const active = () => !dismissed && beat < ONBOARDING_BEATS.length;
+  return {
+    beatIndex: () => beat,
+    isDismissed: () => dismissed,
+    notifyPlaced(slug) {
+      if (!active()) return undefined;
+      if (beat === 0 && slug === 'mainspring-barrel') {
+        beat = 1;
+        return ONBOARDING_BEATS[1];
+      }
+      return ONBOARDING_BEATS[beat];
+    },
+    notifyMeshed() {
+      if (!active()) return undefined;
+      beat = ONBOARDING_BEATS.length;
+      return ONBOARDING_BEATS[2];
+    },
+    dismiss() {
+      dismissed = true;
+    },
+  };
+}
+
+export interface OnboardingHandle {
+  destroy(): void;
+  dismiss(): void;
+  notifyPlaced(slug: string): void;
+  notifyMeshed(): void;
+  isDismissed(): boolean;
+}
+
+export function mountOnboarding(
+  root: HTMLElement,
+  opts: {
+    coldVisit?: boolean;
+    queue?: CaptionQueue;
+  },
+): OnboardingHandle {
+  const state = createOnboardingState({ coldVisit: opts.coldVisit });
+  const region = document.createElement('div');
+  region.className = 'sim-onboarding';
+  region.setAttribute('aria-live', 'polite');
+
+  const dismissBtn = document.createElement('button');
+  dismissBtn.type = 'button';
+  dismissBtn.className = 'sim-onboarding-dismiss';
+  dismissBtn.textContent = 'Dismiss';
+  dismissBtn.setAttribute('aria-label', 'Dismiss');
+  const onDismissClick = () => handle.dismiss();
+  dismissBtn.addEventListener('click', onDismissClick);
+
+  function show(text: string | undefined) {
+    if (!text) {
+      region.textContent = '';
+      return;
+    }
+    if (opts.queue) {
+      opts.queue.push({ priority: 'mesh', tier: 'state', text, key: `onboarding:${text}` });
+    } else {
+      region.textContent = '';
+      const span = document.createElement('span');
+      span.textContent = text;
+      region.appendChild(span);
+      region.appendChild(dismissBtn);
+    }
+  }
+
+  const handle: OnboardingHandle = {
+    notifyPlaced(slug) {
+      if (opts.coldVisit) return;
+      show(state.notifyPlaced(slug));
+    },
+    notifyMeshed() {
+      show(state.notifyMeshed());
+    },
+    dismiss() {
+      state.dismiss();
+      region.textContent = '';
+      region.appendChild(dismissBtn);
+      region.hidden = true;
+    },
+    isDismissed: () => state.isDismissed(),
+    destroy() {
+      dismissBtn.removeEventListener('click', onDismissClick);
+      region.remove();
+    },
+  };
+
+  if (opts.coldVisit) {
+    const span = document.createElement('span');
+    span.textContent = COLD_VISIT_LINE;
+    region.appendChild(span);
+    region.appendChild(dismissBtn);
+  } else {
+    show(ONBOARDING_BEATS[0]);
+  }
+  root.appendChild(region);
+  return handle;
+}
