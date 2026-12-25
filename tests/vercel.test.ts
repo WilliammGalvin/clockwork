@@ -69,8 +69,10 @@ describe('all internal links relative in dist Learn pages (Task 13 Step 1)', () 
           expect(m[0], `${page} external link lacks rel=noopener: ${href}`).toContain('rel="noopener"');
         }
       }
-      // internal links must not be absolute http(s) to the site domain
-      expect(html).not.toMatch(/href="https?:\/\/[^"]*(\/learn\/|\/simulator)/);
+      // internal anchor links must not be absolute http(s) to the site
+      // domain (canonical/OG URLs are absolute by design now that a real
+      // domain is configured, and live in <link>/<meta>, not <a>)
+      expect(html).not.toMatch(/<a\b[^>]*href="https?:\/\/[^"]*(\/learn\/|\/simulator)/);
     }
   });
 });
@@ -85,14 +87,14 @@ describe('README production project record (Task 13 Steps 3-4)', () => {
     expect(readme.toLowerCase()).toContain('first deployment');
     expect(readme.toLowerCase()).toContain('production');
     expect(readme).toContain('site.config.ts');
-    expect(readme).toContain('<custom-domain-TBD>');
+    expect(readme).toContain('clockwork.williamgalvin.me');
     expect(readme.toLowerCase()).toContain('git integration');
   });
 });
 
 describe('domain single source (Task 13)', () => {
-  test('site.config.ts still holds the TBD placeholder until a domain is bought', () => {
-    expect(readRoot('site.config.ts')).toContain("'<custom-domain-TBD>'");
+  test('site.config.ts holds the clockwork domain as the single source', () => {
+    expect(readRoot('site.config.ts')).toContain("'clockwork.williamgalvin.me'");
   });
 });
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping with the timepiece simulator. This project is a calm,
+Thanks for helping with Clockwork. This project is a calm,
 hands-on horology learning site; please keep changes in that spirit.
 
 ## Development loop

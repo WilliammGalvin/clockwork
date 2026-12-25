@@ -1,1 +1,1 @@
-export const SITE_DOMAIN = '<custom-domain-TBD>';
+export const SITE_DOMAIN = 'clockwork.williamgalvin.me';
