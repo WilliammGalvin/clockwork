@@ -77,7 +77,10 @@ export function mountOnboarding(
   const dismissBtn = document.createElement('button');
   dismissBtn.type = 'button';
   dismissBtn.className = 'sim-onboarding-dismiss';
-  dismissBtn.textContent = 'Dismiss';
+  // Visible text names what is dismissed (C2-01): in the shipped app the
+  // tips ride the caption queue, so this button is the only control in the
+  // onboarding row and a lone "Dismiss" would not say what it dismisses.
+  dismissBtn.textContent = 'Dismiss tips';
   dismissBtn.setAttribute('aria-label', 'Dismiss tips');
   const onDismissClick = () => handle.dismiss();
   dismissBtn.addEventListener('click', onDismissClick);
@@ -89,6 +92,14 @@ export function mountOnboarding(
     }
     if (opts.queue) {
       opts.queue.push({ priority: 'mesh', tier: 'state', text, key: `onboarding:${text}` });
+      // C2-01 rendering model (a): the caption queue carries the tip text
+      // and announcements, so the onboarding region itself holds only the
+      // dismiss control — appended here too, not just in the queue-less /
+      // cold-visit branches the shipped app never takes (it always mounts
+      // with a queue and coldVisit:false). This avoids duplicating the tip
+      // text visually (caption slot + onboarding row) while making the
+      // control actually exist next to the tip it dismisses.
+      if (!region.contains(dismissBtn)) region.appendChild(dismissBtn);
     } else {
       region.textContent = '';
       const span = document.createElement('span');
@@ -109,7 +120,6 @@ export function mountOnboarding(
     dismiss() {
       state.dismiss();
       region.textContent = '';
-      region.appendChild(dismissBtn);
       region.hidden = true;
     },
     isDismissed: () => state.isDismissed(),

@@ -87,6 +87,45 @@ test('drag barrel → centre wheel magnet-snaps into mesh with the Power is wait
   await expect(inspector).toContainText('Meshed, waiting for the escapement');
 });
 
+test('cold visit shows a working Dismiss tips button on the queue path (C2-01)', async ({
+  page,
+}) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  const dismiss = page.getByRole('button', { name: 'Dismiss tips' });
+  await expect(dismiss).toBeVisible();
+  await expect(page.locator('.sim-onboarding')).toHaveAttribute('aria-live', 'off');
+  await dismiss.click();
+  await expect(page.locator('.sim-onboarding')).toBeHidden();
+  await expect(dismiss).toBeHidden();
+});
+
+test('changing speed preset while paused announces the new speed (C2-03)', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  const live = page.locator('.sim-transport [aria-live="polite"]');
+  await page.getByRole('button', { name: 'Real time' }).click();
+  await expect(page.locator('.sim-speed-badge')).toContainText('Real time');
+  await expect(live).toContainText('Paused · Real time');
+  await page.getByRole('button', { name: 'Slow' }).click();
+  await expect(live).toContainText('Slow · 3× slower');
+});
+
+test('skip-link landing shows a visible focus indicator on main (C2-04)', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  const outline = await page.evaluate(() => {
+    const main = document.getElementById('main')!;
+    const style = getComputedStyle(main);
+    return { focused: document.activeElement === main, style: style.outlineStyle, width: style.outlineWidth };
+  });
+  expect(outline.focused).toBe(true);
+  expect(outline.style).toBe('solid');
+  expect(outline.width).not.toBe('0px');
+});
+
 test('rim-flick on the balance sets the inspector amplitude readout above zero', async ({
   page,
 }) => {

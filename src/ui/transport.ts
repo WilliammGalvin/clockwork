@@ -124,11 +124,13 @@ export function mountTransport(
     const phase = status.getAttribute('data-phase') ?? undefined;
     const visualStatus = opts.statusText ?? formatPhaseStatus(playing, phase);
     status.textContent = visualStatus;
+    // C2-03: a preset change while paused must announce the new speed,
+    // not only "Paused" (the badge is visual-only otherwise).
     const announcement = playing
       ? badgeForPreset(preset)
       : visualStatus.startsWith('Paused')
-        ? visualStatus
-        : 'Paused';
+        ? `${visualStatus} · ${badgeForPreset(preset)}`
+        : `Paused · ${badgeForPreset(preset)}`;
     if (announcement && announcement !== lastAnnounced) {
       lastAnnounced = announcement;
       live.textContent = announcement;

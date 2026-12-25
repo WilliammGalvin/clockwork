@@ -12,8 +12,10 @@ import {
   pickInstanceAt,
   resolveDragPosition,
   screenToWorld,
+  boundsOfParts,
   defaultSimulatorCamera,
   fitAllCamera,
+  maxPitchRadiusMm,
 } from '../simulator-app';
 
 const inst = (id: string, slug: string, x: number, y: number): Instance => ({
@@ -324,11 +326,22 @@ describe('camera helpers and default framing', () => {
     const fit = fitAllCamera(w, h, []);
     const dflt = defaultSimulatorCamera(w, h, []);
     expect(dflt.zoom).toBeGreaterThan(fit.zoom);
-    const xs = EXAMPLE_TRAIN.map((p) => p.x);
-    const ys = EXAMPLE_TRAIN.map((p) => p.y);
-    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    expect(Math.abs(dflt.cx - cx)).toBeLessThanOrEqual(0.17 / PLACEMENT_GRID_STEP_MM);
-    expect(Math.hypot(dflt.cx - cx, dflt.cy - cy)).toBeLessThan(2);
+    // C2-05: centre is the radii-expanded bounds centre, not centres-only.
+    const b = boundsOfParts(EXAMPLE_TRAIN);
+    const cx = (b.minX + b.maxX) / 2;
+    const cy = (b.minY + b.maxY) / 2;
+    expect(dflt.cx).toBeCloseTo(cx, 9);
+    expect(dflt.cy).toBeCloseTo(cy, 9);
+  });
+
+  test('boundsOfParts expands by max pitch radius so wheels are not clipped (C2-05)', () => {
+    expect(maxPitchRadiusMm('fourth-wheel')).toBeCloseTo(15, 9);
+    expect(maxPitchRadiusMm('mainspring-barrel')).toBeCloseTo(10.5, 9);
+    expect(maxPitchRadiusMm('balance-wheel')).toBeGreaterThan(0);
+    const b = boundsOfParts([{ slug: 'fourth-wheel', x: 0, y: 0 }]);
+    expect(b).toEqual({ minX: -15, maxX: 15, minY: -15, maxY: 15 });
+    const fit = fitAllCamera(900, 600, [inst('fourth-wheel-1', 'fourth-wheel', 0, 0)]);
+    // Fit view must cover the whole 30mm wheel at 0.85 fill, not just centre.
+    expect(fit.zoom).toBeLessThanOrEqual((900 * 0.85) / 34);
   });
 });

@@ -454,6 +454,41 @@ export function boundsOfPoints(points: { x: number; y: number }[]): CameraBounds
   return { minX, maxX, minY, maxY };
 }
 
+/** Largest pitch radius drawn for a part (0 for non-geared parts). */
+export function maxPitchRadiusMm(slug: string): number {
+  if (slug === 'balance-wheel') return BALANCE_RIM_RADIUS_MM;
+  const def = PART_BY_SLUG.get(slug);
+  if (!def) return 0;
+  const radii = [def.greatWheel, def.wheel, def.pinion]
+    .filter((el): el is ElementDef => el !== undefined)
+    .map((el) => el.pitchRadiusMm);
+  return radii.length > 0 ? Math.max(...radii) : 0;
+}
+
+/**
+ * Bounds expanded by each part's max pitch radius (C2-05), so framing
+ * covers whole wheels instead of clipping them at the stage edge.
+ */
+export function boundsOfParts(
+  points: { slug: string; x: number; y: number }[],
+): CameraBounds {
+  if (points.length === 0) {
+    return { minX: -PLATE_RADIUS_MM, maxX: PLATE_RADIUS_MM, minY: -PLATE_RADIUS_MM, maxY: PLATE_RADIUS_MM };
+  }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of points) {
+    const r = maxPitchRadiusMm(p.slug);
+    minX = Math.min(minX, p.x - r);
+    maxX = Math.max(maxX, p.x + r);
+    minY = Math.min(minY, p.y - r);
+    maxY = Math.max(maxY, p.y + r);
+  }
+  return { minX, maxX, minY, maxY };
+}
+
 export function cameraForBounds(
   bounds: CameraBounds,
   viewportW: number,
@@ -485,7 +520,7 @@ export function fitAllCamera(
       0.9,
     );
   }
-  const bounds = boundsOfPoints(instances);
+  const bounds = boundsOfParts(instances);
   const pad = 2;
   return cameraForBounds(
     {
@@ -512,7 +547,9 @@ export function defaultSimulatorCamera(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _instances?: Instance[],
 ): OverlayCamera {
-  return cameraForBounds(boundsOfPoints(EXAMPLE_TRAIN), viewportW, viewportH, 0.8);
+  // C2-05: frame the gear-train area including wheel radii (still 0.8
+  // fill for legibility), not centres only — large wheels clipped.
+  return cameraForBounds(boundsOfParts(EXAMPLE_TRAIN), viewportW, viewportH, 0.8);
 }
 
 /** Inverse of the overlay's worldToScreen (screen px → world mm). */

@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
-import { EXAMPLE_TRAIN } from '../../src/data/parts';
+import { EXAMPLE_TRAIN, PART_BY_SLUG } from '../../src/data/parts';
 
 /**
  * E2E interaction helpers (plan Task 3).
  *
- * The simulator's default camera frames the EXAMPLE_TRAIN bounds at
- * 0.8 fill (defaultSimulatorCamera in src/ui/simulator-app.ts) until the
+ * The simulator's default camera frames the EXAMPLE_TRAIN bounds
+ * (expanded by pitch radii, C2-05) at 0.8 fill (defaultSimulatorCamera
+ * in src/ui/simulator-app.ts) until the
  * user pans/zooms/fits. Tests replicate that formula from the stage's
  * live size so synthetic pointer targets land on intended world (mm)
  * coordinates; every helper below scrolls the stage into view first and
@@ -65,14 +66,22 @@ export interface CameraModel {
   stage: StageGeometry;
 }
 
-/** Replica of defaultSimulatorCamera (EXAMPLE_TRAIN bounds, 0.8 fill). */
+function maxRadius(slug: string): number {
+  if (slug === 'balance-wheel') return BALANCE_RIM_RADIUS_MM;
+  const def = PART_BY_SLUG.get(slug);
+  if (!def) return 0;
+  const radii = [def.greatWheel, def.wheel, def.pinion]
+    .filter((el) => el !== undefined)
+    .map((el) => el!.pitchRadiusMm);
+  return radii.length > 0 ? Math.max(...radii) : 0;
+}
+
+/** Replica of defaultSimulatorCamera (EXAMPLE_TRAIN bounds incl. radii, 0.8 fill; C2-05). */
 export function defaultCamera(stage: StageGeometry): CameraModel {
-  const xs = EXAMPLE_TRAIN.map((p) => p.x);
-  const ys = EXAMPLE_TRAIN.map((p) => p.y);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
+  const minX = Math.min(...EXAMPLE_TRAIN.map((p) => p.x - maxRadius(p.slug)));
+  const maxX = Math.max(...EXAMPLE_TRAIN.map((p) => p.x + maxRadius(p.slug)));
+  const minY = Math.min(...EXAMPLE_TRAIN.map((p) => p.y - maxRadius(p.slug)));
+  const maxY = Math.max(...EXAMPLE_TRAIN.map((p) => p.y + maxRadius(p.slug)));
   const bw = Math.max(1, maxX - minX);
   const bh = Math.max(1, maxY - minY);
   const zoom = Math.min(
