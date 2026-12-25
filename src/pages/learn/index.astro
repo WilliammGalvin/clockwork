@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { LEARN_GROUPS } from '../../data/learn';
+import { LEARN_GROUPS, slugify } from '../../data/learn';
 
 const entries = await getCollection('parts');
 const bySlug = new Map(entries.map((e) => [e.data.slug, e.data]));
@@ -29,8 +29,8 @@ const groups = LEARN_GROUPS.map((group) => ({
 
   {
     groups.map((group) => (
-      <section aria-labelledby={`group-${group.heading}`}>
-        <h2 id={`group-${group.heading}`}>{group.heading}</h2>
+      <section aria-labelledby={`group-${slugify(group.heading)}`}>
+        <h2 id={`group-${slugify(group.heading)}`}>{group.heading}</h2>
         <p>{group.intro}</p>
         <ul>
           {group.parts.map((part) => (

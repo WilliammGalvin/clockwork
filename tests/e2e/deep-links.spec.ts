@@ -93,7 +93,11 @@ test('404 page shows the run-down copy and working Home / Learn / Simulator link
   const learn = main.getByRole('link', { name: 'Learn' });
   const simulator = main.getByRole('link', { name: 'Simulator' });
   await expect(home).toHaveAttribute('href', '/');
-  await expect(learn).toHaveAttribute('href', '/learn');
+  await expect(learn).toHaveAttribute('href', '/learn/');
+  await expect(main.getByRole('link', { name: 'Timeline' })).toHaveAttribute(
+    'href',
+    '/learn/timeline/',
+  );
   await expect(simulator).toHaveAttribute('href', '/simulator');
 
   await simulator.click();

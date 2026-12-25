@@ -119,6 +119,23 @@ function sourceUrlFor(from: { slug: string; date: string }): string | undefined 
     its source; where historians argue, the page says so.
   </p>
 
+  <nav aria-label="Timeline dates">
+    <ul>
+      {
+        timeline.map((entry) => {
+          const primary = entry.refs[0];
+          return (
+            <li>
+              <a href={`#${historyAnchor(primary.slug, primary.date)}`}>
+                {entry.heading}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+
   {
     timeline.map((entry) => {
       const primary = entry.refs[0];
@@ -145,7 +162,11 @@ function sourceUrlFor(from: { slug: string; date: string }): string | undefined 
             {sourceUrl && (
               <>
                 {' · '}
-                <a href={sourceUrl} rel="noopener">
+                <a
+                  href={sourceUrl}
+                  rel="noopener"
+                  aria-label={`Source for ${entry.heading}`}
+                >
                   Source
                 </a>
               </>
