@@ -515,3 +515,129 @@ no uppercase eyebrows or CSS-uppercase on copy; no VT323/new deps):
   created (probe specs and the Vitest probe were temporary and deleted;
   screenshots left uncommitted under `cycle-2-probes/` per the baseline
   rule) — `git status` clean of source changes ✓.
+
+## Cycle 2 verification (Task 7, independent verifier, 2026-12-25)
+
+> ⚠️ DEGRADED (scoring): single-context delegated run; no subagents
+> dispatched. Impeccable scores were **not re-scored** post-fix — the
+> recorded final scores are the Cycle-2 audit scores above (audit
+> **15/20**, critique **30/40**, vs Cycle-1 10/20 and 24/40), measured
+> on the Cycle-1-fixed tree before C2 fixes. All five C2 fixes are
+> verified below, so the closing state is ≥ those scores; inventing a
+> precise post-fix integer without a full independent critique pass
+> would be false precision. `impeccable detect` re-run on
+> `src/pages`+`src/layouts`: no findings (regex-only caveat as before).
+
+Gates (full chain, in order): `validate:content` PASS ·
+`npm run check` PASS (Result 71 files: 0 errors, 0 warnings, 22 hints) ·
+`npm test` PASS (20 files, 200 tests) · `test:e2e` PASS (16/16, incl.
+C2-01/C2-03/C2-04 tests) · `test:a11y` PASS (5/5, axe [] all states) ·
+`test:visual` PASS (4/4). a11y/visual needed `astro preview stop`
+between suites (known daemon quirk); preview server stopped after.
+
+Screenshots: 14 PNGs re-shot into `docs/qa/ui-ux-audit/cycle-2/`
+(same routes/viewports/naming as baseline; reduced-motion; full-page
+except 404; meshed state via the `keyboard.spec.ts` flow —
+Tab→Enter barrel, 48×ArrowLeft, Enter centre wheel, 48×ArrowRight —
+with inspector text "Meshed, waiting for the escapement" asserted at
+both viewports before capture). All 14 eyeballed. Left uncommitted;
+sha256 recorded here to survive `git clean`:
+
+| File | sha256 |
+|---|---|
+| 404-1440x900.png | d8dd4dee01f8f3b70f8de99f09aa44841535a80315327feecda4ab3e5452584b |
+| 404-390x844.png | 71b8e70e6c6c65beda0373dbc0e74b2ce510d2a164743092327cfdcd8ad9a39e |
+| home-1440x900.png | 5b5ea8af43b4babac23c08588b6ad022a72652c558e87d7280b54c1f4b6da6d4 |
+| home-390x844.png | f702b7ddafbe10236ffcfe7551057edd450ba112fb9e23a50db4516439bc22cc |
+| learn-1440x900.png | 31ae6d7764633e7a2a9f428fe41bf5ee09144a4c689e81b6b0154c53f2e09ba8 |
+| learn-390x844.png | 423ab77bc9cb1b692968cd91f4b137553b566729b8db7fb82672b5f3066e503f |
+| part-escape-wheel-1440x900.png | e11897c1c560fa939b6247fa1119a1094b55e32770c37d4c79c89c2e0afb440e |
+| part-escape-wheel-390x844.png | ad89d333e343de358020953b9f936eace15f534ed948dd439deeed5f82b0d67d |
+| simulator-1440x900.png | a05685d87dd47a437682e96df2ab7d6338faebf52522d3e853aaf0f0bc705987 |
+| simulator-390x844.png | 566637ff71de5bfffc783f243b840d6ec18c0eeaa594b68d1ad99456fd350e34 |
+| simulator-meshed-1440x900.png | 807864ef8f0cd0c976f69e6dc2acb56bb00a4cbd5b3383aef99616f10570197e |
+| simulator-meshed-390x844.png | 52daa0d0e759baad57017d41f4a89e461172c943211d41607638a27509390128 |
+| timeline-1440x900.png | bfd05074bcc8ec77892f99ff8c4de77fddde868edd50caf731789127bbcf3105 |
+| timeline-390x844.png | 30a1162aaa1e7750b7b761fa45718c5978f67afcfed6717af7aace1b64b446c4 |
+
+Note: home/learn/part/timeline/404 hashes are byte-identical to the
+Cycle-1 verification shots — C2 fixes did not change those screens'
+paint (skip-link focus cue is focus-only). Simulator shots differ:
+"Cismiss tips" button now renders (below transport).
+
+Per-finding verification (live probes, both viewports unless stated):
+
+- **C2-01 VERIFIED** — fresh `/simulator` visit: `.sim-onboarding-dismiss`
+  exists, visible, text+aria-label "Dismiss tips", region
+  `aria-live="off"`; click hides region (e2e C2-01 test also passes).
+  Carried minor confirmed: button renders **below the fold** at both
+  sizes (1440×900: rect y=1186 h=44, viewport 900; 390×844: y=1459,
+  viewport 844) — pre-existing onboarding-row placement; recorded as
+  known follow-up, not a C2-01 failure (control exists and works).
+- **C2-02 VERIFIED** — live help legend reads "green and brighter means
+  in tolerance · a lit path means power is flowing." (red-loop/conflict
+  clause gone); cue-drawing code retained untouched. Copy doc §5
+  softened in the same commit `f829a4c` as `help.ts` (wording matches;
+  carried minor: one commit means history cannot show copy-doc
+  precedence — process note only).
+- **C2-03 VERIFIED** — paused on empty `/simulator`: live region starts
+  "Paused · Study speed · 10× slower"; clicking "Real time" announces
+  "Paused · Real time"; "Slow" announces "Paused · Slow · 3× slower"
+  (both viewports; e2e C2-03 passes).
+- **C2-04 VERIFIED** — first Tab = skip link; Enter lands on `MAIN#main`
+  with computed outline `solid 2px rgb(217,178,106)` at both viewports
+  (e2e C2-04 passes).
+- **C2-05 VERIFIED** — example train (`?train=example`, stage label
+  "Movement plate: 7 parts placed, 4 meshes") framed including pitch
+  radii: full-page shots at 1440×900 show barrel and fourth wheel
+  wholly inside the stage (viewport-only crops truncate below the fold
+  — that is the screenshot crop, not stage clipping; pre-fix baseline
+  clipped wheels at the stage's own right/bottom edges). At 390×844
+  the train fits the stage width; the topmost escapement sits partly
+  behind the in-stage caption box (pre-existing caption placement,
+  not camera clipping). Visual baselines `example-train-default.png`
+  + `escapement-max-zoom.png` regenerated in Task 6 pass unchanged.
+
+Review Focus (all five re-checked live):
+
+- (a) **Keyboard/focus PASS** — skip-link landing indicator verified
+  (C2-04); DOM/tab order layers→tray→stage→inspector→transport (e2e);
+  help trap: 8 Tabs stay inside dialog, Escape restores focus to
+  "Open help"; transport focus ring asserted by e2e.
+- (b) **390px PASS** — no horizontal overflow on any of the 7 routes
+  (`scrollWidth==clientWidth` 390/390); tray/transport 366/366;
+  36 visible shell buttons, min height 44px, none below; inspector
+  not internally clipped (scrollHeight==clientHeight 504).
+- (c) **Reduced motion PASS** — `prefers-reduced-motion: reduce`
+  matched in all screenshot/probe contexts; 0 running animations on
+  home and simulator; meshed stills readable (tick + wheels legible).
+- (d) **Contrast/colour-not-alone PASS** — recomputed from token
+  hexes: gold on bg 9.20:1, gold on help panel 8.47:1, gold on plate
+  navy 8.99:1, off-white on bg 15.73:1, off-white on navy 15.37:1,
+  bg-text on gold 9.20:1 (all AAA); weakest pair sim-button text
+  off-white on UA grey `#6b6b6b` = **4.57:1** (AA pass, unchanged —
+  deliberate non-change, see report). Meshed state carried by check
+  tick (shape) + inspector words + stage aria-label, not hue alone.
+- (e) **Presentation-only PASS** — `git diff b842053..HEAD`: no
+  `src/sim/**`, no `package.json`/`package-lock.json` changes, no new
+  dependencies; touches are BaseLayout (focus CSS), `src/ui`
+  (onboarding/help/transport/camera), copy doc §5, tests, and the two
+  traceable visual baselines. No VT323/cyan/pink/uppercase-CSS
+  (grep-clean in Cycle 2; detect re-run clean on pages/layouts).
+
+Carried minors disposition (verified current state, not fixed here):
+
+1. Dismiss below fold at both shipped sizes — **still true** (above);
+   known follow-up.
+2. Copy doc + `help.ts` same commit `f829a4c` — confirmed via
+   `git show --stat`; wording matches live legend.
+3. `simulator-app.test.ts` default-centre test partly circular —
+   confirmed: expects centre derived from `boundsOfParts(EXAMPLE_TRAIN)`
+   itself (`simulator-app.test.ts:330-334`); the independent
+   ±15mm fourth-wheel test below it is not circular. Follow-up only.
+4. Visible "Dismiss tips" text absent from copy doc — confirmed:
+   `grep` finds the string only in `src/ui/onboarding.ts:83-84`
+   (visible text set in Task 6; aria-label pre-existing); copy doc has
+   no entry. Follow-up only.
+
+Result: **5/5 VERIFIED, 0 FAILED.** No source files edited in Task 7.
