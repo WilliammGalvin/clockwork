@@ -108,6 +108,22 @@ const SHELL_CSS = `
 .sim-help-overlay[hidden] { display: none; }
 .sim-help { max-width: 34rem; background: #211c16; padding: 1.2rem 1.4rem; border-radius: 0.5rem; font-size: 16px; }
 .sim-help-heading { color: #d9b26a; }
+@media (max-width: 899px) {
+  .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto auto auto; gap: 0.4rem; }
+  .sim-layers-mount { grid-column: 1; grid-row: 1; }
+  .sim-stage { grid-column: 1; grid-row: 2; min-height: 16rem; }
+  .sim-transport-mount { grid-column: 1; grid-row: 3; }
+  .sim-tray { grid-column: 1; grid-row: 4; display: flex; flex-direction: row; align-items: flex-start; overflow-x: auto; overflow-y: hidden; }
+  .sim-tray-group { flex: 0 0 auto; padding-right: 0.5rem; }
+  .sim-tray-item { width: auto; min-width: 8.5rem; }
+  .sim-inspector-mount { grid-column: 1; grid-row: 5; }
+  .sim-inspector { max-height: 8.5rem; overflow-y: auto; border-top: 1px solid #d9b26a; padding-top: 0.4rem; }
+  .sim-onboarding-mount { grid-column: 1; grid-row: 6; }
+  .sim-transport { flex-wrap: nowrap; overflow-x: auto; padding: 0.2rem 0; }
+  .sim-transport button { flex: 0 0 auto; padding: 0.3rem 0.55rem; }
+  .sim-captions { left: 0.4rem; right: 0.4rem; top: 0.4rem; max-width: none; }
+  .sim-help { max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
 `;
 
 export function mountSimulator(

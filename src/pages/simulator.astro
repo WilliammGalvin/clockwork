@@ -30,6 +30,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   #sim-root {
     min-height: 24rem;
   }
+  @media (max-width: 899px) {
+    :global(#main) {
+      padding: 1rem 0.75rem;
+    }
+    #sim-root {
+      min-height: 16rem;
+    }
+  }
 </style>
 
 <script>

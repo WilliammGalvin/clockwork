@@ -27,15 +27,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <circle cx="262" cy="60" r="9" />
     </g>
   </svg>
-  <p>
+  <p class="hero-sub hero-sub--desktop">
     Place the parts, listen for the mesh, and watch the escapement cut time —
     at your own pace. No scores, no timers. Just you, a plate, and a train of
     brass wheels waiting to be set in motion.
   </p>
-  <p>
+  <p class="hero-sub hero-sub--mobile">Best on desktop — Learn works anywhere.</p>
+  <p class="hero-ctas hero-ctas--desktop">
     <a href="/simulator">Enter the simulator</a>
     {' · '}
     <a href="/simulator?train=example">Load the example train</a>
+  </p>
+  <p class="hero-ctas hero-ctas--mobile">
+    <a href="/learn/">Start with Learn</a>
   </p>
   <p>The example train starts paused, so nothing runs away from you.</p>
 
@@ -109,6 +113,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   @keyframes turn {
     to {
       transform: rotate(360deg);
+    }
+  }
+  .hero-sub--mobile,
+  .hero-ctas--mobile {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .hero-sub--desktop,
+    .hero-ctas--desktop {
+      display: none;
+    }
+    .hero-sub--mobile,
+    .hero-ctas--mobile {
+      display: block;
     }
   }
   @media (prefers-reduced-motion: reduce) {

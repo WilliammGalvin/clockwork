@@ -34,6 +34,13 @@ import { BALANCE_RIM_RADIUS_MM } from '../render/geometry';
 import { drawOverlay, worldToScreen, type OverlayCamera } from '../render/overlay';
 import { createRenderer, type RendererHandle } from '../render/renderer';
 import { partDisplayName, poweredUngatedCaption } from './captions';
+import {
+  DEBUG_BUILD_ENABLED,
+  DEBUG_READOUT_ATTR,
+  formatDebugReadout,
+  frameTimeP95Ms,
+  hasDebugFlag,
+} from './debug-readout';
 import { layerLabel } from './layers';
 import { mountSimulator, type SimulatorHandle } from './mount-simulator';
 import {
@@ -708,6 +715,10 @@ export function mountSimulatorApp(
     };
   }
 
+  let debugEl: HTMLElement | undefined;
+  const debugFrameSamplesMs: number[] = [];
+  let lastDebugUpdateTs = 0;
+
   let ghostChip: HTMLElement | undefined;
   let drag: DragState | undefined;
   let trayDrag: TrayDragState | undefined;
@@ -1299,6 +1310,22 @@ export function mountSimulatorApp(
   // Stage: WebGL canvas + overlay canvas + drag chip.
   const stage = handle.stage;
   stage.style.touchAction = 'none';
+
+  // Dev/preview-only `?debug=1` readout; statically stripped from
+  // production builds (see debug-readout.ts).
+  if (DEBUG_BUILD_ENABLED && hasDebugFlag(search)) {
+    debugEl = document.createElement('div');
+    debugEl.className = 'sim-debug-readout';
+    debugEl.setAttribute(DEBUG_READOUT_ATTR, '');
+    debugEl.style.cssText =
+      'position:absolute;top:0.5rem;right:0.5rem;z-index:40;pointer-events:none;background:rgba(23,20,16,0.88);color:#f2ede3;font-size:16px;line-height:1.4;padding:0.35rem 0.6rem;border-radius:0.375rem;border:1px solid #d9b26a;';
+    debugEl.textContent = formatDebugReadout({
+      frameP95Ms: 0,
+      beatCount: clock.beatCount,
+      partCount: session.instances.length,
+    });
+    stage.appendChild(debugEl);
+  }
   camera = defaultSimulatorCamera(stage.clientWidth || 1, stage.clientHeight || 1, []);
   if (!camera.zoom || !Number.isFinite(camera.zoom)) camera = { cx: 0, cy: 0, zoom: 20 };
 
@@ -1392,6 +1419,20 @@ export function mountSimulatorApp(
     rafId = requestAnimationFrame(frame);
     const dt = lastTs === undefined ? 0 : Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
+    if (debugEl) {
+      if (dt > 0) {
+        debugFrameSamplesMs.push(dt * 1000);
+        if (debugFrameSamplesMs.length > 300) debugFrameSamplesMs.shift();
+      }
+      if (ts - lastDebugUpdateTs >= 250) {
+        lastDebugUpdateTs = ts;
+        debugEl.textContent = formatDebugReadout({
+          frameP95Ms: frameTimeP95Ms(debugFrameSamplesMs),
+          beatCount: clock.beatCount,
+          partCount: session.instances.length,
+        });
+      }
+    }
     if (playing && dt > 0) {
       clock.advance(dt, presetById(preset).multiplier);
       const beats = clock.drainTicks();
@@ -1468,6 +1509,7 @@ export function mountSimulatorApp(
   return {
     destroy() {
       disposed = true;
+      debugEl?.remove();
       cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       for (const dispose of disposers) dispose();
