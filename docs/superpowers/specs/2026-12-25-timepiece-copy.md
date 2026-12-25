@@ -1,0 +1,714 @@
+# Timepiece Simulator — Copy Document
+
+Date: 2026-12-25
+Status: Audited (find-skills: ux-writing + antislop-copywriting via
+`npx skills use`, not installed) — all 15 BLOCKING items from
+`2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified
+≤7 words programmatically.
+Companion sources: design doc `2026-12-25-timepiece-simulator-design.md`; horology facts Audit 1; Learn/timeline Audit 3 §6.
+Scope: **every proposed word of the app** — landing, Learn pages, timeline,
+simulator chrome, captions, states, errors, help, SEO patterns. Implementation
+notes (templates/slots/gates) are marked where they constrain copy.
+
+## 0. Voice guide (applies to everything below)
+
+**Register:** calm, unhurried, a knowledgeable friend at the workbench.
+Sentence case everywhere, including labels (Gear train, Pallet fork,
+Centre wheel 2). Full stops, not exclamation marks (a rare
+exclamation is allowed in a milestone only, never in errors/states).
+Short sentences. Plain words first; horological terms only where they are
+the thing being taught, then explained on first use. British English
+throughout — *centre, neighbours, off-centre* as used below.
+
+**Do / don't**
+
+| Do | Don't |
+|---|---|
+| "Meshed — the teeth are talking now." | "MESHED! Teeth interlock!!" |
+| "Power is waiting. The fork will let it through, beat by beat." | "POWER WAITING — gate it!!" |
+| "Locked — this loop asks for two speeds at once." | "ERROR: invalid cycle detected" |
+| "Your build lives in this tab." | "Warning: unsaved data will be lost" |
+| "Loading the movement…" | "LOADING…" |
+| "It's ticking — this is where time is cut." | "IT LIVES!" |
+
+**Numbers:** digits for counts ("84 teeth", "6 beats a second"); spelled
+out only in prose flow ("one turn an hour"); ranges with en dash
+("270°–315°"). Times: "sim-time" in help/debug contexts only; player copy
+says "slow motion" instead of multipliers where possible (badges keep the
+multiplier for honesty).
+
+**Names:** parts lower-case in prose ("the pallet fork"), initial-capital
+only as a heading or label ("Pallet fork", "Gear train", "Centre wheel
+2"). *Arbor* means the shaft a wheel turns on; *staff* means an arbor
+carrying a roller or hairspring (balance staff). Use one word per part.
+Instance names: "Centre wheel 2".
+Buttons: verb + object, sentence case ("Load example train", "Flick
+balance"). No "OK", "Submit", "Click here".
+
+**Never invent facts.** Every date/number below traces to Audit 1 or
+Audit 3 §6.5. Where the sim simplifies, the copy says so in the same breath.
+
+---
+
+## 1. Landing page
+
+**Page title:** Timepiece simulator — build a watch, piece by piece
+**Meta description:** Place the parts of a watch movement, mesh the gears,
+and watch the escapement tick. A quiet, hands-on way to learn how a watch
+actually works.
+
+**Hero heading:** Build a watch, piece by piece.
+**Hero sub-copy:** Place the parts, listen for the mesh, and watch the
+escapement cut time — at your own pace. No scores, no timers. Just you,
+a plate, and a train of brass wheels waiting to be set in motion.
+
+**Primary CTA:** Enter the simulator
+**Secondary CTA:** Load the example train
+**CTA microcopy (under buttons):** The example train starts paused, so
+nothing runs away from you.
+
+**How it works — heading:** Three small steps
+1. **Place the parts.** Drag wheels, the barrel and the escapement onto
+   the plate, layer by layer.
+2. **Mesh the gears.** When teeth meet at the right distance and height,
+   they snap together and the power can cross.
+3. **Press Play.** Slow motion first — watch each tooth land, then bring
+   it up to real time.
+
+**Learn teaser — heading:** Or start with the textbook
+**Teaser copy:** Every part has a short page: what it does, how it connects
+to its neighbours, and a little of its history. Read one, then go and
+hold it in the simulator.
+**Teaser link:** Browse the parts
+
+**Timeline teaser:**
+Heading: Seven hundred years in eleven entries
+Copy: From the first verge escapements to silicon hairsprings, the short
+history of the parts in this simulator — each date with its source.
+Link: Read the timeline
+
+**Fine print (footer):** Your build lives in this tab. Refreshing starts
+with an empty plate — nothing is uploaded anywhere.
+Footer links: Learn · Timeline · Help · Simulator
+
+**Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
+Learn works anywhere.
+Primary CTA becomes: Start with Learn
+
+**`<noscript>` (landing + simulator):** This page works without JavaScript
+to read, but the simulator needs it to run. The Learn pages are all here
+if you'd like to read first.
+
+---
+
+## 2. Learn index
+
+**Title:** Learn — the parts of a watch movement
+**Meta description:** Short, sourced pages on each part of a watch
+movement: what it does, how it connects, and how to try it in the
+simulator.
+
+**Intro:** A watch movement is a chain of small decisions. Power starts
+in the mainspring, is multiplied through the gear train, and is cut into
+even beats by the escapement. Read in order, or jump to the part you're
+holding. Each page ends with a button that puts that part in front of you
+in the simulator.
+
+**Group headings (reading order) — with one-line intros:**
+- **Power:** Where the energy comes from, and why it lasts so quietly.
+- **Going train:** The wheels that turn slow power into fast counting.
+- **Escapement:** The part that lets the power through, one beat at a time.
+- **Regulating:** The heartbeat — and the spring that sets its pace.
+- **Structure:** The frame that holds every pivot in its place.
+- **Dial and hands:** The part you actually read.
+
+**Reading-order hint:** New here? Start with the barrel, and follow the
+power along.
+
+---
+
+## 3. Learn part pages
+
+Template per part: Tier-1 line (also the in-sim first caption) → What it
+does → How it connects → In the simulator → Key numbers → History →
+Try it. Numbers in "Key numbers" are generated from PartDef at build —
+the figures below are the canonical-train values they must match.
+
+### 3.1 Mainspring barrel — `mainspring-barrel`
+
+**Tier 1:** Stores the power — the slowest turn here.
+**What it does:** Inside the barrel is a long ribbon of spring steel,
+wound tight. As it slowly unwinds, it pushes the barrel around — one
+turn in about seven hours in our movement. That gentle, constant push is
+the only power a watch has; everything else is gearing and counting.
+**How it connects:** The teeth on the outside of the barrel (the great
+wheel) drive the small pinion of the centre wheel. Nothing drives the
+barrel in return — it only pushes.
+**In the simulator:** The barrel is the torque source standing behind the
+train. Here it never runs down, so its push — and the balance's swing —
+stay steady. Real torque fades as a spring unwinds; in this sandbox we've
+left that out, on purpose.
+**Key numbers:** Great wheel 84 teeth · drives centre pinion (12 leaves) ·
+one turn ≈7 hours (canonical train).
+**History:**
+- c. 1400–1430 — Coiled springs move from locks into clocks; mainsprings
+  replace hanging weights in 15th-century clocks. The oldest surviving
+  mainspring clock dates to around 1430.
+- 15th century — The fusee, a cone that evens out the spring's fading
+  pull, appears alongside the first spring-driven clocks.
+**Try it:** Open the mainspring barrel in the simulator
+**Tier 2:** "One turn every 7 hours — the slowest turn here."
+**Tier 3:** "Fully wound, a real barrel gives roughly five to six turns
+before it rests. Ours is spared that worry."
+
+### 3.2 Centre wheel and pinion — `centre-wheel`
+
+**Tier 1:** The hour wheel — carries the minute hand.
+**What it does:** The centre wheel is the first compound part: a small
+pinion in the middle, driven by the barrel, and a large wheel on the same
+shaft, riveted together so they turn as one. Because the barrel's 84 teeth
+drive a 12-leaf pinion, the centre arbor turns seven times for each barrel
+turn.
+**How it connects:** Barrel → centre pinion (driven); centre wheel →
+third wheel's pinion (driver). The minute hand sits on this shaft in a
+finished watch.
+**In the simulator:** Place it so its pinion meshes with the barrel's
+great wheel, and its wheel meshes with the third pinion. Put the minute
+hand on its shaft (hands page) and the hand follows whatever speed your
+gear choices imply — right or wrong.
+**Key numbers:** Pinion 12 leaves · wheel 80 teeth · 1 hour per turn
+(canonical).
+**History:**
+- Late 17th century — The minute hand appears on pocket watches, once
+  hairspring watches were accurate enough to show minutes.
+**Try it:** Open the centre wheel in the simulator
+**Tier 2:** "The barrel turns it seven times faster than itself — that's
+the first multiplication."
+**Tier 3:** "Three of these stages multiply together: 8 × 7.5 × 12 turns
+the centre wheel's hour into the escape wheel's five seconds."
+
+### 3.3 Third wheel and pinion — `third-wheel`
+
+**Tier 1:** The middle multiplier, steadily faster.
+**What it does:** The third wheel does the same job as the centre wheel,
+one stage further on: its pinion is driven by the centre wheel, and its
+own wheel drives the fourth wheel's pinion. Nothing touches the dial from
+this shaft — its whole job is arithmetic.
+**How it connects:** Centre wheel → third pinion → third wheel → fourth
+pinion.
+**In the simulator:** Swap this wheel for a spare of the same module
+and size, with a different tooth count: it still meshes and runs, but
+the periods move. The inspector shows by how much.
+**Key numbers:** Pinion 10 leaves · wheel 60 teeth · 7.5 minutes per turn
+(canonical).
+**History:** No separate invention — the third wheel belongs to the
+multiplicative going train. Historians do not date the train's layout,
+so we do not either.
+**Try it:** Open the third wheel in the simulator
+**Tier 2:** "Same trick as the centre wheel, one stage on."
+**Tier 3:** "Swap me for a spare. The train still runs, but the
+seconds hand will gain or lose."
+
+### 3.4 Fourth wheel and pinion — `fourth-wheel`
+
+**Tier 1:** One turn a minute — the seconds wheel.
+**What it does:** The fourth wheel carries the seconds hand in most
+movements, turning exactly once a minute. Its pinion is driven by the
+third wheel; its large wheel drives the escape wheel's pinion — the last
+multiplication before the escapement.
+**How it connects:** Third wheel → fourth pinion → fourth wheel → escape
+pinion.
+**In the simulator:** Put the seconds hand on this shaft. In a real watch it steps six
+times a second; here it sweeps, so give it a few seconds to show the rate. With the canonical train it is
+exactly one turn a minute.
+**Key numbers:** Pinion 8 leaves · wheel 120 teeth · 60 seconds per turn
+(canonical).
+**History:** Develops with the going train; its one-turn-a-minute rate is
+why the fourth wheel traditionally carries the seconds hand.
+**Try it:** Open the fourth wheel in the simulator
+**Tier 2:** "One turn a minute — this is where seconds come from."
+**Tier 3:** "Centre to fourth is 60:1. That single ratio is the whole
+difference between minutes and seconds on the dial."
+
+### 3.5 Going train (overview) — `going-train`
+
+**Tier 1:** Multiplies speed five-thousandfold, barrel to escape.
+**What it does:** The going train is the whole chain — barrel, centre,
+third, fourth, escape — considered as one machine for multiplying speed.
+Each stage multiplies by the ratio of a wheel's teeth to the next pinion's
+leaves, and the stages multiply together. A wristwatch needs a factor of
+roughly five thousand between the barrel's seven hours and the escape
+wheel's five seconds; no single pair of gears can span that, so the work
+is shared.
+**How it connects:** Every wheel drives the next pinion; every pinion is
+driven by the previous wheel. The barrel pushes; the escapement counts.
+**In the simulator:** A wheel meshes a pinion of the same module, at
+the right distance and height — build the canonical chain, branch it,
+or close a loop and lock it. Speeds are set backwards from the
+escapement, so whatever you build, the inspector shows each shaft's
+implied period.
+**Key numbers:** Stage ratios (canonical): 7 × 8 × 7.5 × 12 · overall
+5,040:1 barrel→escape, 720:1 centre→escape.
+**History:** The multiplicative train develops alongside spring-driven
+clocks from the 15th century; no single wheel is the invention — the
+multiplying chain is.
+**Try it:** Load the example train and watch it count
+**Tier 2:** "Each stage trades torque for speed. By the escape wheel
+there is almost none left."
+**Tier 3:** "Odd loops lock themselves: go round a three-wheel loop and
+the directions disagree. Even loops with matched ratios can run."
+
+### 3.6 Escape wheel — `escape-wheel`
+
+**Tier 1:** Half a tooth per beat, fifteen teeth.
+**What it does:** The escape wheel is the last wheel in the train, made of
+steel with fifteen hooked "club" teeth. It does not turn smoothly: it
+advances half a tooth (12°) per beat, rests locked against a pallet stone,
+then slips free and lands with a tick. That stepping is the watch
+dividing power into equal slices of time.
+**How it connects:** Its pinion is driven by the fourth wheel. Its teeth
+engage only the pallet fork — no other part meshes with it.
+**In the simulator:** Mesh the fourth wheel to its pinion and couple the
+fork correctly, and the escape wheel steps at 6 beats a second. In slow
+motion you can watch it recoil slightly as each tooth unlocks — the only
+backwards movement in the whole machine.
+**Key numbers:** 15 club teeth · 12° per beat · 5 seconds per turn
+(720 turns an hour).
+**History:**
+- Late 13th century — The verge escapement appears in Europe — the
+  oldest known mechanical escapement.
+- c. 1754–1756 — Thomas Mudge invents the lever escapement; the Swiss club-
+  tooth form in this simulator develops from it over the following century.
+**Try it:** Open the escape wheel in the simulator
+**Tier 2:** "Half a tooth a beat. Count the landings and you count the
+seconds."
+**Tier 3:** "Fifteen teeth at 21,600 beats an hour is one turn every five
+seconds. A 20-tooth escape wheel belongs to a faster-beating watch."
+
+### 3.7 Pallet fork — `pallet-fork`
+
+**Tier 1:** Barely ten degrees. Cuts power into beats.
+**What it does:** The pallet fork (or lever) is a small rocking lever with
+two ruby stones at one end and a forked slot at the other. The stones
+take turns catching and releasing the escape wheel's teeth; the slot
+receives a jewel on the balance staff, so the balance rocks the fork and
+the fork, in return, gives the balance a push. Banking pins limit its
+swing to about ten degrees in total.
+**How it connects:** Pallet stones ↔ escape wheel teeth (one stone always
+holds the wheel while the other waits). Fork slot ↔ balance's impulse
+jewel. Guard pin (under the slot) ↔ safety roller on the balance staff —
+a safety pairing that only matters if the watch is knocked.
+**In the simulator:** Two distances must both be right: escape wheel to
+fork arbor, and fork to balance staff. The rings drawn while you drag turn
+green independently, so you can see which distance is off. Move any of
+the three parts afterwards and the coupling breaks — we'll say so.
+**Key numbers:** Pallet span 60° (2½ teeth) · fork travel ≈10° · lift
+angle ≈52° · locking faces sit at ≈12° of draw.
+**History:**
+- c. 1754–1756 — Mudge's lever escapement: the balance is only touched near
+  the centre of its swing.
+- 1934 — Incabloc patents its lyre-spring shock protection. You will
+  not see it here: no shocks are simulated, and the spring itself is
+  post-launch.
+**Guard pin subsection:** Under the fork's slot sits a guard pin, running
+past the balance's safety roller with a hair of clearance. In a real
+watch, if it is knocked while the jewel is out of the slot, the
+roller's solid rim stops the pin — and stops the fork crossing to the
+wrong banking. You
+will never see it work here. That's rather the point of it.
+**Try it:** Open the pallet fork in the simulator
+**Tier 2:** "Ten degrees of swing, doing all the counting."
+**Tier 3:** "The tick is the tooth landing after the drop."
+
+### 3.8 Balance wheel — `balance-wheel`
+
+**Tier 1:** Free most of its swing — the heartbeat.
+**What it does:** The balance is a small wheel that swings back and forth,
+its period set by its own inertia against the hairspring's stiffness.
+Crucially, it is detached: the escapement touches it only near the centre
+of each swing, for about a tenth of the time. The rest of the swing is
+free — which is why a watch keeps time even as its power fades.
+**How it connects:** Its staff carries the roller with the impulse jewel,
+which enters the fork's slot each swing. The hairspring's inner end is
+pinned to the staff; its outer end is fixed to the balance cock.
+**In the simulator:** Flick the rim (drag it in a small circle) or use the
+inspector's Flick button. Coupled and running, it settles near 290° of
+amplitude; on its own, it swings and slowly comes to rest. The escapement
+never drives its rate — it only keeps it topped up.
+**Key numbers:** 21,600 beats an hour · 3 oscillations a second · healthy
+amplitude ≈290° (peak, one side) · lift angle ≈52°.
+**History:**
+- 1675 — Huygens publishes the spiral hairspring; Hooke claims priority
+  from years earlier. Who was first is still argued; the spiral form
+  everyone adopted was Huygens'.
+- 2006 — Silicon hairsprings arrive in wristwatches: immune to magnetism,
+  resistant to magnetism and corrosion, and still beyond this
+  simulator's steel spring.
+**Try it:** Open the balance wheel in the simulator
+**Tier 2:** "Free for most of each swing. The escapement only visits near
+the centre."
+**Tier 3:** "Amplitude is your watch's health check: around 290° is
+healthy. Near 360°, the jewel starts knocking the fork."
+
+### 3.9 Hairspring — `hairspring`
+
+**Tier 1:** A breathing spring — it sets the pace.
+**What it does:** The hairspring is a fine flat spiral of spring steel.
+As the balance turns, the coils wind tighter in one direction and open in
+the other — watchmakers call it "breathing". Its stiffness against the
+balance's inertia is what fixes the beat rate.
+**How it connects:** Inner end pinned to the balance staff; outer end
+pinned to a stud on the balance cock. It connects nothing electrically or
+geared — it simply resists, evenly.
+**In the simulator:** Ours is a flat spiral, so it breathes slightly
+off-centre, as flat springs do. Breguet's raised overcoil (1795) evens
+that out; reproducing its extra height is beyond this sandbox, so we say
+so rather than fake it.
+**Key numbers:** Flat spiral (this simulator) · overcoil invented 1795 ·
+beat rate 21,600 an hour with our balance.
+**History:**
+- 1675 — See the balance wheel page: the Huygens–Hooke priority dispute.
+- 1795 — Breguet raises the last coil above the plane and curves it
+  inward, so the spring breathes concentrically. (1801 is his tourbillon
+  patent — a different invention, often confused with this one.)
+**Try it:** Open the hairspring in the simulator
+**Tier 2:** "Watch it breathe — tighter one way, open the other."
+**Tier 3:** "A flat spring breathes off-centre and tugs the staff sideways.
+The overcoil was invented to stop exactly that."
+
+### 3.10 Bridges and cocks — `bridges-and-cocks`
+
+**Tier 1:** Hold pivots in jewels — upper frame.
+**What it does:** Bridges are plates that span the movement, each bearing
+a polished jewel hole over a pivot end. They are what the arbors actually
+spin in. The balance cock is the bridge over the balance, carrying its
+top jewel, the hairspring stud, and (in fine watches) a shock-protection
+spring.
+**How it connects:** Nothing gears with a bridge. Its jewels align over
+pivots beneath; removing one in a real watch would leave those pivots
+unsupported.
+**In the simulator:** Bridges are structural dressing here: place them
+over the train and they hold nothing up — removing one won't stop your
+train, and the caption says so. In a real movement, it would.
+**Key numbers:** None geared. Finishing (post-launch): Geneva stripes,
+polished sinks and bevels.
+**History:**
+- 1704 — Fatio's jewel-drilling patent; pierced ruby bearings become
+  standard over the following centuries.
+- 1934 — Incabloc's lyre-spring shock protection appears on balance cocks
+  like the one modelled here.
+**Try it:** Open bridges and cocks in the simulator
+**Tier 2:** "It holds pivots, not power. In this sandbox it won't stop the
+train if removed — a real one would."
+**Tier 3:** "In a real movement every jewel sits over a pivot. Here,
+place it where it belongs — nothing stops you placing it wrong."
+
+### 3.11 Mainplate and jewels — `mainplate-and-jewels`
+
+**Tier 1:** The bed everything pivots in.
+**What it does:** The mainplate is the movement's foundation: a thick
+plate with wells and jewel bearings for the lower pivots. The gear train
+sits in it; bridges cap it from above. Its surface is finished with
+perlage in fine work — rows of overlapping polished circles
+(post-launch texture here).
+**How it connects:** Every arbor's lower pivot runs in its jewels. The
+plate itself never moves.
+**In the simulator:** The plate is always there, grid and all. Shafts
+clamp to its disc; wheels may overhang its edge visually but never mesh
+out there.
+**Key numbers:** None geared. A jewel bearing at every pivot — ours is
+illustrative, not a count.
+**History:**
+- 1704 — Pierced jewel bearings patented (Fatio); rubies at pivots cut
+  friction and wear for three centuries after.
+- 1902 — Verneuil's flame-fusion process makes synthetic ruby cheap and
+  uniform; modern jewel bearings are usually synthetic.
+**Try it:** Open the mainplate in the simulator
+**Tier 2:** "Everything pivots in this. The grid helps you place parts."
+**Tier 3:** "Count the pivots and you count the jewel bearings. The
+pallet stones and impulse jewel are jewels too, but they are not
+bearings."
+
+### 3.12 Dial — `dial`
+
+**Tier 1:** The face the train is for.
+**What it does:** The dial hides the movement and presents the result:
+twelve hours around an edge, hands turning above it. Almost everything in
+a watch exists to move the hands at the right rates — the dial is where
+that arithmetic becomes visible.
+**How it connects:** It sits above the gear train on its own layer, feet
+soldered to the mainplate in a real watch. It drives nothing.
+**In the simulator:** Place it over a running train and nothing changes —
+the train runs on underneath (the transport bar reminds you). Use the
+layer solo toggle to hide it again.
+**Key numbers:** None. Sits on the Dial and hands layer.
+**History:**
+- Late 17th century — Once hairspring watches could show minutes, dials
+  gain the minute track they still carry.
+**Try it:** Open the dial in the simulator
+**Tier 2:** "It covers the train. It doesn't stop it."
+**Tier 3:** "Every rate in this simulator was chosen so this face would be
+right: one hour, one minute, up the arbors."
+
+### 3.13 Hands — `hands`
+
+**Tier 1:** Driven when they sit on their arbor.
+**What it does:** Hands are pushed onto tapered arbors: the minute hand
+on the centre-wheel arbor, the seconds hand on the fourth-wheel arbor. Where
+a hand sits decides its rate — there is no other instruction it takes.
+**How it connects:** Minute hand → centre-wheel arbor (one turn an
+hour). Seconds hand → fourth-wheel arbor (one turn a minute). The hour
+hand needs a
+12:1 reduction (motion work) — later than this sandbox.
+**In the simulator:** Put a hand exactly on its arbor and it follows that
+shaft, at whatever rate your build implies — swap a wheel and watch the
+seconds hand drift from real time. Put it anywhere else and it rests,
+inert, and we'll tell you so.
+**Key numbers:** Minute 1 turn/hour · seconds 1 turn/minute (canonical train;
+here both sweep continuously — a real seconds hand at this beat rate steps).
+**History:**
+- Late 17th century — Minute hands reach pocket watches (Daniel Quare,
+  who patented a repeating watch in 1680, is credited with bringing it
+  to pocket watches); before the hairspring, few watches resolved
+  minutes well enough to need one.
+**Try it:** Open the hands in the simulator
+**Tier 2:** "On the arbor, driven. Anywhere else, decoration."
+**Tier 3:** "Wrong ratios still run. The hands show the wrong time —
+that is the tell."
+
+---
+
+## 4. Timeline page
+
+**Title:** Timeline — seven hundred years of keeping time
+**Intro:** Eleven dates that explain the parts in this simulator. Each one
+carries its source; where historians argue, the page says so.
+
+Entries (date heading · short text — full with sourceUrl in content files):
+- **Late 13th century** — The verge escapement appears in Europe, the
+  oldest known mechanical escapement. With a foliot, it makes the first
+  all-mechanical clocks possible — and recoils a little with every swing,
+  the flaw later escapements exist to fix.
+- **c. 1430** — Coiled springs replace hanging weights in clocks. The
+  oldest surviving mainspring clock dates to around this year; there is
+  no single inventor to credit.
+- **15th century** — The fusee, a cone that evens out the mainspring's
+  fading pull, appears beside the first spring-driven clocks.
+- **1675** — Huygens publishes the spiral hairspring and protects his
+  priority with an anagram. Hooke claims he thought of it years earlier.
+  Who was first is still argued; accuracy improves from hours a day to
+  minutes.
+- **Late 17th century** — Minute hands reach pocket watches — possible
+  only once hairspring watches could show minutes reliably.
+- **1704** — Fatio patents a way to drill pierced jewel bearings. Rubies
+  at the pivots begin their three-century career.
+- **c. 1754–1756** — Thomas Mudge invents the lever escapement. The balance
+  is touched only near the centre of its swing; the Swiss lever in this
+  simulator descends from it.
+- **1795** — Breguet raises the hairspring's last coil into its own plane,
+  curving it inward so the spring breathes concentrically. (His
+  tourbillon patent follows in 1801 — a different invention.)
+- **1902** — Verneuil's flame-fusion process makes synthetic ruby cheap
+  and uniform. Modern jewel bearings are almost all synthetic.
+- **1934** — Incabloc patents the lyre-spring shock protection carried by
+  balance cocks like ours: a knock moves the jewel bushing, and the
+  spring recentres it.
+- **2006** — Silicon hairsprings reach wristwatches: immune to magnetism,
+  resistant to corrosion — the modern chapter beyond our steel spring.
+
+Not dated on purpose: Geneva stripes and perlage (finishing techniques,
+described not invented on a date), and "Swiss lever" as a single moment
+(it is Mudge's lever plus a century of Swiss development).
+
+---
+
+## 5. Simulator chrome copy
+
+**Layer tabs:** Mainplate · Gear train · Bridges · Dial and hands
+**Solo toggle (aria-label):** Show only the {layer} layer
+**Running-underneath indicator (tooltip):** The train is still running
+underneath. Show only one layer to peek.
+
+**Tray groups:** Power · Going train · Escapement · Regulating ·
+Structure · Dial and hands
+**Tray item sub-labels (pattern):** "{teeth}-tooth wheel · {leaves}-leaf
+pinion" — e.g. "80-tooth wheel · 12-leaf pinion"; structural items name
+their layer: "On the Bridges layer".
+
+**Transport:** Play / Pause (aria-labels "Play the simulation" /
+"Pause the simulation") · speed presets **Study speed** · **Slow** ·
+**Real time** (badges show the same name with its multiplier: "Study
+speed · 10× slower", "Slow · 3× slower", "Real time") ·
+Turn sound off / Turn sound on (one button, label = next action) · Fit
+view · Open help · Load example train · Go home.
+
+**Inspector:** heading = instance name ("Centre wheel 2"); rows: "Wheel
+80 teeth · pinion 12 leaves", "Meshes with: Barrel 1, Third wheel 1",
+"Implied period: 1 hour (canonical 1 hour)" or "…47 minutes (canonical
+1 hour) — this build counts differently", balance-only rows "Amplitude
+≈290° — healthy" / "Amplitude falling — it needs the escapement or a
+flick", state line ("Meshed and running" / "Meshed, waiting for the
+escapement" / "Locked in a loop" / "Not meshed").
+Actions: **Flick balance** · **Duplicate** · **Remove** · **Learn more**
+(new tab). Empty-selection state: "Nothing selected. Select a part to see
+its numbers, or drag one in from the tray."
+
+**Help overlay:**
+Heading: A quiet moment with the controls
+Intro: Everything here can be done with a mouse, touch, or the keyboard.
+Shortcuts table rows: Space — play or pause · Arrow keys — nudge the
+selected part (Shift for finer steps) · Delete — send it back to the tray
+· Esc — deselect, or cancel a drag · F — fit the whole plate · Ctrl+Z —
+undo · ? — this help.
+Flick: "To flick the balance, grab its rim and drag in a small circle.
+Grabbing the centre moves it instead."
+Layers (three lines): "Each part drops onto its own layer, and the tab
+follows it there. Switching layers changes only what you see — the
+watch keeps running."
+Signal legend: green **and** brighter means in tolerance · a pulsing red
+loop means remove one link in it · a lit path means power is flowing.
+Session honesty line: "Your build lives in this tab. Learn pages open in
+a new tab so it survives."
+
+---
+
+## 6. Caption system copy
+
+### 6.1 Milestones (quiet ladder; example load excluded — B1)
+
+1. First placement: "On the plate. Now mesh it with the barrel."
+2. First mesh: "Meshed — the teeth are talking now."
+3. First powered pair: "Power is waiting. The fork will let it through,
+   beat by beat."
+4. Chain reaches escape: "Nearly there — fork and balance next."
+5. First beat: "It's ticking — this is where time is cut."
+6. Sustained 10 s: "21,600 beats an hour, quietly."
+7. Full dress: "Dressed — the bridges hold, the dial watches."
+8. Conflict resolved (deferred polish): "Free. Loops have to agree on
+   one speed."
+
+### 6.2 Free-play prompts (dismissible, stop after first beat)
+
+- "Try this: branch the train with a spare wheel."
+- "Try this: slow down. Watch one tooth enter a pinion."
+- "Try this: flick the balance. Watch it come to rest."
+- "Try this: close a loop on purpose, then take one link out."
+- "Try this: fit the seconds hand, swap a wheel, watch it drift."
+
+### 6.3 Onboarding
+
+Beat 1: "Mainspring barrel — drag it onto the plate."
+Beat 2 (on placement): "Centre wheel — settle its pinion into the barrel's
+teeth."
+Beat 3 (on first mesh): "Meshed — the teeth are talking now."
+Cold-visit one-liner: "Drag parts on. Mesh them. Press Play — or load the
+example train."
+Example loaded: "Example train — now take it apart and rebuild it, piece
+by piece."
+
+### 6.4 State captions (templates — slots in {braces})
+
+- Meshed (first time): "Meshed — {wheel} teeth drive {leaves}: watch the
+  small one spin faster."
+- Near mesh: no caption (pitch rings only).
+- Powered, ungated (B3/B5): "Power is waiting — {missingLink} is missing.
+  Nothing counts without it."
+- Locked at pallets (B5): "Locked at the pallets. The balance is
+  missing, so nothing counts. Add the balance, or flick one into
+  place."
+- Spin-down (B4): "No escapement — the train runs down in seconds, not
+  hours."
+- No barrel (B1/B2): "No barrel, so nothing is pushing. A balance on
+  its own cannot drive the train. Drag in the barrel, or load the
+  example train."
+- Barrel alone (B9): "Barrel alone — mesh its great wheel to the centre
+  pinion."
+- Escape island (B8): "The escape pinion is driven by nothing — mesh the
+  fourth wheel to it."
+- Conflict: "Locked — {instance} ({teeth}T) is being asked for two speeds
+  at once. Remove one link in the red loop."
+- Two barrels in a loop (only when the cycle includes both): "Locked —
+  this loop contains both barrels and disagrees with itself."
+- Compatible cycle (inspector Tier 3): "In a loop — and the ratios agree,
+  so it runs."
+- Wrong pitch: "Close, but the wrong pitch — these teeth were cut for
+  different spacing and will never mesh."
+- Plate full: "Plate full — remove a part to make room."
+- Coincident shafts: "Two shafts, one hole — move one."
+- Escape wheel moved (coupling broken): "Escape wheel moved — the fork
+  lost the beat."
+- Balance moved: "Balance moved — its jewel is out of the fork."
+- Balance removed mid-swing: "Balance removed — locked at the pallets."
+- Wrong-ratio aha (first detection): "It runs, but the ratios are
+  wrong: centre wheel {implied} a turn, not {canonical}."
+- Phase labels at STUDY (transport status, not captions): "Paused —
+  impulse" · "Paused — unlocking" · "Paused — locked" · "Paused — drop".
+- Tab hidden: "Paused — tab hidden. Press Play when you're back."
+- Running under dial (tooltip §5): above.
+
+### 6.5 Tier lines
+
+Tier 1 per part: §3 headings above (≤7-word role lines, identical in sim
+and Learn). Tier 2: §3 "Tier 2" lines per part plus §6.4 state lines.
+Tier 3: §3 "Tier 3" lines per part, shown only after the first beat.
+Static lines ship in captions.json; computed lines (§6.4, inspector rows)
+are templates in code with slots — that boundary is deliberate (B10).
+
+---
+
+## 7. Errors, loading, empty states
+
+**Loading:** "Loading the movement…"
+**WebGL unavailable:** Heading "This simulator needs WebGL." Body: "Your
+browser could not start the 3D view, so the movement cannot run here.
+The Learn pages still work — start there." Link: "Read the Learn
+pages".
+**Chunk load failure:** "The movement didn't load." Body: "Something
+interrupted the download. Your Learn pages are unaffected." Button:
+"Reload the movement".
+**Unknown deep-link part:** caption "Unknown part. Drag a part in from
+the tray."
+**404:** Heading "This page has run down." Body: "There's nothing at
+this address. Use the links below." Links: Home · Learn · Simulator.
+**Empty plate (sim, after onboarding dismissed):** inspector state §5.
+**Paused with nothing placed:** Play press → caption "An empty plate —
+drag the barrel in, or load the example train."
+
+---
+
+## 8. SEO patterns
+
+- Landing: title above; description §1.
+- Learn index: title "Learn — the parts of a watch movement"; description §2.
+- Part page: title "{Part} — what it does | timepiece simulator";
+  description generated: "{Tier1} {What-it-does first sentence}."
+  (truncate at 155 characters at a word boundary).
+- Timeline: title "Timeline — seven hundred years of keeping time";
+  description §4 intro, first two sentences.
+- Simulator: title "Simulator — build a watch, piece by piece"; `noindex`
+  is **not** set (shareable), description §1 meta reused.
+- OG image alt (landing): "A pixelated watch movement, exploded into its
+  parts." Part OG alt pattern: "{Part}, rendered in the simulator's
+  pixelated metal style."
+
+---
+
+## 9. Copy patterns & slots (implementation contract)
+
+- Missing-link caption: "{part} is missing — {consequence}." where
+  consequence ∈ {"nothing is counting", "the train has no power to
+  give"}. (The escape-island case has its own line in §6.4 — it is not
+  a missing-link slot value.)
+- Inspector period line: "Implied period: {implied} (canonical
+  {canonical})" + suffix when unequal: " — this build counts differently".
+- Amplitude line: "Amplitude ≈{value}° — {healthy|falling|at rest}".
+- Conflict caption: §6.4 template; instance + teeth always named.
+- Error copy follows: [what happened]. [why, if known]. [what to do].
+  State captions (§6.4) are exempt from the action clause where no
+  action exists yet — they name the state and the missing link instead.
+  No exclamation marks in either class.
+- British spelling throughout (centre, neighbours, off-centre); digits
+  for counts; "°" attached without space ("290°"); "≈" attached to its
+  number ("≈290°", "≈7 hours").
+
+*End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*

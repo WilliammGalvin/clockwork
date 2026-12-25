@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Timepiece simulator — build a watch, piece by piece"
+  description="Place the parts of a watch movement, mesh the gears, and watch the escapement tick. A quiet, hands-on way to learn how a watch actually works."
+>
+  <h1>Build a watch, piece by piece.</h1>
+  <p>
+    Place the parts, listen for the mesh, and watch the escapement cut time —
+    at your own pace. No scores, no timers. Just you, a plate, and a train of
+    brass wheels waiting to be set in motion.
+  </p>
+  <p>
+    <a href="/simulator">Enter the simulator</a>
+    {' · '}
+    <a href="/simulator?train=example">Load the example train</a>
+  </p>
+  <p>The example train starts paused, so nothing runs away from you.</p>
+  <noscript>
+    <p>
+      This page works without JavaScript to read, but the simulator needs it
+      to run. The Learn pages are all here if you'd like to read first.
+    </p>
+  </noscript>
+</BaseLayout>

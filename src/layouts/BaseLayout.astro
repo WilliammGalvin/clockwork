@@ -1,0 +1,90 @@
+---
+import { SITE_DOMAIN } from '../../site.config';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const isPlaceholderDomain = SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
+const canonical = isPlaceholderDomain
+  ? undefined
+  : `https://${SITE_DOMAIN}${Astro.url.pathname}`;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <style>
+      @font-face {
+        font-family: 'Silkscreen';
+        src: url('/fonts/Silkscreen-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --gold: #d9b26a;
+        --off-white: #f2ede3;
+        --background: #171410;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--off-white);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.6;
+      }
+      h1,
+      h2 {
+        font-family: 'Silkscreen', monospace;
+        color: var(--gold);
+        font-weight: 400;
+      }
+      a {
+        color: var(--gold);
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+      }
+      footer {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 0 1.25rem 3rem;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <p>
+        Your build lives in this tab. Refreshing starts with an empty plate —
+        nothing is uploaded anywhere.
+      </p>
+    </footer>
+  </body>
+</html>
