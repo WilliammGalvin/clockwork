@@ -563,7 +563,7 @@ sha256 recorded here to survive `git clean`:
 Note: home/learn/part/timeline/404 hashes are byte-identical to the
 Cycle-1 verification shots — C2 fixes did not change those screens'
 paint (skip-link focus cue is focus-only). Simulator shots differ:
-"Cismiss tips" button now renders (below transport).
+"Dismiss tips" button now renders (below transport).
 
 Per-finding verification (live probes, both viewports unless stated):
 

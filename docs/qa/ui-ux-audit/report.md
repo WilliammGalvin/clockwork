@@ -26,8 +26,8 @@ prevention 3→3 · Recognition 2→3 · Flexibility 2→3 ·
 Aesthetic/minimalist 3→3 · Error recovery 3→3 · Help 2→3.
 
 All five Cycle-2 findings were then fixed and independently verified
-(Task 7: 5/5 VERIFIED), so the closing state is at least 15/20 and
-30/40; a precise post-fix integer was not re-scored (see Method).
+(Task 7: 5/5 VERIFIED). Recorded scores at Cycle-2 audit (15/20, 30/40);
+C2 fixes verified, not re-scored (see Method).
 
 ### Per-surface findings (before → after)
 

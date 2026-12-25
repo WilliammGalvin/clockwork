@@ -95,9 +95,17 @@ test('cold visit shows a working Dismiss tips button on the queue path (C2-01)',
   const dismiss = page.getByRole('button', { name: 'Dismiss tips' });
   await expect(dismiss).toBeVisible();
   await expect(page.locator('.sim-onboarding')).toHaveAttribute('aria-live', 'off');
+  // The visible tip text rides the caption slot (C2-01 model a).
+  await expect(captions(page)).toContainText('Mainspring barrel — drag it onto the plate.');
   await dismiss.click();
   await expect(page.locator('.sim-onboarding')).toBeHidden();
   await expect(dismiss).toBeHidden();
+  // Dismissing clears the visible onboarding caption, not just the row,
+  // and focus lands on the stage (the shell's programmatic focus target)
+  // instead of being dropped with the removed button.
+  await expect(captions(page)).toHaveText('');
+  await expect(captions(page)).toBeHidden();
+  await expect(page.locator('.sim-stage')).toBeFocused();
 });
 
 test('changing speed preset while paused announces the new speed (C2-03)', async ({ page }) => {

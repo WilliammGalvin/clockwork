@@ -127,6 +127,20 @@ describe('CaptionQueue priority (R8 single-slot, latest wins)', () => {
     expect(queue.current()?.text).toBe('Second mesh line.');
   });
 
+  test('dismissKeyed clears + notifies only a matching-keyed caption', () => {
+    const seen: string[] = [];
+    const queue = new CaptionQueue();
+    queue.subscribe((c) => seen.push(c?.text ?? '(cleared)'));
+    queue.push({ priority: 'mesh', tier: 'state', text: 'Onboarding tip.', key: 'onboarding:tip' });
+    expect(queue.dismissKeyed('onboarding:')).toBe(true);
+    expect(queue.current()).toBeUndefined();
+    expect(seen).toEqual(['Onboarding tip.', '(cleared)']);
+    // A non-onboarding caption survives an onboarding-keyed clear (C1-20).
+    queue.push({ priority: 'mesh', tier: 'state', text: 'Keep me.', key: 'milestone:x' });
+    expect(queue.dismissKeyed('onboarding:')).toBe(false);
+    expect(queue.current()?.text).toBe('Keep me.');
+  });
+
   test('tier suppression after 3 showings', () => {
     const queue = new CaptionQueue();
     const line = { priority: 'tier1' as const, tier: 'tier1', text: 'One turn a minute — the seconds wheel.', key: 'fourth-wheel' };

@@ -46,7 +46,8 @@ export interface Caption {
   firstEncounter: boolean;
 }
 
-type Listener = (caption: Caption) => void;
+type Listener = (caption: Caption | undefined) => void;
+type ShowListener = (caption: Caption) => void;
 
 const MAX_TIER1_SHOWINGS = 3;
 
@@ -58,7 +59,7 @@ export class CaptionQueue {
   private firstBeatSeen = false;
 
   constructor(
-    private readonly opts: { onShow?: Listener } = {},
+    private readonly opts: { onShow?: ShowListener } = {},
   ) {}
 
   private priorityOf(request: CaptionRequest): number {
@@ -113,12 +114,31 @@ export class CaptionQueue {
     return true;
   }
 
+  private notifyCleared(): void {
+    for (const fn of this.listeners) fn(undefined);
+  }
+
   dismiss(): void {
+    if (!this.currentCaption) return;
     this.currentCaption = undefined;
+    this.notifyCleared();
   }
 
   clear(): void {
+    this.dismiss();
+  }
+
+  /**
+   * Clear (and notify) only when the current caption's key starts with
+   * `keyPrefix` — e.g. onboarding dismisses its own tip without
+   * disturbing a later non-onboarding caption (C1-20 persistence).
+   * Returns true when a caption was cleared.
+   */
+  dismissKeyed(keyPrefix: string): boolean {
+    if (!this.currentCaption?.key?.startsWith(keyPrefix)) return false;
     this.currentCaption = undefined;
+    this.notifyCleared();
+    return true;
   }
 }
 
@@ -319,6 +339,11 @@ export function mountCaptionRegion(
     globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const unsubscribe = queue.subscribe((caption) => {
+    if (!caption) {
+      region.textContent = '';
+      region.classList.remove('sim-captions--typed');
+      return;
+    }
     region.textContent = caption.text;
     region.classList.toggle('sim-captions--typed', caption.firstEncounter && !reducedMotion);
   });

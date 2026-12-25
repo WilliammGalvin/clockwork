@@ -606,6 +606,7 @@ teeth."
 Beat 3 (on first mesh): "Meshed — the teeth are talking now."
 Cold-visit one-liner: "Drag parts on. Mesh them. Press Play — or load the
 example train."
+Dismiss tips (button): "Dismiss tips"
 Example loaded: "Example train — now take it apart and rebuild it, piece
 by piece."
 

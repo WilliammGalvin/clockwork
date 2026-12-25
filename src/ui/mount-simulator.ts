@@ -151,6 +151,10 @@ export function mountSimulator(
   const onboarding = mountOnboarding(onboardingMount, {
     coldVisit: opts.coldVisit,
     queue,
+    // Stage is the shell's existing programmatic focus target
+    // (tabindex=-1; see its creation above) — the least surprising
+    // landing spot when the dismiss button is removed under focus.
+    focusTarget: stage,
   });
 
   const tray = mountTray(trayMount, {

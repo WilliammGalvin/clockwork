@@ -65,6 +65,12 @@ export function mountOnboarding(
   opts: {
     coldVisit?: boolean;
     queue?: CaptionQueue;
+    /**
+     * Element to focus when the dismiss button held focus and is
+     * removed by dismissing (the mount passes the stage, the shell's
+     * existing programmatic focus target).
+     */
+    focusTarget?: HTMLElement;
   },
 ): OnboardingHandle {
   const state = createOnboardingState({ coldVisit: opts.coldVisit });
@@ -118,9 +124,25 @@ export function mountOnboarding(
       show(state.notifyMeshed());
     },
     dismiss() {
+      // Capture focus before removing the button under it; the tip
+      // text itself lives in the caption queue (C2-01 model a), so
+      // clear the onboarding-keyed caption too — only that key, so
+      // a superseding non-onboarding caption keeps its C1-20
+      // persistence.
+      const hadFocus =
+        typeof document !== 'undefined' && document.activeElement === dismissBtn;
       state.dismiss();
+      opts.queue?.dismissKeyed('onboarding:');
       region.textContent = '';
       region.hidden = true;
+      if (hadFocus) {
+        const target =
+          opts.focusTarget ??
+          (root.querySelector?.('[data-sim-stage]') as HTMLElement | null) ??
+          (root.parentElement?.querySelector?.('[data-sim-stage]') as HTMLElement | null) ??
+          undefined;
+        target?.focus({ preventScroll: true });
+      }
     },
     isDismissed: () => state.isDismissed(),
     destroy() {
