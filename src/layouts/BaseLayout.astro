@@ -59,11 +59,6 @@ const currentPage =
         --text: #f0e6f5;
         --muted: #b094c4;
         --faint: #a583ba;
-        /* Transitional aliases for pages not yet migrated to the token
-           names above (Learn/part pages, homepage — later tasks). */
-        --gold: var(--brass);
-        --off-white: var(--text);
-        --background: var(--bg);
       }
       body {
         margin: 0;
@@ -130,9 +125,6 @@ const currentPage =
         position: sticky;
         top: 0;
         z-index: 50;
-        /* margin-inline:auto is inert at full width; it centres the band
-           on the homepage, whose legacy :has() rule still caps header/
-           footer at 72rem (removed in Task 4). */
         margin-inline: auto;
         background: var(--panel);
         border-bottom: 1px solid var(--border);
