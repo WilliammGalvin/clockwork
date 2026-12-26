@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
@@ -55,6 +57,20 @@ const tryItHref =
 const showExampleLink =
   part.slug !== 'going-train' && EXAMPLE_TRAIN_PART_SLUGS.includes(part.slug);
 
+// process.cwd() is the project root for both `astro dev` and `astro build`;
+// import.meta.url resolves to a Vite dev URL in dev mode, not a file path.
+const imagePath = join(
+  process.cwd(),
+  'public/assets/learn',
+  `${part.slug}.png`,
+);
+const hasImage = existsSync(imagePath);
+if (!hasImage) {
+  console.warn(
+    `Learn page ${part.slug}: missing reference image at public/assets/learn/${part.slug}.png — run node scripts/audit-parts/learn-images.mjs`,
+  );
+}
+
 const layerLabel: Record<string, string> = {
   mainplate: 'Mainplate',
   'gear-train': 'Gear train',
@@ -72,16 +88,24 @@ const layerLabel: Record<string, string> = {
     <h2 id="part-role-heading">What it does</h2>
     <div class="part-role-with-image">
       <p>{part.role}</p>
-      <figure class="part-reference-image">
-        <img
-          src={`/assets/learn/${part.slug}.png`}
-          alt={`${part.name} — reference illustration`}
-          width="900"
-          height="900"
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
+      {
+        hasImage ? (
+          <figure class="part-reference-image">
+            <img
+              src={`/assets/learn/${part.slug}.png`}
+              alt={`${part.name} — reference illustration`}
+              width="900"
+              height="900"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        ) : (
+          <p class="part-image-missing">
+            Reference image not available for {part.name} yet.
+          </p>
+        )
+      }
     </div>
   </section>
 
@@ -261,6 +285,14 @@ const layerLabel: Record<string, string> = {
     border-radius: 0.375rem;
     background: #17142b;
   }
+  .part-image-missing {
+    flex: 0 0 300px;
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.375rem;
+    color: var(--muted);
+  }
   .key-numbers {
     margin: 0;
     padding: 0;
@@ -414,6 +446,11 @@ const layerLabel: Record<string, string> = {
       flex-direction: column;
     }
     .part-reference-image {
+      flex-basis: auto;
+      width: 100%;
+      max-width: 360px;
+    }
+    .panel .part-image-missing {
       flex-basis: auto;
       width: 100%;
       max-width: 360px;

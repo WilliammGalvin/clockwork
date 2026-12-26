@@ -34,8 +34,12 @@ describe('landing page', () => {
     expect(html).toContain('href="/simulator?train=example"');
     expect(html).toContain('Build a watch, piece by piece.');
     expect(html).toContain(
-      'Place the parts, listen for the mesh, and watch the escapement cut time',
+      'Place the parts of a watch movement on the plate, mesh each pair of wheels, and press Play.',
     );
+    expect(html).not.toContain('Three small steps');
+    expect(html).not.toContain('Or start with the textbook');
+    expect(html).not.toContain('Seven hundred years');
+    expect(html).not.toContain('<footer');
   });
 });
 

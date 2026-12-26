@@ -57,39 +57,32 @@ Audit 3 §6.5. Where the sim simplifies, the copy says so in the same breath.
 and watch the escapement tick. A quiet, hands-on way to learn how a watch
 actually works.
 
+**Hero eyebrow:** A watch movement simulator
 **Hero heading:** Build a watch, piece by piece.
-**Hero sub-copy:** Place the parts, listen for the mesh, and watch the
-escapement cut time — at your own pace. No scores, no timers. Just you,
-a plate, and a train of brass wheels waiting to be set in motion.
+**Hero sub-copy:** Place the parts of a watch movement on the plate, mesh
+each pair of wheels, and press Play. The escapement lets the power
+through one beat at a time, so you can follow it in slow motion or at
+full speed.
 
 **Primary CTA:** Enter the simulator
 **Secondary CTA:** Load the example train
 **CTA microcopy (under buttons):** The example train starts paused, so
 nothing runs away from you.
 
-**How it works — heading:** Three small steps
-1. **Place the parts.** Drag wheels, the barrel and the escapement onto
-   the plate, layer by layer.
-2. **Mesh the gears.** When teeth meet at the right distance and height,
-   they snap together and the power can cross.
-3. **Press Play.** Slow motion first — watch each tooth land, then bring
-   it up to real time.
-
-**Learn teaser — heading:** Or start with the textbook
-**Teaser copy:** Every part has a short page: what it does, how it connects
-to its neighbours, and a little of its history. Read one, then go and
-hold it in the simulator.
+**Learn teaser — heading:** Read about each part first
+**Teaser copy:** Every part has its own short page: what it does, what it
+connects to, and where it came from. Read a page, then open that part in
+the simulator.
 **Teaser link:** Browse the parts
 
 **Timeline teaser:**
-Heading: Seven hundred years in eleven entries
-Copy: From the first verge escapements to silicon hairsprings, the short
-history of the parts in this simulator — each date with its source.
+Heading: Eleven dates in the history of the movement
+Copy: From the verge escapement of the late 13th century to silicon
+hairsprings in 2006. Each date is explained in a few lines, linked to the
+part it belongs to, and given its source.
 Link: Read the timeline
 
-**Fine print (footer):** Your build lives in this tab. Refreshing starts
-with an empty plate — nothing is uploaded anywhere.
-Footer links: Learn · Timeline · Help · Simulator
+**Footer:** None. The header nav is the only site navigation.
 
 **Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
 Learn works anywhere.
@@ -480,7 +473,7 @@ that is the tell."
 
 ## 4. Timeline page
 
-**Title:** Timeline — seven hundred years of keeping time
+**Title:** Timeline — eleven dates in the history of the movement
 **Intro:** Eleven dates that explain the parts in this simulator. Each one
 carries its source; where historians argue, the page says so.
 
@@ -687,7 +680,7 @@ drag the barrel in, or load the example train."
 - Part page: title "{Part} — what it does | timepiece simulator";
   description generated: "{Tier1} {What-it-does first sentence}."
   (truncate at 155 characters at a word boundary).
-- Timeline: title "Timeline — seven hundred years of keeping time";
+- Timeline: title "Timeline — eleven dates in the history of the movement";
   description §4 intro, first two sentences.
 - Simulator: title "Simulator — build a watch, piece by piece"; `noindex`
   is **not** set (shareable), description §1 meta reused.
