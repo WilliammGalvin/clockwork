@@ -27,4 +27,28 @@ const parts = defineCollection({
   }),
 });
 
-export const collections = { parts };
+// Timeline entries live in frontmatter only (short entries; one field to
+// validate). Markdown bodies are ignored for this collection.
+const timeline = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/timeline' }),
+  schema: z.object({
+    slug: z.string(),
+    dateLabel: z.string(),
+    sortYear: z.number(),
+    heading: z.string(),
+    kind: z.enum(['Clock', 'Watch', 'Movement part', 'Material', 'Electronic', 'Context']),
+    text: z.string(),
+    sourceUrl: z.string().regex(/^https?:\/\//),
+    partSlugs: z.array(z.string()).default([]),
+    anchors: z.array(z.string()).default([]),
+    image: z
+      .union([
+        z.object({ type: z.literal('part'), slug: z.string() }),
+        z.object({ type: z.literal('diagram'), name: z.string() }),
+      ])
+      .nullable()
+      .default(null),
+  }),
+});
+
+export const collections = { parts, timeline };

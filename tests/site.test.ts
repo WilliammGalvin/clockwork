@@ -141,6 +141,8 @@ describe('learn index and timeline', () => {
       expect(html).toContain(`id="${anchor}"`);
     }
     expect(html).toContain('1795');
+    const sourceCount = html.split('Source for ').length - 1;
+    expect(sourceCount).toBeGreaterThanOrEqual(11);
   });
 });
 
