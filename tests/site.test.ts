@@ -109,6 +109,37 @@ describe('learn part pages', () => {
 });
 
 describe('learn index and timeline', () => {
+  test('learn index offers the guided path and the reference anchor', () => {
+    const html = read('learn/index.html');
+    expect(html).toContain('href="/learn/guided/"');
+    expect(html).toContain('Work through a complete movement');
+    expect(html).toContain('href="#reference"');
+    expect(html).toContain('id="reference"');
+  });
+
+  test('guided index links to the overview and every step', () => {
+    const html = read('learn/guided/index.html');
+    expect(html).toContain('href="/learn/guided/overview/"');
+    for (const slug of LEARN_SLUGS) {
+      expect(html).toContain(`href="/learn/guided/${slug}/"`);
+    }
+  });
+
+  test('guided step page carries step number, recall, try-it and reference link', () => {
+    const html = read('learn/guided/centre-wheel/index.html');
+    expect(html).toContain('Step 2 of 13 in the guided path');
+    expect(html).toContain('How many times does the centre arbor turn per barrel turn?');
+    expect(html).toContain('href="/simulator?part=centre-wheel"');
+    expect(html).toContain('href="/learn/parts/centre-wheel/"');
+    expect(html).toContain('Next: Continue to the third wheel');
+  });
+
+  test('part pages cross-link into the guided path', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('href="/learn/guided/pallet-fork/"');
+    expect(html).toContain('Step 7 in the guided path');
+  });
+
   test('learn index links to every part', () => {
     const html = read('learn/index.html');
     for (const slug of LEARN_SLUGS) {

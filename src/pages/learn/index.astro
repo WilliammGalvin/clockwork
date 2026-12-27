@@ -27,6 +27,30 @@ const groups = LEARN_GROUPS.map((group) => ({
   </p>
   <p class="hint">Start with the barrel and follow the power through the train.</p>
 
+  <div class="path-choice">
+    <section class="panel path-card" aria-labelledby="guided-path-heading">
+      <h2 id="guided-path-heading">Work through a complete movement</h2>
+      <p>
+        Follow power from the barrel to the hands, one part at a time, and
+        try each part in the simulator.
+      </p>
+      <p class="cta-row">
+        <a class="btn" href="/learn/guided/">Work through a complete movement</a>
+      </p>
+    </section>
+    <section class="panel path-card" aria-labelledby="reference-path-heading">
+      <h2 id="reference-path-heading">Look up an individual part</h2>
+      <p>
+        Find one part page with its role, connections, key numbers and
+        history, grouped by job.
+      </p>
+      <p class="cta-row">
+        <a class="btn" href="#reference">Look up a part</a>
+      </p>
+    </section>
+  </div>
+
+  <div id="reference">
   {
     groups.map((group) => (
       <section class="panel group" aria-labelledby={`group-${slugify(group.heading)}`}>
@@ -45,6 +69,23 @@ const groups = LEARN_GROUPS.map((group) => ({
       </section>
     ))
   }
+  </div>
+
+  <section class="panel group" aria-labelledby="group-standards-and-certifications">
+    <h2 id="group-standards-and-certifications">Standards and certifications</h2>
+    <p class="group-intro">
+      What ISO 6425, ISO 22810, COSC, Swiss Made and the Geneva Seal
+      actually require, and what makes a watch a dive watch.
+    </p>
+    <ul class="part-list">
+      <li>
+        <a class="part-link" href="/learn/standards/">
+          <span class="part-name">Standards and certifications</span>
+          <span class="part-tier">Divers' watches, water resistance, chronometers and Swiss Made, with sources</span>
+        </a>
+      </li>
+    </ul>
+  </section>
 
   <p class="cta-row">
     <a class="btn" href="/learn/timeline/">Read the timeline</a>
@@ -81,6 +122,24 @@ const groups = LEARN_GROUPS.map((group) => ({
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
+  }
+  .path-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .path-choice .panel {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .path-choice p {
+    margin: 0 0 1rem;
+    color: var(--muted);
+  }
+  #reference {
+    scroll-margin-top: 6rem;
   }
   .panel h2 {
     margin: 0 0 0.5rem;
@@ -167,6 +226,12 @@ const groups = LEARN_GROUPS.map((group) => ({
     .part-link {
       flex-direction: column;
       gap: 0.15rem;
+    }
+    .path-choice {
+      grid-template-columns: 1fr;
+    }
+    #reference {
+      scroll-margin-top: 10.5rem;
     }
   }
 </style>

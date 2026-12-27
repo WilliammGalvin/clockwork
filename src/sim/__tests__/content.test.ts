@@ -158,6 +158,50 @@ describe('validate-content script (fixture dirs)', () => {
     expect(r.stderr + r.stdout).toMatch(/bogus-part/);
   });
 
+  const learnFile = (): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'timepiece-learn-'));
+    temps.push(dir);
+    const dest = join(dir, 'learn.ts');
+    cpSync(join(ROOT, 'src', 'data', 'learn.ts'), dest);
+    return dest;
+  };
+
+  const runValidatorWithLearn = (dir: string, learn: string) =>
+    spawnSync(process.execPath, [VALIDATOR, `--content-dir=${dir}`, `--learn-file=${learn}`], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+
+  test('guided intro with an em dash exits 1', () => {
+    const dest = fixtureDir();
+    const learn = learnFile();
+    writeFileSync(
+      learn,
+      readFileSync(learn, 'utf8').replace(
+        'Power starts in the mainspring barrel and ends at the dial.',
+        'Power starts in the barrel — the dial shows the result.',
+      ),
+    );
+    const r = runValidatorWithLearn(dest, learn);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/em dash|—/);
+  });
+
+  test('guided intro of 26 words exits 1', () => {
+    const dest = fixtureDir();
+    const learn = learnFile();
+    writeFileSync(
+      learn,
+      readFileSync(learn, 'utf8').replace(
+        'Power starts in the mainspring barrel and ends at the dial. Each step follows that flow and names one part in turn.',
+        'One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive twentysix.',
+      ),
+    );
+    const r = runValidatorWithLearn(dest, learn);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/26 words|intro.*25|25 words/i);
+  });
+
   test('ALL-CAPS Tier-1 exits 1', () => {
     const dest = fixtureDir();
     editFile(dest, 'dial.md', (s) =>

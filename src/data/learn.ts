@@ -75,6 +75,137 @@ export const TRY_IT_TEXT: Record<string, string> = {
   hands: 'Open the hands in the simulator',
 };
 
+export interface GuidedStep {
+  /** 'overview', or a slug from READING_ORDER. */
+  slug: string;
+  /** Lesson headline, sentence case. */
+  title: string;
+  /** 1-2 sentences, at most 25 words. One idea. First-use terms explained. */
+  intro: string;
+  /** Retrieval prompt shown collapsed; answer revealed in place. */
+  recallQuestion: string;
+  recallAnswer: string;
+}
+
+/**
+ * Guided curriculum steps, transcribed from copy doc §3.14: an overview
+ * step, then one step per READING_ORDER slug in that order. Intros restate
+ * only facts already in the part content files or PartDef numbers.
+ */
+export const GUIDED_STEPS: GuidedStep[] = [
+  {
+    slug: 'overview',
+    title: 'Start with the whole movement',
+    intro: 'Power starts in the mainspring barrel and ends at the dial. Each step follows that flow and names one part in turn.',
+    recallQuestion: 'Where does power start, and where does it end?',
+    recallAnswer: 'Power starts in the mainspring barrel. It ends at the dial and hands.',
+  },
+  {
+    slug: 'mainspring-barrel',
+    title: 'Start with the barrel',
+    intro: 'Inside the barrel, a wound spring pushes the great wheel around. Its teeth drive the next pinion, a small gear on a shaft.',
+    recallQuestion: 'What drives the centre wheel pinion?',
+    recallAnswer: 'The teeth on the outside of the barrel, called the great wheel.',
+  },
+  {
+    slug: 'centre-wheel',
+    title: 'Meet the centre wheel',
+    intro: 'The centre wheel turns seven times for each barrel turn. Its shaft is called an arbor, and it carries the minute hand.',
+    recallQuestion: 'How many times does the centre arbor turn per barrel turn?',
+    recallAnswer: 'Seven times. The barrel has 84 teeth and the pinion has 12 leaves.',
+  },
+  {
+    slug: 'third-wheel',
+    title: 'Continue to the third wheel',
+    intro: 'The third wheel does the same job one stage further on. The centre wheel drives its pinion, and its wheel drives the fourth pinion.',
+    recallQuestion: 'What does the third wheel drive?',
+    recallAnswer: 'Its wheel drives the fourth wheel pinion. Its pinion is driven by the centre wheel.',
+  },
+  {
+    slug: 'fourth-wheel',
+    title: 'Reach one turn a minute',
+    intro: 'The fourth wheel turns exactly once a minute. It carries the seconds hand and drives the escape wheel pinion.',
+    recallQuestion: 'How long does the fourth wheel take for one turn?',
+    recallAnswer: 'Exactly one minute, which is 60 seconds. That rate carries the seconds hand.',
+  },
+  {
+    slug: 'going-train',
+    title: 'See the whole going train',
+    intro: 'Each stage multiplies speed by a wheel and the next pinion. Together they multiply roughly five thousandfold, from barrel to escape wheel.',
+    recallQuestion: 'Why does no single pair of gears span the whole multiplication?',
+    recallAnswer: 'No single pair can span it, so the stages share the work and multiply together.',
+  },
+  {
+    slug: 'escape-wheel',
+    title: 'Meet the escape wheel',
+    intro: 'The escape wheel has fifteen hooked teeth and turns in steps. It advances half a tooth per beat, then rests locked.',
+    recallQuestion: 'What does the escape wheel do once per beat?',
+    recallAnswer: 'It advances half a tooth and locks against a pallet stone.',
+  },
+  {
+    slug: 'pallet-fork',
+    title: 'Follow the pallet fork',
+    intro: 'The pallet fork rocks ten degrees, catching and releasing escape teeth. Its slot meets a jewel on the balance staff, an arbor carrying a roller.',
+    recallQuestion: 'How far does the pallet fork swing?',
+    recallAnswer: 'About ten degrees in total, limited by the banking pins.',
+  },
+  {
+    slug: 'balance-wheel',
+    title: 'Meet the balance wheel',
+    intro: 'The balance wheel swings back and forth at a steady rate. The fork touches it only near the centre of each swing.',
+    recallQuestion: 'About how much of each swing is the balance free?',
+    recallAnswer: 'Most of it. The fork touches it for about a tenth of the time.',
+  },
+  {
+    slug: 'hairspring',
+    title: 'Add the hairspring',
+    intro: 'The hairspring is a flat spiral pinned to the balance staff. As the balance turns, its coils wind tighter one way and open the other.',
+    recallQuestion: 'What fixes the beat rate with the balance?',
+    recallAnswer: 'The hairspring stiffness against the balance inertia fixes the rate.',
+  },
+  {
+    slug: 'bridges-and-cocks',
+    title: 'Look at the bridges and cocks',
+    intro: 'Bridges span the movement and cap the train from above. Each bears a jewel hole over a pivot end, and the arbors spin in them.',
+    recallQuestion: 'What do bridges hold in place?',
+    recallAnswer: 'They hold pivot ends in jewel holes. Removing one would leave pivots unsupported in a real watch.',
+  },
+  {
+    slug: 'mainplate-and-jewels',
+    title: 'Stand back at the mainplate',
+    intro: 'The mainplate is the foundation every lower pivot runs in. The gear train sits in its wells, and bridges cap it from above.',
+    recallQuestion: 'Where does every lower pivot run?',
+    recallAnswer: 'In a jewel bearing in the mainplate. The plate itself never moves.',
+  },
+  {
+    slug: 'dial',
+    title: 'Read the result on the dial',
+    intro: 'The dial hides the movement and presents twelve hours around its edge. Hands turn above it, and it drives nothing itself.',
+    recallQuestion: 'Does the dial drive anything?',
+    recallAnswer: 'No. It sits above the train and shows the result while the train runs underneath.',
+  },
+  {
+    slug: 'hands',
+    title: 'Put the hands on their arbors',
+    intro: 'A hand follows the arbor it sits on. The minute hand rides the centre arbor, and the seconds hand rides the fourth arbor.',
+    recallQuestion: 'What decides each hand rate?',
+    recallAnswer: 'Where the hand sits. The minute hand turns once an hour, the seconds hand once a minute.',
+  },
+];
+
+/** Guided step for a slug ('overview' included), or undefined when absent. */
+export function guidedStepForSlug(slug: string): GuidedStep | undefined {
+  return GUIDED_STEPS.find((s) => s.slug === slug);
+}
+
+/**
+ * 0-based index over the part steps of GUIDED_STEPS (the READING_ORDER
+ * index), or -1 when absent, including for the 'overview' step.
+ */
+export function guidedIndexForSlug(slug: string): number {
+  return READING_ORDER.indexOf(slug as (typeof READING_ORDER)[number]);
+}
+
 /**
  * Key-number lines for parts whose PartDef carries no geared numbers.
  * Transcribed from copy doc §3 "Key numbers" for those parts; geared
@@ -200,6 +331,195 @@ export function slugify(s: string): string {
 export function historyAnchor(slug: string, date: string): string {
   return `${slugify(date)}-${slug}`;
 }
+
+export type StandardKind = 'Standard' | 'Certification' | 'Law';
+
+export interface StandardEntry {
+  id: string;
+  /** Full name, including edition year where the issuer publishes one. */
+  name: string;
+  kind: StandardKind;
+  /** What the standard, certification or law judges: a movement, a whole watch, or a claim of origin. */
+  appliesTo: string;
+  summary: string;
+  requirements: string[];
+  /** Authoritative source (issuer or official text), as required by the Learn content rules. */
+  sourceUrl: string;
+  sourceLabel: string;
+}
+
+/**
+ * Standards and certifications page content. Every requirement below traces
+ * to the entry's sourceUrl (ISO catalogue pages, COSC, the Swiss federal
+ * ordinance, the Poinçon de Genève, or Omega's METAS certification page).
+ * A standard is a testable specification. A certification is an independent
+ * check that one watch or movement met a specification. A law governs a
+ * marking by origin. The three are not interchangeable.
+ */
+export const STANDARD_ENTRIES: StandardEntry[] = [
+  {
+    id: 'iso-6425',
+    name: "ISO 6425:2018, divers' watches",
+    kind: 'Standard',
+    appliesTo: 'A whole watch sold for diving with breathing apparatus.',
+    summary:
+      'This is the standard behind the words divers\' watch. Water resistance is only one part of it. The watch must also let a diver read elapsed dive time and the time itself in total darkness, and keep working after cold, salt water, knocks and magnetic fields.',
+    requirements: [
+      'Designed for diving to at least 100 m.',
+      'A secured diving time indicator, protected against accidental rotation or handling. A rotating bezel must show a scale to 60 minutes with clear markings every 5 minutes.',
+      'Luminous elements on the elements needed to read the time, and a running indication visible in total darkness.',
+      'Every watch is pressure tested in production at 125% of its rated depth. Other checks, such as magnetism, temperature cycling, shock and salt spray, are type tests on the design.',
+      'Resistance to magnetism under ISO 764, to thermal shock, to a salt spray test, and to shock under ISO 1413. The strap or bracelet attachment is strength tested.',
+      'Marking follows the form DIVER\'S WATCH followed by the rated depth in metres, or DIVER\'S followed by the depth.',
+    ],
+    sourceUrl: 'https://www.iso.org/standard/66517.html',
+    sourceLabel: 'ISO 6425:2018 catalogue page',
+  },
+  {
+    id: 'iso-22810',
+    name: 'ISO 22810:2010, water-resistant watches',
+    kind: 'Standard',
+    appliesTo: 'The water resistance marking on any watch that is not a divers\' watch under ISO 6425.',
+    summary:
+      'ISO 22810 replaced ISO 2281:1990 in 2010. It sets the requirements and test methods for verifying water resistance, and the marking a maker may apply. It leaves production testing to the maker, within their own expertise, and specifies the tests to use if a claim is disputed. So a metres figure on a case is a laboratory pressure figure for a new, stationary watch, not a promise about a depth you can swim to.',
+    requirements: [
+      'Pass criterion: no condensation on the inside of the crystal after the specified tests.',
+      'Water overpressure test to at least 2 bar held for 10 minutes when no higher figure is marked. A higher marked figure means a higher test pressure.',
+      'Further tests cover immersion, thermal shock and air overpressure, with methods for a dispute.',
+      'The maker states which activities a given watch is suitable for. The standard itself does not assign uses to figures such as 30 m or 50 m.',
+    ],
+    sourceUrl: 'https://www.iso.org/standard/45334.html',
+    sourceLabel: 'ISO 22810:2010 catalogue page',
+  },
+  {
+    id: 'iso-3159',
+    name: 'ISO 3159:2009, wrist chronometers',
+    kind: 'Standard',
+    appliesTo: 'The definition of the word chronometer for a wristwatch with a spring balance.',
+    summary:
+      'ISO 3159 defines what a wrist chronometer is, its categories, its test programme and its minimum requirements. On its own it certifies nothing. Certification bodies, COSC in Switzerland, test against it.',
+    requirements: [
+      'Rate limits, positions and temperatures for the acceptance test are set by the standard.',
+      'The current edition is the second edition, published in 2009. It replaced the 1976 edition.',
+    ],
+    sourceUrl: 'https://www.iso.org/standard/54804.html',
+    sourceLabel: 'ISO 3159:2009 catalogue page',
+  },
+  {
+    id: 'cosc',
+    name: 'COSC Chronometer Certified',
+    kind: 'Certification',
+    appliesTo: 'Usually a bare movement, before it is cased up. A finished watch can behave differently.',
+    summary:
+      'The Contrôle officiel suisse des chronomètres has certified movements against ISO 3159 since 1976. Each certified movement carries a number and a certificate. COSC also offers a newer Excellence level, tested on the finished watch in conditions closer to wear.',
+    requirements: [
+      'Chronometer Certified: average rate between −4 and +6 seconds a day.',
+      'Tested in 5 positions and at 3 temperatures: 8°C, 23°C and 38°C, over about two weeks of measurements.',
+      'Excellence Chronometer Certified: between −2 and +4 seconds a day on the finished watch, in 6 semi-dynamic positions, with magnetic resistance tested at 200 gauss and the stated power reserve checked.',
+    ],
+    sourceUrl: 'https://www.cosc.swiss/cosc-certifications',
+    sourceLabel: 'COSC certifications page',
+  },
+  {
+    id: 'iso-764',
+    name: 'ISO 764:2002, magnetic-resistant watches',
+    kind: 'Standard',
+    appliesTo: 'The whole watch, exposed to a defined magnetic field.',
+    summary:
+      'ISO 764 sets the minimum requirement for a watch to be called magnetic resistant. It is a modest field by modern standards. Watches that pass a far stronger field usually say so separately, with their own figure.',
+    requirements: [
+      'Exposed three times to a direct current magnetic field of 4,800 A/m, about 60 gauss.',
+      'The rate after exposure must stay within ±30 seconds a day of the rate before it.',
+    ],
+    sourceUrl: 'https://www.iso.org/standard/23033.html',
+    sourceLabel: 'ISO 764:2002 catalogue page',
+  },
+  {
+    id: 'iso-1413',
+    name: 'ISO 1413:2016, shock-resistant wrist watches',
+    kind: 'Standard',
+    appliesTo: 'The whole watch, struck and dropped under set conditions.',
+    summary:
+      'ISO 1413:2016 specifies the minimum requirements and the test method for a watch to be called shock resistant. ISO 6425 relies on it for the shock part of a divers\' watch test.',
+    requirements: [
+      'Set impacts to the case side and to the crystal, delivered by a swinging hammer of set mass and speed.',
+      'A free fall test onto a hard horizontal surface.',
+      'The watch must keep time within the limits the standard sets after these shocks.',
+    ],
+    sourceUrl: 'https://www.iso.org/standard/62753.html',
+    sourceLabel: 'ISO 1413:2016 catalogue page',
+  },
+  {
+    id: 'swiss-made',
+    name: 'Swiss Made',
+    kind: 'Law',
+    appliesTo: 'A claim of origin, judged on the watch as a whole. It is not a precision test.',
+    summary:
+      'The words Swiss or Switzerland on a watch are governed by a Swiss federal ordinance, first issued in 1971 and tightened with effect from 2017. It sets where development, casing up and final inspection happen, and where the money is spent.',
+    requirements: [
+      'Technical development of the watch as a whole is carried out in Switzerland.',
+      'Its movement is Swiss, it is cased up in Switzerland, and the manufacturer inspects the finished watch in Switzerland.',
+      'At least 60% of manufacturing costs are incurred in Switzerland.',
+      'A Swiss movement must also be assembled and inspected in Switzerland, meet the 60% cost rule, and have Swiss-made constituent parts worth at least 50% of the value of all its parts, assembly excluded.',
+    ],
+    sourceUrl: 'https://www.fedlex.admin.ch/eli/cc/1971/1908_1915_1915/en',
+    sourceLabel: 'Swiss federal ordinance SR 232.119 (Fedlex)',
+  },
+  {
+    id: 'geneva-seal',
+    name: 'Poinçon de Genève (Geneva Seal)',
+    kind: 'Certification',
+    appliesTo: 'A finished watch whose movement was made, assembled and regulated in the canton of Geneva. The hallmark dates to 1886.',
+    summary:
+      'A voluntary, cantonal certification. It covers where the watch was finished, how the movement is finished, and how the finished watch performs. Precision is tested on the cased watch, not on a bare movement.',
+    requirements: [
+      'Assembled, adjusted, cased up and inspected in the canton of Geneva, with strict finishing criteria for every movement component, visible or hidden.',
+      'Accuracy: tested for seven days under simulated wearing conditions. Total rate deviation must not exceed one minute over that period, or the maker\'s stated specification if that is tighter.',
+      'Water resistance verified by dry pressure and vacuum tests, power reserve at least the value the maker states, and every function tested over a complete cycle.',
+    ],
+    sourceUrl: 'https://www.poincondegeneve.ch/en/performance',
+    sourceLabel: 'Poinçon de Genève, performance criteria',
+  },
+  {
+    id: 'metas',
+    name: 'METAS Master Chronometer',
+    kind: 'Certification',
+    appliesTo: 'A finished watch and its movement, tested separately and together.',
+    summary:
+      'Introduced by Omega with the Swiss Federal Institute of Metrology (METAS) in 2015, and used by Omega for most of its mechanical watches. It goes beyond a COSC movement test by testing the cased watch, including resistance to strong magnetic fields.',
+    requirements: [
+      'Eight tests over 10 days, covering accuracy, water resistance, power reserve and temperature fluctuation.',
+      'Magnetic resistance tested to 15,000 gauss, about 250 times the field in ISO 764.',
+      'Accuracy criteria tighter than the COSC movement limits, applied to the watch as worn.',
+    ],
+    sourceUrl: 'https://www.omegawatches.com/en-us/world-of-omega/watchmaking/the-master-chronometer-certification/',
+    sourceLabel: 'Omega, the Master Chronometer certification',
+  },
+];
+
+/** Sections of the standards page, in reading order. */
+export const STANDARD_GROUPS: { heading: string; intro: string; ids: string[] }[] = [
+  {
+    heading: 'In the water',
+    intro: 'Two different standards. One is about a pressure figure. The other is about a tool for diving.',
+    ids: ['iso-22810', 'iso-6425'],
+  },
+  {
+    heading: 'Keeping time',
+    intro: 'A standard defines the word chronometer. A certification body checks one movement, or one watch, against it.',
+    ids: ['iso-3159', 'cosc', 'metas'],
+  },
+  {
+    heading: 'Knocks and magnets',
+    intro: 'Small standards with narrow jobs. Each one says what field or what blow a watch survived, and what still had to hold afterwards.',
+    ids: ['iso-764', 'iso-1413'],
+  },
+  {
+    heading: 'Where it was made, and how well it was finished',
+    intro: 'Origin is a matter of law in Switzerland. Finishing and provenance can also be certified, voluntarily.',
+    ids: ['swiss-made', 'geneva-seal'],
+  },
+];
 
 /** First sentence of a piece of prose (up to and including the first full stop). */
 export function firstSentence(text: string): string {
