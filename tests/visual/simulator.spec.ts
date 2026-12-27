@@ -115,6 +115,42 @@ test('sundials type page (1440×900)', async ({ page }) => {
   await expect(page).toHaveScreenshot('types-sundials.png', VISUAL_OPTS);
 });
 
+test('timeline desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/timeline/');
+  await expect(
+    page.getByRole('heading', { name: 'Dates in the history of the movement' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timeline.png', VISUAL_OPTS);
+});
+
+test('Learn hub with two-path choice', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(
+    page.getByRole('heading', { name: 'Work through a complete movement' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-hub.png', VISUAL_OPTS);
+});
+
+test('Guided path index', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await expect(
+    page.getByRole('heading', { name: 'Work through a complete movement' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guided-index.png', VISUAL_OPTS);
+});
+
+test('Guided step page — centre wheel', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.getByRole('heading', { name: 'Meet the centre wheel' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guided-step-centre.png', VISUAL_OPTS);
+});
+
 test('Learn part page — pallet fork', async ({ page }) => {
   await page.goto('/learn/parts/pallet-fork/');
   await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();

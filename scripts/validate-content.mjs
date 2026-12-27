@@ -9,6 +9,10 @@
 //   are uppercase (calm sentence-case tone rule).
 // - seeAlso entries are known Learn slugs or timeline#<anchor> links whose
 //   anchor is derived from a history item (see historyAnchor).
+// - guided steps in src/data/learn.ts (text-scanned; this script is plain
+//   Node ESM and cannot import TS): slug order is overview + READING_ORDER,
+//   intros are non-empty and at most 25 words, recall fields at most 20
+//   words, and no curriculum field contains an em dash.
 // Part pages having a ?part=<slug> link is checked in Task 4 build output.
 // Task 8 (headless determinism probe) needs no gate here: CI runs the
 // vitest determinism test alongside validate:content.
@@ -41,7 +45,70 @@ const REQUIRED_STRING_FIELDS = [
   'inSimulator',
 ];
 
-export function validateContent(entries, partSlugs) {
+const GUIDED_FIELDS = ['title', 'intro', 'recallQuestion', 'recallAnswer'];
+
+/**
+ * Text-scan GUIDED_STEPS out of src/data/learn.ts. The entries are single
+ * lines of single-quoted strings without escapes, so a bounded scan over
+ * each object literal is enough; anything unmatched is not a step.
+ */
+export function parseGuidedSteps(source) {
+  const steps = [];
+  const re =
+    /slug:\s*'([^']+)'\s*,\s*title:\s*'([^']*)'\s*,\s*intro:\s*'([^']*)'\s*,\s*recallQuestion:\s*'([^']*)'\s*,\s*recallAnswer:\s*'([^']*)'/g;
+  let m;
+  while ((m = re.exec(source)) !== null) {
+    steps.push({
+      slug: m[1],
+      title: m[2],
+      intro: m[3],
+      recallQuestion: m[4],
+      recallAnswer: m[5],
+    });
+  }
+  return steps;
+}
+
+export function validateGuidedSteps(steps, readingOrder = READING_ORDER) {
+  const errors = [];
+  const expected = ['overview', ...readingOrder];
+  const slugs = steps.map((s) => s.slug);
+  if (slugs.length !== expected.length || slugs.some((s, i) => s !== expected[i])) {
+    errors.push(
+      `guided steps: slug order is [${slugs.join(', ')}], expected [${expected.join(', ')}]`,
+    );
+  }
+  for (const step of steps) {
+    const where = `guided step "${step.slug}"`;
+    for (const field of GUIDED_FIELDS) {
+      const value = step[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+        continue;
+      }
+      if (value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash: "${value}"`);
+      }
+    }
+    if (typeof step.intro === 'string') {
+      const n = wordCount(step.intro);
+      if (n > 25) {
+        errors.push(`${where}: intro is ${n} words (max 25 words): "${step.intro}"`);
+      }
+    }
+    for (const field of ['recallQuestion', 'recallAnswer']) {
+      if (typeof step[field] === 'string') {
+        const n = wordCount(step[field]);
+        if (n > 20) {
+          errors.push(`${where}: ${field} is ${n} words (max 20 words): "${step[field]}"`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+export function validateContent(entries, partSlugs, guidedSteps) {
   const errors = [];
   const learnSlugs = new Set([...partSlugs, 'going-train']);
   const slugs = new Map();
@@ -153,6 +220,10 @@ export function validateContent(entries, partSlugs) {
   }
   if (!slugs.has('going-train')) {
     errors.push('missing LearnPage content for slug "going-train" (LearnPage-only)');
+  }
+
+  if (guidedSteps !== undefined) {
+    errors.push(...validateGuidedSteps(guidedSteps));
   }
 
   return { errors, anchors };
@@ -272,6 +343,116 @@ export function validateTypes(entries, { partSlugs, anchors, imageDir }) {
   return { errors };
 }
 
+const TIMELINE_KINDS = ['Clock', 'Watch', 'Movement part', 'Material', 'Electronic', 'Context'];
+
+/** Primary timeline id for an entry: first legacy anchor, else its slug. */
+export function timelinePrimaryId(data) {
+  if (Array.isArray(data.anchors) && data.anchors.length > 0) return data.anchors[0];
+  return data.slug;
+}
+
+export function validateTimeline(entries, learnSlugs, partEntries = []) {
+  const errors = [];
+  const allowed = new Set(learnSlugs);
+  const slugs = new Map();
+  const seenAnchors = new Map();
+  const allIds = new Set();
+
+  for (const { file, data } of entries) {
+    const where = `timeline: ${file}`;
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+    } else {
+      if (slugs.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+      slugs.set(data.slug, file);
+      if (file !== `${data.slug}.md`) {
+        errors.push(`${where}: slug "${data.slug}" must match its filename`);
+      }
+    }
+    for (const field of ['dateLabel', 'heading', 'text']) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+    // The shared frontmatter parser yields scalars as strings; the Astro
+    // schema enforces a real number at build. Accept a numeric string here.
+    const sortYear = typeof data.sortYear === 'string' ? Number(data.sortYear) : data.sortYear;
+    if (typeof sortYear !== 'number' || !Number.isFinite(sortYear) || data.sortYear === '') {
+      errors.push(`${where}: sortYear must be a number`);
+    }
+    if (!TIMELINE_KINDS.includes(data.kind)) {
+      errors.push(`${where}: kind "${data.kind}" is not one of ${TIMELINE_KINDS.join(', ')}`);
+    }
+    if (typeof data.sourceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.sourceUrl)) {
+      errors.push(`${where}: sourceUrl is not a URL: "${data.sourceUrl}"`);
+    }
+    if (typeof data.text === 'string' && (data.text.includes('—') || data.text.includes('!'))) {
+      errors.push(`${where}: text must not contain em dashes or exclamation marks`);
+    }
+    if (typeof data.heading === 'string' && (data.heading.includes('—') || data.heading.includes('!'))) {
+      errors.push(`${where}: heading must not contain em dashes or exclamation marks`);
+    }
+    if (!Array.isArray(data.partSlugs)) {
+      errors.push(`${where}: partSlugs must be an array`);
+    } else {
+      for (const s of data.partSlugs) {
+        if (!allowed.has(s)) errors.push(`${where}: partSlugs references unknown slug "${s}"`);
+      }
+    }
+    if (!Array.isArray(data.anchors)) {
+      errors.push(`${where}: anchors must be an array`);
+    } else {
+      for (const a of data.anchors) {
+        if (typeof a !== 'string' || a.trim() === '') {
+          errors.push(`${where}: anchors entries must be non-empty strings`);
+        } else if (seenAnchors.has(a)) {
+          errors.push(`${where}: duplicate anchor "${a}" (also in ${seenAnchors.get(a)})`);
+        } else {
+          seenAnchors.set(a, file);
+          allIds.add(a);
+        }
+      }
+    }
+    // Entries with no legacy anchors are addressed by their slug.
+    if (Array.isArray(data.anchors) && data.anchors.length === 0 && typeof data.slug === 'string') {
+      allIds.add(data.slug);
+    }
+    // The shared parser yields the YAML null literal as the string "null".
+    if (data.image != null && data.image !== 'null') {
+      if (typeof data.image !== 'object' || Array.isArray(data.image)) {
+        errors.push(`${where}: image must be {type:"part",slug}, {type:"diagram",name} or null`);
+      } else if (data.image.type === 'part') {
+        if (!allowed.has(data.image.slug)) {
+          errors.push(`${where}: image slug "${data.image.slug}" is not a known Learn slug`);
+        }
+      } else if (data.image.type === 'diagram') {
+        if (typeof data.image.name !== 'string' || data.image.name.trim() === '') {
+          errors.push(`${where}: diagram image must have a name`);
+        }
+      } else {
+        errors.push(`${where}: image type "${data.image.type}" is not supported`);
+      }
+    }
+  }
+
+  // Every timeline#<anchor> referenced from a part seeAlso must exist here.
+  for (const { file, data } of partEntries) {
+    if (!Array.isArray(data.seeAlso)) continue;
+    for (const ref of data.seeAlso) {
+      if (typeof ref === 'string' && ref.startsWith('timeline#')) {
+        const anchor = ref.slice('timeline#'.length);
+        if (!allIds.has(anchor)) {
+          errors.push(
+            `timeline: ${file}: seeAlso timeline anchor "#${anchor}" has no timeline entry id`,
+          );
+        }
+      }
+    }
+  }
+
+  return { errors, ids: allIds };
+}
+
 function main() {
   const arg = process.argv.find((a) => a.startsWith('--content-dir='));
   const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
@@ -284,7 +465,33 @@ function main() {
     process.exit(1);
   }
 
-  const { errors, anchors } = validateContent(entries, partDefSlugs());
+  let timelineEntries;
+  try {
+    timelineEntries = loadContent(join(ROOT, 'src', 'content', 'timeline'));
+  } catch (err) {
+    console.error(`validate-content: timeline: ${err.message}`);
+    process.exit(1);
+  }
+
+  const learnArg = process.argv.find((a) => a.startsWith('--learn-file='));
+  const learnFile = learnArg
+    ? resolve(learnArg.slice('--learn-file='.length))
+    : join(ROOT, 'src', 'data', 'learn.ts');
+  let guidedSteps;
+  try {
+    guidedSteps = parseGuidedSteps(readFileSync(learnFile, 'utf8'));
+    if (guidedSteps.length === 0) {
+      console.error(`validate-content: no guided steps found in ${learnFile}`);
+      process.exit(1);
+    }
+  } catch (err) {
+    console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  const { errors: partErrors, anchors } = validateContent(entries, partDefSlugs(), guidedSteps);
+  const { errors: timelineErrors } = validateTimeline(timelineEntries, READING_ORDER, entries);
+  const errors = [...partErrors, ...timelineErrors];
 
   let typeEntries = [];
   try {
@@ -307,7 +514,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${typeEntries.length} type files`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${guidedSteps.length} guided steps`,
   );
 }
 

@@ -1,0 +1,337 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PartArticle from '../../../components/PartArticle.astro';
+import PowerFlowStrip from '../../../components/PowerFlowStrip.astro';
+import { PART_BY_SLUG } from '../../../data/parts';
+import {
+  GUIDED_STEPS,
+  READING_ORDER,
+  TRY_IT_TEXT,
+  firstSentence,
+  goingTrainKeyNumbers,
+  guidedIndexForSlug,
+  keyNumbersFor,
+  truncateAtWord,
+} from '../../../data/learn';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('parts');
+  return GUIDED_STEPS.map((step) => ({
+    params: { step: step.slug },
+    props: { step, entries },
+  }));
+}
+
+const { step, entries } = Astro.props;
+const isOverview = step.slug === 'overview';
+const entry = isOverview
+  ? undefined
+  : entries.find((e: (typeof entries)[number]) => e.data.slug === step.slug);
+const part = entry?.data;
+const def = part ? PART_BY_SLUG.get(part.slug) : undefined;
+const keyNumbers = def ? keyNumbersFor(def) : goingTrainKeyNumbers();
+
+const partIndex = guidedIndexForSlug(step.slug); // -1 for overview
+const stepNumber = partIndex >= 0 ? partIndex + 1 : undefined;
+const stepIndexInAll = GUIDED_STEPS.findIndex((s) => s.slug === step.slug);
+const prevStep = stepIndexInAll > 0 ? GUIDED_STEPS[stepIndexInAll - 1] : undefined;
+const nextStep =
+  stepIndexInAll >= 0 && stepIndexInAll < GUIDED_STEPS.length - 1
+    ? GUIDED_STEPS[stepIndexInAll + 1]
+    : undefined;
+const isLastStep = stepNumber === READING_ORDER.length;
+
+const title = `${step.title} | Clockwork`;
+const description = truncateAtWord(
+  part ? `${step.intro} ${firstSentence(part.role)}` : step.intro,
+  155,
+);
+
+const tryItText = part ? (TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator') : undefined;
+const tryItHref = part
+  ? part.slug === 'going-train'
+    ? '/simulator?train=example'
+    : `/simulator?part=${part.slug}`
+  : undefined;
+---
+
+<BaseLayout read title={title} description={description}>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/learn/">Learn</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="/learn/guided/">Guided path</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{step.title}</li>
+    </ol>
+  </nav>
+
+  {
+    isOverview ? (
+      <>
+        <p class="step-kicker">Start here</p>
+        <h1>{step.title}</h1>
+        <p class="lead">{step.intro}</p>
+        <div class="strip-wrap">
+          <PowerFlowStrip />
+        </div>
+        <p class="step-links">
+          <a class="step-cta" href="/learn/guided/mainspring-barrel/">Start with the barrel</a>
+          <a class="step-cta step-cta--secondary" href="/learn/parts/going-train/">
+            Read the going train overview
+          </a>
+        </p>
+      </>
+    ) : (
+      entry &&
+      part && (
+        <>
+          <p class="step-kicker">
+            Step {stepNumber} of {READING_ORDER.length} in the guided path
+          </p>
+          <PartArticle entry={entry} def={def} keyNumbers={keyNumbers} heading={step.title}>
+            <p class="step-intro">{step.intro}</p>
+            <div class="strip-wrap">
+              <PowerFlowStrip currentSlug={step.slug} />
+            </div>
+          </PartArticle>
+        </>
+      )
+    )
+  }
+
+  <section class="panel" aria-labelledby="guided-recall-heading">
+    <h2 id="guided-recall-heading">Before you move on</h2>
+    <details class="recall">
+      <summary>{step.recallQuestion}</summary>
+      <p>{step.recallAnswer}</p>
+    </details>
+  </section>
+
+  {
+    part && tryItHref && tryItText && (
+      <section class="panel" aria-labelledby="guided-try-it-heading">
+        <h2 id="guided-try-it-heading">Try it</h2>
+        <p class="try-it">
+          <a class="try-it-link" href={tryItHref}>{tryItText}</a>
+        </p>
+        <p class="reference-link">
+          Reference: <a href={`/learn/parts/${part.slug}/`}>{part.name}</a>
+        </p>
+      </section>
+    )
+  }
+
+  <nav class="reading-order" aria-label="Guided steps">
+    <ul>
+      {
+        prevStep && (
+          <li>
+            <a class="reading-order-link" href={`/learn/guided/${prevStep.slug}/`}>
+              Previous: {prevStep.title}
+            </a>
+          </li>
+        )
+      }
+      {
+        nextStep ? (
+          <li>
+            <a class="reading-order-link" href={`/learn/guided/${nextStep.slug}/`}>
+              Next: {nextStep.title}
+            </a>
+          </li>
+        ) : (
+          isLastStep && (
+            <li>
+              <a class="reading-order-link" href="/simulator?train=example">
+                Load the example train
+              </a>
+            </li>
+          )
+        )
+      }
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .step-kicker {
+    margin: 0 0 0.5rem;
+    color: var(--brass);
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 1rem;
+    font-size: 1.075rem;
+    color: var(--muted);
+  }
+  .step-intro {
+    margin: 0 0 1rem;
+    font-size: 1.075rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .strip-wrap {
+    margin: 1rem 0 0.5rem;
+  }
+  .step-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+  }
+  .step-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 0.375rem;
+    color: var(--panel-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .step-cta--secondary {
+    background: var(--panel);
+    color: var(--brass);
+  }
+  .step-cta:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .panel p {
+    margin: 0;
+    color: var(--text);
+  }
+  .recall summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .recall summary:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .recall p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .try-it {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+  }
+  .try-it-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 0.375rem;
+    color: var(--panel-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .try-it-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .try-it-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .reference-link {
+    margin-top: 0.85rem;
+    color: var(--muted);
+  }
+  .reference-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .reading-order ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reading-order-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .reading-order-link:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    text-decoration: none;
+  }
+  .reading-order-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+  }
+</style>

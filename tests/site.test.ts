@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -109,6 +109,37 @@ describe('learn part pages', () => {
 });
 
 describe('learn index and timeline', () => {
+  test('learn index offers the guided path and the reference anchor', () => {
+    const html = read('learn/index.html');
+    expect(html).toContain('href="/learn/guided/"');
+    expect(html).toContain('Work through a complete movement');
+    expect(html).toContain('href="#reference"');
+    expect(html).toContain('id="reference"');
+  });
+
+  test('guided index links to the overview and every step', () => {
+    const html = read('learn/guided/index.html');
+    expect(html).toContain('href="/learn/guided/overview/"');
+    for (const slug of LEARN_SLUGS) {
+      expect(html).toContain(`href="/learn/guided/${slug}/"`);
+    }
+  });
+
+  test('guided step page carries step number, recall, try-it and reference link', () => {
+    const html = read('learn/guided/centre-wheel/index.html');
+    expect(html).toContain('Step 2 of 13 in the guided path');
+    expect(html).toContain('How many times does the centre arbor turn per barrel turn?');
+    expect(html).toContain('href="/simulator?part=centre-wheel"');
+    expect(html).toContain('href="/learn/parts/centre-wheel/"');
+    expect(html).toContain('Next: Continue to the third wheel');
+  });
+
+  test('part pages cross-link into the guided path', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('href="/learn/guided/pallet-fork/"');
+    expect(html).toContain('Step 7 in the guided path');
+  });
+
   test('learn index links to every part', () => {
     const html = read('learn/index.html');
     for (const slug of LEARN_SLUGS) {
@@ -141,6 +172,59 @@ describe('learn index and timeline', () => {
       expect(html).toContain(`id="${anchor}"`);
     }
     expect(html).toContain('1795');
+    const sourceCount = html.split('Source for ').length - 1;
+    expect(sourceCount).toBeGreaterThanOrEqual(11);
+  });
+
+  test('timeline carries the full-history entries with their ids', () => {
+    const html = read('learn/timeline/index.html');
+    for (const id of [
+      '1656-huygens-pendulum-clock',
+      '1759-harrison-h4',
+      '1801-breguet-tourbillon',
+      '1810-first-wristwatch-claims',
+      '1960-bulova-accutron',
+      '1969-seiko-quartz-astron',
+    ]) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    for (const s of ['tourbillon', 'pendulum', 'H4', 'Accutron', 'Quartz Astron', '1960', '1969']) {
+      expect(html).toContain(s);
+    }
+    const sourceCount = html.split('Source for ').length - 1;
+    expect(sourceCount).toBeGreaterThanOrEqual(17);
+  });
+
+  test('timeline heading and landing teaser carry no numeral', () => {
+    const html = read('learn/timeline/index.html');
+    const landing = read('index.html');
+    expect(html).toContain('Dates in the history of the movement');
+    expect(html.toLowerCase()).not.toContain('eleven');
+    expect(landing).not.toContain('Eleven dates');
+    expect(landing).toContain('Dates in the history of the movement');
+  });
+
+  test('timeline part images resolve in public and dist, diagrams are labelled', () => {
+    const html = read('learn/timeline/index.html');
+    const dir = join(ROOT, 'src/content/timeline');
+    let diagramExpected = 0;
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+      const text = readFileSync(join(dir, file), 'utf8');
+      const part = text.match(/type:\s*"part"\s*\n\s*slug:\s*"([^"]+)"/);
+      if (part) {
+        const slug = part[1];
+        expect(html, `${file}: timeline figure for ${slug}`).toContain(
+          `src="/assets/learn/${slug}.png"`,
+        );
+        expect(existsSync(join(ROOT, `public/assets/learn/${slug}.png`)), `${slug} in public/`).toBe(true);
+        expect(existsSync(join(DIST, `assets/learn/${slug}.png`)), `${slug} in dist/`).toBe(true);
+      }
+      if (/type:\s*"diagram"/.test(text)) diagramExpected += 1;
+    }
+    expect(diagramExpected).toBeGreaterThanOrEqual(3);
+    const diagramCount = html.split('Diagram. Not to scale.').length - 1;
+    expect(diagramCount).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('Rendered in this simulator.');
   });
 });
 
