@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
   GUIDED_STEPS,
@@ -7,6 +9,22 @@ import {
 } from '../learn';
 
 const words = (s: string): number => s.trim().split(/\s+/).filter(Boolean).length;
+
+describe('READING_ORDER copies', () => {
+  test('scripts/build-captions.mjs mirror matches src/data/learn.ts order', () => {
+    // The validator/captions script is plain Node ESM and cannot import
+    // the TS module, so it carries its own copy of the order. Pin the
+    // two copies together so simulator captions and Learn navigation
+    // can never drift apart silently.
+    const script = readFileSync(
+      join(import.meta.dirname, '..', '..', '..', 'scripts', 'build-captions.mjs'),
+      'utf8',
+    );
+    const block = script.match(/READING_ORDER\s*=\s*\[([\s\S]*?)\]/)?.[1] ?? '';
+    const scriptOrder = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(scriptOrder).toEqual([...READING_ORDER]);
+  });
+});
 
 describe('GUIDED_STEPS', () => {
   test('curriculum order equals reading order after the overview', () => {

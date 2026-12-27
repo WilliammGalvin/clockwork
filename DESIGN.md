@@ -77,14 +77,14 @@ components:
 
 Clockwork is one product in one dark workshop: deep aubergine surfaces, a
 single brass accent (the metal of the wheels), and pixel-set Silkscreen
-headings over calm system-ui body text. The same tokens, header, footer,
+headings over calm system-ui body text. The same tokens, header,
 and panel language serve every page; only the layout density changes with
 the page's job. The landing persuades, the Learn pages are read, and the
 simulator is operated — restraint increases as the user moves from
 browsing to building.
 
 The system is defined once in `src/layouts/BaseLayout.astro` (`:root` custom
-properties plus global header/footer/nav styles) and consumed everywhere.
+properties plus global header/nav styles) and consumed everywhere.
 Page components use `var(--*)` tokens only — no raw hex in page styles —
 so a token change re-skins the whole site, simulator chrome included
 (`src/ui/simulator.css` declares colours/borders/backgrounds only).
@@ -92,7 +92,8 @@ so a token change re-skins the whole site, simulator chrome included
 **Key Characteristics:**
 
 - One token set, one brass accent, no second accent colour anywhere.
-- One sticky formatted header and one echoing footer on every page.
+- One sticky formatted header on every page. There is no footer; pages
+  end at the main element.
 - Three explicit widths: 72rem shell, 44rem reading measure, 80rem simulator.
 - Flat tonal layering (bg → panel → panel-deep), 1px borders, no shadows.
 - Every text/background pair ≥4.5:1 (verified); every target ≥44px.
@@ -114,14 +115,13 @@ states, focus rings, and filled CTAs.
 - **Night** (`#120b16`, `--bg`): page background; nav-link fill.
 - **Panel** (`#1a1120`, `--panel`): header band, cards/panels, simulator
   tray/inspector/transport mounts, button fills.
-- **Panel Deep** (`#0d0714`, `--panel-deep`): footer band, hero band,
+- **Panel Deep** (`#0d0714`, `--panel-deep`): hero band,
   note panels, text on filled brass.
 - **Border** (`#33203f`, `--border`): 1px dividers and box borders only.
   Non-text decoration (1.24:1 on panel, 1.31:1 on bg) — never carries text
   or meaning alone.
 - **Text** (`#f0e6f5`, `--text`): primary text and headings on hero.
-- **Muted** (`#b094c4`, `--muted`): secondary text, panel body copy, footer
-  tagline.
+- **Muted** (`#b094c4`, `--muted`): secondary text, panel body copy.
 - **Faint** (`#a583ba`, `--faint`): tertiary text; still ≥5.73:1 on every
   surface it sits on.
 
@@ -177,8 +177,8 @@ sans-serif`), line-height 1.6 — quiet, legible prose.
 
 One shell, three named widths — all explicit tokens/rules, never one-offs:
 
-- **Shell 72rem** (`main`, header/footer inner boxes): every page's outer
-  measure. Header and footer bands are full-width; their inner boxes align
+- **Shell 72rem** (`main`, header inner box): every page's outer
+  measure. The header band is full-width; its inner box aligns
   to the same 72rem.
 - **Read 44rem** (`main.read` via the BaseLayout `read` prop): Learn index,
   part pages, timeline, 404. Legibility measure inside the shell.
@@ -188,12 +188,12 @@ One shell, three named widths — all explicit tokens/rules, never one-offs:
 Container behaviour: `margin: 0 auto`, padding 3rem/1.25rem desktop
 (1.5rem/1rem ≤899px). Breakpoint is a single 899px (`max-width: 899px`)
 everywhere. At ≤899px the header stacks (wordmark row, then one nav row;
-nav boxes slim to 0.6rem horizontal padding so all four links fit one line
-at 390px with 44–46px targets), grids collapse to one column, and there is
-no horizontal scroll at 390px on any page.
+nav links slim so all four links fit one line at 390px with 44px targets),
+grids collapse to one column, and there is no horizontal scroll at 390px
+on any page.
 
 Spacing rhythm: 1rem/1.25rem panel padding and gaps; 3rem hero-to-content
-separation on the landing; footer tagline capped at 44rem.
+separation on the landing.
 
 Anchor landing: `main` carries `scroll-margin-top` (4.75rem desktop,
 10.5rem ≤899px) so the skip-link lands clear of the sticky header; timeline
@@ -207,7 +207,7 @@ where colour alone would be invisible against the brass fill).
 
 Depth is tonal layering only: `--bg` page → `--panel` raised surfaces
 (header, panels, simulator mounts) → `--panel-deep` recessed/full-bleed
-bands (footer, hero, notes). The 1px `--border` edge separates each step.
+bands (hero, notes). The 1px `--border` edge separates each step.
 The sticky header (z-index 50) floats over scrolled content with no
 shadow — its `--panel` fill and bottom border do the separating.
 
@@ -223,22 +223,21 @@ skip-link is 0.25rem. Everything else is square-edged; hairline 1px
 ### Header / Navigation (signature)
 
 Sticky full-width band (`--panel`, bottom 1px border), 72rem inner box:
-Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover),
-boxed nav right. Each `.nav-link` is a 44px-minimum bordered box (`--bg`
-fill, `--text`) that turns brass-bordered/brass-text on hover; the current
-page gets brass border + text + weight 600. `Simulator` is a filled brass
-CTA (`.nav-cta`, `--panel-deep` text); when current it gains an inset deep
-ring plus underline so state is never colour-alone. Footer echoes the
-header: wordmark, tagline (verbatim copy, `--muted`, 44rem cap), and the
-same four boxed links. Mobile: two rows, slimmer boxes, targets still
-44px+. Focus: global 2px brass `:focus-visible` outline, 2px offset.
+Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover).
+Nav is threaded text links, not boxes: each `.nav-link` is a 44px-minimum
+`--muted` text link that turns brass on hover, with a short brass rule
+under the label on hover/current (never colour alone); the current page
+gets brass text + rule. `Simulator` alone is a filled brass pill CTA
+(`.nav-cta`, `--panel-deep` text, 999px radius); when current it gains an
+inset deep ring plus underline so state is never colour-alone. There is
+no footer. Mobile: two rows, slimmer links, targets still 44px+. Focus:
+global 2px brass `:focus-visible` outline, 2px offset.
 
 ### Panel
 
 The recurring content surface: `--panel` fill, 1px `--border`, 0.375rem
 radius, 1.25rem padding (1rem ≤899px). Carries Learn part rows, timeline
-entries, landing steps (numbered via CSS counter, brass Silkscreen
-numeral) and landing cards. Body copy `--muted`; strong leads `--text`.
+entries and landing cards. Body copy `--muted`; strong leads `--text`.
 Note variant uses `--panel-deep`. Panels are flat neighbours — no nesting
 cards inside cards.
 
@@ -293,7 +292,7 @@ outside this token pass; overlay cues keep redundant shape/text signals
 - **Persuade — landing (`/`):** one dominant filled-brass CTA per viewport
   ("Enter the simulator" desktop, "Start with Learn" mobile), full-bleed
   `--panel-deep` hero band inside the 72rem shell with decorative wheel
-  glyph and status line, then numbered step panels and two CTA cards.
+  glyph, then two CTA cards (parts reference and timeline).
   Motion (the hero wheel) is decorative-only and off under reduced-motion.
 - **Read — Learn / timeline / part / 404:** 44rem measure (`read` prop),
   eyebrow → brass Silkscreen h1 → lead, panels/rows for scanning, boxed
@@ -323,4 +322,4 @@ outside this token pass; overlay cues keep redundant shape/text signals
 - **Don't** use `--border` for text or as the only signal of state (1.24:1 — decoration only).
 - **Don't** introduce shadows for elevation; layer `--bg`/`--panel`/`--panel-deep` tonally instead.
 - **Don't** change simulator layout, markup, ARIA, or behaviour for a colour pass — tokens only (`src/sim/**` untouched).
-- **Don't** rewrite pinned copy (h1s, hero mobile variants, footer tagline) as part of a styling change.
+- **Don't** rewrite pinned copy (h1s, hero mobile variants) as part of a styling change.
