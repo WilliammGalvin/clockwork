@@ -717,4 +717,339 @@ drag the barrel in, or load the example train."
   for counts; "°" attached without space ("290°"); "≈" attached to its
   number ("≈290°", "≈7 hours").
 
+---
+
+## 10. Types of timekeeping device pages
+
+Hub route: `/learn/types/`, entered from `/learn` only. Subpages, in hub
+order: `/learn/types/sundials/`, `/learn/types/water-clocks/`,
+`/learn/types/mechanical-verge/`, `/learn/types/pendulum-clocks/`,
+`/learn/types/balance-wheel/`, `/learn/types/quartz-clocks/`,
+`/learn/types/atomic-clocks/`. Each subpage carries the fields below:
+summary, regulator, howItWorks, limits, example, history.
+
+### Hub page
+
+**Heading:** Types of timekeeping device
+
+**Intro paragraph 1:** Every clock needs two things. It needs a regular
+process that marks off equal intervals, and a way of counting those
+intervals and showing the result. The regular process is the regulator.
+This section is organised by regulator, from the moving shadow of the
+sun to the radiation of atoms.
+
+**Intro paragraph 2:** Hourglasses and candle clocks measure an interval
+rather than telling the time of day, and a sundial shows solar time, the
+time given by the sun's position. The devices below do more than measure
+an interval. Each one keeps count of its intervals, so it can show the
+time of day, and each one fails in its own way when conditions change.
+
+**Intro paragraph 3:** Read them in order, or jump to the one you want.
+The order is roughly the order in which the regulators took over from
+one another. Where this copy overlaps the timeline in section 4, it
+links there rather than restating the entry.
+
+### Sundials
+
+**Summary:** Time read from a shadow cast by the sun.
+
+**Regulator:** A sundial keeps time by the sun's apparent movement across
+the sky. The shadow it reads is solar time, not the standard time a
+mechanical clock shows.
+
+**How it works:** A gnomon is the part that casts the shadow. On many
+sundials it is a blade or bar set at the centre of the dial. As the sun
+moves, the gnomon's shadow moves across marked hour lines. The shadow's
+position gives the time.
+
+**Limits:** A sundial needs direct sun. Cloud stops it, and night stops
+it. It also shows solar time, which differs from standard time through
+the year and from place to place.
+
+**Example:** The Science Museum Group holds an ancient Egyptian altitude
+sundial, or shadow clock, in pine wood, made in Egypt between 1000-800
+BCE. A raised horizontal bar, the gnomon, casts a shadow on a marked
+base. The bar is turned to face the sun, and the shadow falls on marks
+for equal units of time.
+
+**History:**
+
+- **c. 1500 BCE:** An Egyptian shadow clock, possibly the first portable
+  timepiece, divides a sunlit day into 10 parts plus two twilight hours.
+  Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks
+- **1000-800 BCE:** The Egyptian altitude sundial above is made in Egypt.
+  Source: https://collection.sciencemuseumgroup.org.uk/objects/co473/ancient-egyptian-altitude-sundial-or-shadow-clock-in-pine-wood
+- **c. 300 BCE:** The hemicycle, a half-bowl sundial, is said to have been
+  invented about this year. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks
+
+### Water clocks
+
+**Summary:** Time read from water flowing at a steady rate.
+
+**Regulator:** A water clock keeps time by water flowing at a rate that
+is made as steady as its maker can manage. Nothing in the flow itself
+counts the intervals, so the steadiness of the flow is the whole design.
+
+**How it works:** In one common form, water drips from a small hole near
+the bottom of a vessel. Marks on the inside show the hours as the level
+falls. In another form, water fills a container and the rising level is
+read against the marks. More elaborate clocks regulate the pressure to
+make the flow more constant.
+
+**Limits:** The flow rate is very difficult to control accurately, so a
+water clock could never achieve excellent accuracy. Water also freezes,
+and a frozen clock stops. Evaporation slowly loses water, so the vessel
+needs refilling and recalibrating.
+
+**Example:** A Ctesibius-type water clock, from third century BCE
+Alexandria, survives as a reconstruction at the Thessaloniki Technology
+Museum. Its design follows the Egyptian pattern of regulating the flow
+of water out of a tank. Marks on the tank represent the hours, and the
+level of the remaining water shows the time.
+
+**History:**
+
+- **c. 1500 BCE:** One of the oldest known water clocks is found in the
+  tomb of the Egyptian pharaoh Amenhotep I, buried around this year.
+  Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks
+- **c. 325 BCE:** The Greeks begin using clepsydras, water vessels that
+  drip at a nearly constant rate from a small hole near the bottom.
+  Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks
+- **1088 CE:** Su Sung and his associates complete a water-driven clock
+  tower in China, incorporating a water-driven escapement invented about
+  725 CE. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks
+
+### Mechanical clocks with a verge escapement
+
+**Summary:** Weights drive wheels, counting swings of a foliot bar.
+
+**Regulator:** An escapement is the mechanism that lets a driven wheel
+advance one step at a time and counts those steps. In the earliest
+mechanical clocks the regulator is a verge and foliot: a vertical shaft
+carrying two pallets, topped by a horizontal bar called a foliot, with
+movable weights at each end. The foliot swings back and forth, and each
+swing lets one tooth of the crown wheel escape.
+
+**How it works:** A hanging weight drives the going train. The crown
+wheel tries to turn continuously, but the verge and foliot hold it back.
+Each swing of the foliot releases one tooth, so the train advances in
+steps. Moving the weights along the foliot changes the rate.
+
+**Limits:** The rate depending on the driving force and on friction in
+the drive is the basic problem. As the weight falls and friction varies,
+the swing changes, so the rate drifts. Accuracy stays poor by later
+standards.
+
+**Example:** In the first half of the 14th century, large mechanical
+clocks appeared in the towers of several large Italian cities. They were
+weight-driven and regulated by a verge-and-foliot escapement. No record
+survives of the working models that preceded these public clocks.
+
+**History:**
+
+- **First half of the 14th century:** Large weight-driven mechanical
+  clocks appear in Italian city towers, regulated by a verge-and-foliot
+  escapement. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution
+- **Late 13th century:** The verge escapement appears in Europe. See the
+  timeline in section 4, which carries this entry with its source.
+- **More than 300 years:** Variations of the verge-and-foliot mechanism
+  reign for this long, all with a rate that depends heavily on driving
+  force and friction. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution
+
+### Pendulum clocks
+
+**Summary:** A swinging pendulum divides the day into equal beats.
+
+**Regulator:** A pendulum clock keeps time by the swinging of a pendulum.
+A pendulum has a natural period of oscillation set mainly by its length,
+so each swing takes the same time as the last.
+
+**How it works:** The escapement gives the pendulum a small push with
+each swing to replace energy lost to friction. The same mechanism counts
+the swings and advances the hands. Changing the length of the pendulum,
+usually by moving a weight on its rod, changes the rate.
+
+**Limits:** Temperature changes the length of the pendulum rod, and the
+rate changes with it. George Graham improved matters in 1721 by
+compensating for changes in length due to temperature variations. A
+pendulum clock also needs to hang still and upright, so it stays a
+stationary clock.
+
+**Example:** Christiaan Huygens made the first pendulum clock in the
+1650s. Sources differ on the year. One NIST account dates his first
+pendulum clock to 1656, and another says he had the first pendulum clock
+built in 1657. Which year is right is still argued, in the same spirit
+as the Huygens and Hooke dispute in section 4, so this page does not
+hinge on one year.
+
+**History:**
+
+- **1656 or 1657:** Huygens makes, or has built, the first pendulum
+  clock. The two NIST accounts opened for this page give different
+  years, 1656 and 1657, and the disagreement is stated on the page.
+  Sources: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution and https://www.nist.gov/si-redefinition/second/second-past
+- **1671:** William Clement begins building clocks in London with the
+  anchor escapement, which interferes less with the pendulum's motion
+  than the verge did. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution
+- **1721:** George Graham compensates for temperature changes in the
+  pendulum's length. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution
+
+### Balance-wheel clocks and watches
+
+**Summary:** A spinning balance wheel and hairspring divide the day.
+
+**Regulator:** A balance wheel keeps time by swinging back and forth
+under the control of a hairspring, a fine spiral spring attached to its
+staff. The spring returns the wheel toward the centre of its swing, and
+the escapement counts each swing and keeps it going.
+
+**How it works:** Power from a mainspring, or a weight in a clock, drives
+the train. The escapement lets the train advance one step per swing of
+the balance. The hairspring makes the swing regular, so the balance can
+keep time while moving with its clock or watch. The balance staff is the
+arbor that carries the balance wheel and hairspring.
+
+**Limits:** Temperature affects the hairspring and the balance, and
+friction affects the whole train. Mechanical clocks of the 19th century
+remained highly susceptible to errors from friction and temperature
+changes. A balance also needs power, from a spring that must be wound or
+a weight that must be raised.
+
+**Example:** Harrison's H4 is a marine timekeeper, completed in 1759.
+Work began on H4 in 1755, after a pocket watch made to Harrison's design
+by John Jefferys in 1753 proved successful. H4 has a very stable, high
+frequency balance, and it is the prize-winning longitude watch in the
+Royal Museums Greenwich collection.
+
+**History:**
+
+- **c. 1675:** Huygens develops the balance wheel and spring assembly,
+  still found in some of today's wristwatches. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution
+- **1675:** Huygens publishes the spiral hairspring. See the timeline in
+  section 4 for the dispute with Hooke over priority.
+- **1759:** H4 is completed. Source: https://www.rmg.co.uk/collections/objects/rmgc-object-79142
+
+### Quartz clocks
+
+**Summary:** A vibrating quartz crystal divides electrical time.
+
+**Regulator:** A quartz clock keeps time by the regular vibration of a
+quartz crystal. Quartz is piezoelectric: an electric field makes the
+crystal change shape, and squeezing or bending it makes an electric
+field. In a suitable circuit the crystal vibrates at a relatively
+constant frequency.
+
+**How it works:** A battery drives an electronic circuit. The circuit
+keeps the crystal vibrating and counts its vibrations. The count drives
+the display, by hands or digits. A quartz clock has no gears or
+escapement to disturb its regular frequency.
+
+**Limits:** The frequency depends critically on the crystal's size, shape
+and temperature, so no two crystals are exactly alike. The clock needs
+electrical power, so a flat battery stops it. Temperature still matters,
+though far less than it matters to a pendulum.
+
+**Example:** Quartz crystal oscillators became the primary frequency
+standard in 1929. NIST's quartz clocks were insulated from noise and
+outside vibration and were accurate to about 3 seconds per year. The
+quartz oscillator remained the United States primary frequency standard
+until the 1960s, and it continues to power billions of wristwatches and
+other timekeeping devices.
+
+**History:**
+
+- **1920s:** Quartz crystal oscillators and clocks are developed.
+  Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-revolution
+- **Early 1920s:** Quartz crystal oscillators are invented and made into
+  standard electrical circuits, typically vibrating tens of thousands of
+  times per second. Source: https://www.nist.gov/si-redefinition/second/second-past
+- **1929:** Quartz crystal oscillators are adopted as the primary
+  frequency standard. Source: https://www.nist.gov/si-redefinition/second/second-past
+
+### Atomic clocks
+
+**Summary:** Atoms divide time by their own steady radiation.
+
+**Regulator:** An atomic clock keeps time by counting radiation at the
+characteristic frequency of an atom. Each element absorbs and emits
+electromagnetic radiation at its own characteristic frequencies, and
+those resonances are inherently stable over time and space. The second
+is defined by the caesium 133 atom: its unperturbed ground state
+hyperfine transition frequency is exactly 9 192 631 770 Hz.
+
+**How it works:** The clock exposes atoms to microwaves at the resonant
+frequency and counts the radiation absorbed and released. A particular
+frequency is converted into a time interval, and a count of cycles marks
+off seconds. In a caesium fountain clock, laser-cooled atoms are tossed
+upward and fall back through a microwave cavity, which lengthens the
+time they spend in resonance.
+
+**Limits:** Primary atomic standards are large, costly laboratory
+instruments, not wristwatches. Other kinds of atomic clock trade accuracy
+for size, cost and power: rubidium vapour clocks are more compact, lower
+in cost, and require less power. Atomic clocks also do not run forever
+once turned on. They run very accurately for limited periods, then need
+to be recalibrated or adjusted.
+
+**Example:** NIST-F1 is NIST's first caesium clock to operate on the
+fountain principle. As of January 2002 it was NIST's latest primary
+caesium standard, capable of keeping time to about 30 billionths of a
+second per year. It is the 8th of a series of caesium clocks built by
+NIST.
+
+**History:**
+
+- **1949:** NIST builds the first atomic clock, based on ammonia.
+  Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-atomic-age-time
+- **1955:** The first practical caesium atomic frequency standard is
+  built at the National Physical Laboratory in England. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-atomic-age-time
+- **1967:** The caesium atom's natural frequency is formally recognised
+  as the new international unit of time, replacing the second defined in
+  terms of the Earth's motions. Source: https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-atomic-age-time
+- **1967:** The second is defined as the duration of 9 192 631 770 periods
+  of the radiation corresponding to the transition between the two
+  hyperfine levels of the ground state of the caesium 133 atom. Source: https://www.nist.gov/pml/special-publication-330/sp-330-section-2
+
+### Closing section for the atomic page: received time
+
+**Heading:** Receiving atomic time is not generating it
+
+Some clocks and watches are sold as atomic clocks. NIST is plain about
+this. An atomic clock has an atomic oscillator inside, such as a caesium
+or rubidium oscillator. A radio controlled clock has a radio inside,
+which receives a signal that comes from a place where an atomic clock is
+located.
+
+A radio controlled clock decodes the signal and synchronises its own
+clock to it. Between synchronisations it keeps time using its own quartz
+crystal oscillator. If the signal is not being received, it is just a
+regular quartz clock, and its accuracy depends on the quality of the
+quartz crystal.
+
+GPS time works the same way at one remove. Each GPS satellite carries
+multiple atomic clocks, synchronised daily with atomic clocks on the
+ground and with each other. The satellites broadcast their positions
+along with the time they broadcast that position, and a receiver uses
+the signals to fix its own position and time. The receiver still does not
+generate atomic time. It receives it.
+
+### SEO patterns
+
+- Hub: title "Types of timekeeping device | Learn". Description: the hub
+  intro paragraph 1, first two sentences.
+- Subpage: title "{Type name} | Learn", for example "Sundials | Learn"
+  and "Water clocks | Learn". Description generated: "{summary}
+  {regulator first sentence}." Truncate at 155 characters at a word
+  boundary.
+- OG image alt pattern: "{Type name}, {object or scene}, rendered in a
+  calm, plain style." Sentence case throughout.
+
+### Image credit line pattern
+
+- Credit line: "Image: {short title}, {date}. Credit: {holding
+  institution}, {licence or terms}."
+- Alt text stays sentence case and names the object first, then what it
+  shows. Example pattern: "{Object name}: {one short clause on what it
+  shows}."
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
