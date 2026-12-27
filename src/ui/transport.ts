@@ -68,6 +68,9 @@ export interface TransportHandle {
 export function mountTransport(
   root: HTMLElement,
   opts: TransportState & {
+    /** Separate mount for the playback bar (play, presets, mute, status).
+     * Defaults to `root`, stacked above the action bar. */
+    playbackMount?: HTMLElement;
     onPlayPause?(playing: boolean): void;
     onPresetChange?(preset: SpeedPresetId): void;
     onToggleMute?(muted: boolean): void;
@@ -84,6 +87,8 @@ export function mountTransport(
 
   const bar = document.createElement('div');
   bar.className = 'sim-transport';
+  const playbackBar = document.createElement('div');
+  playbackBar.className = 'sim-playback';
 
   const playBtn = document.createElement('button');
   playBtn.type = 'button';
@@ -148,8 +153,8 @@ export function mountTransport(
   const onPlayClick = () => togglePlay();
   playBtn.addEventListener('click', onPlayClick);
   disposers.push(() => playBtn.removeEventListener('click', onPlayClick));
-  bar.appendChild(playBtn);
-  bar.appendChild(badge);
+  playbackBar.appendChild(playBtn);
+  playbackBar.appendChild(badge);
 
   SPEED_PRESETS.forEach((p, i) => {
     const btn = document.createElement('button');
@@ -167,7 +172,7 @@ export function mountTransport(
     btn.addEventListener('click', onClick);
     disposers.push(() => btn.removeEventListener('click', onClick));
     presetBtns.set(p.id, btn);
-    bar.appendChild(btn);
+    playbackBar.appendChild(btn);
   });
 
   const onMuteClick = () => {
@@ -177,7 +182,7 @@ export function mountTransport(
   };
   muteBtn.addEventListener('click', onMuteClick);
   disposers.push(() => muteBtn.removeEventListener('click', onMuteClick));
-  bar.appendChild(muteBtn);
+  playbackBar.appendChild(muteBtn);
 
   const action = (
     label: string,
@@ -200,8 +205,10 @@ export function mountTransport(
   action('Load example train', 'Load example train', opts.onLoadExample);
   action('Go home', 'Go home', opts.onHome);
 
-  bar.appendChild(status);
-  bar.appendChild(live);
+  playbackBar.appendChild(status);
+  playbackBar.appendChild(live);
+  const playbackRoot = opts.playbackMount ?? root;
+  playbackRoot.appendChild(playbackBar);
   root.appendChild(bar);
 
   // Space toggles play/pause except when a control already owns Space.
@@ -236,6 +243,7 @@ export function mountTransport(
     destroy() {
       for (const dispose of disposers) dispose();
       root.textContent = '';
+      if (playbackRoot !== root) playbackRoot.textContent = '';
     },
   };
 }

@@ -111,7 +111,7 @@ test('cold visit shows a working Dismiss tips button on the queue path (C2-01)',
 test('changing speed preset while paused announces the new speed (C2-03)', async ({ page }) => {
   await page.goto('/simulator');
   await waitForSimulator(page);
-  const live = page.locator('.sim-transport [aria-live="polite"]');
+  const live = page.locator('.sim-playback [aria-live="polite"]');
   await page.getByRole('button', { name: 'Real time' }).click();
   await expect(page.locator('.sim-speed-badge')).toContainText('Real time');
   await expect(live).toContainText('Paused · Real time');

@@ -97,9 +97,13 @@ export function mountSimulator(
   shell.className = 'sim-shell';
   root.appendChild(shell);
 
-  // DOM order follows the visual grid (layers → tray → stage →
-  // inspector → transport) so Tab order matches what is on screen;
-  // CSS grid placement is unchanged.
+  // DOM order follows the visual grid (playback → layers → tray →
+  // stage → inspector → transport actions) so Tab order matches what
+  // is on screen; CSS grid placement is unchanged.
+  const playbackMount = document.createElement('div');
+  playbackMount.className = 'sim-playback-mount';
+  shell.appendChild(playbackMount);
+
   const layersMount = document.createElement('div');
   layersMount.className = 'sim-layers-mount';
   shell.appendChild(layersMount);
@@ -212,6 +216,7 @@ export function mountSimulator(
   });
 
   const transport = mountTransport(transportMount, {
+    playbackMount,
     playing,
     preset,
     onPlayPause: (next) => {

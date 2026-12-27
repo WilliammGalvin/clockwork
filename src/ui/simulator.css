@@ -3,7 +3,7 @@
    bar, aligned inspector rows, instrument transport. DOM order,
    accessible names and class hooks are unchanged. */
 .sim-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.sim-shell { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0,1fr) 15.5rem; grid-template-rows: auto minmax(0,1fr) auto auto; gap: 0.75rem; color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; height: clamp(30rem, calc(100dvh - 17.5rem), 58rem); }
+.sim-shell { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0,1fr) 15.5rem; grid-template-rows: auto auto minmax(0,1fr) auto auto; gap: 0.75rem; color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; height: clamp(30rem, calc(100dvh - 17.5rem), 58rem); }
 .sim-shell button, .sim-shell a { color: var(--text); }
 .sim-shell button { min-height: 44px; min-width: 24px; padding: 0.45rem 0.8rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; }
 .sim-shell button:hover { border-color: var(--brass); }
@@ -12,13 +12,13 @@
 
 /* Panels: tray / inspector / transport sit on raised --panel with a
    silent 1px border; the stage is the recessed --panel-deep hero. */
-.sim-tray, .sim-inspector-mount, .sim-transport-mount, .sim-layers-mount {
+.sim-tray, .sim-inspector-mount, .sim-transport-mount, .sim-layers-mount, .sim-playback-mount {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.8rem;
 }
-.sim-layers-mount { padding: 0.55rem 0.75rem; }
+.sim-layers-mount, .sim-playback-mount { padding: 0.55rem 0.75rem; }
 .sim-stage {
   position: relative;
   min-height: 0;
@@ -39,13 +39,14 @@
 @media (prefers-reduced-motion: reduce) { .sim-captions--typed { animation: none; } }
 
 .sim-help-mount { display: contents; }
-.sim-caption-anchor { grid-column: 2; grid-row: 2; position: relative; z-index: 20; min-height: 0; pointer-events: none; }
-.sim-layers-mount { grid-column: 1 / -1; grid-row: 1; }
-.sim-tray { grid-column: 1; grid-row: 2; overflow-y: auto; }
-.sim-stage { grid-column: 2; grid-row: 2; }
-.sim-inspector-mount { grid-column: 3; grid-row: 2; overflow-y: auto; }
-.sim-transport-mount { grid-column: 1 / -1; grid-row: 3; }
-.sim-onboarding-mount { grid-column: 1 / -1; grid-row: 4; }
+.sim-playback-mount { grid-column: 1 / -1; grid-row: 1; }
+.sim-caption-anchor { grid-column: 2; grid-row: 3; position: relative; z-index: 20; min-height: 0; pointer-events: none; }
+.sim-layers-mount { grid-column: 1 / -1; grid-row: 2; }
+.sim-tray { grid-column: 1; grid-row: 3; overflow-y: auto; }
+.sim-stage { grid-column: 2; grid-row: 3; }
+.sim-inspector-mount { grid-column: 3; grid-row: 3; overflow-y: auto; }
+.sim-transport-mount { grid-column: 1 / -1; grid-row: 4; }
+.sim-onboarding-mount { grid-column: 1 / -1; grid-row: 5; }
 
 /* Layers: tabs are the segmented control; Solo is a subordinate ghost
    toggle attached to its layer (same 44px hit area, quieter paint). */
@@ -93,7 +94,7 @@
 .sim-shell .sim-speed-preset--first { border-radius: 0.375rem 0 0 0.375rem; }
 .sim-shell .sim-speed-preset--last { border-radius: 0 0.375rem 0.375rem 0; }
 .sim-shell .sim-speed-preset--active { position: relative; z-index: 1; border-color: var(--brass); color: var(--brass); background: color-mix(in srgb, var(--brass) 22%, var(--panel-deep)); font-weight: 600; }
-.sim-transport-mute + .sim-transport-action { margin-left: 0.35rem; }
+.sim-playback { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .sim-transport-status { color: var(--muted); margin-left: auto; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sim-onboarding { grid-column: 1 / -1; display: flex; gap: 0.6rem; align-items: center; font-size: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
 .sim-onboarding[hidden] { display: none; }
@@ -104,16 +105,17 @@
 .sim-help-heading { color: var(--brass); }
 
 @media (max-width: 899px) {
-  .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto auto auto; gap: 0.6rem; height: auto; }
-  .sim-layers-mount { grid-column: 1; grid-row: 1; }
-  .sim-stage { grid-column: 1; grid-row: 2; min-height: 16rem; }
-  .sim-caption-anchor { grid-column: 1; grid-row: 2; }
-  .sim-transport-mount { grid-column: 1; grid-row: 3; }
-  .sim-tray { grid-column: 1; grid-row: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; overflow: visible; }
+  .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto minmax(0,1fr) auto auto auto auto; gap: 0.6rem; height: auto; }
+  .sim-playback-mount { grid-column: 1; grid-row: 1; }
+  .sim-layers-mount { grid-column: 1; grid-row: 2; }
+  .sim-stage { grid-column: 1; grid-row: 3; min-height: 16rem; }
+  .sim-caption-anchor { grid-column: 1; grid-row: 3; }
+  .sim-transport-mount { grid-column: 1; grid-row: 4; }
+  .sim-tray { grid-column: 1; grid-row: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; overflow: visible; }
   .sim-tray-group { min-width: 0; }
   .sim-tray-item { width: 100%; min-width: 0; }
-  .sim-inspector-mount { grid-column: 1; grid-row: 5; }
-  .sim-onboarding-mount { grid-column: 1; grid-row: 6; }
+  .sim-inspector-mount { grid-column: 1; grid-row: 6; }
+  .sim-onboarding-mount { grid-column: 1; grid-row: 7; }
   .sim-transport { flex-wrap: wrap; padding: 0.1rem 0; }
   .sim-shell .sim-speed-preset { flex: 1 1 100%; }
   .sim-shell .sim-speed-preset + .sim-speed-preset { margin-left: 0; margin-top: -1px; }
