@@ -284,16 +284,23 @@ const LEARN_MENU_PATHS = [
         cursor: pointer;
       }
       .nav-caret {
-        font-size: 0.75em;
-        line-height: 1;
+        display: inline-block;
+        width: 0;
+        height: 0;
+        margin-left: 0.35rem;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid currentColor;
+        vertical-align: middle;
       }
       .learn-menu {
+        box-sizing: border-box;
         position: absolute;
         top: calc(100% + 0.5rem);
         right: 0;
         z-index: 60;
         width: min(36rem, calc(100vw - 2rem));
-        max-height: min(70vh, 34rem);
+        max-height: min(80vh, 40rem);
         overflow-y: auto;
         background: var(--panel);
         border: 1px solid var(--border);
@@ -312,7 +319,7 @@ const LEARN_MENU_PATHS = [
         margin: 0;
         padding: 0;
       }
-      .learn-menu-paths {
+      .learn-menu .learn-menu-paths {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 0.25rem 0.75rem;
@@ -344,9 +351,9 @@ const LEARN_MENU_PATHS = [
         font-size: 0.85rem;
         line-height: 1.4;
       }
-      .learn-menu-parts {
+      .learn-menu .learn-menu-parts {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0 0.75rem;
       }
       .learn-menu-part-link {
@@ -407,9 +414,10 @@ const LEARN_MENU_PATHS = [
           width: auto;
           top: calc(100% + 0.5rem);
         }
-        .learn-menu-paths,
-        .learn-menu-parts {
-          grid-template-columns: 1fr;
+      }
+      @media (max-width: 560px) {
+        .learn-menu .learn-menu-parts {
+          grid-template-columns: 1fr 1fr;
         }
       }
     </style>
@@ -431,7 +439,7 @@ const LEARN_MENU_PATHS = [
                 aria-controls="learn-menu"
                 aria-current={currentPage === 'learn' ? 'page' : undefined}
               >
-                Learn <span class="nav-caret" aria-hidden="true">&#9662;</span>
+                Learn <span class="nav-caret" aria-hidden="true"></span>
               </button>
               <div class="learn-menu" id="learn-menu" hidden>
                 <p class="learn-menu-heading">Start learning</p>
