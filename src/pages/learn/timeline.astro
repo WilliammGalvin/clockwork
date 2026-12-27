@@ -21,7 +21,7 @@ interface TimelineEntry {
 const timeline: TimelineEntry[] = [
   {
     heading: 'Late 13th century',
-    text: 'The verge escapement appears in Europe, the oldest known mechanical escapement. With a foliot, it makes the first all-mechanical clocks possible — and recoils a little with every swing, the flaw later escapements exist to fix.',
+    text: 'The verge escapement appears in Europe, the oldest known mechanical escapement. With a foliot, it makes the first all-mechanical clocks possible. It recoils on every swing. Later escapements fix that flaw.',
     refs: [{ slug: 'escape-wheel', date: 'Late 13th century' }],
     sourceFrom: { slug: 'escape-wheel', date: 'Late 13th century' },
   },
@@ -48,7 +48,7 @@ const timeline: TimelineEntry[] = [
   },
   {
     heading: 'Late 17th century',
-    text: 'Minute hands reach pocket watches — possible only once hairspring watches could show minutes reliably.',
+    text: 'Minute hands reach pocket watches, once hairspring watches could show minutes reliably.',
     refs: [
       { slug: 'centre-wheel', date: 'Late 17th century' },
       { slug: 'dial', date: 'Late 17th century' },
@@ -76,7 +76,7 @@ const timeline: TimelineEntry[] = [
   },
   {
     heading: '1795',
-    text: "Breguet raises the hairspring's last coil into its own plane, curving it inward so the spring breathes concentrically. (His tourbillon patent follows in 1801 — a different invention.)",
+    text: "Breguet raises the hairspring's last coil into its own plane, curving it inward so the spring breathes concentrically. (His tourbillon patent followed in 1801. That is a different invention.)",
     refs: [{ slug: 'hairspring', date: '1795' }],
     sourceFrom: { slug: 'hairspring', date: '1795' },
   },
@@ -97,7 +97,7 @@ const timeline: TimelineEntry[] = [
   },
   {
     heading: '2006',
-    text: 'Silicon hairsprings reach wristwatches: immune to magnetism, resistant to corrosion — the modern chapter beyond our steel spring.',
+    text: 'Silicon hairsprings reach wristwatches: immune to magnetism, resistant to corrosion. Our spring is still steel.',
     refs: [{ slug: 'balance-wheel', date: '2006' }],
     sourceFrom: { slug: 'balance-wheel', date: '2006' },
   },
@@ -111,7 +111,7 @@ function sourceUrlFor(from: { slug: string; date: string }): string | undefined 
 
 <BaseLayout
   read
-  title="Timeline — eleven dates in the history of the movement"
+  title="Timeline: eleven dates in the history of the movement"
   description="Eleven dates that explain the parts in this simulator. Each one carries its source; where historians argue, the page says so."
 >
   <p class="eyebrow">Timeline</p>

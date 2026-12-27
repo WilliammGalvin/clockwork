@@ -43,7 +43,7 @@ const PHASE_WORDS: Record<string, string> = {
 export function formatPhaseStatus(playing: boolean, phaseName?: string): string {
   if (playing) return '';
   const word = phaseName ? (PHASE_WORDS[phaseName] ?? phaseName.toLowerCase()) : undefined;
-  return word ? `Paused — ${word}` : 'Paused';
+  return word ? `Paused: ${word}` : 'Paused';
 }
 
 /** Text tick equivalent that survives reduced-motion and mute. */

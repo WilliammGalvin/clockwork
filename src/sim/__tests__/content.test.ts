@@ -64,7 +64,7 @@ describe('generated captions.json', () => {
 
   test('Tier-1 lines transcribed from the copy doc (spot checks)', () => {
     expect(CAPTIONS['mainspring-barrel']?.tier1).toBe(
-      'Stores the power — the slowest turn here.',
+      'Stores the power. Slowest turn here.',
     );
     expect(CAPTIONS['pallet-fork']?.tier1).toBe(
       'Barely ten degrees. Cuts power into beats.',

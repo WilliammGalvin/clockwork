@@ -19,7 +19,7 @@ import type { Instance, SolveResult } from '../sim/types';
 import { partDisplayName } from './captions';
 
 export function formatPeriodS(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '—';
+  if (!Number.isFinite(seconds) || seconds <= 0) return 'Unknown';
   const tidy = (v: number): string => {
     const rounded = Math.round(v * 10) / 10;
     return Number.isInteger(rounded) ? String(rounded) : String(rounded);
@@ -38,7 +38,7 @@ export function formatPeriodS(seconds: number): string {
 /** Copy doc §9: "Implied period: {implied} (canonical {canonical})" + suffix. */
 export function periodLine(impliedS: number, canonicalS: number): string {
   const base = `Implied period: ${formatPeriodS(impliedS)} (canonical ${formatPeriodS(canonicalS)})`;
-  return impliedS === canonicalS ? base : `${base} — this build counts differently`;
+  return impliedS === canonicalS ? base : `${base}. This build counts differently.`;
 }
 
 export function teethLine(def: PartDef): string {
@@ -53,11 +53,11 @@ export function teethLine(def: PartDef): string {
   return parts.length > 0 ? parts.join(' · ') : 'Not geared';
 }
 
-/** Copy doc §9 amplitude pattern: "Amplitude ≈{value}° — {healthy|falling|at rest}". */
+/** Copy doc §9 amplitude pattern: "Amplitude ≈{value}°, {healthy|falling|at rest}". */
 export function amplitudeLine(amplitudeDeg: number, coupledRunning: boolean): string {
-  if (amplitudeDeg <= 0.5) return 'Amplitude ≈0° — at rest';
-  if (coupledRunning) return `Amplitude ≈${Math.round(amplitudeDeg)}° — healthy`;
-  return `Amplitude ≈${Math.round(amplitudeDeg)}° — falling. It needs the escapement or a flick`;
+  if (amplitudeDeg <= 0.5) return 'Amplitude ≈0°, at rest';
+  if (coupledRunning) return `Amplitude ≈${Math.round(amplitudeDeg)}°, healthy`;
+  return `Amplitude ≈${Math.round(amplitudeDeg)}°, falling. It needs the escapement or a flick`;
 }
 
 export function stateLine(
@@ -207,7 +207,7 @@ export function mountInspector(
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'sim-inspector-list-item';
-        btn.textContent = `${displayName(inst)} — ${partDisplayName(inst.slug)}`;
+        btn.textContent = `${displayName(inst)} (${partDisplayName(inst.slug)})`;
         if (inst.id === session.selectedId) {
           btn.setAttribute('aria-current', 'true');
         }

@@ -28,7 +28,7 @@ export interface LearnGroup {
 export const LEARN_GROUPS: LearnGroup[] = [
   {
     heading: 'Power',
-    intro: 'Where the energy comes from, and why it lasts so quietly.',
+    intro: 'Where the energy comes from, and how it lasts.',
     slugs: ['mainspring-barrel'],
   },
   {
@@ -43,7 +43,7 @@ export const LEARN_GROUPS: LearnGroup[] = [
   },
   {
     heading: 'Regulating',
-    intro: 'The heartbeat — and the spring that sets its pace.',
+    intro: 'The balance wheel, and the hairspring that sets its pace.',
     slugs: ['balance-wheel', 'hairspring'],
   },
   {
@@ -88,12 +88,12 @@ export const NON_GEARED_KEY_NUMBERS: Record<string, string> = {
   hairspring:
     'Flat spiral (this simulator) · overcoil invented 1795 · beat rate 21,600 an hour with our balance.',
   'bridges-and-cocks':
-    'None geared. Finishing (post-launch): Geneva stripes, polished sinks and bevels.',
+    'None geared. Finishing (not included here): Geneva stripes, polished sinks and bevels.',
   'mainplate-and-jewels':
-    'None geared. A jewel bearing at every pivot — ours is illustrative, not a count.',
+    'None geared. A jewel bearing at every pivot. Ours is illustrative, not a count.',
   dial: 'None. Sits on the Dial and hands layer.',
   hands:
-    'Minute 1 turn/hour · seconds 1 turn/minute (canonical train; here both sweep continuously — a real seconds hand at this beat rate steps).',
+    'Minute 1 turn/hour · seconds 1 turn/minute (canonical train; here both sweep continuously. A real seconds hand at this beat rate steps).',
 };
 
 /** Pages that also offer the example-train deep link (plan Task 4: escapement pages). */

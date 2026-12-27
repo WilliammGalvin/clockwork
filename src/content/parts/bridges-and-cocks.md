@@ -1,10 +1,10 @@
 ---
 slug: bridges-and-cocks
 name: Bridges and cocks
-tier1: Hold pivots in jewels — upper frame.
+tier1: Upper frame. Holds pivots in jewels.
 tier2:
-  - It holds pivots, not power. In this sandbox it won't stop the train if removed — a real one would.
-tier3: In a real movement every jewel sits over a pivot. Here, place it where it belongs — nothing stops you placing it wrong.
+  - It holds pivots. Here, removing it does not stop the train. In a real watch it would.
+tier3: Every jewel sits over a pivot in a real movement. Here it can be placed wrong.
 role: >-
   Bridges are plates that span the movement, each bearing a polished jewel
   hole over a pivot end. They are what the arbors actually spin in. The
@@ -14,9 +14,9 @@ connections: >-
   Nothing gears with a bridge. Its jewels align over pivots beneath;
   removing one in a real watch would leave those pivots unsupported.
 inSimulator: >-
-  Bridges are structural dressing here: place them over the train and they
-  hold nothing up — removing one won't stop your train, and the caption
-  says so. In a real movement, it would.
+  Bridges are structural only here. Placing one over the train holds
+  nothing up, and removing one does not stop the train. In a real
+  movement it would.
 history:
   - date: "1704"
     text: >-

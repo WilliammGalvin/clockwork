@@ -1,15 +1,15 @@
 ---
 slug: fourth-wheel
 name: Fourth wheel and pinion
-tier1: One turn a minute — the seconds wheel.
+tier1: One turn a minute. The seconds wheel.
 tier2:
-  - One turn a minute — this is where seconds come from.
+  - One turn a minute. Seconds come from here.
 tier3: Centre to fourth is 60:1. That single ratio is the whole difference between minutes and seconds on the dial.
 role: >-
   The fourth wheel carries the seconds hand in most movements, turning
   exactly once a minute. Its pinion is driven by the third wheel; its
-  large wheel drives the escape wheel's pinion — the last multiplication
-  before the escapement.
+  large wheel drives the escape wheel's pinion. This is the last
+  multiplication before the escapement.
 connections: >-
   Third wheel → fourth pinion → fourth wheel → escape pinion.
 inSimulator: >-

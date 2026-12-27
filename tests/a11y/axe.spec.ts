@@ -63,14 +63,14 @@ async function expectNoSeriousOrCritical(
 
 test('landing page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Build a watch, piece by piece.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build a watch.' })).toBeVisible();
   await expectNoSeriousOrCritical(page, '/');
 });
 
 test('Learn index has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn');
   await expect(
-    page.getByRole('heading', { name: 'Learn — the parts of a watch movement' }),
+    page.getByRole('heading', { name: 'Learn: the parts of a watch movement' }),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn');
 });
@@ -99,7 +99,7 @@ test('simulator with the example train loaded has no serious/critical axe violat
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-captions')).toContainText(
-    'Example train — now take it apart and rebuild it, piece by piece.',
+    'Example train loaded. Take it apart and rebuild it.',
   );
   await expectNoSeriousOrCritical(page, '/simulator?train=example');
 });

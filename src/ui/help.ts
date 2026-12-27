@@ -115,7 +115,7 @@ export function mountHelp(
 
   const layers = document.createElement('p');
   layers.textContent =
-    'Each part drops onto its own layer, and the tab follows it there. Switching layers changes only what you see — the watch keeps running.';
+    'Each part drops onto its own layer, and the tab follows it there. Switching layers changes only what you see. The watch keeps running.';
   dialog.appendChild(layers);
 
   const legend = document.createElement('p');

@@ -15,13 +15,13 @@ role: >-
 connections: >-
   Pallet stones ↔ escape wheel teeth (one stone always holds the wheel
   while the other waits). Fork slot ↔ balance's impulse jewel. Guard pin
-  (under the slot) ↔ safety roller on the balance staff — a safety pairing
-  that only matters if the watch is knocked.
+  (under the slot) ↔ safety roller on the balance staff. This pairing
+  only matters if the watch is knocked.
 inSimulator: >-
   Two distances must both be right: escape wheel to fork arbor, and fork
   to balance staff. The rings drawn while you drag turn green
   independently, so you can see which distance is off. Move any of the
-  three parts afterwards and the coupling breaks — we'll say so.
+  three parts afterwards and the coupling breaks.
 history:
   - date: c. 1754–1756
     text: >-
@@ -30,8 +30,8 @@ history:
     sourceUrl: https://en.wikipedia.org/wiki/Lever_escapement
   - date: "1934"
     text: >-
-      Incabloc patents its lyre-spring shock protection. You will not see it
-      here: no shocks are simulated, and the spring itself is post-launch.
+      Incabloc patents its lyre-spring shock protection. Shocks are not
+      simulated here, so the spring is not included.
     sourceUrl: https://en.wikipedia.org/wiki/Incabloc_shock_protection_system
 seeAlso:
   - escape-wheel
@@ -42,4 +42,4 @@ seeAlso:
 
 ### Guard pin
 
-Under the fork's slot sits a guard pin, running past the balance's safety roller with a hair of clearance. In a real watch, if it is knocked while the jewel is out of the slot, the roller's solid rim stops the pin — and stops the fork crossing to the wrong banking. You will never see it work here. That's rather the point of it.
+Under the fork's slot sits a guard pin. It runs past the balance's safety roller with a hair of clearance. If a real watch is knocked while the jewel is out of the slot, the roller's rim stops the pin and stops the fork crossing to the wrong banking. That case does not occur here.

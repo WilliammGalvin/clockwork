@@ -43,7 +43,7 @@ const nextSlug =
 const prevPart = prevSlug ? bySlug.get(prevSlug) : undefined;
 const nextPart = nextSlug ? bySlug.get(nextSlug) : undefined;
 
-const title = `${part.name} — what it does | Clockwork`;
+const title = `${part.name} | Clockwork`;
 const description = truncateAtWord(
   `${part.tier1} ${firstSentence(part.role)}`,
   155,
@@ -67,7 +67,7 @@ const imagePath = join(
 const hasImage = existsSync(imagePath);
 if (!hasImage) {
   console.warn(
-    `Learn page ${part.slug}: missing reference image at public/assets/learn/${part.slug}.png — run node scripts/audit-parts/learn-images.mjs`,
+    `Learn page ${part.slug}: missing reference image at public/assets/learn/${part.slug}.png. Run node scripts/audit-parts/learn-images.mjs`,
   );
 }
 
@@ -93,7 +93,7 @@ const layerLabel: Record<string, string> = {
           <figure class="part-reference-image">
             <img
               src={`/assets/learn/${part.slug}.png`}
-              alt={`${part.name} — reference illustration`}
+              alt={`${part.name} reference illustration`}
               width="900"
               height="900"
               loading="lazy"
@@ -142,8 +142,8 @@ const layerLabel: Record<string, string> = {
         <ul class="history-list">
           {part.history.map((item) => (
             <li class="history-item">
-              <span class="history-date">{item.date}</span> — {item.text}{' '}
-              <a href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date} — ${part.name}`}>Source</a>
+              <span class="history-date">{item.date}:</span> {item.text}{' '}
+              <a href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source</a>
             </li>
           ))}
         </ul>
@@ -182,7 +182,7 @@ const layerLabel: Record<string, string> = {
               return (
                 <li>
                   <a class="see-also-link" href={`/learn/timeline/#${anchor}`}>
-                    Timeline{dated ? ` — ${dated.date}` : ''}
+                    Timeline{dated ? `: ${dated.date}` : ''}
                   </a>
                 </li>
               );

@@ -1,19 +1,19 @@
 ---
 slug: hairspring
 name: Hairspring
-tier1: A breathing spring — it sets the pace.
+tier1: A spring that sets the pace.
 tier2:
-  - Watch it breathe — tighter one way, open the other.
+  - It winds tighter one way and opens the other.
 tier3: A flat spring breathes off-centre and tugs the staff sideways. The overcoil was invented to stop exactly that.
 role: >-
   The hairspring is a fine flat spiral of spring steel. As the balance
-  turns, the coils wind tighter in one direction and open in the other —
-  watchmakers call it "breathing". Its stiffness against the balance's
+  turns, the coils wind tighter in one direction and open in the other.
+  Watchmakers call this breathing. Its stiffness against the balance's
   inertia is what fixes the beat rate.
 connections: >-
   Inner end pinned to the balance staff; outer end pinned to a stud on the
-  balance cock. It connects nothing electrically or geared — it simply
-  resists, evenly.
+  balance cock. It connects nothing, electrically or by gears. It
+  resists evenly.
 inSimulator: >-
   Ours is a flat spiral, so it breathes slightly off-centre, as flat
   springs do. Breguet's raised overcoil (1795) evens that out; reproducing
@@ -27,8 +27,8 @@ history:
   - date: "1795"
     text: >-
       Breguet raises the last coil above the plane and curves it inward, so
-      the spring breathes concentrically. (1801 is his tourbillon patent —
-      a different invention, often confused with this one.)
+      the spring breathes concentrically. (1801 is his tourbillon patent, a
+      different invention.)
     sourceUrl: https://www.breguet.com/en/breguet-house/1775-1801/invention-breguet-balance-spring
 seeAlso:
   - balance-wheel

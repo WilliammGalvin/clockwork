@@ -32,9 +32,9 @@ describe('landing page', () => {
     const html = read('index.html');
     expect(html).toContain('href="/simulator"');
     expect(html).toContain('href="/simulator?train=example"');
-    expect(html).toContain('Build a watch, piece by piece.');
+    expect(html).toContain('Build a watch.');
     expect(html).toContain(
-      'Place the parts of a watch movement on the plate, mesh each pair of wheels, and press Play.',
+      'Place the parts on the plate and mesh each pair of wheels. Press Play',
     );
     expect(html).not.toContain('Three small steps');
     expect(html).not.toContain('Or start with the textbook');
@@ -146,7 +146,7 @@ describe('learn index and timeline', () => {
 describe('sitemap and 404', () => {
   test('404 page exists at dist/404.html', () => {
     const html = read('404.html');
-    expect(html).toContain('This page has run down.');
+    expect(html).toContain('Page not found.');
   });
 
   test('sitemap lists all routes', () => {

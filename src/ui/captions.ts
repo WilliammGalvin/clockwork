@@ -148,13 +148,13 @@ export class CaptionQueue {
 
 const MILESTONE_CAPTIONS: Record<string, string> = {
   firstPlacement: 'On the plate. Now mesh it with the barrel.',
-  firstMesh: 'Meshed — the teeth are talking now.',
+  firstMesh: 'Meshed.',
   firstPoweredPair:
     'Power is waiting. The fork will let it through, beat by beat.',
-  chainReachesEscape: 'Nearly there — fork and balance next.',
-  firstBeat: "It's ticking — this is where time is cut.",
-  sustainedRun: '21,600 beats an hour, quietly.',
-  fullDress: 'Dressed — the bridges hold, the dial watches.',
+  chainReachesEscape: 'Fork and balance next.',
+  firstBeat: "It is ticking.",
+  sustainedRun: '21,600 beats an hour.',
+  fullDress: 'Dressed. Bridges, dial and hands are on.',
   conflictResolved: 'Free. Loops have to agree on one speed.',
 };
 
@@ -163,22 +163,23 @@ export function captionForMilestone(name: string): string | undefined {
 }
 
 export const EXAMPLE_LOADED_CAPTION =
-  'Example train — now take it apart and rebuild it, piece by piece.';
-export const PLATE_FULL_CAPTION = 'Plate full — remove a part to make room.';
-export const COINCIDENT_CAPTION = 'Two shafts, one hole — move one.';
+  'Example train loaded. Take it apart and rebuild it.';
+export const PLATE_FULL_CAPTION = 'Plate full. Remove a part to make room.';
+export const COINCIDENT_CAPTION = 'Two shafts in one place. Move one.';
 export const EMPTY_PLATE_PLAY_CAPTION =
-  'An empty plate — drag the barrel in, or load the example train.';
+  'Empty plate. Drag in the barrel, or load the example train.';
 
 export function conflictCaption(instanceName: string, teeth: number): string {
-  return `Locked — ${instanceName} (${teeth}T) is being asked for two speeds at once. Remove one link in the red loop.`;
+  return `Locked: ${instanceName} (${teeth}T) is asked for two speeds at once. Remove one link in the red loop.`;
 }
 
 export function poweredUngatedCaption(missingLinkName: string): string {
-  return `Power is waiting — ${missingLinkName} is missing. Nothing counts without it.`;
+  const name = missingLinkName.charAt(0).toUpperCase() + missingLinkName.slice(1);
+  return `${name} is missing, so the train cannot run.`;
 }
 
 export function meshedCaption(wheelTeeth: number, pinionLeaves: number): string {
-  return `Meshed — ${wheelTeeth} teeth drive ${pinionLeaves}: watch the small one spin faster.`;
+  return `Meshed: ${wheelTeeth} teeth drive a ${pinionLeaves}-leaf pinion. The pinion spins faster.`;
 }
 
 const PART_NAMES: Record<string, string> = {
@@ -268,7 +269,7 @@ export function captionForEvent(
             displayName(first),
             teethOf(PART_BY_SLUG.get(first.slug), first.id),
           )
-        : 'Locked — this loop asks for two speeds at once.';
+        : 'Locked. This loop asks for two speeds at once.';
       return queue.push({ priority: 'lock', tier: 'state', text });
     }
     case 'brokenChain': {
@@ -277,23 +278,23 @@ export function captionForEvent(
           ? poweredUngatedCaption(
               partDisplayName(event.firstMissingLink).toLowerCase(),
             )
-          : 'Power is waiting — the chain is broken. Nothing counts without it.';
+          : 'The chain is broken, so nothing counts.';
       return queue.push({ priority: 'brokenChain', tier: 'state', text });
     }
     case 'couplingBroken': {
       const text =
         event.slug === 'escape-wheel'
-          ? 'Escape wheel moved — the fork lost the beat.'
+          ? 'Escape wheel moved. The fork lost the beat.'
           : event.slug === 'balance-wheel'
-            ? 'Balance moved — its jewel is out of the fork.'
-            : 'Pallet fork moved — the jewel is out of the fork.';
+            ? 'Balance moved. Its jewel is out of the fork.'
+            : 'Pallet fork moved. The jewel is out of the fork.';
       return queue.push({ priority: 'brokenChain', tier: 'state', text });
     }
     case 'balanceSettledToLock':
       return queue.push({
         priority: 'brokenChain',
         tier: 'state',
-        text: 'Balance removed — locked at the pallets.',
+        text: 'Balance removed. Locked at the pallets.',
       });
     case 'milestone': {
       const text = captionForMilestone(event.milestone);

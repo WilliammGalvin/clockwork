@@ -1,6 +1,11 @@
 # Timepiece Simulator — Copy Document
 
 Date: 2026-12-25
+Amendment (2026-12-27, plain-language pass): all em dashes removed from
+app copy and marketing filler cut ("piece by piece", "quietly",
+"heartbeat", contrast-reveal constructions). Where strings below still
+show an em dash or the cut phrases, the shipped code wins; this document
+is retained as the historical source for copy not covered by the pass.
 Status: Audited (find-skills: ux-writing + antislop-copywriting via
 `npx skills use`, not installed) — all 15 BLOCKING items from
 `2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified

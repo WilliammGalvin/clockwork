@@ -166,12 +166,12 @@ describe('CaptionQueue priority (R8 single-slot, latest wins)', () => {
 
   test('milestone copy is transcribed from the copy doc', () => {
     expect(captionForMilestone('firstPlacement')).toBe('On the plate. Now mesh it with the barrel.');
-    expect(captionForMilestone('firstMesh')).toBe('Meshed — the teeth are talking now.');
+    expect(captionForMilestone('firstMesh')).toBe('Meshed.');
     expect(captionForMilestone('firstPoweredPair')).toBe('Power is waiting. The fork will let it through, beat by beat.');
-    expect(captionForMilestone('chainReachesEscape')).toBe('Nearly there — fork and balance next.');
-    expect(captionForMilestone('firstBeat')).toBe("It's ticking — this is where time is cut.");
-    expect(captionForMilestone('sustainedRun')).toBe('21,600 beats an hour, quietly.');
-    expect(captionForMilestone('fullDress')).toBe('Dressed — the bridges hold, the dial watches.');
+    expect(captionForMilestone('chainReachesEscape')).toBe('Fork and balance next.');
+    expect(captionForMilestone('firstBeat')).toBe("It is ticking.");
+    expect(captionForMilestone('sustainedRun')).toBe('21,600 beats an hour.');
+    expect(captionForMilestone('fullDress')).toBe('Dressed. Bridges, dial and hands are on.');
   });
 });
 
@@ -273,10 +273,10 @@ describe('transport presets and badges', () => {
   });
 
   test('paused phase status uses the copy-doc wording', () => {
-    expect(formatPhaseStatus(false, 'IMPULSE')).toBe('Paused — impulse');
-    expect(formatPhaseStatus(false, 'UNLOCK')).toBe('Paused — unlocking');
-    expect(formatPhaseStatus(false, 'LOCK')).toBe('Paused — locked');
-    expect(formatPhaseStatus(false, 'DROP')).toBe('Paused — drop');
+    expect(formatPhaseStatus(false, 'IMPULSE')).toBe('Paused: impulse');
+    expect(formatPhaseStatus(false, 'UNLOCK')).toBe('Paused: unlocking');
+    expect(formatPhaseStatus(false, 'LOCK')).toBe('Paused: locked');
+    expect(formatPhaseStatus(false, 'DROP')).toBe('Paused: drop');
   });
 });
 
@@ -292,7 +292,7 @@ describe('inspector period formatting', () => {
 
   test('period line names implied vs canonical', () => {
     expect(periodLine(3600, 3600)).toBe('Implied period: 1 hour (canonical 1 hour)');
-    expect(periodLine(2880, 3600)).toBe('Implied period: 48 minutes (canonical 1 hour) — this build counts differently');
+    expect(periodLine(2880, 3600)).toBe('Implied period: 48 minutes (canonical 1 hour). This build counts differently.');
     void PART_BY_SLUG;
   });
 });
@@ -346,9 +346,9 @@ describe('help auto-pause / restore rule', () => {
 
 describe('onboarding copy', () => {
   test('3-beat and cold-visit lines are transcribed verbatim', () => {
-    expect(ONBOARDING_BEATS[0]).toBe('Mainspring barrel — drag it onto the plate.');
-    expect(ONBOARDING_BEATS[1]).toBe("Centre wheel — settle its pinion into the barrel's teeth.");
-    expect(ONBOARDING_BEATS[2]).toBe('Meshed — the teeth are talking now.');
-    expect(COLD_VISIT_LINE).toBe('Drag parts on. Mesh them. Press Play — or load the example train.');
+    expect(ONBOARDING_BEATS[0]).toBe('Drag the mainspring barrel onto the plate.');
+    expect(ONBOARDING_BEATS[1]).toBe("Settle its pinion into the barrel teeth.");
+    expect(ONBOARDING_BEATS[2]).toBe('Meshed.');
+    expect(COLD_VISIT_LINE).toBe('Drag parts on. Mesh them. Press Play, or load the example train.');
   });
 });

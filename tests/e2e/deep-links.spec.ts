@@ -63,7 +63,7 @@ test('?part= on a non-empty plate highlights without clearing; ?train=example as
   await expect(bar).toBeHidden();
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-captions')).toContainText(
-    'Example train — now take it apart and rebuild it, piece by piece.',
+    'Example train loaded. Take it apart and rebuild it.',
   );
 });
 
@@ -82,7 +82,7 @@ test('404 page shows the run-down copy and working Home / Learn / Simulator link
 }) => {
   const response = await page.goto('/this-page-has-run-down');
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole('heading', { name: 'This page has run down.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Page not found.' })).toBeVisible();
   await expect(page.locator('body')).toContainText(
     "There's nothing at this address. Use the links below.",
   );
@@ -108,5 +108,5 @@ test('404 page shows the run-down copy and working Home / Learn / Simulator link
   await page.goto('/this-page-has-run-down');
   await home.click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: 'Build a watch, piece by piece.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Build a watch.' })).toBeVisible();
 });

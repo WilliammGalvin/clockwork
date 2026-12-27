@@ -1,15 +1,15 @@
 {
   "mainspring-barrel": {
-    "tier1": "Stores the power — the slowest turn here.",
+    "tier1": "Stores the power. Slowest turn here.",
     "tier2": [
-      "One turn every 7 hours — the slowest turn here."
+      "One turn every 7 hours. The slowest turn here."
     ],
-    "tier3": "Fully wound, a real barrel gives roughly five to six turns before it rests. Ours is spared that worry."
+    "tier3": "Fully wound, a real barrel gives roughly five to six turns before it rests. This simulator does not model running down."
   },
   "centre-wheel": {
-    "tier1": "The hour wheel — carries the minute hand.",
+    "tier1": "The hour wheel. Carries the minute hand.",
     "tier2": [
-      "The barrel turns it seven times faster than itself — that's the first multiplication."
+      "The barrel turns it seven times faster than itself. This is the first multiplication."
     ],
     "tier3": "Three of these stages multiply together: 8 × 7.5 × 12 turns the centre wheel's hour into the escape wheel's five seconds."
   },
@@ -21,9 +21,9 @@
     "tier3": "Swap me for a spare. The train still runs, but the seconds hand will gain or lose."
   },
   "fourth-wheel": {
-    "tier1": "One turn a minute — the seconds wheel.",
+    "tier1": "One turn a minute. The seconds wheel.",
     "tier2": [
-      "One turn a minute — this is where seconds come from."
+      "One turn a minute. Seconds come from here."
     ],
     "tier3": "Centre to fourth is 60:1. That single ratio is the whole difference between minutes and seconds on the dial."
   },
@@ -49,25 +49,25 @@
     "tier3": "The tick is the tooth landing after the drop."
   },
   "balance-wheel": {
-    "tier1": "Free most of its swing — the heartbeat.",
+    "tier1": "Free for most of its swing.",
     "tier2": [
       "Free for most of each swing. The escapement only visits near the centre."
     ],
-    "tier3": "Amplitude is your watch's health check: around 290° is healthy. Near 360°, the jewel starts knocking the fork."
+    "tier3": "Around 290° is healthy. Near 360°, the jewel knocks the fork."
   },
   "hairspring": {
-    "tier1": "A breathing spring — it sets the pace.",
+    "tier1": "A spring that sets the pace.",
     "tier2": [
-      "Watch it breathe — tighter one way, open the other."
+      "It winds tighter one way and opens the other."
     ],
     "tier3": "A flat spring breathes off-centre and tugs the staff sideways. The overcoil was invented to stop exactly that."
   },
   "bridges-and-cocks": {
-    "tier1": "Hold pivots in jewels — upper frame.",
+    "tier1": "Upper frame. Holds pivots in jewels.",
     "tier2": [
-      "It holds pivots, not power. In this sandbox it won't stop the train if removed — a real one would."
+      "It holds pivots. Here, removing it does not stop the train. In a real watch it would."
     ],
-    "tier3": "In a real movement every jewel sits over a pivot. Here, place it where it belongs — nothing stops you placing it wrong."
+    "tier3": "Every jewel sits over a pivot in a real movement. Here it can be placed wrong."
   },
   "mainplate-and-jewels": {
     "tier1": "The bed everything pivots in.",
@@ -88,6 +88,6 @@
     "tier2": [
       "On the arbor, driven. Anywhere else, decoration."
     ],
-    "tier3": "Wrong ratios still run. The hands show the wrong time — that is the tell."
+    "tier3": "Wrong ratios still run. The hands show the wrong time."
   }
 }

@@ -7,13 +7,13 @@
 import { CaptionQueue } from './captions';
 
 export const ONBOARDING_BEATS: string[] = [
-  'Mainspring barrel — drag it onto the plate.',
-  "Centre wheel — settle its pinion into the barrel's teeth.",
-  'Meshed — the teeth are talking now.',
+  'Drag the mainspring barrel onto the plate.',
+  "Settle its pinion into the barrel teeth.",
+  'Meshed.',
 ];
 
 export const COLD_VISIT_LINE =
-  'Drag parts on. Mesh them. Press Play — or load the example train.';
+  'Drag parts on. Mesh them. Press Play, or load the example train.';
 
 export interface OnboardingState {
   beatIndex(): number;

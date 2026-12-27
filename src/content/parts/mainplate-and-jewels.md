@@ -8,8 +8,8 @@ tier3: Count the pivots and you count the jewel bearings. The pallet stones and 
 role: >-
   The mainplate is the movement's foundation: a thick plate with wells and
   jewel bearings for the lower pivots. The gear train sits in it; bridges
-  cap it from above. Its surface is finished with perlage in fine work —
-  rows of overlapping polished circles (post-launch texture here).
+  cap it from above. In fine work its surface has rows of overlapping polished circles.
+  That texture is not modelled here.
 connections: >-
   Every arbor's lower pivot runs in its jewels. The plate itself never
   moves.

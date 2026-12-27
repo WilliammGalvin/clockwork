@@ -33,7 +33,7 @@ const linkedCssText = (html: string): string => {
 describe('landing mobile variant (<900px, copy doc §1)', () => {
   test('carries the mobile sub-copy and CTA from the copy doc', () => {
     const html = readDist('index.html');
-    expect(html).toContain('Best on desktop — Learn works anywhere.');
+    expect(html).toContain('Best on desktop. Learn pages work anywhere.');
     expect(html).toContain('Start with Learn');
     expect(html).toContain('href="/learn/"');
   });

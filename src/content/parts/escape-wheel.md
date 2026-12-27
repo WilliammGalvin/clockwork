@@ -13,17 +13,17 @@ role: >-
   into equal slices of time.
 connections: >-
   Its pinion is driven by the fourth wheel. Its teeth engage only the
-  pallet fork — no other part meshes with it.
+  pallet fork. No other part meshes with it.
 inSimulator: >-
   Mesh the fourth wheel to its pinion and couple the fork correctly, and
   the escape wheel steps at 6 beats a second. In slow motion you can watch
-  it recoil slightly as each tooth unlocks — the only backwards movement
-  in the whole machine.
+  it recoil slightly as each tooth unlocks. It is the only backwards
+  movement in the machine.
 history:
   - date: Late 13th century
     text: >-
-      The verge escapement appears in Europe — the oldest known mechanical
-      escapement.
+      The verge escapement appears in Europe. It is the oldest known
+      mechanical escapement.
     sourceUrl: https://en.wikipedia.org/wiki/Verge_escapement
   - date: c. 1754–1756
     text: >-

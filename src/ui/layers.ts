@@ -34,7 +34,7 @@ export function homeLayerForSlug(slug: string): LayerId | undefined {
  * contains the visible label (WCAG 2.5.3 Label in Name; axe serious).
  */
 export function soloAriaLabel(id: LayerId): string {
-  return `Solo — show only the ${layerLabel(id)} layer`;
+  return `Solo: show only the ${layerLabel(id)} layer`;
 }
 
 export interface LayersHandle {

@@ -35,16 +35,16 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
   // (copy doc §6.3) — no ticking milestone before Play — and the loaded
   // build is the complete seven-part train including fork and balance.
   await expect(captions(page)).toContainText(
-    'Example train — now take it apart and rebuild it, piece by piece.',
+    'Example train loaded. Take it apart and rebuild it.',
   );
-  await expect(captions(page)).not.toContainText("It's ticking — this is where time is cut.");
+  await expect(captions(page)).not.toContainText("It is ticking.");
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-speed-badge')).toContainText('Study speed · 10× slower');
 
   // Play at Study (default preset) → first-beat caption (§6.1 #5) via
   // the app's first-beat path during Play.
   await page.locator('.sim-transport-play').click();
-  await expect(captions(page)).toContainText("It's ticking — this is where time is cut.");
+  await expect(captions(page)).toContainText("It is ticking.");
   // While playing, the beat readout shows the raw phase word at the
   // landing instant ("Beat 10 · lock"); the copy-doc §6.4 word forms
   // (locked/unlocking/impulse/drop) are the paused labels asserted below.
@@ -54,7 +54,7 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
 
   // Pause mid-beat freezes the phase label (§6.4) and it stays frozen.
   await page.locator('.sim-transport-play').click();
-  await expect(transportStatus(page)).toHaveText(/^Paused — (locked|unlocking|impulse|drop)$/);
+  await expect(transportStatus(page)).toHaveText(/^Paused: (locked|unlocking|impulse|drop)$/);
   const frozen = (await transportStatus(page).textContent())?.trim();
   expect(frozen).toBeTruthy();
   await page.waitForTimeout(1300);
@@ -96,7 +96,7 @@ test('cold visit shows a working Dismiss tips button on the queue path (C2-01)',
   await expect(dismiss).toBeVisible();
   await expect(page.locator('.sim-onboarding')).toHaveAttribute('aria-live', 'off');
   // The visible tip text rides the caption slot (C2-01 model a).
-  await expect(captions(page)).toContainText('Mainspring barrel — drag it onto the plate.');
+  await expect(captions(page)).toContainText('Drag the mainspring barrel onto the plate.');
   await dismiss.click();
   await expect(page.locator('.sim-onboarding')).toBeHidden();
   await expect(dismiss).toBeHidden();
@@ -143,7 +143,7 @@ test('rim-flick on the balance sets the inspector amplitude readout above zero',
   await trayDragToWorld(page, 'balance-wheel', { x: 0, y: 0 });
   const inspector = page.locator('.sim-inspector');
   await expect(inspector.locator('.sim-inspector-heading')).toHaveText('Balance wheel 1');
-  await expect(inspector).toContainText('Amplitude ≈0° — at rest');
+  await expect(inspector).toContainText('Amplitude ≈0°, at rest');
 
   // Grab the rim and sweep tangentially in a small arc (≥20° classifies
   // as a flick; a centre grab would move the part instead).

@@ -1,9 +1,9 @@
 ---
 slug: centre-wheel
 name: Centre wheel and pinion
-tier1: The hour wheel — carries the minute hand.
+tier1: The hour wheel. Carries the minute hand.
 tier2:
-  - The barrel turns it seven times faster than itself — that's the first multiplication.
+  - The barrel turns it seven times faster than itself. This is the first multiplication.
 tier3: >-
   Three of these stages multiply together: 8 × 7.5 × 12 turns the centre
   wheel's hour into the escape wheel's five seconds.
@@ -19,8 +19,7 @@ connections: >-
 inSimulator: >-
   Place it so its pinion meshes with the barrel's great wheel, and its
   wheel meshes with the third pinion. Put the minute hand on its shaft
-  (hands page) and the hand follows whatever speed your gear choices imply
-  — right or wrong.
+  (hands page) and it follows whatever speed your gears imply.
 history:
   - date: Late 17th century
     text: >-

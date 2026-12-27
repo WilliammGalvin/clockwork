@@ -4,20 +4,19 @@ name: Hands
 tier1: Driven when they sit on their arbor.
 tier2:
   - On the arbor, driven. Anywhere else, decoration.
-tier3: Wrong ratios still run. The hands show the wrong time — that is the tell.
+tier3: Wrong ratios still run. The hands show the wrong time.
 role: >-
   Hands are pushed onto tapered arbors: the minute hand on the
   centre-wheel arbor, the seconds hand on the fourth-wheel arbor. Where a
-  hand sits decides its rate — there is no other instruction it takes.
+  hand sits decides its rate.
 connections: >-
   Minute hand → centre-wheel arbor (one turn an hour). Seconds hand →
   fourth-wheel arbor (one turn a minute). The hour hand needs a 12:1
-  reduction (motion work) — later than this sandbox.
+  reduction (motion work). This sandbox omits it.
 inSimulator: >-
   Put a hand exactly on its arbor and it follows that shaft, at whatever
-  rate your build implies — swap a wheel and watch the seconds hand drift
-  from real time. Put it anywhere else and it rests, inert, and we'll tell
-  you so.
+  rate your build implies. Swap a wheel and the seconds hand drifts
+  from real time. Put it anywhere else and it does not move.
 history:
   - date: Late 17th century
     text: >-

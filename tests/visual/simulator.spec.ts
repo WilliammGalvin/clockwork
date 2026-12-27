@@ -51,7 +51,7 @@ test('example train at default framing (1440×900)', async ({ page }) => {
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   // Exact copy-doc §6.3 caption proves the load landed before settling.
   await expect(page.locator('.sim-captions')).toContainText(
-    'Example train — now take it apart and rebuild it, piece by piece.',
+    'Example train loaded. Take it apart and rebuild it.',
   );
   await waitForCaptionExpired(page);
   await stableStageGeometry(page);
@@ -93,7 +93,7 @@ test('escapement at max zoom', async ({ page }) => {
 test('landing desktop (1440×900)', async ({ page }) => {
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Build a watch, piece by piece.' }),
+    page.getByRole('heading', { name: 'Build a watch.' }),
   ).toBeVisible();
   await settlePage(page);
   await expect(page).toHaveScreenshot('landing-desktop.png', VISUAL_OPTS);

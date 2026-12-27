@@ -72,10 +72,10 @@ export const UNKNOWN_PART_CAPTION = 'Unknown part. Drag a part in from the tray.
 export const REPLACE_CONFIRM_QUESTION = 'Replace current build with example train?';
 export const REPLACE_BUTTON_TEXT = 'Replace';
 export const KEEP_MINE_BUTTON_TEXT = 'Keep mine';
-export const TAB_HIDDEN_CAPTION = "Paused — tab hidden. Press Play when you're back.";
+export const TAB_HIDDEN_CAPTION = "Paused. Tab hidden. Press Play when you return.";
 export const WEBGL_FALLBACK_HEADING = 'This simulator needs WebGL.';
 export const WEBGL_FALLBACK_BODY =
-  'Your browser could not start the 3D view, so the movement cannot run here. The Learn pages still work — start there.';
+  'Your browser could not start the 3D view, so the movement cannot run here. The Learn pages still work. Start there.';
 export const WEBGL_FALLBACK_LINK_TEXT = 'Read the Learn pages';
 
 /* ------------------------------------------------------------------ */

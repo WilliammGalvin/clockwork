@@ -8,8 +8,7 @@ tier3: Swap me for a spare. The train still runs, but the seconds hand will gain
 role: >-
   The third wheel does the same job as the centre wheel, one stage further
   on: its pinion is driven by the centre wheel, and its own wheel drives
-  the fourth wheel's pinion. Nothing touches the dial from this shaft —
-  its whole job is arithmetic.
+  the fourth wheel's pinion. Nothing touches the dial from this shaft.
 connections: >-
   Centre wheel → third pinion → third wheel → fourth pinion.
 inSimulator: >-
@@ -22,4 +21,4 @@ seeAlso:
   - fourth-wheel
 ---
 
-No separate invention — the third wheel belongs to the multiplicative going train. Historians do not date the train's layout, so we do not either.
+The third wheel belongs to the multiplicative going train. Historians do not date the train's layout, so this page does not either.

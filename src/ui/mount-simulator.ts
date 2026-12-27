@@ -222,7 +222,7 @@ export function mountSimulator(
           queue.push({
             priority: 'mesh',
             tier: 'state',
-            text: 'An empty plate — drag the barrel in, or load the example train.',
+            text: 'Empty plate. Drag in the barrel, or load the example train.',
           });
         }
       }
@@ -319,7 +319,7 @@ export function mountSimulator(
       queue.push({
         priority: 'milestone',
         tier: 'milestone',
-        text: "It's ticking — this is where time is cut.",
+        text: "It is ticking.",
         key: 'milestone:firstBeat',
       });
     },

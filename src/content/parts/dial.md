@@ -10,15 +10,13 @@ tier3: >-
 role: >-
   The dial hides the movement and presents the result: twelve hours around
   an edge, hands turning above it. Almost everything in a watch exists to
-  move the hands at the right rates — the dial is where that arithmetic
-  becomes visible.
+  move the hands at the right rates. The dial shows that arithmetic.
 connections: >-
   It sits above the gear train on its own layer, feet soldered to the
   mainplate in a real watch. It drives nothing.
 inSimulator: >-
-  Place it over a running train and nothing changes — the train runs on
-  underneath (the transport bar reminds you). Use the layer solo toggle to
-  hide it again.
+  Place it over a running train and nothing changes. The train runs on
+  underneath. Use the layer solo toggle to hide it.
 history:
   - date: Late 17th century
     text: >-
