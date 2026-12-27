@@ -20,14 +20,16 @@ function primaryId(entry: (typeof timeline)[number]): string {
 
 <BaseLayout
   read
-  title="Timeline: eleven dates in the history of the movement"
-  description="Eleven dates that explain the parts in this simulator. Each one carries its source; where historians argue, the page says so."
+  title="Timeline: dates in the history of the movement"
+  description="From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch. Each date is explained in a few lines, linked to the part it belongs to where it has one, and given its source. Where historians argue, the page says so."
 >
   <p class="eyebrow">Timeline</p>
-  <h1>Eleven dates in the history of the movement</h1>
+  <h1>Dates in the history of the movement</h1>
   <p class="lead">
-    Eleven dates that explain the parts in this simulator. Each one carries
-    its source; where historians argue, the page says so.
+    From the verge escapement of the late 13th century to silicon hairsprings
+    and the quartz watch. Each date is explained in a few lines, linked to the
+    part it belongs to where it has one, and given its source. Where historians
+    argue, the page says so.
   </p>
 
   <nav class="date-index" aria-label="Timeline dates">
@@ -50,6 +52,7 @@ function primaryId(entry: (typeof timeline)[number]): string {
       const primary = primaryId(entry);
       return (
         <section class="panel entry" aria-labelledby={primary}>
+          <p class="entry-kind">{entry.data.kind}</p>
           <h2 id={primary}>{heading}</h2>
           <p class="entry-text">{text}</p>
           {
@@ -225,6 +228,13 @@ function primaryId(entry: (typeof timeline)[number]): string {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
+  }
+  .entry-kind {
+    margin: 0 0 0.25rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--muted);
   }
   .entry h2 {
     margin: 0 0 0.75rem;

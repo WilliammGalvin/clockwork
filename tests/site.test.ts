@@ -164,6 +164,15 @@ describe('learn index and timeline', () => {
     expect(sourceCount).toBeGreaterThanOrEqual(17);
   });
 
+  test('timeline heading and landing teaser carry no numeral', () => {
+    const html = read('learn/timeline/index.html');
+    const landing = read('index.html');
+    expect(html).toContain('Dates in the history of the movement');
+    expect(html.toLowerCase()).not.toContain('eleven');
+    expect(landing).not.toContain('Eleven dates');
+    expect(landing).toContain('Dates in the history of the movement');
+  });
+
   test('timeline part images resolve in public and dist, diagrams are labelled', () => {
     const html = read('learn/timeline/index.html');
     const dir = join(ROOT, 'src/content/timeline');
