@@ -744,6 +744,9 @@ export function mountSimulatorApp(
   let flickAtSimS = 0;
   let motion: MotionState = createMotionState();
   let lastMotionSimS = 0;
+  /** Latest accumulated angles, for drag-ghost continuity at grab time. */
+  let lastAngles = new Map<string, number>();
+  let dragGhostAngle: number | undefined;
   let firstBeatNotified = false;
   let bootExampleApplied = false;
   let disposed = false;
@@ -927,9 +930,16 @@ export function mountSimulatorApp(
     if (!handle || !renderer || renderer.webglOK === false) return;
     const { w, h } = stageSize();
     const liveAmp = computeLiveAmplitude(session, clock, flickAmpDeg, flickAtSimS);
+    // Keep the inspector amplitude readout live: session.amplitudeDeg
+    // would otherwise stay frozen at the flick value while it decays.
+    if (Math.round(liveAmp) !== Math.round(session.amplitudeDeg)) {
+      session = { ...session, amplitudeDeg: liveAmp };
+      handle?.update(session, []);
+    }
     const dtSimS = Math.max(0, clock.simTimeS - lastMotionSimS);
     lastMotionSimS = clock.simTimeS;
     const angles = computeShaftAngles(session, clock, liveAmp, motion, dtSimS);
+    lastAngles = angles;
     const renderInstances = dragGhost ? [...session.instances, dragGhost] : session.instances;
     const chain = chainState(session.instances);
     renderer.render({
@@ -1175,7 +1185,7 @@ export function mountSimulatorApp(
       dragResolution = res;
       const held = session.grabbedInstance;
       dragGhost = held
-        ? { ...held, x: res.position.x, y: res.position.y }
+        ? { ...held, x: res.position.x, y: res.position.y, shaftAngle: dragGhostAngle ?? held.shaftAngle }
         : { id: drag.id, slug: drag.slug, x: res.position.x, y: res.position.y, shaftAngle: 0 };
       showChip(chipText(drag.slug), event.clientX, event.clientY);
       renderFrame();
@@ -1304,9 +1314,12 @@ export function mountSimulatorApp(
       convertedToMove: false,
     };
     applySimulatorEdit({ kind: 'grab', id: hit.id });
-    // Grab lifts the part out of the graph immediately (G1); show the ghost.
+    // Grab lifts the part out of the graph immediately (G1); show the ghost
+    // at its current accumulated angle so a running wheel does not snap
+    // back to its stored shaftAngle in the hand.
     const held = session.grabbedInstance;
-    if (held) dragGhost = { ...held };
+    dragGhostAngle = lastAngles.get(hit.id) ?? held?.shaftAngle;
+    if (held) dragGhost = { ...held, shaftAngle: dragGhostAngle ?? held.shaftAngle };
     showChip(chipText(hit.slug), event.clientX, event.clientY);
   }
 

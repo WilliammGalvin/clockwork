@@ -159,15 +159,19 @@ repo already largely follows.
   call.)
 - Transport: Play/Pause is the one filled-brass primary; presets read
   as a segmented group; status/badge as a single quiet readout.
-- Caption stays top-left of the stage cell (bottom placement was
-  tried and rejected on evidence: the stage is taller than the
-  viewport, so bottom captions start below the fold), keeping its
-  live-region wiring and sibling-of-stage placement. The desktop
-  shell is capped to the viewport height (`clamp(30rem, 100dvh -
-  15rem, 58rem)`) so the stage, tray and transport are in view at
-  load and the tray/inspector scroll internally.
-- No DOM-structure changes to mount order, accessible names, or
-  data attributes. CSS may grow; selectors already used by tests stay.
+- Caption sits bottom-right of the stage cell (the empty plate quadrant
+  at default framing, clear of barrel and escapement; bottom on
+  mobile), keeping its live-region wiring and sibling-of-stage
+  placement. Bottom placement became viable once the shell was capped
+  to the viewport (next line); before the cap it hid below the fold.
+  The desktop shell is capped to the viewport height
+  (`clamp(30rem, 100dvh - 17.5rem, 58rem)`) so the stage, tray and
+  transport are in view at load and the tray/inspector scroll
+  internally.
+- DOM order is now playback → layers → tray → stage → inspector →
+  transport actions (a user-directed playback-bar move superseding the
+  original no-DOM-change line). Accessible names and data attributes
+  are unchanged; selectors already used by tests stay.
 
 ### Page (`src/pages/simulator.astro`)
 

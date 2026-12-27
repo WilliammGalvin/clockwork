@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   BALANCE_RIM_RADIUS_MM,
+  placeViaTrayEnter,
   trayDragToWorld,
   waitForSimulator,
   worldToClient,
@@ -194,4 +195,26 @@ test('learn → types hub → quartz subpage → back, and balance page reaches 
   await expect(page).toHaveURL(/\/simulator\?train=example$/);
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+});
+
+test('inspector amplitude decays live after a flick at real time', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  await placeViaTrayEnter(page, 'balance-wheel');
+  const inspector = page.locator('.sim-inspector');
+  await expect(inspector).toContainText('Amplitude ≈0°, at rest');
+
+  await page.getByRole('button', { name: 'Flick balance' }).click();
+  await expect(inspector).toContainText(/Amplitude ≈29\d°/);
+
+  await page.getByRole('button', { name: 'Real time' }).click();
+  await page.getByRole('button', { name: 'Play the simulation' }).click();
+  await page.waitForTimeout(6000);
+  const text = (await inspector.textContent()) ?? '';
+  const match = text.match(/Amplitude ≈(\d+)°/);
+  expect(match, text).not.toBeNull();
+  // Uncoupled balance decays with a 20 s sim half-life: after ~6 s at
+  // REAL the inspector must show a visibly smaller amplitude, not the
+  // stale flick value.
+  expect(Number(match![1])).toBeLessThan(265);
 });

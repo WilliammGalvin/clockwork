@@ -251,3 +251,42 @@ git commit -m "test(visual): regenerate simulator baselines for overhaul (traced
 - Spec coverage: stage (Task 3), overlay (Task 4), chrome (Task 5), motion (Tasks 1–2), verification (Task 6), page spacing: no change needed beyond CSS stage frame (Task 5) — h1/copy untouched per constraints.
 - Review Focus items map to: Task 1 continuity/spin-down tests; Task 2 paused-dt handling; Task 5 mobile caption + focus-order preservation (DOM untouched).
 - Type consistency: `advanceMotion(state, instances, chain, escapeTotalRad, dtSimS)` and `emphasisedIds` used identically in Tasks 1, 2, 4.
+
+## Addendum (2026-12-27, post-implementation quality pass)
+
+Tasks 1-6 above are complete. The following user-directed revisions
+supersede parts of those tasks and are recorded here so the plan matches
+the shipped simulator:
+
+- **Pixelation base 0.55 → 0.85 with 4x MSAA** on the render target
+  (Task 3 superseded in part): legibility at default framing won over
+  chunk; the zoom curve still rises to 1.0. Test pin updated in
+  `geometry.test.ts`.
+- **Gear hub/rim detail and barrel drum:** merged hub disc + rim ring
+  in `buildGearGeometry` (same draw calls), drum shrunk to 0.62 pitch
+  radii in darker steel so great-wheel spokes read.
+- **B3/B5 strain shiver** added to `motion.ts` (`heldElapsedS` +
+  `strainOffsetRad`, app-layered): held ungated shafts oscillate by a
+  bounded, ramped offset instead of sitting perfectly still.
+- **Hands coaxial snap + session exemption**, **balance flick phase
+  continuity** (`flickPhaseOffset`), and **lit power-path links**
+  (`OverlaySnapshot.runningIds` / `powerFlowing`) landed as quality
+  fixes beyond the original task list.
+- **Playback bar moved above the layers row** (supersedes Task 5's
+  DOM-unchanged constraint): `mountTransport` gained an optional
+  `playbackMount`; DOM/tab order is now playback → layers → tray →
+  stage → inspector → actions. Caption moved to bottom-right of the
+  stage (later amended again in the design doc).
+- **Live inspector amplitude:** the render loop syncs
+  `session.amplitudeDeg` to the computed live amplitude (rounded-degree
+  changes only) so the inspector decays in step with the balance
+  instead of showing the stale flick value. Covered by an e2e test in
+  `tests/e2e/flows.spec.ts`.
+- **Drag-ghost angle continuity:** grabbing a running wheel captures
+  its accumulated angle (`lastAngles` + `dragGhostAngle`) so the ghost
+  does not snap back to the stored shaft angle in the hand.
+
+Remaining known quality items (not in this plan's scope): timeline/
+part-page dual texts (see post-merge audit), CI visual-environment
+baseline failures (pre-existing infra), and reference-hardware perf
+measurement (manual gate in the launch checklist).
