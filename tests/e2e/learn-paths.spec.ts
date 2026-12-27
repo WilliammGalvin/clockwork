@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Learn two-path flows (plan 2026-12-27-learn-two-paths, Task 7):
+ * hub choice -> guided walk -> simulator deep link, and the reference
+ * path still reaching part pages untouched.
+ */
+
+test('hub choice reaches the guided path and walks barrel to centre', async ({ page }) => {
+  await page.goto('/learn');
+  await page.getByRole('link', { name: 'Work through a complete movement' }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/$/);
+
+  await page.getByRole('link', { name: /Start with the barrel/ }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/mainspring-barrel\/$/);
+  await expect(page.getByRole('heading', { name: 'Start with the barrel' })).toBeVisible();
+  await expect(page.locator('.step-kicker')).toContainText('Step 1 of 13');
+
+  await page.getByRole('link', { name: /Next: Meet the centre wheel/ }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/centre-wheel\/$/);
+  await expect(page.locator('.step-kicker')).toContainText('Step 2 of 13');
+});
+
+test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  const summary = page.locator('.recall summary');
+  await expect(page.locator('.recall p')).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.recall p')).toContainText('Seven times.');
+});
+
+test('step try-it deep-links into the simulator', async ({ page }) => {
+  await page.goto('/learn/guided/escape-wheel/');
+  await page.getByRole('link', { name: 'Open the escape wheel in the simulator' }).click();
+  await expect(page).toHaveURL(/\/simulator\?part=escape-wheel$/);
+});
+
+test('reference path anchors the groups and part pages link back to guided', async ({ page }) => {
+  await page.goto('/learn');
+  await page.getByRole('link', { name: 'Look up a part', exact: true }).click();
+  await expect(page).toHaveURL(/#reference$/);
+  await expect(page.locator('#reference')).toBeVisible();
+
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(
+    page.getByRole('link', { name: 'Step 7 in the guided path' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Step 7 in the guided path' }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/pallet-fork\/$/);
+});

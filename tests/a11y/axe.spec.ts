@@ -75,6 +75,30 @@ test('Learn index has no serious/critical axe violations', async ({ page }) => {
   await expectNoSeriousOrCritical(page, '/learn');
 });
 
+test('Guided path index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await expect(
+    page.getByRole('heading', { name: 'Work through a complete movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/');
+});
+
+test('Guided step page (centre wheel) has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.getByRole('heading', { name: 'Meet the centre wheel' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/');
+});
+
+test('Guided overview has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guided/overview/');
+  await expect(
+    page.getByRole('heading', { name: 'Start with the whole movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/overview/');
+});
+
 test('Learn part page (pallet fork) has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/parts/pallet-fork/');
   await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();
