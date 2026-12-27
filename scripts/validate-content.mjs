@@ -13,6 +13,11 @@
 //   Node ESM and cannot import TS): slug order is overview + READING_ORDER,
 //   intros are non-empty and at most 25 words, recall fields at most 20
 //   words, and no curriculum field contains an em dash.
+// - timepieces (src/content/timepieces/*.md, may be empty): unique slugs
+//   matching filenames, required strings present, numeric year, at least
+//   one http(s) source, image fields non-empty with an allowlisted licence
+//   and https licence/source URLs, relatedPart (when present) an existing
+//   part slug, and no em dash in name/standfirst/dateLabel/body.
 // Part pages having a ?part=<slug> link is checked in Task 4 build output.
 // Task 8 (headless determinism probe) needs no gate here: CI runs the
 // vitest determinism test alongside validate:content.
@@ -343,6 +348,125 @@ export function validateTypes(entries, { partSlugs, anchors, imageDir }) {
   return { errors };
 }
 
+const TIMEPIECE_REQUIRED_STRING_FIELDS = ['slug', 'name', 'dateLabel', 'standfirst'];
+
+const TIMEPIECE_IMAGE_FIELDS = ['src', 'alt', 'credit', 'licence', 'licenceUrl', 'sourceUrl'];
+
+const TIMEPIECE_LICENCE_RE = /^(Public domain|CC0|CC BY [0-9.]+|CC BY-SA [0-9.]+( [a-z]{2})?)$/;
+
+export function validateTimepieces(entries, partSlugs) {
+  const errors = [];
+  const knownParts = new Set(partSlugs ?? []);
+  const slugs = new Map();
+
+  for (const entry of entries ?? []) {
+    const { file, data, body } = entry;
+    const where = `${file}`;
+    if (!data || typeof data !== 'object') {
+      errors.push(`${where}: missing frontmatter data`);
+      continue;
+    }
+
+    for (const field of TIMEPIECE_REQUIRED_STRING_FIELDS) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+
+    const year = data.year;
+    const yearNumber =
+      typeof year === 'number' ? year : typeof year === 'string' && year.trim() !== '' ? Number(year) : NaN;
+    if (!Number.isFinite(yearNumber)) {
+      errors.push(`${where}: year is not a number: "${year}"`);
+    }
+
+    const slug = data.slug;
+    if (typeof slug === 'string' && slug.trim() !== '') {
+      if (slugs.has(slug)) errors.push(`${where}: duplicate slug "${slug}"`);
+      slugs.set(slug, file);
+      if (file !== `${slug}.md`) {
+        errors.push(`${where}: slug "${slug}" must match its filename`);
+      }
+    }
+
+    const sources = data.sources;
+    if (!Array.isArray(sources) || sources.length === 0) {
+      errors.push(`${where}: sources must have at least one source`);
+    } else {
+      sources.forEach((source, idx) => {
+        const at = `${where}: sources[${idx}]`;
+        if (!source || typeof source !== 'object') {
+          errors.push(`${at}: must be a {label, url} item`);
+          return;
+        }
+        if (typeof source.label !== 'string' || source.label.trim() === '') {
+          errors.push(`${at}: missing or empty "label"`);
+        }
+        if (typeof source.url !== 'string' || source.url.trim() === '') {
+          errors.push(`${at}: missing or empty "url"`);
+        } else if (!/^https?:\/\/\S+$/.test(source.url)) {
+          errors.push(`${at}: url is not http(s): "${source.url}"`);
+        }
+      });
+    }
+
+    const image = data.image;
+    if (!image || typeof image !== 'object' || Array.isArray(image)) {
+      errors.push(`${where}: missing image object`);
+    } else {
+      for (const field of TIMEPIECE_IMAGE_FIELDS) {
+        if (typeof image[field] !== 'string' || image[field].trim() === '') {
+          errors.push(`${where}: image.${field} is missing or empty`);
+        }
+      }
+      if (typeof image.licence === 'string' && image.licence.trim() !== '' &&
+          !TIMEPIECE_LICENCE_RE.test(image.licence.trim())) {
+        errors.push(
+          `${where}: image.licence "${image.licence}" is not in the allowlist (Public domain | CC0 | CC BY x.y | CC BY-SA x.y)`,
+        );
+      }
+      if (image.caption !== undefined &&
+          (typeof image.caption !== 'string' || image.caption.trim() === '' || image.caption.includes('—'))) {
+        errors.push(`${where}: image.caption must be a non-empty string with no em dash`);
+      }
+      for (const field of ['licenceUrl', 'sourceUrl']) {
+        const value = image[field];
+        if (typeof value === 'string' && value.trim() !== '' && !/^https:\/\/\S+$/.test(value)) {
+          errors.push(`${where}: image.${field} is not https: "${value}"`);
+        }
+      }
+    }
+
+    if (data.related !== undefined && data.related !== null) {
+      const rel = data.related;
+      if (!rel || typeof rel !== 'object' || Array.isArray(rel) ||
+          typeof rel.label !== 'string' || rel.label.trim() === '' || rel.label.includes('—') ||
+          typeof rel.href !== 'string' ||
+          !/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/.test(rel.href)) {
+        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor> or /learn/timepieces/#<slug>`);
+      }
+    }
+
+    if (data.relatedPart !== undefined && data.relatedPart !== null && data.relatedPart !== '') {
+      if (typeof data.relatedPart !== 'string' || !knownParts.has(data.relatedPart)) {
+        errors.push(`${where}: relatedPart "${data.relatedPart}" is not an existing part slug`);
+      }
+    }
+
+    for (const field of ['name', 'standfirst', 'dateLabel']) {
+      const value = data[field];
+      if (typeof value === 'string' && value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash: "${value}"`);
+      }
+    }
+    if (typeof body === 'string' && body.includes('—')) {
+      errors.push(`${where}: body contains an em dash`);
+    }
+  }
+
+  return errors;
+}
+
 const TIMELINE_KINDS = ['Clock', 'Watch', 'Movement part', 'Material', 'Electronic', 'Context'];
 
 /** Primary timeline id for an entry: first legacy anchor, else its slug. */
@@ -489,9 +613,22 @@ function main() {
     process.exit(1);
   }
 
-  const { errors: partErrors, anchors } = validateContent(entries, partDefSlugs(), guidedSteps);
-  const { errors: timelineErrors } = validateTimeline(timelineEntries, READING_ORDER, entries);
-  const errors = [...partErrors, ...timelineErrors];
+  const timepiecesArg = process.argv.find((a) => a.startsWith('--timepieces-dir='));
+  const timepiecesDir = timepiecesArg
+    ? resolve(timepiecesArg.slice('--timepieces-dir='.length))
+    : join(ROOT, 'src', 'content', 'timepieces');
+  let timepieceEntries;
+  try {
+    timepieceEntries = loadContent(timepiecesDir);
+  } catch (err) {
+    console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  const partSlugs = partDefSlugs();
+  const { errors, anchors } = validateContent(entries, partSlugs, guidedSteps);
+  errors.push(...validateTimeline(timelineEntries, READING_ORDER, entries).errors);
+  errors.push(...validateTimepieces(timepieceEntries, partSlugs));
 
   let typeEntries = [];
   try {
@@ -501,7 +638,7 @@ function main() {
   }
   if (typeEntries.length > 0) {
     const typeResult = validateTypes(typeEntries, {
-      partSlugs: partDefSlugs(),
+      partSlugs,
       anchors,
       imageDir: join(ROOT, 'public', 'assets', 'types'),
     });
@@ -514,7 +651,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${guidedSteps.length} guided steps`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${guidedSteps.length} guided steps`,
   );
 }
 

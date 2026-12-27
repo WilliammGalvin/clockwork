@@ -157,3 +157,50 @@ test('Learn part page — pallet fork', async ({ page }) => {
   await settlePage(page);
   await expect(page).toHaveScreenshot('learn-part-pallet-fork.png', VISUAL_OPTS);
 });
+
+test('notable timepieces desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/timepieces/');
+  await expect(
+    page.getByRole('heading', { name: 'Notable timepieces' }),
+  ).toBeVisible();
+  // The first entry's photograph sits at the foot of the top viewport;
+  // wait for its lazy load so the baseline is not a placeholder frame.
+  await page.locator('.entry figure img').first().evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timepieces.png', VISUAL_OPTS);
+});
+
+test('notable timepieces entry — Cartier Santos', async ({ page }) => {
+  await page.goto('/learn/timepieces/#cartier-santos');
+  await expect(
+    page.getByRole('heading', { name: 'Cartier Santos (1904)' }),
+  ).toBeVisible();
+  await page.locator('#cartier-santos').scrollIntoViewIfNeeded();
+  await page.locator('figure img[src*="cartier-santos"]').evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timepieces-cartier-santos.png', VISUAL_OPTS);
+});
+
+test('notable timepieces mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/timepieces/');
+  await expect(
+    page.getByRole('heading', { name: 'Notable timepieces' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timepieces-mobile.png', VISUAL_OPTS);
+});

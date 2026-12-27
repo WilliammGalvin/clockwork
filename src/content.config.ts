@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z as zod } from 'astro/zod';
 
 // One content file per LearnPage (12 placeable PartDefs + going-train).
 // Numbers never live here — they are generated from src/data/parts.ts.
@@ -60,6 +61,42 @@ const types = defineCollection({
   }),
 });
 
+// One content file per notable timepiece (copy doc section 11).
+const timepieces = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/timepieces' }),
+  schema: zod.object({
+    slug: zod.string(),
+    name: zod.string(),
+    year: zod.number(),
+    dateLabel: zod.string(),
+    standfirst: zod.string(),
+    image: zod.object({
+      src: zod.string(),
+      alt: zod.string(),
+      credit: zod.string(),
+      licence: zod.string(),
+      licenceUrl: zod.string().regex(/^https:\/\//),
+      sourceUrl: zod.string().regex(/^https:\/\//),
+      caption: zod.string().optional(),
+    }),
+    sources: zod
+      .array(
+        zod.object({
+          label: zod.string(),
+          url: zod.string().regex(/^https?:\/\//),
+        }),
+      )
+      .min(1),
+    relatedPart: zod.string().optional(),
+    related: zod
+      .object({
+        label: zod.string(),
+        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/),
+      })
+      .optional(),
+  }),
+});
+
 // Timeline entries live in frontmatter only (short entries; one field to
 // validate). Markdown bodies are ignored for this collection.
 const timeline = defineCollection({
@@ -84,4 +121,4 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timeline };
+export const collections = { parts, types, timepieces, timeline };

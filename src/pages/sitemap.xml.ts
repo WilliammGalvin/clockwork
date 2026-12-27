@@ -12,6 +12,7 @@ const paths = [
   '/learn/timeline/',
   '/learn/types/',
   ...TYPES_ORDER.map((slug) => `/learn/types/${slug}/`),
+  '/learn/timepieces/',
   '/learn/standards/',
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),
   '/learn/guided/',
