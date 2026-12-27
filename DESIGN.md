@@ -271,7 +271,8 @@ toggle at the same 44px hit area; inspector rows are a two-column
 term/value grid; Play is the one filled-brass primary and presets a
 segmented group. Shell buttons fill `--panel` so text contrast never
 depends on the UA button face; captions are `--panel-deep` at 88% with
-`--text`, top-left of the stage. Tab order, markup, accessible names and
+`--text`, bottom-right of the stage (the empty plate quadrant at
+default framing; bottom on mobile). Tab order, markup, accessible names and
 behaviour are unchanged. Canvas colours live in the renderer and are
 outside this token pass; overlay cues keep redundant shape/text signals
 (mesh ticks, lit power-path links when running).
