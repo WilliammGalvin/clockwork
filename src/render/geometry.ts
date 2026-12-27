@@ -261,12 +261,42 @@ function barGeometry(
 
 const geometryCache = new Map<string, THREE.BufferGeometry>();
 
-/** Cached gear geometry per variant key (teeth/module/club/spokes/thickness). */
+/** Ring band geometry (raised rim detail merged into gear geometry). */
+function ringGeometry(outerMm: number, innerMm: number, thicknessMm: number): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outerMm, 0, Math.PI * 2, false);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, innerMm, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  return extrude(shape, thicknessMm);
+}
+
+/**
+ * Cached gear geometry per variant key (teeth/module/club/spokes/thickness).
+ * The toothed extrusion is merged with a raised arbor hub and a rim ring
+ * band (same draw call): the hub stands proud of the face and the rim
+ * catches light as a machined groove line, giving the flat top-down
+ * wheels visible depth inside the pixelation pass. Both details stay
+ * inside the root radius, so tips and meshing are untouched.
+ */
 export function buildGearGeometry(el: ElementDef, opts: GearOptions = {}): THREE.BufferGeometry {
   const key = gearGeometryKey(el, opts);
   const cached = geometryCache.get(key);
   if (cached) return cached;
-  const geometry = extrude(buildGearShape(el, opts), gearThicknessMm(el, opts));
+  const thicknessMm = gearThicknessMm(el, opts);
+  const gear = extrude(buildGearShape(el, opts), thicknessMm);
+  const { rootRadiusMm } = gearRadii(el);
+  const hubRadiusMm = Math.min(0.85, Math.max(0.3, rootRadiusMm * 0.16));
+  const rimOuterMm = rootRadiusMm * 0.82;
+  const rimInnerMm = rimOuterMm - Math.min(0.35, rootRadiusMm * 0.08);
+  const geometry =
+    rimInnerMm > hubRadiusMm
+      ? mergeBufferGeometries([
+          gear,
+          discGeometry(hubRadiusMm, thicknessMm + 0.12),
+          ringGeometry(rimOuterMm, rimInnerMm, thicknessMm + 0.04),
+        ])
+      : gear;
   geometryCache.set(key, geometry);
   return geometry;
 }

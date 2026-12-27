@@ -29,7 +29,12 @@ import {
   type Edit,
   type Session,
 } from '../sim/session';
-import { advanceMotion, createMotionState, type MotionState } from '../sim/motion';
+import {
+  advanceMotion,
+  createMotionState,
+  strainOffsetRad,
+  type MotionState,
+} from '../sim/motion';
 import type { Instance } from '../sim/types';
 import { BALANCE_RIM_RADIUS_MM } from '../render/geometry';
 import {
@@ -653,8 +658,13 @@ function computeShaftAngles(
       else angles.set(inst.id, inst.shaftAngle);
       continue;
     }
-    // Geared shafts keep their accumulated motion angle.
+    // Geared shafts keep their accumulated motion angle; held-ungated
+    // (B3/B5) shafts add the bounded strain shiver on top.
     if (!angles.has(inst.id)) angles.set(inst.id, inst.shaftAngle);
+    const heldS = motion.heldElapsedS.get(inst.id);
+    if (heldS !== undefined) {
+      angles.set(inst.id, angles.get(inst.id)! + strainOffsetRad(heldS, t));
+    }
   }
   return angles;
 }

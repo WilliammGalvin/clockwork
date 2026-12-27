@@ -27,10 +27,34 @@ export interface MotionState {
   angles: Map<string, number>;
   prevEscapeRad: number | null;
   ungatedElapsedS: Map<string, number>;
+  /** Sim seconds a held-ungated (B3/B5) shaft has been straining. */
+  heldElapsedS: Map<string, number>;
 }
 
 export function createMotionState(): MotionState {
-  return { angles: new Map(), prevEscapeRad: null, ungatedElapsedS: new Map() };
+  return {
+    angles: new Map(),
+    prevEscapeRad: null,
+    ungatedElapsedS: new Map(),
+    heldElapsedS: new Map(),
+  };
+}
+
+/** Peak strain-shiver amplitude, radians (≈0.43° — bounded, reversible). */
+export const STRAIN_AMPLITUDE_RAD = 0.0075;
+
+/**
+ * Strain shiver for a held-ungated shaft (audit B3/B5): a small
+ * oscillation about the held angle, ramping in over the first 0.5 sim
+ * seconds of held time. Frozen sim time freezes the offset (paused
+ * mid-strain holds), so resume never jumps.
+ */
+export function strainOffsetRad(heldElapsedS: number, simTimeS: number): number {
+  if (!Number.isFinite(heldElapsedS) || heldElapsedS <= 0 || !Number.isFinite(simTimeS)) {
+    return 0;
+  }
+  const envelope = Math.min(1, heldElapsedS * 2);
+  return STRAIN_AMPLITUDE_RAD * envelope * Math.sin(2 * Math.PI * 2 * simTimeS);
 }
 
 function gcd(a: number, b: number): number {
@@ -214,6 +238,9 @@ export function advanceMotion(
   for (const id of [...state.ungatedElapsedS.keys()]) {
     if (!live.has(id)) state.ungatedElapsedS.delete(id);
   }
+  for (const id of [...state.heldElapsedS.keys()]) {
+    if (!live.has(id)) state.heldElapsedS.delete(id);
+  }
   for (const inst of instances) {
     if (!state.angles.has(inst.id)) state.angles.set(inst.id, inst.shaftAngle);
   }
@@ -241,6 +268,7 @@ export function advanceMotion(
   for (const inst of instances) {
     if (APP_LAYERED_SLUGS.has(inst.slug)) {
       state.ungatedElapsedS.delete(inst.id);
+      state.heldElapsedS.delete(inst.id);
       continue;
     }
     const shaft = chain.solve.shafts.get(inst.id);
@@ -251,6 +279,7 @@ export function advanceMotion(
         angle + escapeDelta * (shaft.ratioToEscape.num / shaft.ratioToEscape.den),
       );
       state.ungatedElapsedS.delete(inst.id);
+      state.heldElapsedS.delete(inst.id);
       continue;
     }
     const ungatedRatio = shaft?.state === 'ungated' ? anchorRatioFor(inst.id) : undefined;
@@ -261,7 +290,14 @@ export function advanceMotion(
         angle + escapeDelta * ungatedRatio * spinDownStepFactor(elapsed, dt),
       );
       state.ungatedElapsedS.set(inst.id, elapsed + dt);
+      state.heldElapsedS.delete(inst.id);
       continue;
+    }
+    if (shaft?.state === 'ungated') {
+      // B3/B5 held ungated: accumulate strain time (app adds the shiver).
+      state.heldElapsedS.set(inst.id, (state.heldElapsedS.get(inst.id) ?? 0) + dt);
+    } else {
+      state.heldElapsedS.delete(inst.id);
     }
     // locked / still / B3 / B5 / unaccounted: hold the accumulated angle.
     state.ungatedElapsedS.delete(inst.id);

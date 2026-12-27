@@ -141,6 +141,27 @@ describe('gear geometry', () => {
     ).toBeLessThan(0.02);
   });
 
+  test('gear geometry carries a raised hub and rim ring inside the tip radius', () => {
+    const geometry = buildGearGeometry(wheelEl, { spokes: 4 });
+    geometry.computeBoundingBox();
+    // Plain extrusion is 0.38mm thick (+bevel); the merged hub stands proud.
+    expect(geometry.boundingBox!.max.z).toBeGreaterThan(0.44);
+    // Hub + rim detail must not exceed the tooth tips.
+    expect(Math.abs(maxRadial(geometry) - gearRadii(wheelEl).tipRadiusMm)).toBeLessThan(0.02);
+    // Vertices exist on the rim ring band (rootRadius×0.82) raised above
+    // the gear face plane z=0..0.38: some vertex near that radius.
+    const arr = geometry.attributes.position.array;
+    let onRim = false;
+    for (let i = 0; i < arr.length; i += 3) {
+      const r = Math.hypot(arr[i], arr[i + 1]);
+      if (Math.abs(r - gearRadii(wheelEl).rootRadiusMm * 0.82) < 0.05 && arr[i + 2] > 0.38) {
+        onRim = true;
+        break;
+      }
+    }
+    expect(onRim).toBe(true);
+  });
+
   test('geometry cache returns the same instance until disposed', () => {
     const a = buildGearGeometry(wheelEl, { spokes: 4 });
     const b = buildGearGeometry({ ...wheelEl }, { spokes: 4 });

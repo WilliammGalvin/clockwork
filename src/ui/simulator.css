@@ -29,7 +29,7 @@
 
 /* Captions: top-left of the stage cell, where they are in view at
    load (bottom placement hides them below the fold on tall stages). */
-.sim-captions { position: absolute; top: 0.75rem; left: 0.75rem; z-index: 20; max-width: min(24rem, calc(100% - 1.5rem)); font-size: 16px; line-height: 1.45; color: var(--text); background: rgb(13 7 20 / .88); padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 0.375rem; pointer-events: none; }
+.sim-captions { position: absolute; top: 0.75rem; left: 0.75rem; z-index: 20; max-width: min(20rem, calc(100% - 1.5rem)); font-size: 16px; line-height: 1.45; color: var(--text); background: rgb(13 7 20 / .88); padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 0.375rem; pointer-events: none; }
 .sim-captions:empty { display: none; }
 .sim-captions--typed { animation: sim-caption-reveal 1.2s steps(28, end); }
 @keyframes sim-caption-reveal { from { opacity: 0; } to { opacity: 1; } }

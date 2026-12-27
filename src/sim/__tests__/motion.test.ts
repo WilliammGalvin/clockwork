@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { EXAMPLE_TRAIN } from '../../data/parts';
-import { createMotionState, advanceMotion, componentRatios } from '../motion';
+import { createMotionState, advanceMotion, componentRatios, strainOffsetRad } from '../motion';
 import { chainState } from '../session';
 import type { Instance } from '../types';
 
@@ -128,6 +128,42 @@ describe('advanceMotion (ungated scope: B4 only)', () => {
     const before = state.angles.get('escape-wheel-1')!;
     advanceMotion(state, train, chain, 0.5, 0.1); // clock reset: total went backwards
     expect(state.angles.get('escape-wheel-1')).toBe(before);
+  });
+});
+
+describe('advanceMotion (held-ungated strain)', () => {
+  test('B3 shafts accumulate held time; strain is bounded, ramped, and zero at rest', () => {
+    const train = trainInstances().filter(
+      (i) => !['escape-wheel', 'pallet-fork', 'balance-wheel'].includes(i.slug),
+    );
+    const chain = chainState(train);
+    const state = createMotionState();
+    advanceMotion(state, train, chain, 0, 0);
+    expect(state.heldElapsedS.get('centre-wheel-1') ?? 0).toBe(0);
+    advanceMotion(state, train, chain, 1, 0.5);
+    advanceMotion(state, train, chain, 2, 0.5);
+    expect(state.heldElapsedS.get('centre-wheel-1')).toBeCloseTo(1, 9);
+
+    expect(strainOffsetRad(0, 1.25)).toBe(0);
+    // Bounded by the strain amplitude (< 0.5°) at every phase.
+    for (let t = 0; t < 2; t += 0.05) {
+      expect(Math.abs(strainOffsetRad(2, t))).toBeLessThanOrEqual(0.0088);
+    }
+    // Ramps in: early held time strains less than settled held time at
+    // the same phase (sin(2π·2·0.125)=1 peak).
+    expect(Math.abs(strainOffsetRad(0.05, 0.125))).toBeLessThan(
+      Math.abs(strainOffsetRad(2, 0.125)),
+    );
+    // Frozen sim time freezes the shiver (paused mid-stain holds still).
+    expect(strainOffsetRad(2, 0.3)).toBe(strainOffsetRad(2, 0.3));
+  });
+
+  test('running shafts clear held time', () => {
+    const train = trainInstances();
+    const state = createMotionState();
+    advanceMotion(state, train, chainState(train), 0, 0);
+    advanceMotion(state, train, chainState(train), 1, 0.5);
+    expect(state.heldElapsedS.size).toBe(0);
   });
 });
 
