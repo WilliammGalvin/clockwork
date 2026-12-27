@@ -229,6 +229,116 @@ export function validateContent(entries, partSlugs, guidedSteps) {
   return { errors, anchors };
 }
 
+const TIMELINE_KINDS = ['Clock', 'Watch', 'Movement part', 'Material', 'Electronic', 'Context'];
+
+/** Primary timeline id for an entry: first legacy anchor, else its slug. */
+export function timelinePrimaryId(data) {
+  if (Array.isArray(data.anchors) && data.anchors.length > 0) return data.anchors[0];
+  return data.slug;
+}
+
+export function validateTimeline(entries, learnSlugs, partEntries = []) {
+  const errors = [];
+  const allowed = new Set(learnSlugs);
+  const slugs = new Map();
+  const seenAnchors = new Map();
+  const allIds = new Set();
+
+  for (const { file, data } of entries) {
+    const where = `timeline: ${file}`;
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+    } else {
+      if (slugs.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+      slugs.set(data.slug, file);
+      if (file !== `${data.slug}.md`) {
+        errors.push(`${where}: slug "${data.slug}" must match its filename`);
+      }
+    }
+    for (const field of ['dateLabel', 'heading', 'text']) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+    // The shared frontmatter parser yields scalars as strings; the Astro
+    // schema enforces a real number at build. Accept a numeric string here.
+    const sortYear = typeof data.sortYear === 'string' ? Number(data.sortYear) : data.sortYear;
+    if (typeof sortYear !== 'number' || !Number.isFinite(sortYear) || data.sortYear === '') {
+      errors.push(`${where}: sortYear must be a number`);
+    }
+    if (!TIMELINE_KINDS.includes(data.kind)) {
+      errors.push(`${where}: kind "${data.kind}" is not one of ${TIMELINE_KINDS.join(', ')}`);
+    }
+    if (typeof data.sourceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.sourceUrl)) {
+      errors.push(`${where}: sourceUrl is not a URL: "${data.sourceUrl}"`);
+    }
+    if (typeof data.text === 'string' && (data.text.includes('—') || data.text.includes('!'))) {
+      errors.push(`${where}: text must not contain em dashes or exclamation marks`);
+    }
+    if (typeof data.heading === 'string' && (data.heading.includes('—') || data.heading.includes('!'))) {
+      errors.push(`${where}: heading must not contain em dashes or exclamation marks`);
+    }
+    if (!Array.isArray(data.partSlugs)) {
+      errors.push(`${where}: partSlugs must be an array`);
+    } else {
+      for (const s of data.partSlugs) {
+        if (!allowed.has(s)) errors.push(`${where}: partSlugs references unknown slug "${s}"`);
+      }
+    }
+    if (!Array.isArray(data.anchors)) {
+      errors.push(`${where}: anchors must be an array`);
+    } else {
+      for (const a of data.anchors) {
+        if (typeof a !== 'string' || a.trim() === '') {
+          errors.push(`${where}: anchors entries must be non-empty strings`);
+        } else if (seenAnchors.has(a)) {
+          errors.push(`${where}: duplicate anchor "${a}" (also in ${seenAnchors.get(a)})`);
+        } else {
+          seenAnchors.set(a, file);
+          allIds.add(a);
+        }
+      }
+    }
+    // Entries with no legacy anchors are addressed by their slug.
+    if (Array.isArray(data.anchors) && data.anchors.length === 0 && typeof data.slug === 'string') {
+      allIds.add(data.slug);
+    }
+    // The shared parser yields the YAML null literal as the string "null".
+    if (data.image != null && data.image !== 'null') {
+      if (typeof data.image !== 'object' || Array.isArray(data.image)) {
+        errors.push(`${where}: image must be {type:"part",slug}, {type:"diagram",name} or null`);
+      } else if (data.image.type === 'part') {
+        if (!allowed.has(data.image.slug)) {
+          errors.push(`${where}: image slug "${data.image.slug}" is not a known Learn slug`);
+        }
+      } else if (data.image.type === 'diagram') {
+        if (typeof data.image.name !== 'string' || data.image.name.trim() === '') {
+          errors.push(`${where}: diagram image must have a name`);
+        }
+      } else {
+        errors.push(`${where}: image type "${data.image.type}" is not supported`);
+      }
+    }
+  }
+
+  // Every timeline#<anchor> referenced from a part seeAlso must exist here.
+  for (const { file, data } of partEntries) {
+    if (!Array.isArray(data.seeAlso)) continue;
+    for (const ref of data.seeAlso) {
+      if (typeof ref === 'string' && ref.startsWith('timeline#')) {
+        const anchor = ref.slice('timeline#'.length);
+        if (!allIds.has(anchor)) {
+          errors.push(
+            `timeline: ${file}: seeAlso timeline anchor "#${anchor}" has no timeline entry id`,
+          );
+        }
+      }
+    }
+  }
+
+  return { errors, ids: allIds };
+}
+
 function main() {
   const arg = process.argv.find((a) => a.startsWith('--content-dir='));
   const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
@@ -238,6 +348,14 @@ function main() {
     entries = loadContent(contentDir);
   } catch (err) {
     console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  let timelineEntries;
+  try {
+    timelineEntries = loadContent(join(ROOT, 'src', 'content', 'timeline'));
+  } catch (err) {
+    console.error(`validate-content: timeline: ${err.message}`);
     process.exit(1);
   }
 
@@ -257,14 +375,16 @@ function main() {
     process.exit(1);
   }
 
-  const { errors } = validateContent(entries, partDefSlugs(), guidedSteps);
+  const { errors: partErrors } = validateContent(entries, partDefSlugs(), guidedSteps);
+  const { errors: timelineErrors } = validateTimeline(timelineEntries, READING_ORDER, entries);
+  const errors = [...partErrors, ...timelineErrors];
   if (errors.length > 0) {
     console.error(`validate-content: ${errors.length} error(s):`);
     for (const e of errors) console.error(`- ${e}`);
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${guidedSteps.length} guided steps`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${guidedSteps.length} guided steps`,
   );
 }
 
