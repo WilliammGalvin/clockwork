@@ -10,6 +10,7 @@ const paths = [
   '/',
   '/learn/',
   '/learn/timeline/',
+  '/learn/standards/',
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),
   '/simulator',
 ];
