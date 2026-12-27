@@ -93,7 +93,7 @@ test('escapement at max zoom', async ({ page }) => {
 test('landing desktop (1440×900)', async ({ page }) => {
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Build a watch.' }),
+    page.getByRole('heading', { name: 'Learn how watches work.' }),
   ).toBeVisible();
   await settlePage(page);
   await expect(page).toHaveScreenshot('landing-desktop.png', VISUAL_OPTS);

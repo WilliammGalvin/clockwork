@@ -63,7 +63,7 @@ async function expectNoSeriousOrCritical(
 
 test('landing page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Build a watch.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Learn how watches work.' })).toBeVisible();
   await expectNoSeriousOrCritical(page, '/');
 });
 

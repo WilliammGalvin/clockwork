@@ -108,5 +108,5 @@ test('404 page shows the run-down copy and working Home / Learn / Simulator link
   await page.goto('/this-page-has-run-down');
   await home.click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { name: 'Build a watch.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Learn how watches work.' })).toBeVisible();
 });
