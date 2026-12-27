@@ -151,10 +151,12 @@ export function mountTransport(
   bar.appendChild(playBtn);
   bar.appendChild(badge);
 
-  for (const p of SPEED_PRESETS) {
+  SPEED_PRESETS.forEach((p, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sim-speed-preset';
+    if (i === 0) btn.classList.add('sim-speed-preset--first');
+    if (i === SPEED_PRESETS.length - 1) btn.classList.add('sim-speed-preset--last');
     btn.textContent = p.label;
     const onClick = () => {
       preset = p.id;
@@ -166,7 +168,7 @@ export function mountTransport(
     disposers.push(() => btn.removeEventListener('click', onClick));
     presetBtns.set(p.id, btn);
     bar.appendChild(btn);
-  }
+  });
 
   const onMuteClick = () => {
     setMuted(!isMuted());
