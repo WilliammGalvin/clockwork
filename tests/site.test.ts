@@ -32,9 +32,9 @@ describe('landing page', () => {
     const html = read('index.html');
     expect(html).toContain('href="/simulator"');
     expect(html).toContain('href="/simulator?train=example"');
-    expect(html).toContain('Learn how watches work.');
+    expect(html).toContain('>Horology</h1>');
     expect(html).toContain(
-      'This site explains the parts of a timepiece and the history behind',
+      'Horology is the study of timekeeping devices. This site explains',
     );
     expect(html).not.toContain('The example train starts paused.');
     expect(html).not.toContain('Three small steps');

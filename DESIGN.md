@@ -284,7 +284,7 @@ outside this token pass; overlay cues keep redundant shape/text signals
   so the skip-link landing is visible without shifting layout).
 - **Targets:** ≥44px height and width for nav, buttons, chips, tray items.
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables
-  the hero wheel's 48s turn and the `winding…` cursor blink; no transitions
+  the hero wheel's 48s turn; no transitions
   or reveal animations exist elsewhere. The sticky header itself never
   animates.
 
@@ -294,7 +294,7 @@ outside this token pass; overlay cues keep redundant shape/text signals
   ("Enter the simulator" desktop, "Start with Learn" mobile), full-bleed
   `--panel-deep` hero band inside the 72rem shell with decorative wheel
   glyph and status line, then numbered step panels and two CTA cards.
-  Motion (wheel, blink) is decorative-only and off under reduced-motion.
+  Motion (the hero wheel) is decorative-only and off under reduced-motion.
 - **Read — Learn / timeline / part / 404:** 44rem measure (`read` prop),
   eyebrow → brass Silkscreen h1 → lead, panels/rows for scanning, boxed
   chip navigation, ≥5.73:1 for every text token on its panel background.
@@ -314,7 +314,7 @@ outside this token pass; overlay cues keep redundant shape/text signals
 - **Do** verify every text pair ≥4.5:1 on its actual surface (panel included, not just page bg) and record the ratio.
 - **Do** keep targets ≥44px and focus a 2px brass `:focus-visible` outline on every interactive element.
 - **Do** respect the three widths: 72rem shell, 44rem `read`, 80rem simulator.
-- **Do** disable wheel/blink animation under `prefers-reduced-motion`.
+- **Do** disable the hero wheel animation under `prefers-reduced-motion`.
 
 ### Don't:
 

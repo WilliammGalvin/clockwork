@@ -6,9 +6,10 @@ app copy and marketing filler cut ("piece by piece", "quietly",
 "heartbeat", contrast-reveal constructions). Where strings below still
 show an em dash or the cut phrases, the shipped code wins; this document
 is retained as the historical source for copy not covered by the pass.
-Hero rebranded the same day: the landing now leads with learning
-timepieces, their parts and history, and the interactive simulator,
-"Built out of a passion for clockwork."; the paused-train note is removed.
+Hero rebranded the same day: the landing leads with "Horology" and its
+definition (the study of timekeeping devices), then timepieces, their
+parts and history, and the interactive simulator. No text sits under
+the hero buttons; the paused-train note is removed.
 Status: Audited (find-skills: ux-writing + antislop-copywriting via
 `npx skills use`, not installed) — all 15 BLOCKING items from
 `2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified
