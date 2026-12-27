@@ -221,6 +221,43 @@ describe('resolveDragPosition (magnet vs grid vs spring-back)', () => {
     expect(res.position).toEqual({ x: 30, y: 30 });
   });
 
+  test('hands magnet-snap coaxially onto centre/fourth shafts only', () => {
+    const centre = inst('centre-wheel-1', 'centre-wheel', 10, 5);
+    const near = resolveDragPosition({
+      slug: 'hands',
+      pointer: { x: 11, y: 5.8 },
+      instances: [centre],
+    });
+    expect(near.kind).toBe('magnet');
+    if (near.kind === 'magnet') {
+      expect(near.mateId).toBe(centre.id);
+      expect(near.position).toEqual({ x: 10, y: 5 });
+    }
+    // Exact centre: coaxial snap wins over spring-back for hands.
+    const exact = resolveDragPosition({
+      slug: 'hands',
+      pointer: { x: 10, y: 5 },
+      instances: [centre],
+      original: { x: 40, y: 40 },
+    });
+    expect(exact.kind).toBe('magnet');
+
+    const far = resolveDragPosition({
+      slug: 'hands',
+      pointer: { x: 20, y: 5 },
+      instances: [centre],
+    });
+    expect(far.kind).toBe('grid');
+
+    const third = inst('third-wheel-1', 'third-wheel', 30, 5);
+    const onThird = resolveDragPosition({
+      slug: 'hands',
+      pointer: { x: 30.5, y: 5 },
+      instances: [third],
+    });
+    expect(onThird.kind).toBe('grid');
+  });
+
   test('a non-mateable part never magnet-snaps', () => {
     const res = resolveDragPosition({
       slug: 'pallet-fork',

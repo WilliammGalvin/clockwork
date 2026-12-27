@@ -81,7 +81,7 @@ export type Edit =
   | { kind: 'duplicate'; id: string }
   | { kind: 'clear' }
   | { kind: 'loadExample' }
-  | { kind: 'flick'; deg: number }
+  | { kind: 'flick'; deg: number; phaseOffset?: number }
   | { kind: 'nudge'; id: string; dx: number; dy: number };
 
 export type SimEvent =
@@ -355,9 +355,28 @@ function allocateId(counters: Record<string, number>, slug: string, live: Instan
   return { id: `${slug}-${n}`, counters: { ...counters, [slug]: n } };
 }
 
-function coincidentAt(instances: Instance[], x: number, y: number, excludeId?: string): boolean {
+/** Shafts that carry the hands coaxially: hands may share their centre. */
+const HANDS_CARRIER_SLUGS = new Set(['centre-wheel', 'fourth-wheel']);
+
+function coaxialPair(aSlug: string, bSlug: string): boolean {
+  return (
+    (aSlug === 'hands' && HANDS_CARRIER_SLUGS.has(bSlug)) ||
+    (bSlug === 'hands' && HANDS_CARRIER_SLUGS.has(aSlug))
+  );
+}
+
+function coincidentAt(
+  instances: Instance[],
+  x: number,
+  y: number,
+  excludeId?: string,
+  movingSlug?: string,
+): boolean {
   return instances.some(
-    (i) => i.id !== excludeId && Math.hypot(i.x - x, i.y - y) < COINCIDENCE_EPS_MM,
+    (i) =>
+      i.id !== excludeId &&
+      Math.hypot(i.x - x, i.y - y) < COINCIDENCE_EPS_MM &&
+      !(movingSlug !== undefined && coaxialPair(movingSlug, i.slug)),
   );
 }
 
@@ -383,8 +402,9 @@ function handlePlace(s: Session, slug: string, x: number, y: number): HandlerRes
   const heldAtSpot =
     s.grabbedInstance !== undefined &&
     s.grabbedInstance !== null &&
-    Math.hypot(s.grabbedInstance.x - x, s.grabbedInstance.y - y) < COINCIDENCE_EPS_MM;
-  if (heldAtSpot || coincidentAt(s.instances, x, y)) {
+    Math.hypot(s.grabbedInstance.x - x, s.grabbedInstance.y - y) < COINCIDENCE_EPS_MM &&
+    !coaxialPair(slug, s.grabbedInstance.slug);
+  if (heldAtSpot || coincidentAt(s.instances, x, y, undefined, slug)) {
     return unchanged(s, [{ kind: 'coincidenceRefused' }]);
   }
   const { id, counters } = allocateId(s.counters, slug, s.instances);
@@ -428,7 +448,7 @@ function handleGrab(s: Session, id: string): HandlerResult {
 function handleDrop(s: Session, id: string, x: number, y: number): HandlerResult {
   const held = s.grabbedInstance ?? null;
   if (held && s.grabbedId === id) {
-    if (coincidentAt(s.instances, x, y)) {
+    if (coincidentAt(s.instances, x, y, undefined, held.slug)) {
       // Spring back: the held part returns at the position it was grabbed from.
       return {
         session: {
@@ -458,7 +478,7 @@ function handleDrop(s: Session, id: string, x: number, y: number): HandlerResult
   }
   const target = s.instances.find((i) => i.id === id);
   if (!target) return unchanged(s);
-  if (coincidentAt(s.instances, x, y, id)) {
+  if (coincidentAt(s.instances, x, y, id, target.slug)) {
     return unchanged(s, [{ kind: 'coincidenceRefused', id }]);
   }
   return {
@@ -479,7 +499,7 @@ function handleNudge(s: Session, id: string, dx: number, dy: number): HandlerRes
   if (held && s.grabbedId === id) {
     const nx = held.x + dx;
     const ny = held.y + dy;
-    if (coincidentAt(s.instances, nx, ny)) {
+    if (coincidentAt(s.instances, nx, ny, undefined, held.slug)) {
       return unchanged(s, [{ kind: 'coincidenceRefused', id }]);
     }
     return {
@@ -494,7 +514,7 @@ function handleNudge(s: Session, id: string, dx: number, dy: number): HandlerRes
   if (!target) return unchanged(s);
   const nx = target.x + dx;
   const ny = target.y + dy;
-  if (coincidentAt(s.instances, nx, ny, id)) {
+  if (coincidentAt(s.instances, nx, ny, id, target.slug)) {
     return unchanged(s, [{ kind: 'coincidenceRefused', id }]);
   }
   return {
@@ -559,7 +579,7 @@ function handleDuplicate(s: Session, id: string): HandlerResult {
   let step = 1;
   let nx = source.x + GRID_STEP_MM;
   let ny = source.y + GRID_STEP_MM;
-  while (coincidentAt(s.instances, nx, ny) && step < 1000) {
+  while (coincidentAt(s.instances, nx, ny, undefined, source.slug) && step < 1000) {
     step += 1;
     nx = source.x + step * GRID_STEP_MM;
     ny = source.y + step * GRID_STEP_MM;
@@ -629,12 +649,19 @@ function handleLoadExample(s: Session): HandlerResult {
   };
 }
 
-function handleFlick(s: Session, deg: number): HandlerResult {
+function handleFlick(s: Session, deg: number, phaseOffset?: number): HandlerResult {
   const clamped = Number.isFinite(deg)
     ? Math.min(MAX_AMPLITUDE_DEG, Math.max(0, deg))
     : 0;
   return {
-    session: { ...s, amplitudeDeg: clamped },
+    session: {
+      ...s,
+      amplitudeDeg: clamped,
+      phaseOffset:
+        phaseOffset !== undefined && Number.isFinite(phaseOffset)
+          ? phaseOffset
+          : s.phaseOffset,
+    },
     changed: true,
     events: [{ kind: 'flick', deg: clamped }],
   };
@@ -672,7 +699,7 @@ export function applyEdit(s: Session, e: Edit): { session: Session; events: SimE
       result = handleLoadExample(s);
       break;
     case 'flick':
-      result = handleFlick(s, e.deg);
+      result = handleFlick(s, e.deg, e.phaseOffset);
       break;
     case 'nudge':
       result = handleNudge(s, e.id, e.dx, e.dy);

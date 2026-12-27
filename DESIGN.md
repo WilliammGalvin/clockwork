@@ -258,14 +258,23 @@ with tabular numerals on the timeline; hover turns brass border/text.
 
 ### Simulator chrome (Operate)
 
-CSS-variable-only restyle (`src/ui/simulator.css`): tray, inspector, and
-transport mounts sit on `--panel`; shell buttons fill `--panel` (seamless
-in panel regions, intentional dark chips elsewhere) so text contrast never
-depends on the UA button face; brass accents via token; active tray fill
-is brass at 18% (`color-mix`); captions are `--panel-deep` at 85% with
-`--text`. Layout, tab order, markup, and behaviour are untouched — only
-colour/background/border declarations changed. Canvas colours live in the
-renderer and are outside this token pass.
+Stage-first shell (`src/ui/simulator.css`, 2026-12-27 overhaul): the
+desktop shell is capped to the viewport
+(`height: clamp(30rem, calc(100dvh - 17.5rem), 58rem)`) inside the 80rem
+working width, so tray, stage, inspector and transport are in view at
+load; tray and inspector scroll internally. Mobile (≤899px) drops the
+cap (`height: auto`) and stacks. Tray, inspector, and transport mounts
+sit on `--panel` with 1px `--border` and 0.5rem radius; the stage is the
+recessed `--panel-deep` hero. Layer tabs read as a segmented control
+(active = brass wash + border + weight) with Solo as a subordinate ghost
+toggle at the same 44px hit area; inspector rows are a two-column
+term/value grid; Play is the one filled-brass primary and presets a
+segmented group. Shell buttons fill `--panel` so text contrast never
+depends on the UA button face; captions are `--panel-deep` at 88% with
+`--text`, top-left of the stage. Tab order, markup, accessible names and
+behaviour are unchanged. Canvas colours live in the renderer and are
+outside this token pass; overlay cues keep redundant shape/text signals
+(mesh ticks, lit power-path links when running).
 
 ### Focus, targets, motion (cross-cutting rules)
 
@@ -288,10 +297,12 @@ renderer and are outside this token pass.
 - **Read — Learn / timeline / part / 404:** 44rem measure (`read` prop),
   eyebrow → brass Silkscreen h1 → lead, panels/rows for scanning, boxed
   chip navigation, ≥5.73:1 for every text token on its panel background.
-- **Operate — simulator:** 80rem working width, tokens only. Restraint is
-  the design: the tray/stage/inspector layout a returning user knows is
-  byte-identical in geometry, order, and behaviour; only chrome colours
-  moved to the shared tokens.
+- **Operate — simulator:** 80rem working width, tokens only, stage-first:
+  viewport-capped shell at desktop (tray/inspector scroll internally),
+  stacked flow at ≤899px. Restraint is the design: one brass accent,
+  flat tonal panels, Silkscreen group/heading labels, and a stage whose
+  materials (brass/steel/blued pinion/ruby on a machined plate) carry the
+  depth that chrome deliberately does not.
 
 ## Do's and Don'ts
 

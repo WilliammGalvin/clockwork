@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import {
   amplitudeAt,
   balanceAngleAt,
+  flickPhaseOffset,
+  scaledBalanceAngleAt,
   ESCAPEMENT,
   escapeAngleForBeat,
   PHASE_SEGMENTS,
@@ -119,5 +121,30 @@ describe('amplitudeAt', () => {
     expect(amplitudeAt(still, -50, 0)).toBe(0);
     expect(amplitudeAt(still, 315, 1e6)).toBeGreaterThanOrEqual(0);
     expect(amplitudeAt(still, 315, 1e6)).toBeLessThan(1e-6);
+  });
+});
+
+describe('flickPhaseOffset', () => {
+  test('release angle and flick direction survive the rephasing', () => {
+    const ampDeg = 290;
+    const t = 1.37;
+    for (const releaseDeg of [-120, -40, 0, 40, 170]) {
+      for (const sweptDeg of [60, -60]) {
+        const phi = flickPhaseOffset(releaseDeg * DEG, sweptDeg, ampDeg, t);
+        // Balance sits at the release angle at the release instant.
+        expect(scaledBalanceAngleAt(t, phi, ampDeg)).toBeCloseTo(releaseDeg * DEG, 9);
+        // Angular velocity sign matches the flick direction:
+        // d/dt = A·ω·cos(ωt+phi); ω>0 so sign = sign(cos(phase)).
+        const phase = 2 * Math.PI * 3 * t + phi;
+        expect(Math.sign(Math.cos(phase))).toBe(Math.sign(sweptDeg));
+      }
+    }
+  });
+
+  test('zero amplitude or non-finite input falls back to angle zero rising', () => {
+    const t = 0.5;
+    const phi = flickPhaseOffset(1, 90, 0, t);
+    expect(scaledBalanceAngleAt(t, phi, 290)).toBeCloseTo(0, 9);
+    expect(Number.isFinite(flickPhaseOffset(NaN, 90, 290, t))).toBe(true);
   });
 });

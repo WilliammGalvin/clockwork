@@ -288,6 +288,43 @@ describe('overlay', () => {
     // At least the four canonical mesh links are drawn.
     expect(lines.length).toBeGreaterThanOrEqual(4);
   });
+
+  test('running-component mesh links are lit brighter than idle links', () => {
+    const instances: Instance[] = EXAMPLE_TRAIN.map((p, i) => ({
+      id: `${p.slug}-${i + 1}`,
+      slug: p.slug,
+      x: p.x,
+      y: p.y,
+      shaftAngle: 0,
+    }));
+    const strokes: { style: string; width: number }[] = [];
+    const ctx = {
+      canvas: { width: 1440, height: 900 },
+      clearRect: () => undefined,
+      beginPath: () => undefined,
+      arc: () => undefined,
+      moveTo: () => undefined,
+      lineTo: () => undefined,
+      stroke: function (this: { strokeStyle: string; lineWidth: number }) {
+        strokes.push({ style: this.strokeStyle, width: this.lineWidth });
+      },
+      setLineDash: () => undefined,
+      strokeStyle: '',
+      lineWidth: 1,
+    };
+    const barrel = instances.find((i) => i.slug === 'mainspring-barrel')!;
+    const centre = instances.find((i) => i.slug === 'centre-wheel')!;
+    const camera = { cx: 0, cy: 0, zoom: 10, width: 1440, height: 900 };
+    drawOverlay(
+      ctx as never,
+      { instances, runningIds: new Set([barrel.id, centre.id]) },
+      camera,
+    );
+    expect(
+      strokes.some((s) => s.style === 'rgba(240, 208, 140, 0.98)' && s.width > 1),
+    ).toBe(true);
+    expect(strokes.some((s) => s.style === 'rgba(216, 178, 106, 0.8)')).toBe(true);
+  });
 });
 
 describe('pixelation policy', () => {

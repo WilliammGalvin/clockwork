@@ -132,6 +132,39 @@ export function balanceAngleAt(simTimeS: number, phaseOffset: number): number {
   );
 }
 
+/**
+ * Phase offset that puts the balance at `releaseAngleRad` at
+ * `simTimeS` with angular velocity in the flick's direction
+ * (`sweptDeg` sign). The balance angle is A·sin(ωt+φ): θ=asin(angle/A)
+ * sits in the rising half (cos θ>0) for a counter-clockwise flick and
+ * the falling half (π−θ) for a clockwise one. Degenerate inputs fall
+ * back to angle zero rising (φ=−ωt).
+ */
+export function flickPhaseOffset(
+  releaseAngleRad: number,
+  sweptDeg: number,
+  amplitudeDeg: number,
+  simTimeS: number,
+): number {
+  const omega = 2 * Math.PI * BALANCE_FREQ_HZ;
+  const t = Number.isFinite(simTimeS) ? simTimeS : 0;
+  const ampRad =
+    Number.isFinite(amplitudeDeg) && amplitudeDeg > 0
+      ? Math.min(MAX_AMPLITUDE_DEG, amplitudeDeg) * DEG_TO_RAD
+      : 0;
+  if (
+    ampRad <= 0 ||
+    !Number.isFinite(releaseAngleRad) ||
+    !Number.isFinite(sweptDeg)
+  ) {
+    return -omega * t;
+  }
+  const clamped = Math.max(-ampRad, Math.min(ampRad, releaseAngleRad));
+  let theta = Math.asin(Math.max(-1, Math.min(1, clamped / ampRad)));
+  if (sweptDeg < 0) theta = Math.PI - theta;
+  return theta - omega * t;
+}
+
 /** Balance angle at a live amplitude (degrees, peak from equilibrium). */
 export function scaledBalanceAngleAt(
   simTimeS: number,

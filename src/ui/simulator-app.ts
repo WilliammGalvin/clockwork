@@ -14,9 +14,11 @@ import { EXAMPLE_TRAIN, PART_BY_SLUG } from '../data/parts';
 import type { ElementDef, LayerId } from '../data/types';
 import { createClock, type SimClock } from '../sim/clock';
 import {
+  BALANCE_FREQ_HZ,
   ESCAPE_ADVANCE_RAD,
   amplitudeAt,
   escapeAngleForBeat,
+  flickPhaseOffset,
   phaseAt as phaseInfoAt,
   scaledBalanceAngleAt,
 } from '../sim/escapement';
@@ -254,6 +256,8 @@ export type DragResolution =
   | { kind: 'spring-back'; position: { x: number; y: number } };
 
 const COINCIDENCE_EPS_MM = 1e-6;
+/** Hands-to-arbor coaxial snap window, in mm. */
+export const HANDS_COAXIAL_SNAP_MM = 1.5;
 
 /**
  * Resolve a drag pointer position: coincident-shaft spring-back wins over
@@ -271,6 +275,32 @@ export function resolveDragPosition(args: {
 }): DragResolution {
   const { slug, pointer, instances, excludeId, original } = args;
   const others = instances.filter((i) => i.id !== excludeId);
+
+  // Hands seat coaxially on the centre/fourth arbors: within the snap
+  // window the drop lands exactly on the shaft (session exempts this
+  // pair from coincidence refusal). Checked before spring-back, which
+  // would otherwise win at the exact centre.
+  if (slug === 'hands') {
+    let bestCarrier: Instance | undefined;
+    let bestDist = Infinity;
+    for (const other of others) {
+      if (other.slug !== 'centre-wheel' && other.slug !== 'fourth-wheel') continue;
+      const d = Math.hypot(other.x - pointer.x, other.y - pointer.y);
+      if (d < bestDist) {
+        bestDist = d;
+        bestCarrier = other;
+      }
+    }
+    if (bestCarrier && bestDist <= HANDS_COAXIAL_SNAP_MM) {
+      return {
+        kind: 'magnet',
+        mateId: bestCarrier.id,
+        position: { x: bestCarrier.x, y: bestCarrier.y },
+        idealDistanceMm: 0,
+        window: 'in-tolerance',
+      };
+    }
+  }
 
   for (const other of others) {
     if (Math.hypot(other.x - pointer.x, other.y - pointer.y) <= COINCIDENCE_EPS_MM) {
@@ -750,6 +780,12 @@ export function mountSimulatorApp(
     if (e.kind === 'flick') {
       flickAmpDeg = e.deg;
       flickAtSimS = clock.simTimeS;
+      // No explicit phase (inspector button): start at angle zero rising
+      // so the balance swings from equilibrium instead of popping to
+      // wherever the stale analytic phase happens to be.
+      if (e.phaseOffset === undefined) {
+        e = { ...e, phaseOffset: -2 * Math.PI * BALANCE_FREQ_HZ * clock.simTimeS };
+      }
     }
     const result = applyEdit(session, e);
     const wasExample = e.kind === 'loadExample';
@@ -919,6 +955,12 @@ export function mountSimulatorApp(
               (id): id is string => typeof id === 'string',
             ),
           ),
+          runningIds: new Set(
+            [...chain.solve.shafts.entries()]
+              .filter(([, s]) => s.state === 'running')
+              .map(([id]) => id),
+          ),
+          powerFlowing: chain.eligible,
           activeLayer: session.activeLayer,
           conflicts: chain.solve.conflicts,
           width: w,
@@ -1156,9 +1198,21 @@ export function mountSimulatorApp(
         sweptTangentialDeg: finished.sweptDeg,
       });
       if (verdict === 'flick') {
+        const deg = flickAmplitudeDeg(finished.sweptDeg, elapsedS);
+        const releaseWorld = pointerWorld(event);
+        const releaseAngleRad = Math.atan2(
+          releaseWorld.y - finished.centre.y,
+          releaseWorld.x - finished.centre.x,
+        );
         applySimulatorEdit({
           kind: 'flick',
-          deg: flickAmplitudeDeg(finished.sweptDeg, elapsedS),
+          deg,
+          phaseOffset: flickPhaseOffset(
+            releaseAngleRad,
+            finished.sweptDeg,
+            deg,
+            clock.simTimeS,
+          ),
         });
       }
       dragGhost = undefined;

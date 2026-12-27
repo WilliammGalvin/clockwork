@@ -31,6 +31,12 @@ export interface OverlaySnapshot {
   /** Ids whose pitch circles are emphasised (selected / being dragged).
    * When absent, only the selected instance's rings are drawn. */
   emphasisedIds?: ReadonlySet<string>;
+  /** Shafts in the solver-running component: mesh links between two of
+   * these are lit as the power path (help legend: "a lit path means
+   * power is flowing"). */
+  runningIds?: ReadonlySet<string>;
+  /** True when the full chain is eligible: escapement links light too. */
+  powerFlowing?: boolean;
   activeLayer?: LayerId;
   conflicts?: string[][];
   width?: number;
@@ -155,11 +161,18 @@ export function drawOverlay(
   }
 
   // Link lines: engaged meshes, escapement links, then conflict cycles in red.
-  ctx2d.strokeStyle = 'rgba(216, 178, 106, 0.8)';
+  // Links inside the running component are lit (brighter + thicker) so
+  // the power path reads at a glance; idle meshes keep the dimmer tone.
+  const litStyle = 'rgba(240, 208, 140, 0.98)';
   for (const [a, b] of overlayMeshPairs(snap.instances)) {
+    const lit = snap.runningIds?.has(a.id) && snap.runningIds?.has(b.id);
+    ctx2d.strokeStyle = lit ? litStyle : 'rgba(216, 178, 106, 0.8)';
+    ctx2d.lineWidth = lit ? 2.2 : 1;
     line(a, b);
   }
-  ctx2d.strokeStyle = 'rgba(148, 197, 255, 0.8)';
+  ctx2d.lineWidth = 1;
+  ctx2d.strokeStyle = snap.powerFlowing ? litStyle : 'rgba(148, 197, 255, 0.8)';
+  if (snap.powerFlowing) ctx2d.lineWidth = 1.6;
   const byId = new Map(snap.instances.map((i) => [i.id, i]));
   for (const fork of forks) {
     for (const esc of snap.instances) {
@@ -167,6 +180,7 @@ export function drawOverlay(
     }
     for (const bal of balances) line(fork, bal);
   }
+  ctx2d.lineWidth = 1;
 
   if (snap.conflicts && snap.conflicts.length > 0) {
     ctx2d.strokeStyle = 'rgba(240, 110, 110, 0.95)';

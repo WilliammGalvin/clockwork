@@ -213,6 +213,58 @@ describe('session edits', () => {
     expect(back.y).toBeCloseTo(original.y, 12);
   });
 
+  test('hands may share a shaft with centre/fourth wheels (coaxial exemption)', () => {
+    let session = applyEdit(createSession(), {
+      kind: 'place',
+      slug: 'centre-wheel',
+      x: 10,
+      y: 5,
+    }).session;
+    const hands = applyEdit(session, { kind: 'place', slug: 'hands', x: 10, y: 5 });
+    expect(hands.events).toContainEqual(expect.objectContaining({ kind: 'placed', slug: 'hands' }));
+    expect(hands.events).not.toContainEqual(expect.objectContaining({ kind: 'coincidenceRefused' }));
+    session = hands.session;
+    expect(session.instances).toHaveLength(2);
+
+    // Hands on a non-arbor shaft (third wheel) are still refused.
+    session = applyEdit(session, { kind: 'place', slug: 'third-wheel', x: 30, y: 5 }).session;
+    const refused = applyEdit(session, { kind: 'place', slug: 'hands', x: 30, y: 5 });
+    expect(refused.events).toContainEqual(expect.objectContaining({ kind: 'coincidenceRefused' }));
+    expect(refused.session.instances).toHaveLength(3);
+
+    // A carrier wheel dropped exactly onto coaxial hands is likewise
+    // allowed (isolated pair: no other shaft at that spot).
+    const handsOnly = applyEdit(createSession(), {
+      kind: 'place',
+      slug: 'hands',
+      x: 10,
+      y: 5,
+    }).session;
+    const wheelOnHands = applyEdit(handsOnly, {
+      kind: 'place',
+      slug: 'fourth-wheel',
+      x: 10,
+      y: 5,
+    });
+    expect(wheelOnHands.events).not.toContainEqual(
+      expect.objectContaining({ kind: 'coincidenceRefused' }),
+    );
+  });
+
+  test('flickCarriesPhaseOffsetWhenProvided', () => {
+    const session = applyEdit(createSession(), {
+      kind: 'place',
+      slug: 'balance-wheel',
+      x: 0,
+      y: 0,
+    }).session;
+    const flicked = applyEdit(session, { kind: 'flick', deg: 250, phaseOffset: 1.25 });
+    expect(flicked.session.phaseOffset).toBeCloseTo(1.25, 12);
+    // Omitting it preserves the previous phase.
+    const again = applyEdit(flicked.session, { kind: 'flick', deg: 200 });
+    expect(again.session.phaseOffset).toBeCloseTo(1.25, 12);
+  });
+
   test('flickClampsAmplitudeAndIsNotUndoable', () => {
     const session = applyEdit(createSession(), {
       kind: 'place',
