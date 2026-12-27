@@ -113,13 +113,14 @@ test('notable timepieces desktop (1440×900)', async ({ page }) => {
   ).toBeVisible();
   // The first entry's photograph sits at the foot of the top viewport;
   // wait for its lazy load so the baseline is not a placeholder frame.
-  await page.locator('.entry figure img').first().evaluate((img) =>
-    img.complete && img.naturalWidth > 0
+  await page.locator('.entry figure img').first().evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
       ? Promise.resolve()
       : new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-        }),
-  );
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
   await settlePage(page);
   await expect(page).toHaveScreenshot('learn-timepieces.png', VISUAL_OPTS);
 });
@@ -130,14 +131,14 @@ test('notable timepieces entry — Cartier Santos', async ({ page }) => {
     page.getByRole('heading', { name: 'Cartier Santos (1904)' }),
   ).toBeVisible();
   await page.locator('#cartier-santos').scrollIntoViewIfNeeded();
-  await page.locator('figure img[src*="cartier-santos"]').evaluate(
-    (img) =>
-      img.complete && img.naturalWidth > 0
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => {
-            img.addEventListener('load', () => resolve(), { once: true });
-          }),
-  );
+  await page.locator('figure img[src*="cartier-santos"]').evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
   await settlePage(page);
   await expect(page).toHaveScreenshot('learn-timepieces-cartier-santos.png', VISUAL_OPTS);
 });
