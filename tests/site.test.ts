@@ -109,6 +109,14 @@ describe('learn part pages', () => {
 });
 
 describe('learn index and timeline', () => {
+  test('learn index offers the guided path and the reference anchor', () => {
+    const html = read('learn/index.html');
+    expect(html).toContain('href="/learn/guided/"');
+    expect(html).toContain('Work through a complete movement');
+    expect(html).toContain('href="#reference"');
+    expect(html).toContain('id="reference"');
+  });
+
   test('learn index links to every part', () => {
     const html = read('learn/index.html');
     for (const slug of LEARN_SLUGS) {
