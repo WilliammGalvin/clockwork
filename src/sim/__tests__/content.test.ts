@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -165,5 +166,110 @@ describe('validate-content script (fixture dirs)', () => {
     const r = runValidator(dest);
     expect(r.status).toBe(1);
     expect(r.stderr + r.stdout).toMatch(/ALL-CAPS|uppercase/i);
+  });
+
+  // Timepieces collection gates (Task 2 of the notable-timepieces plan).
+  const TIMEPIECE_DIR_NAME = 'timepieces';
+
+  const validTimepiece = (overrides: Record<string, string> = {}): string => {
+    const f = {
+      slug: 'test-timepiece',
+      name: 'Test Timepiece',
+      year: '1904',
+      dateLabel: '1904',
+      standfirst: 'A test standfirst with no problems.',
+      licence: 'CC BY 4.0',
+      relatedPart: 'hairspring',
+      ...overrides,
+    };
+    const lines = [
+      '---',
+      `slug: ${f.slug}`,
+      `name: ${f.name}`,
+      `year: ${f.year}`,
+      `dateLabel: ${f.dateLabel}`,
+      `standfirst: ${f.standfirst}`,
+      'image:',
+      `  src: /assets/timepieces/${f.slug}.webp`,
+      '  alt: A test photograph of the timepiece.',
+      '  credit: Test Museum',
+      `  licence: ${f.licence}`,
+      '  licenceUrl: https://example.org/licence',
+      '  sourceUrl: https://example.org/source',
+      'sources:',
+      '  - label: Test Museum record',
+      '    url: https://example.org/record',
+      ...(f.relatedPart ? [`relatedPart: ${f.relatedPart}`] : []),
+      '---',
+      '',
+      'A short test story paragraph.',
+      '',
+    ];
+    return lines.join('\n');
+  };
+
+  const timepieceDir = (content: string, filename = 'test-timepiece.md'): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'timepiece-entries-'));
+    temps.push(dir);
+    const dest = join(dir, TIMEPIECE_DIR_NAME);
+    mkdirSync(dest, { recursive: true });
+    writeFileSync(join(dest, filename), content);
+    return dest;
+  };
+
+  const runValidatorWithTimepieces = (partsDir: string, tpDir: string) =>
+    spawnSync(
+      process.execPath,
+      [VALIDATOR, `--content-dir=${partsDir}`, `--timepieces-dir=${tpDir}`],
+      { cwd: ROOT, encoding: 'utf8' },
+    );
+
+  test('a valid timepiece entry passes', () => {
+    const dest = fixtureDir();
+    const tp = timepieceDir(validTimepiece());
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status, r.stderr + r.stdout).toBe(0);
+  });
+
+  test('timepiece with a non-allowlisted image licence exits 1', () => {
+    const dest = fixtureDir();
+    const tp = timepieceDir(validTimepiece({ licence: 'All rights reserved' }));
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/licence/i);
+  });
+
+  test('timepiece with zero sources exits 1', () => {
+    const dest = fixtureDir();
+    const content = validTimepiece()
+      .replace('sources:\n  - label: Test Museum record\n    url: https://example.org/record\n', 'sources: []\n');
+    const tp = timepieceDir(content);
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/sources/i);
+  });
+
+  test('timepiece with an unknown relatedPart exits 1', () => {
+    const dest = fixtureDir();
+    const tp = timepieceDir(validTimepiece({ relatedPart: 'no-such-part' }));
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/relatedPart|no-such-part/);
+  });
+
+  test('timepiece standfirst containing an em dash exits 1', () => {
+    const dest = fixtureDir();
+    const tp = timepieceDir(validTimepiece({ standfirst: 'A story — told briefly.' }));
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/em dash|—/);
+  });
+
+  test('timepiece slug not matching its filename exits 1', () => {
+    const dest = fixtureDir();
+    const tp = timepieceDir(validTimepiece(), 'different-name.md');
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/slug.*filename|must match/i);
   });
 });

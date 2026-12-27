@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z as zod } from 'astro/zod';
 
 // One content file per LearnPage (12 placeable PartDefs + going-train).
 // Numbers never live here — they are generated from src/data/parts.ts.
@@ -27,4 +28,32 @@ const parts = defineCollection({
   }),
 });
 
-export const collections = { parts };
+const timepieces = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/timepieces' }),
+  schema: zod.object({
+    slug: zod.string(),
+    name: zod.string(),
+    year: zod.number(),
+    dateLabel: zod.string(),
+    standfirst: zod.string(),
+    image: zod.object({
+      src: zod.string(),
+      alt: zod.string(),
+      credit: zod.string(),
+      licence: zod.string(),
+      licenceUrl: zod.string().regex(/^https:\/\//),
+      sourceUrl: zod.string().regex(/^https:\/\//),
+    }),
+    sources: zod
+      .array(
+        zod.object({
+          label: zod.string(),
+          url: zod.string().regex(/^https?:\/\//),
+        }),
+      )
+      .min(1),
+    relatedPart: zod.string().optional(),
+  }),
+});
+
+export const collections = { parts, timepieces };
