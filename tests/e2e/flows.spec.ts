@@ -180,7 +180,7 @@ test('learn → types hub → quartz subpage → back, and balance page reaches 
   page,
 }) => {
   await page.goto('/learn/');
-  await page.getByRole('link', { name: 'Read about each type' }).click();
+  await page.getByRole('link', { name: /Types of timekeeping device/ }).click();
   await expect(page).toHaveURL(/\/learn\/types\/$/);
   await expect(page.getByRole('heading', { name: 'Types of timekeeping device' })).toBeVisible();
 

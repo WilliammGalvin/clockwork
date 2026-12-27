@@ -66,12 +66,12 @@ test('hub lists every way to learn and each card reaches its page', async ({ pag
   await expect(page).toHaveURL(/\/learn\/timeline\/$/);
 
   await page.goto('/learn');
-  await page.getByRole('link', { name: 'Read about notable timepieces' }).click();
+  await page.getByRole('link', { name: /Notable timepieces/ }).click();
   await expect(page).toHaveURL(/\/learn\/timepieces\/$/);
   await expect(page.getByRole('heading', { name: 'Notable timepieces' })).toBeVisible();
 
   await page.goto('/learn');
-  await page.getByRole('link', { name: 'Read about standards and certifications' }).click();
+  await page.getByRole('link', { name: /Standards and certifications/ }).click();
   await expect(page).toHaveURL(/\/learn\/standards\/$/);
   await expect(
     page.getByRole('heading', { name: 'Standards and certifications' }),
@@ -95,7 +95,7 @@ test('step try-it deep-links into the simulator', async ({ page }) => {
 
 test('reference path anchors the groups and part pages link back to guided', async ({ page }) => {
   await page.goto('/learn');
-  await page.getByRole('link', { name: 'Look up a part', exact: true }).click();
+  await page.getByRole('link', { name: /Look up an individual part/ }).click();
   await expect(page).toHaveURL(/#reference$/);
   await expect(page.locator('#reference')).toBeVisible();
 

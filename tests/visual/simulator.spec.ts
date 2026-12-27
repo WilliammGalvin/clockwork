@@ -127,7 +127,7 @@ test('timeline desktop (1440×900)', async ({ page }) => {
 test('Learn hub with two-path choice', async ({ page }) => {
   await page.goto('/learn');
   await expect(
-    page.getByRole('heading', { name: 'Work through a complete movement' }),
+    page.getByRole('heading', { name: 'Ways to learn' }),
   ).toBeVisible();
   await settlePage(page);
   await expect(page).toHaveScreenshot('learn-hub.png', VISUAL_OPTS);

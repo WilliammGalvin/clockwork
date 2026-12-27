@@ -130,48 +130,51 @@ in the simulator.
 **Reading-order hint:** New here? Start with the barrel, and follow the
 power along.
 
-### 2.1 Ways to learn at /learn (updated 2026-12-27 for beta 1.0)
+### 2.1 Ways to learn at /learn (updated 2026-12-27, compact menu)
 
-The Learn index lists every way in, before the reference groups. The
-guided path is for a first visit. The reference path is the grouped
-part pages below, kept exactly as they are for lookup. History, device
-types, notable timepieces and standards sit alongside as equal choices,
-so no route is only reachable by scrolling past the parts list.
+The Learn index lists every way in, before the reference groups, as one
+calm menu section: a single panel headed "Ways to learn" with six quick
+link rows. Each row shows the choice name followed by its one-sentence
+description. The guided path is for a first visit. The reference path is
+the grouped part pages below, kept exactly as they are for lookup.
+History, device types, notable timepieces and standards sit alongside
+as equal choices, so no route is only reachable by scrolling past the
+parts list.
 
-**Guided path card:**
+**Guided path row:**
 - **Title:** Work through a complete movement
 - **Body:** Follow power from the barrel to the hands, one part at a
   time, and try each part in the simulator.
 - **Link:** Work through a complete movement
 
-**Reference path card:**
+**Reference path row:**
 - **Title:** Look up an individual part
 - **Body:** Find one part page with its role, connections, key numbers
   and history, grouped by job.
-- **Link:** Look up a part
+- **Link:** Look up an individual part
 
-**Timeline card:**
+**Timeline row:**
 - **Title:** Read the timeline
 - **Body:** Dated entries from the verge escapement to silicon
   hairsprings, each with its source.
 - **Link:** Read the timeline
 
-**Types card:**
+**Types row:**
 - **Title:** Types of timekeeping device
 - **Body:** Sundials to atomic clocks, grouped by the regulator that
   keeps count.
-- **Link:** Read about each type
+- **Link:** Types of timekeeping device
 
-**Timepieces card:**
+**Timepieces row:**
 - **Title:** Notable timepieces
 - **Body:** Eight timepieces, each with its source.
-- **Link:** Read about notable timepieces
+- **Link:** Notable timepieces
 
-**Standards card:**
+**Standards row:**
 - **Title:** Standards and certifications
 - **Body:** What ISO 6425, ISO 22810, COSC and Swiss Made actually
   require.
-- **Link:** Read about standards and certifications
+- **Link:** Standards and certifications
 
 The guided path carries one light recall prompt per step (see §3.14).
 This supersedes the deferred quizzes in the simulator design spec: that
