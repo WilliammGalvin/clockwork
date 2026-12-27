@@ -28,6 +28,40 @@ const parts = defineCollection({
   }),
 });
 
+// One content file per timekeeping device type (copy doc section 10).
+// No PartDef numbers live here; every history/example claim carries a sourceUrl.
+const types = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/types' }),
+  schema: z.object({
+    slug: z.string(),
+    name: z.string(),
+    summary: z.string(),
+    regulator: z.string(),
+    howItWorks: z.string(),
+    limits: z.string(),
+    example: z.object({
+      name: z.string(),
+      text: z.string(),
+      sourceUrl: z.string().regex(/^https?:\/\//),
+    }),
+    history: z
+      .array(
+        z.object({
+          date: z.string(),
+          text: z.string(),
+          sourceUrl: z.string().regex(/^https?:\/\//),
+        }),
+      )
+      .default([]),
+    seeAlso: z.array(z.string()).default([]),
+    imageAlt: z.string().default(''),
+    imageCredit: z.string().default(''),
+    imageLicenceUrl: z.string().default(''),
+    imageSourceUrl: z.string().default(''),
+  }),
+});
+
+// One content file per notable timepiece (copy doc section 11).
 const timepieces = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/timepieces' }),
   schema: zod.object({
@@ -87,4 +121,4 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { parts, timepieces, timeline };
+export const collections = { parts, types, timepieces, timeline };

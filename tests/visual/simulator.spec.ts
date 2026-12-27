@@ -99,6 +99,22 @@ test('landing desktop (1440×900)', async ({ page }) => {
   await expect(page).toHaveScreenshot('landing-desktop.png', VISUAL_OPTS);
 });
 
+test('types hub (1440×900)', async ({ page }) => {
+  await page.goto('/learn/types/');
+  await expect(
+    page.getByRole('heading', { name: 'Types of timekeeping device' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('types-hub.png', VISUAL_OPTS);
+});
+
+test('sundials type page (1440×900)', async ({ page }) => {
+  await page.goto('/learn/types/sundials/');
+  await expect(page.getByRole('heading', { name: 'Sundials' })).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('types-sundials.png', VISUAL_OPTS);
+});
+
 test('timeline desktop (1440×900)', async ({ page }) => {
   await page.goto('/learn/timeline/');
   await expect(

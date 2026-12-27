@@ -228,6 +228,61 @@ describe('learn index and timeline', () => {
   });
 });
 
+describe('learn type pages', () => {
+  const TYPE_SLUGS = [
+    'sundials',
+    'water-clocks',
+    'mechanical-verge',
+    'pendulum-clocks',
+    'balance-wheel',
+    'quartz-clocks',
+    'atomic-clocks',
+  ];
+
+  test('hub exists, links every type in order, and Learn index links the hub', () => {
+    const hub = read('learn/types/index.html');
+    let last = -1;
+    for (const slug of TYPE_SLUGS) {
+      const href = `href="/learn/types/${slug}/"`;
+      const pos = hub.indexOf(href);
+      expect(pos, slug).toBeGreaterThan(last);
+      last = pos;
+    }
+    const learn = read('learn/index.html');
+    expect(learn).toContain('href="/learn/types/"');
+  });
+
+  test('every type page exists with sourced history and a credited photo', () => {
+    for (const slug of TYPE_SLUGS) {
+      const html = read(`learn/types/${slug}/index.html`);
+      expect(html, slug).toContain('What it keeps time by');
+      expect(html, slug).toContain('A known example');
+      expect(html, slug).toContain('Source');
+      expect(html, slug).toContain(`src="/assets/types/${slug}.jpg"`);
+      expect(html, slug).toContain('Credit:');
+      expect(existsSync(join(DIST, `assets/types/${slug}.jpg`)), `${slug} image in dist`).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/types/${slug}.jpg`)), `${slug} image in public`).toBe(true);
+    }
+  });
+
+  test('balance-wheel type page links the example train; atomic page carries the caesium figure', () => {
+    const balance = read('learn/types/balance-wheel/index.html');
+    expect(balance).toContain('href="/simulator?train=example"');
+    expect(balance).toContain('href="/learn/parts/balance-wheel/"');
+    const atomic = read('learn/types/atomic-clocks/index.html');
+    expect(atomic).toContain('9 192 631 770');
+    expect(atomic).toContain('Receiving atomic time is not generating it');
+  });
+
+  test('type pages have no em dashes', () => {
+    for (const slug of TYPE_SLUGS) {
+      const html = read(`learn/types/${slug}/index.html`);
+      expect(html.includes('—'), slug).toBe(false);
+    }
+    expect(read('learn/types/index.html').includes('—')).toBe(false);
+  });
+});
+
 const TIMEPIECE_SLUGS = [
   'harrison-h4',
   'breguet-tourbillon',
@@ -325,6 +380,8 @@ describe('sitemap and 404', () => {
     const xml = read('sitemap.xml');
     expect(xml).toContain('/learn/parts/pallet-fork');
     expect(xml).toContain('/learn/timeline');
+    expect(xml).toContain('/learn/types/');
+    expect(xml).toContain('/learn/types/atomic-clocks');
     expect(xml).toContain('/simulator');
     for (const slug of LEARN_SLUGS) {
       expect(xml).toContain(`/learn/parts/${slug}`);

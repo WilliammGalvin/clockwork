@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { SITE_DOMAIN } from '../../site.config';
-import { GUIDED_STEPS, READING_ORDER } from '../data/learn';
+import { GUIDED_STEPS, READING_ORDER, TYPES_ORDER } from '../data/learn';
 
 const isPlaceholder =
   SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
@@ -10,6 +10,8 @@ const paths = [
   '/',
   '/learn/',
   '/learn/timeline/',
+  '/learn/types/',
+  ...TYPES_ORDER.map((slug) => `/learn/types/${slug}/`),
   '/learn/timepieces/',
   '/learn/standards/',
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),

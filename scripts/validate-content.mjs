@@ -22,7 +22,7 @@
 // Task 8 (headless determinism probe) needs no gate here: CI runs the
 // vitest determinism test alongside validate:content.
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -232,6 +232,120 @@ export function validateContent(entries, partSlugs, guidedSteps) {
   }
 
   return { errors, anchors };
+}
+
+/** Teaching order of the device types. Mirrors TYPES_ORDER in src/data/learn.ts. */
+export const TYPES_ORDER = [
+  'sundials',
+  'water-clocks',
+  'mechanical-verge',
+  'pendulum-clocks',
+  'balance-wheel',
+  'quartz-clocks',
+  'atomic-clocks',
+];
+
+const TYPE_REQUIRED_FIELDS = ['slug', 'name', 'summary', 'regulator', 'howItWorks', 'limits'];
+
+export function validateTypes(entries, { partSlugs, anchors, imageDir }) {
+  const errors = [];
+  const typeSlugs = new Set(TYPES_ORDER);
+  const learnSlugs = new Set([...partSlugs, 'going-train']);
+  const slugs = new Map();
+
+  const noEmDash = (where, field, value) => {
+    if (typeof value === 'string' && value.includes('—')) {
+      errors.push(`${where}: "${field}" contains an em dash (copy doc section 10 bans them)`);
+    }
+  };
+
+  for (const { file, data } of entries) {
+    const where = `${file}`;
+    for (const field of TYPE_REQUIRED_FIELDS) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+    const slug = data.slug;
+    if (typeof slug === 'string') {
+      if (slugs.has(slug)) errors.push(`${where}: duplicate slug "${slug}"`);
+      slugs.set(slug, file);
+      if (file !== `${slug}.md`) errors.push(`${where}: slug "${slug}" must match its filename`);
+      if (!typeSlugs.has(slug)) errors.push(`${where}: unknown type slug "${slug}"`);
+    }
+    if (typeof data.summary === 'string') {
+      const n = wordCount(data.summary);
+      if (n > 12) errors.push(`${where}: summary is ${n} words (max 12): "${data.summary}"`);
+      if (upperShare(data.summary) > 0.8) errors.push(`${where}: summary is ALL-CAPS`);
+    }
+    for (const field of [...TYPE_REQUIRED_FIELDS, 'imageAlt', 'imageCredit']) {
+      noEmDash(where, field, data[field]);
+    }
+    const ex = data.example;
+    if (!ex || typeof ex !== 'object' || typeof ex.name !== 'string' || ex.name.trim() === '' ||
+        typeof ex.text !== 'string' || ex.text.trim() === '') {
+      errors.push(`${where}: example must have name and text`);
+    } else {
+      noEmDash(where, 'example.text', ex.text);
+      if (!/^https?:\/\/\S+$/.test(ex.sourceUrl ?? '')) {
+        errors.push(`${where}: example.sourceUrl is not a URL: "${ex.sourceUrl}"`);
+      }
+    }
+    if (!Array.isArray(data.history)) {
+      errors.push(`${where}: history must be an array`);
+    }
+    if (Array.isArray(data.history)) {
+      data.history.forEach((item, idx) => {
+        const at = `${where}: history[${idx}]`;
+        if (!item || typeof item !== 'object') {
+          errors.push(`${at}: must be a {date, text, sourceUrl} item`);
+          return;
+        }
+        noEmDash(at, 'text', item.text);
+        if (typeof item.date !== 'string' || item.date.trim() === '') errors.push(`${at}: missing date`);
+        if (typeof item.text !== 'string' || item.text.trim() === '') errors.push(`${at}: missing text`);
+        if (!/^https?:\/\/\S+$/.test(item.sourceUrl ?? '')) {
+          errors.push(`${at}: sourceUrl is not a URL: "${item.sourceUrl}"`);
+        }
+      });
+    }
+    if (!Array.isArray(data.seeAlso)) {
+      errors.push(`${where}: seeAlso must be an array`);
+    }
+    if (Array.isArray(data.seeAlso)) {
+      for (const ref of data.seeAlso) {
+        if (typeof ref !== 'string') {
+          errors.push(`${where}: seeAlso entries must be strings`);
+        } else if (ref.startsWith('timeline#')) {
+          const anchor = ref.slice('timeline#'.length);
+          if (!anchors.has(anchor)) errors.push(`${where}: seeAlso timeline anchor "#${anchor}" does not exist`);
+        } else if (!learnSlugs.has(ref) && !typeSlugs.has(ref)) {
+          errors.push(`${where}: seeAlso references unknown slug "${ref}"`);
+        }
+      }
+    }
+    // Image credit gate: a shipped photo must carry alt + credit; a credit
+    // without its file is a broken promise.
+    const hasImage = existsSync(join(imageDir, `${slug}.jpg`));
+    const hasCredit = typeof data.imageCredit === 'string' && data.imageCredit.trim() !== '';
+    const hasAlt = typeof data.imageAlt === 'string' && data.imageAlt.trim() !== '';
+    if (hasImage && (!hasCredit || !hasAlt)) {
+      errors.push(`${where}: image exists but imageCredit/imageAlt is empty`);
+    }
+    if (hasImage && (typeof data.imageLicenceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.imageLicenceUrl) ||
+        typeof data.imageSourceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.imageSourceUrl))) {
+      errors.push(`${where}: image exists but imageLicenceUrl/imageSourceUrl is missing or not a URL`);
+    }
+    if (!hasImage && (hasCredit || hasAlt)) {
+      errors.push(`${where}: imageCredit/imageAlt set but no image at public/assets/types/${slug}.jpg`);
+    }
+  }
+
+  for (const slug of TYPES_ORDER) {
+    if (!slugs.has(slug)) errors.push(`missing type content for slug "${slug}"`);
+  }
+
+  return { errors };
 }
 
 const TIMEPIECE_REQUIRED_STRING_FIELDS = ['slug', 'name', 'dateLabel', 'standfirst'];
@@ -512,16 +626,32 @@ function main() {
   }
 
   const partSlugs = partDefSlugs();
-  const { errors } = validateContent(entries, partSlugs, guidedSteps);
-  errors.push(...validateTimepieces(timepieceEntries, partSlugs));
+  const { errors, anchors } = validateContent(entries, partSlugs, guidedSteps);
   errors.push(...validateTimeline(timelineEntries, READING_ORDER, entries).errors);
+  errors.push(...validateTimepieces(timepieceEntries, partSlugs));
+
+  let typeEntries = [];
+  try {
+    typeEntries = loadContent(join(ROOT, 'src', 'content', 'types'));
+  } catch (err) {
+    errors.push(`types content: ${err.message}`);
+  }
+  if (typeEntries.length > 0) {
+    const typeResult = validateTypes(typeEntries, {
+      partSlugs,
+      anchors,
+      imageDir: join(ROOT, 'public', 'assets', 'types'),
+    });
+    errors.push(...typeResult.errors);
+  }
+
   if (errors.length > 0) {
     console.error(`validate-content: ${errors.length} error(s):`);
     for (const e of errors) console.error(`- ${e}`);
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${guidedSteps.length} guided steps, ${timepieceEntries.length} timepieces`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${guidedSteps.length} guided steps`,
   );
 }
 
