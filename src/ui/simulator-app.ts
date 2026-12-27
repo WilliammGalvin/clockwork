@@ -29,6 +29,7 @@ import {
   type Edit,
   type Session,
 } from '../sim/session';
+import { advanceMotion, createMotionState, type MotionState } from '../sim/motion';
 import type { Instance } from '../sim/types';
 import { BALANCE_RIM_RADIUS_MM } from '../render/geometry';
 import {
@@ -457,6 +458,9 @@ export function boundsOfPoints(points: { x: number; y: number }[]): CameraBounds
 /** Largest pitch radius drawn for a part (0 for non-geared parts). */
 export function maxPitchRadiusMm(slug: string): number {
   if (slug === 'balance-wheel') return BALANCE_RIM_RADIUS_MM;
+  // Ungeared extents so camera bounds never crop these parts.
+  if (slug === 'pallet-fork') return 4;
+  if (slug === 'hairspring') return 3.7;
   const def = PART_BY_SLUG.get(slug);
   if (!def) return 0;
   const radii = [def.greatWheel, def.wheel, def.pinion]
@@ -602,13 +606,19 @@ function computeShaftAngles(
   session: Session,
   clock: SimClock,
   liveAmplitudeDeg: number,
+  motion: MotionState,
+  dtSimS: number,
 ): Map<string, number> {
-  const angles = new Map<string, number>();
   const chain = chainState(session.instances);
   const t = clock.simTimeS;
   const phase = phaseInfoAt(t);
   const escapeTotalRad =
     phase.beat * ESCAPE_ADVANCE_RAD + escapeAngleForBeat(phase.fraction);
+  // Accumulated geared angles (running + B4 spin-down); the integrator
+  // sees session instances only — drag ghosts are seeded by the caller.
+  const angles = new Map(
+    advanceMotion(motion, session.instances, chain, escapeTotalRad, dtSimS),
+  );
   const coupling = couplingState(session.instances);
   const sine = Math.sin(2 * Math.PI * 3 * t + session.phaseOffset);
 
@@ -643,15 +653,8 @@ function computeShaftAngles(
       else angles.set(inst.id, inst.shaftAngle);
       continue;
     }
-    const shaft = chain.solve.shafts.get(inst.id);
-    if (chain.eligible && shaft?.state === 'running' && shaft.ratioToEscape) {
-      angles.set(
-        inst.id,
-        (escapeTotalRad * shaft.ratioToEscape.num) / shaft.ratioToEscape.den,
-      );
-    } else {
-      angles.set(inst.id, inst.shaftAngle);
-    }
+    // Geared shafts keep their accumulated motion angle.
+    if (!angles.has(inst.id)) angles.set(inst.id, inst.shaftAngle);
   }
   return angles;
 }
@@ -699,6 +702,8 @@ export function mountSimulatorApp(
   let camera: OverlayCamera = { cx: 0, cy: 0, zoom: 20 };
   let flickAmpDeg = 0;
   let flickAtSimS = 0;
+  let motion: MotionState = createMotionState();
+  let lastMotionSimS = 0;
   let firstBeatNotified = false;
   let bootExampleApplied = false;
   let disposed = false;
@@ -715,6 +720,8 @@ export function mountSimulatorApp(
 
   function resetClockForExample(fromBoot: boolean): void {
     clock = createClock();
+    motion = createMotionState();
+    lastMotionSimS = 0;
     clock.pause();
     clock.setSpeed(presetById(preset).multiplier);
     flickAmpDeg = 0;
@@ -874,7 +881,9 @@ export function mountSimulatorApp(
     if (!handle || !renderer || renderer.webglOK === false) return;
     const { w, h } = stageSize();
     const liveAmp = computeLiveAmplitude(session, clock, flickAmpDeg, flickAtSimS);
-    const angles = computeShaftAngles(session, clock, liveAmp);
+    const dtSimS = Math.max(0, clock.simTimeS - lastMotionSimS);
+    lastMotionSimS = clock.simTimeS;
+    const angles = computeShaftAngles(session, clock, liveAmp, motion, dtSimS);
     const renderInstances = dragGhost ? [...session.instances, dragGhost] : session.instances;
     const chain = chainState(session.instances);
     renderer.render({
@@ -895,6 +904,11 @@ export function mountSimulatorApp(
         {
           instances: renderInstances,
           selectedId: session.selectedId,
+          emphasisedIds: new Set(
+            [session.selectedId, session.grabbedId, drag?.id].filter(
+              (id): id is string => typeof id === 'string',
+            ),
+          ),
           activeLayer: session.activeLayer,
           conflicts: chain.solve.conflicts,
           width: w,

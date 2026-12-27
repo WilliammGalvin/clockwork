@@ -48,8 +48,13 @@ export interface RendererHandle {
   webglOK: boolean;
 }
 
-/** Base pixelation scale: internal target at 0.4x linear device-pixel size. */
-export const PIXELATION_SCALE = 0.4;
+/**
+ * Base pixelation scale: internal target at 0.55x linear device-pixel
+ * size. Raised from 0.4 in the 2026-12-27 visual overhaul: at default
+ * framing the coarser block erased pinion teeth and pallet stones in
+ * the committed visual baselines; legibility wins over chunk.
+ */
+export const PIXELATION_SCALE = 0.55;
 const ZOOM_FULL_SCALE_PX_PER_MM = 80;
 const ZOOM_BASE_SCALE_PX_PER_MM = 20;
 
@@ -60,7 +65,7 @@ export function pixelBlockSize(devicePixelRatio: number, zoom = 1): number {
 }
 
 /**
- * Internal render scale for a camera zoom (CSS px per mm): 0.4 at default
+ * Internal render scale for a camera zoom (CSS px per mm): base at default
  * framing, rising toward 1 as the user zooms in so the pixel block shrinks
  * and teeth stay legible (legibility wins over chunk).
  */
@@ -97,13 +102,13 @@ const FAMILY_STYLE: Record<
   MaterialFamily,
   { color: number; metalness: number; roughness: number; emissive?: number }
 > = {
-  brass: { color: 0xc9a24b, metalness: 0.85, roughness: 0.38 },
-  steel: { color: 0xb9bdc6, metalness: 0.9, roughness: 0.32 },
-  pinion: { color: 0x6d7fb8, metalness: 0.85, roughness: 0.35 },
+  brass: { color: 0xd9a84e, metalness: 0.9, roughness: 0.3 },
+  steel: { color: 0xc7ccd6, metalness: 0.9, roughness: 0.28 },
+  pinion: { color: 0x5f74c9, metalness: 0.85, roughness: 0.3 },
   ruby: { color: 0xb01e32, metalness: 0.1, roughness: 0.25, emissive: 0x30040a },
-  plate: { color: 0x2d2942, metalness: 0.35, roughness: 0.75 },
-  dial: { color: 0x1d2a52, metalness: 0.4, roughness: 0.5 },
-  bridge: { color: 0x9aa0ad, metalness: 0.85, roughness: 0.45 },
+  plate: { color: 0x241d33, metalness: 0.45, roughness: 0.65 },
+  dial: { color: 0x1a2340, metalness: 0.4, roughness: 0.5 },
+  bridge: { color: 0xaeb4c0, metalness: 0.85, roughness: 0.4 },
 };
 
 interface PartGroup {
@@ -127,7 +132,7 @@ export function gearRenderOptions(
 
 /** Stated per-part draw-call cap for the perf smoke budgets (Task 6). */
 export const MAX_DRAW_CALLS_PER_PART = 5;
-/** Per-frame draws outside placed parts: mainplate disc + placement grid + pixelation quad. */
+/** Per-frame draws outside placed parts: mainplate disc + plate rings + pixelation quad. */
 export const STATIC_DRAW_CALLS_PER_FRAME = 3;
 
 /**
@@ -241,7 +246,7 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
   gl.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x17142b);
+  scene.background = new THREE.Color(0x120b16);
 
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   ortho.position.set(0, 0, 60);
@@ -278,11 +283,11 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     envTexture = null;
   }
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-  const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.6);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+  const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.9);
   keyLight.position.set(18, 24, 40);
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xbfd4ff, 0.5);
+  const fillLight = new THREE.DirectionalLight(0xbfd4ff, 0.65);
   fillLight.position.set(-24, -10, 30);
   scene.add(fillLight);
 
@@ -305,7 +310,10 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     return material;
   };
 
-  // Mainplate disc + fine placement grid (visual reference only).
+  // Mainplate disc + machined concentric rings (visual reference only):
+  // one LineSegments draw carrying the rim and decorative turning
+  // rings, replacing the old square GridHelper. Static per-frame draws
+  // stay 3 (plate disc + rings + pixelation quad).
   const plateGroup = new THREE.Group();
   const plate = new THREE.Mesh(
     new THREE.CylinderGeometry(PLATE_RADIUS_MM, PLATE_RADIUS_MM, 0.5, 72),
@@ -314,13 +322,30 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
   plate.rotation.x = Math.PI / 2;
   plate.position.z = LAYER_Z_MM.mainplate - 0.45;
   plateGroup.add(plate);
-  const grid = new THREE.GridHelper(PLATE_RADIUS_MM * 1.42, PLATE_RADIUS_MM * 1.42, 0x6b639b, 0x453f6e);
-  grid.rotation.x = Math.PI / 2;
-  grid.position.z = LAYER_Z_MM.mainplate - 0.18;
-  const gridMat = grid.material as THREE.Material;
-  gridMat.transparent = true;
-  (gridMat as THREE.LineBasicMaterial).opacity = 0.16;
-  plateGroup.add(grid);
+  const ringRadiiMm = [50.5, 46, 36, 24, 12];
+  const ringSegments = 128;
+  const ringPositions = new Float32Array(ringRadiiMm.length * ringSegments * 2 * 3);
+  let rp = 0;
+  for (const radius of ringRadiiMm) {
+    for (let s = 0; s < ringSegments; s++) {
+      const a1 = (s / ringSegments) * Math.PI * 2;
+      const a2 = ((s + 1) / ringSegments) * Math.PI * 2;
+      ringPositions[rp++] = Math.cos(a1) * radius;
+      ringPositions[rp++] = Math.sin(a1) * radius;
+      ringPositions[rp++] = 0;
+      ringPositions[rp++] = Math.cos(a2) * radius;
+      ringPositions[rp++] = Math.sin(a2) * radius;
+      ringPositions[rp++] = 0;
+    }
+  }
+  const ringGeometry = new THREE.BufferGeometry();
+  ringGeometry.setAttribute('position', new THREE.BufferAttribute(ringPositions, 3));
+  const rings = new THREE.LineSegments(
+    ringGeometry,
+    new THREE.LineBasicMaterial({ color: 0x8a7bb8, transparent: true, opacity: 0.22 }),
+  );
+  rings.position.z = LAYER_Z_MM.mainplate - 0.16;
+  plateGroup.add(rings);
   scene.add(plateGroup);
 
   const parts = new Map<string, PartGroup>();

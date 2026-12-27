@@ -236,8 +236,18 @@ describe('overlay', () => {
       lineWidth: 1,
     };
     const camera = { cx: 0, cy: 0, zoom: 10, width: 1440, height: 900 };
-    drawOverlay(ctx as never, { instances }, camera);
-    // Pitch circles for every geared element, radii scaled by zoom.
+    const centre = instances.find((i) => i.slug === 'centre-wheel')!;
+    drawOverlay(
+      ctx as never,
+      { instances, emphasisedIds: new Set([centre.id]) },
+      camera,
+    );
+    // Pitch circles only for emphasised instances (2026-12-27 de-noising):
+    // the barrel's great-wheel ring is not drawn when unemphasised.
+    const barrelDef = PART_BY_SLUG.get('mainspring-barrel')!;
+    expect(
+      arcs.some((a) => Math.abs(a.r - barrelDef.greatWheel!.pitchRadiusMm * camera.zoom) < 1e-6),
+    ).toBe(false);
     const centreDef = PART_BY_SLUG.get('centre-wheel')!;
     const expectedRadii = [centreDef.wheel!.pitchRadiusMm, centreDef.pinion!.pitchRadiusMm].map(
       (r) => r * camera.zoom,
@@ -260,8 +270,8 @@ describe('overlay', () => {
 });
 
 describe('pixelation policy', () => {
-  test('0.4x target, block clamped to [1,4], scale rises with zoom', () => {
-    expect(PIXELATION_SCALE).toBe(0.4);
+  test('0.55x target (legibility at default framing), block clamped to [1,4], scale rises with zoom', () => {
+    expect(PIXELATION_SCALE).toBe(0.55);
     expect(pixelBlockSize(1)).toBe(1);
     expect(pixelBlockSize(2.6)).toBe(3);
     expect(pixelBlockSize(99)).toBe(4);

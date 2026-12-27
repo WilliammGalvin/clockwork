@@ -28,6 +28,9 @@ export interface OverlayCamera {
 export interface OverlaySnapshot {
   instances: Instance[];
   selectedId?: string;
+  /** Ids whose pitch circles are emphasised (selected / being dragged).
+   * When absent, only the selected instance's rings are drawn. */
+  emphasisedIds?: ReadonlySet<string>;
   activeLayer?: LayerId;
   conflicts?: string[][];
   width?: number;
@@ -115,9 +118,15 @@ export function drawOverlay(
 
   ctx2d.lineWidth = 1;
 
-  // Pitch circles for every geared element.
-  ctx2d.strokeStyle = 'rgba(216, 178, 106, 0.55)';
+  // Pitch circles only for emphasised parts (selected / dragged):
+  // drawing every element's rings at all times buried the plate in
+  // overlapping circles at default framing (2026-12-27 overhaul).
+  ctx2d.strokeStyle = 'rgba(216, 178, 106, 0.75)';
   for (const inst of snap.instances) {
+    const emphasised = snap.emphasisedIds
+      ? snap.emphasisedIds.has(inst.id)
+      : snap.selectedId === inst.id;
+    if (!emphasised) continue;
     for (const el of elementsOf(inst.slug)) {
       circle(inst.x, inst.y, el.pitchRadiusMm);
     }

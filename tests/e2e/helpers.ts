@@ -68,6 +68,9 @@ export interface CameraModel {
 
 function maxRadius(slug: string): number {
   if (slug === 'balance-wheel') return BALANCE_RIM_RADIUS_MM;
+  // Mirrors maxPitchRadiusMm in simulator-app.ts (2026-12-27 overhaul).
+  if (slug === 'pallet-fork') return 4;
+  if (slug === 'hairspring') return 3.7;
   const def = PART_BY_SLUG.get(slug);
   if (!def) return 0;
   const radii = [def.greatWheel, def.wheel, def.pinion]
@@ -96,13 +99,8 @@ export function defaultCamera(stage: StageGeometry): CameraModel {
  * into view first. Throws when the point maps outside the stage so a
  * framing change fails loudly instead of dragging into the void.
  */
-export async function worldToClient(page: Page, world: Point): Promise<{ x: number; y: number }> {
-  await page.evaluate(() => {
-    document
-      .querySelector('[data-sim-stage]')
-      ?.scrollIntoView({ block: 'center', inline: 'center' });
-  });
-  await page.waitForTimeout(120);
+/** Client point for a world point from the stage's CURRENT rect (no scrolling). */
+async function clientForWorld(page: Page, world: Point): Promise<{ x: number; y: number }> {
   const cam = defaultCamera(await stableStageGeometry(page));
   const x = cam.stage.left + cam.stage.w / 2 + (world.x - cam.cx) * cam.zoom;
   const y = cam.stage.top + cam.stage.h / 2 - (world.y - cam.cy) * cam.zoom;
@@ -119,14 +117,53 @@ export async function worldToClient(page: Page, world: Point): Promise<{ x: numb
   return { x, y };
 }
 
+export async function worldToClient(page: Page, world: Point): Promise<{ x: number; y: number }> {
+  // The stage is taller than the viewport, so it can never be "fully
+  // visible" — scroll only when the target POINT itself is offscreen.
+  // An unconditional centre scroll parks tray items under the sticky
+  // header, where pointerdown hits the header instead of the tray.
+  let pt = await clientForWorld(page, world).catch(() => null);
+  const inViewport =
+    pt !== null &&
+    (await page.evaluate(
+      ([x, y]) => x >= 0 && y >= 0 && x <= window.innerWidth && y <= window.innerHeight,
+      [pt!.x, pt!.y] as [number, number],
+    ));
+  if (!inViewport) {
+    await page.evaluate(() => {
+      document
+        .querySelector('[data-sim-stage]')
+        ?.scrollIntoView({ block: 'center', inline: 'center' });
+    });
+    await page.waitForTimeout(120);
+    pt = await clientForWorld(page, world);
+  }
+  return pt!;
+}
+
 /** Drag a tray item to a world point (the tray-drag pointer path). */
 export async function trayDragToWorld(page: Page, slug: string, world: Point): Promise<void> {
-  const target = await worldToClient(page, world);
+  await worldToClient(page, world); // scrolls stage in if needed + validates
   const item = page.locator(`[data-slug="${slug}"]`);
   await item.scrollIntoViewIfNeeded();
   await page.waitForTimeout(100);
+  // scrollIntoViewIfNeeded can park the item under the sticky header
+  // (~71px); re-centre it clear of the header when that happens.
+  const needsRecentre = await item.evaluate(
+    (el) => {
+      const r = el.getBoundingClientRect();
+      return r.top < 80 || r.bottom > window.innerHeight;
+    },
+  );
+  if (needsRecentre) {
+    await item.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'center' }));
+    await page.waitForTimeout(120);
+  }
+  // Recompute the drop point AFTER any scrolling (client coords go
+  // stale when the page scrolls) and re-read the tray item box.
+  const target = await clientForWorld(page, world);
   const box = await item.boundingBox();
-  if (!box) throw new Error(`tray item ${slug} has no bounding box`);
+  if (!box) throw new Error(`tray item ${slug} had no bounding box after scrolling`);
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
