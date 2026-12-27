@@ -69,7 +69,7 @@ const renderedEntries = await Promise.all(
 
   {
     renderedEntries.map(({ entry, Content }) => {
-      const { slug, name, dateLabel, standfirst, image, sources, relatedPart } = entry.data;
+      const { slug, name, dateLabel, standfirst, image, sources, relatedPart, related } = entry.data;
       const { width, height } = imageDimensions(slug);
       const relatedPartName = relatedPart
         ? (partNameBySlug.get(relatedPart) ?? relatedPart)
@@ -108,6 +108,11 @@ const renderedEntries = await Promise.all(
               <a href={`/learn/parts/${relatedPart}/`}>
                 {`In the simulator's world: ${relatedPartName}`}
               </a>
+            </p>
+          )}
+          {related && (
+            <p class="entry-related">
+              <a href={related.href}>{related.label}</a>
             </p>
           )}
         </section>

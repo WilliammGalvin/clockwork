@@ -18,6 +18,9 @@ image:
   caption: >-
     Breguet's original 1801 patent drawing of the tourbillon regulator, not a
     photograph of a watch.
+related:
+  label: 'Timeline entry 1795 (the overcoil hairspring)'
+  href: /learn/timeline/#1795-hairspring
 sources:
   - label: 'Breguet: Patent granted for a completely new type of regulator called the "Tourbillon"'
     url: https://www.breguet.com/en/breguet-house/1801-1823/patent-granted-completely-new-type-regulator-called-tourbillon

@@ -20,6 +20,9 @@ image:
   caption: >-
     A Longines Hour Angle navigation watch on display at the Musée
     International d'Horlogerie.
+related:
+  label: 'Back to the Harrison H4 entry above, the longitude problem this watch helped navigators work on'
+  href: /learn/timepieces/#harrison-h4
 sources:
   - label: 'Longines: Charles Lindbergh (Pioneer spirits)'
     url: https://www.longines.com/en-us/magazine/pioneer-spirits/charles-lindbergh

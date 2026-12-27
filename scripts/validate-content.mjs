@@ -252,6 +252,16 @@ export function validateTimepieces(entries, partSlugs) {
       }
     }
 
+    if (data.related !== undefined && data.related !== null) {
+      const rel = data.related;
+      if (!rel || typeof rel !== 'object' || Array.isArray(rel) ||
+          typeof rel.label !== 'string' || rel.label.trim() === '' || rel.label.includes('—') ||
+          typeof rel.href !== 'string' ||
+          !/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/.test(rel.href)) {
+        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor> or /learn/timepieces/#<slug>`);
+      }
+    }
+
     if (data.relatedPart !== undefined && data.relatedPart !== null && data.relatedPart !== '') {
       if (typeof data.relatedPart !== 'string' || !knownParts.has(data.relatedPart)) {
         errors.push(`${where}: relatedPart "${data.relatedPart}" is not an existing part slug`);

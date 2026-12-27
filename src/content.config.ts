@@ -54,6 +54,12 @@ const timepieces = defineCollection({
       )
       .min(1),
     relatedPart: zod.string().optional(),
+    related: zod
+      .object({
+        label: zod.string(),
+        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/),
+      })
+      .optional(),
   }),
 });
 
