@@ -1,7 +1,7 @@
 /**
  * Three.js renderer: orthographic top-down scene, Y layers as real Z offsets,
  * materials per part family, no shadow maps, and the pixelation pass — the
- * scene renders into one target at ~0.4x device pixels and is upscaled with a
+ * scene renders into one MSAA target at ~0.85x device pixels and is upscaled with a
  * fullscreen nearest-neighbour quad. Overlay rings live outside this pass
  * (see overlay.ts) and stay crisp.
  *
@@ -49,12 +49,14 @@ export interface RendererHandle {
 }
 
 /**
- * Base pixelation scale: internal target at 0.55x linear device-pixel
- * size. Raised from 0.4 in the 2026-12-27 visual overhaul: at default
- * framing the coarser block erased pinion teeth and pallet stones in
- * the committed visual baselines; legibility wins over chunk.
+ * Base pixelation scale: internal target at 0.85x linear device-pixel
+ * size. Raised 0.4 → 0.55 → 0.85 across the 2026-12-27 overhaul passes:
+ * at default framing the coarser block erased pinion teeth and pallet
+ * stones and made the simulation hard to see; legibility wins over
+ * chunk. The slight pixel character remains, and the zoom curve still
+ * rises to full resolution at escapement zoom.
  */
-export const PIXELATION_SCALE = 0.55;
+export const PIXELATION_SCALE = 0.85;
 const ZOOM_FULL_SCALE_PX_PER_MM = 80;
 const ZOOM_BASE_SCALE_PX_PER_MM = 20;
 
@@ -585,6 +587,9 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
         magFilter: THREE.NearestFilter,
         generateMipmaps: false,
         depthBuffer: true,
+        // 4x MSAA inside the pixelation pass: gear edges and teeth stay
+        // smooth instead of stair-stepping at capture resolution.
+        samples: 4,
       });
       quadMaterial.map = target.texture;
       quadMaterial.needsUpdate = true;

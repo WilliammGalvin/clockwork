@@ -328,8 +328,8 @@ describe('overlay', () => {
 });
 
 describe('pixelation policy', () => {
-  test('0.55x target (legibility at default framing), block clamped to [1,4], scale rises with zoom', () => {
-    expect(PIXELATION_SCALE).toBe(0.55);
+  test('0.85x target (legibility at default framing), block clamped to [1,4], scale rises with zoom', () => {
+    expect(PIXELATION_SCALE).toBe(0.85);
     expect(pixelBlockSize(1)).toBe(1);
     expect(pixelBlockSize(2.6)).toBe(3);
     expect(pixelBlockSize(99)).toBe(4);
