@@ -228,6 +228,93 @@ describe('learn index and timeline', () => {
   });
 });
 
+const TIMEPIECE_SLUGS = [
+  'harrison-h4',
+  'breguet-tourbillon',
+  'cartier-santos',
+  'rolex-oyster',
+  'jaeger-lecoultre-reverso',
+  'longines-hour-angle',
+  'omega-speedmaster',
+  'seiko-quartz-astron-35sq',
+];
+
+// Exact built headings, aligned with TIMEPIECE_SLUGS (year order 1759..1969).
+const TIMEPIECE_HEADINGS = [
+  'Harrison H4 marine timekeeper (1759)',
+  'Breguet tourbillon patent (1801)',
+  'Cartier Santos (1904)',
+  'Rolex Oyster (1926)',
+  'Jaeger-LeCoultre Reverso (1931)',
+  'Longines Lindbergh Hour Angle watch (1931)',
+  'Omega Speedmaster (1965 and 1969)',
+  'Seiko Quartz Astron 35SQ (25 December 1969)',
+];
+
+describe('notable timepieces', () => {
+  test('page exists with all eight anchors and headings', () => {
+    const html = read('learn/timepieces/index.html');
+    for (const slug of TIMEPIECE_SLUGS) {
+      expect(html).toContain(`id="${slug}"`);
+    }
+    for (const heading of TIMEPIECE_HEADINGS) {
+      expect(html).toContain(heading);
+    }
+  });
+
+  test('entries are on the page in chronological order (1759 to 1969)', () => {
+    const html = read('learn/timepieces/index.html');
+    const positions = TIMEPIECE_HEADINGS.map((h) => html.indexOf(h));
+    for (const [i, pos] of positions.entries()) {
+      expect(pos, TIMEPIECE_HEADINGS[i]).toBeGreaterThanOrEqual(0);
+    }
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  test('every entry shows its image and the asset exists in dist and public', () => {
+    const html = read('learn/timepieces/index.html');
+    for (const slug of TIMEPIECE_SLUGS) {
+      expect(html).toContain(`src="/assets/timepieces/${slug}.webp"`);
+      expect(existsSync(join(DIST, `assets/timepieces/${slug}.webp`)), `${slug} image in dist/`).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/timepieces/${slug}.webp`)), `${slug} image in public/`).toBe(true);
+    }
+    expect(html.match(/src="\/assets\/timepieces\/[^"]+"/g) ?? []).toHaveLength(8);
+  });
+
+  test('every entry has at least one https source link with rel="noopener"', () => {
+    const html = read('learn/timepieces/index.html');
+    const sourceLinks = html.match(/href="https:\/\/[^"]+"[^>]*rel="noopener"[^>]*>Source:/g) ?? [];
+    expect(sourceLinks.length).toBeGreaterThanOrEqual(8);
+    // Per entry: the segment from its anchor to the next anchor carries a source link.
+    const anchorPositions = TIMEPIECE_SLUGS.map((slug) => html.indexOf(`id="${slug}"`));
+    for (const [i, slug] of TIMEPIECE_SLUGS.entries()) {
+      const end = i + 1 < anchorPositions.length ? anchorPositions[i + 1] : html.length;
+      const segment = html.slice(anchorPositions[i], end);
+      expect(segment, slug).toMatch(/href="https:\/\/[^"]+"[^>]*rel="noopener"[^>]*>Source:/);
+    }
+  });
+
+  test('every figcaption carries a credit with a licence link', () => {
+    const html = read('learn/timepieces/index.html');
+    const captions = html.match(/<figcaption[^>]*>.*?<\/figcaption>/gs) ?? [];
+    expect(captions).toHaveLength(8);
+    for (const caption of captions) {
+      expect(caption).toMatch(/href="https:\/\/creativecommons\.org\/[^"]+"[^>]*rel="noopener"[^>]*>[^<]+<\/a>/);
+    }
+  });
+
+  test('landing, Learn index and timeline each link to the timepieces page', () => {
+    expect(read('index.html')).toContain('href="/learn/timepieces/"');
+    expect(read('learn/index.html')).toContain('href="/learn/timepieces/"');
+    expect(read('learn/timeline/index.html')).toContain('href="/learn/timepieces/"');
+  });
+
+  test('sitemap contains the timepieces page', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/learn/timepieces/');
+  });
+});
+
 describe('sitemap and 404', () => {
   test('404 page exists at dist/404.html', () => {
     const html = read('404.html');

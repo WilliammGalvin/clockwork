@@ -75,6 +75,14 @@ test('Learn index has no serious/critical axe violations', async ({ page }) => {
   await expectNoSeriousOrCritical(page, '/learn');
 });
 
+test('Notable timepieces page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/timepieces/');
+  await expect(
+    page.getByRole('heading', { name: /notable timepieces/i }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/timepieces/');
+});
+
 test('Guided path index has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/guided/');
   await expect(

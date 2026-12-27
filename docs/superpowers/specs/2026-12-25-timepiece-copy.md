@@ -838,4 +838,288 @@ drag the barrel in, or load the example train."
   for counts; "°" attached without space ("290°"); "≈" attached to its
   number ("≈290°", "≈7 hours").
 
+---
+
+## 10. Notable timepieces page (added 2026-12-27)
+
+Page copy for `/learn/timepieces/`, transcribed verbatim by the content
+files and the page template. Entries are chronological. Each entry
+gives the heading form, `dateLabel`, standfirst, story, facts line (if
+any), source label wording with its URL, and the related part or
+timeline link. Ledger notes at the end of this section are document
+notes for reviewers, not page copy.
+
+**Page title:** Notable timepieces: watches with stories
+**Meta description:** Eight timepieces with stories, from a longitude
+timekeeper to the first quartz wristwatch. Each entry gives its date,
+its story and its source.
+**Eyebrow:** Learn
+**H1:** Notable timepieces
+**Intro (lead):** Eight timepieces, each with its source. The first
+seven belong to the mechanical world this simulator reconstructs: a
+timekeeper for longitude at sea, a patent for carried pocket watches,
+early wristwatches, a navigation watch, and a watch qualified for
+space. The eighth is a coda, the first quartz wristwatch.
+**Closing note:** Every entry above carries its source. Where a claim
+is a maker's own, the entry says so. Image credits appear under each
+photograph.
+
+**Entry points using this page:**
+- **Learn index button:** Read about notable timepieces
+- **Timeline closing line:** Whole watches have stories of their own.
+  Read about eight notable timepieces, from a longitude timekeeper to
+  the first quartz wristwatch. (Link text: eight notable timepieces)
+- **Landing panel heading:** Eight timepieces with stories
+- **Landing panel copy:** From a longitude timekeeper in 1759 to the
+  first quartz wristwatch in 1969, eight watches and their stories,
+  each with its source.
+- **Landing panel link:** Meet the timepieces
+
+### 10.1 Harrison H4 marine timekeeper
+
+**Heading:** Harrison H4 marine timekeeper (1759)
+**dateLabel:** 1759
+**Standfirst:** Completed in 1759, Harrison's H4 looked like a large
+pocket watch but kept time at sea well enough to help solve longitude.
+**Story:** John Harrison completed H4 in 1759. It initially looked
+like a large pocket watch, but the instrument inside was quite
+different, with a large balance beating more quickly than a typical
+watch's and making a rapid ticking. H4 ticks 5 times a second.
+
+In 1761 Harrison's son William took H4 on a trial voyage to Jamaica.
+A second trial followed to Barbados. Harrison sailed in March 1764 and
+arrived in May.
+
+When the Board of Longitude met in February 1765, it confirmed that
+H4 had kept time within the most stringent limits of the 1714 Act. It
+recommended £10,000 once Harrison demonstrated the principles of H4,
+with a further £10,000, less payments already made, conditional on
+other makers being shown able to produce similar timekeepers. The
+recommendations became law in the new Longitude Act of 10 May 1765.
+**Facts:** Completed 1759. Ticks 5 times a second.
+**Source:** Royal Museums Greenwich: H4
+<https://www.rmg.co.uk/collections/objects/rmgc-object-79142> and
+Royal Museums Greenwich: Longitude found
+<https://www.rmg.co.uk/stories/time/harrisons-clocks-longitude-problem>
+**Related:** In the simulator's world: Balance wheel
+(`balance-wheel`)
+
+### 10.2 Breguet tourbillon patent
+
+**Heading:** Breguet tourbillon patent (1801)
+**dateLabel:** 1801
+**Standfirst:** Breguet's 1801 patent put the escapement and balance
+in a rotating carriage, so gravity errors in a carried pocket watch
+averaged out.
+**Story:** Abraham-Louis Breguet was granted a patent lasting 10 years
+for a new type of regulator called the tourbillon on 26 June 1801.
+
+The invention installed the entire escapement, the balance and
+spring, the lever and the escape wheel, inside a mobile carriage that
+performs a complete rotation each minute. A watch carried on the
+person changes position, and gravity provokes variations in timing
+adjustment with each change. As the carriage turns, the same faults
+repeat through every position and are partly compensated for.
+
+The tourbillon was far from operational in the summer of 1801.
+Breguet's house history says the first tourbillon was not
+commercialised until 1805, and the invention was presented to the
+public in Paris in September and October 1806. This patent is a
+separate invention from Breguet's 1795 overcoil hairspring.
+**Facts:** Patent granted 26 June 1801. First commercialised 1805.
+**Source:** Breguet: Patent granted for a completely new type of
+regulator called the "Tourbillon"
+<https://www.breguet.com/en/breguet-house/1801-1823/patent-granted-completely-new-type-regulator-called-tourbillon>
+**Related:** Timeline entry 1795 (the overcoil hairspring) on
+`/learn/timeline/`
+
+### 10.3 Cartier Santos
+
+**Heading:** Cartier Santos (1904)
+**dateLabel:** 1904
+**Standfirst:** Made for aviator Alberto Santos-Dumont in 1904, the
+Santos let him read the time in flight without letting go of the
+controls.
+**Story:** In 1904 Louis Cartier made a watch for the aviator Alberto
+Santos-Dumont so that he could tell the time while flying, without
+having to let go of the controls to check his pocket watch.
+
+Cartier calls the Santos the first modern watch designed to be worn
+on the wrist. That qualifier is Cartier's own, and this page keeps it.
+Cartier imagined a square watch in a world dominated by round ones,
+with screws traditionally hidden in watchmaking made visible on the
+bezel.
+**Facts:** 1904. Square case, screws visible on the bezel.
+**Source:** Cartier: Continuous innovation
+<https://www.cartier.com/en-us/continuous-innovation.html>
+**Related:** In the simulator's world: Dial (`dial`)
+
+### 10.4 Rolex Oyster
+
+**Heading:** Rolex Oyster (1926)
+**dateLabel:** 1926
+**Standfirst:** Rolex's own history calls the 1926 Oyster the first
+completely waterproof and dustproof wristwatch, proved in the English
+Channel the next year.
+**Story:** Rolex patented the Oyster case in 1926. The bezel, case
+back and winding crown screw down against the middle case, so the
+case is hermetically sealed and the movement inside is protected from
+dust and moisture.
+
+Rolex's own history calls the Oyster the first completely waterproof
+and dustproof wristwatch. That is the maker's claim, so this page
+leaves it with its maker. The sealed case was the breakthrough Rolex
+built on.
+
+In 1927 Mercedes Gleitze wore an Oyster while swimming the English
+Channel. The swim lasted over 10 hours, and Rolex records that the
+watch remained in perfect working order at the end of it.
+**Facts:** Case patented 1926. Channel swim 1927.
+**Source:** Rolex: History 1926 to 1945
+<https://www.rolex.com/about-rolex/history/1926-1945>
+**Related:** In the simulator's world: Bridges and cocks
+(`bridges-and-cocks`)
+
+### 10.5 Jaeger-LeCoultre Reverso
+
+**Heading:** Jaeger-LeCoultre Reverso (1931)
+**dateLabel:** 1931
+**Standfirst:** Challenged in India in 1930 to protect a watch glass
+during polo, its makers answered with a case that slides out and
+flips over.
+**Story:** In 1930 British army officers who played polo in India
+challenged César de Trey to find a way to protect the glass of a
+watch during matches.
+
+De Trey partnered Jacques-David LeCoultre to produce the idea, and
+the pair engaged French designer René-Alfred Chauvot to design the
+case and its swivelling function. On 4 March 1931 Chauvot filed a
+patent for a watch capable of sliding in its support and being
+completely turned over.
+
+De Trey and LeCoultre acquired the rights to the design later that
+year, and in November 1931 registered the Reverso name, Latin for
+"I turn". The first Reverso deliveries followed in winter 1931.
+**Facts:** Patent application filed 4 March 1931. Name registered
+November 1931.
+**Source:** Jaeger-LeCoultre: The genesis of Reverso
+<https://press.jaeger-lecoultre.com/the-genesis-of-reverso>
+**Related:** In the simulator's world: Dial (`dial`)
+
+### 10.6 Longines Lindbergh Hour Angle watch
+
+**Heading:** Longines Lindbergh Hour Angle watch (1931)
+**dateLabel:** 1931
+**Standfirst:** Designed with Charles Lindbergh from Philip Van Horn
+Weems's navigation system, this 1931 watch read off Greenwich hour
+angles from its bezel and dial.
+**Story:** Inspired by Philip Van Horn Weems's know-how, Charles
+Lindbergh put forward a design for a timepiece that would serve as an
+aerial navigation instrument, and he entrusted its creation to
+Longines. It was first produced in 1931.
+
+Its turning bezel and rotating centre dial allowed a navigator to
+read off the hour angle of a celestial object at Greenwich. The
+Smithsonian's National Air and Space Museum says the Hour Angle watch
+sped up computations for determining celestial lines of position, and
+eliminated a simple but troublesome calculation.
+
+That is one step in celestial navigation, not the whole fix. The
+watch speeds that step up. It does not fix a position on its own.
+**Facts:** First produced 1931.
+**Source:** Longines: Charles Lindbergh (Pioneer spirits)
+<https://www.longines.com/en-us/magazine/pioneer-spirits/charles-lindbergh>
+and Smithsonian National Air and Space Museum: Longines Lindbergh
+Hour Angle Watch
+<https://timeandnavigation.si.edu/multimedia-asset/longines-lindbergh-hour-angle-watch-0>
+**Related:** Back to the Harrison H4 entry above, the longitude
+problem this watch helped navigators work on
+
+### 10.7 Omega Speedmaster
+
+**Heading:** Omega Speedmaster (1965 and 1969)
+**dateLabel:** 1965 and 1969
+**Standfirst:** The only watch to pass NASA's tests, it was qualified
+for all manned missions in 1965 and worn on the lunar surface in July
+1969.
+**Story:** NASA invited 4 watch brands to submit timepieces for
+qualification. The chronographs were subjected to challenges intended
+almost to test them to destruction. Only one watch survived. The
+Omega Speedmaster was then qualified on 1 March 1965 for all manned
+space missions and extravehicular activity.
+
+On Apollo 11 in July 1969, Buzz Aldrin wore his Speedmaster on the
+lunar surface. In the crew's later recollection, recorded in NASA's
+Apollo 11 EVA transcript, Armstrong left his Speedmaster inside the
+Lunar Module as a backup to the mission timer. Aldrin's was the only
+watch out on the surface.
+
+Omega records that after the Apollo 11 landing, the Speedmaster
+became known as the Moonwatch.
+**Facts:** Qualified 1 March 1965. Apollo 11, July 1969.
+**Source:** Omega: NASA tests and qualifies the Speedmaster
+<https://www.omegawatches.com/chronicle/1965-nasa-tests-and-qualifies-the-speedmaster>
+and NASA: Apollo 11 EVA preparations transcript
+<https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.evaprep.html>
+**Related:** In the simulator's world: Hands (`hands`)
+
+### 10.8 Seiko Quartz Astron 35SQ
+
+**Heading:** Seiko Quartz Astron 35SQ (25 December 1969)
+**dateLabel:** 25 December 1969
+**Standfirst:** Seiko launched the Quartz Astron 35SQ on 25 December
+1969, specified at plus or minus 0.2 seconds a day.
+**Story:** A quartz timepiece uses a quartz crystal's property of
+oscillating at a precise frequency when a voltage is applied to it,
+instead of a balance wheel.
+
+On 25 December 1969 Seiko launched the world's first quartz
+wristwatch, the Seiko Quartz Astron 35SQ. The Seiko Museum gives its
+accuracy as plus or minus 0.2 seconds a day and plus or minus
+5 seconds a month, at a time when anywhere from a few seconds to a
+few dozen seconds a day was considered normal for a high precision
+mechanical wristwatch.
+
+That is where this page's mechanical story ends. This site's
+simulator is mechanical, and quartz changed the industry the other
+seven entries belong to.
+**Facts:** Launched 25 December 1969. Plus or minus 0.2 seconds a day.
+**Source:** The Seiko Museum Ginza: The birth of the quartz timepiece
+<https://museum.seiko.co.jp/en/knowledge/Quartz01>
+**Related:** None. This entry closes the page with the coda sentence
+at the end of its story instead.
+
+**Ledger notes (document notes, not page copy):**
+- Every factual sentence above was checked against the live source
+  page listed for its entry on 2026-12-27, not a search excerpt.
+- H4: the £10,000 recommendation of February 1765 and the conditional
+  second £10,000 follow Royal Museums Greenwich. The page never says
+  H4 won or was simply awarded £20,000.
+- Tourbillon: 1801 is the patent date only. Commercialisation in 1805
+  follows Breguet's house history.
+- Santos: "first modern watch designed to be worn on the wrist" is
+  Cartier's own wording and is attributed to Cartier in the story.
+- Oyster: the "completely waterproof and dustproof" claim is
+  attributed to Rolex's own history. The Channel swim is dated only
+  to 1927, the year Rolex's history page gives. An October month
+  appears on Rolex's later Oyster story pages and was narrowed out.
+- Reverso: design credit is shared as the source gives it. De Trey
+  brought the challenge, LeCoultre partnered to produce it, and
+  Chauvot designed the case and filed the patent.
+- Hour Angle: Longines' page says the watch could calculate
+  longitude and exact geographical position. That claim was narrowed
+  out. The story uses the Smithsonian's narrower wording instead.
+- Speedmaster: the story never puts Armstrong's watch on the
+  surface. Armstrong's own later recollection in the NASA transcript was
+  tentative ("I couldn't remember"), while Aldrin recalled leaving
+  Armstrong's watch inside clearly. The story therefore frames the
+  detail as the crew's later recollection. July 1969 is given without
+  a day.
+- Astron: the accuracy context follows the Seiko Museum's own words
+  (a few seconds to a few dozen seconds a day), narrowed from the
+  shorter form in the plan ledger.
+- No source in the ledger could not be opened. Rolex's and the
+  Smithsonian's pages were read as live pages after direct fetches
+  were refused, which changed nothing in the wording.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*

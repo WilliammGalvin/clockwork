@@ -74,6 +74,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </section>
     </div>
 
+    <section class="panel" aria-labelledby="timepieces-heading">
+      <h2 id="timepieces-heading">Eight timepieces with stories</h2>
+      <p>
+        From a longitude timekeeper in 1759 to the first quartz wristwatch in
+        1969, eight watches and their stories, each with its source.
+      </p>
+      <p class="cta-row"><a class="btn" href="/learn/timepieces/">Meet the timepieces</a></p>
+    </section>
+
     <noscript>
       <p class="noscript-note">
         The Learn pages work without JavaScript. The simulator needs it.
@@ -218,6 +227,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     flex-direction: column;
   }
   .panels-row p {
+    margin: 0 0 1rem;
+  }
+  .below > .panel {
+    margin-top: 1rem;
+  }
+  .below > .panel p {
     margin: 0 0 1rem;
   }
   .cta-row {
