@@ -231,6 +231,13 @@ describe('validate-content script (fixture dirs)', () => {
     expect(r.status, r.stderr + r.stdout).toBe(0);
   });
 
+  test('a timepiece with a jurisdiction-ported licence passes', () => {
+    const dest = fixtureDir();
+    const tp = timepieceDir(validTimepiece({ licence: 'CC BY-SA 2.0 fr' }));
+    const r = runValidatorWithTimepieces(dest, tp);
+    expect(r.status, r.stderr + r.stdout).toBe(0);
+  });
+
   test('timepiece with a non-allowlisted image licence exits 1', () => {
     const dest = fixtureDir();
     const tp = timepieceDir(validTimepiece({ licence: 'All rights reserved' }));

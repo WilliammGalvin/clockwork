@@ -167,7 +167,7 @@ const TIMEPIECE_REQUIRED_STRING_FIELDS = ['slug', 'name', 'dateLabel', 'standfir
 
 const TIMEPIECE_IMAGE_FIELDS = ['src', 'alt', 'credit', 'licence', 'licenceUrl', 'sourceUrl'];
 
-const TIMEPIECE_LICENCE_RE = /^(Public domain|CC0|CC BY [0-9.]+|CC BY-SA [0-9.]+)$/;
+const TIMEPIECE_LICENCE_RE = /^(Public domain|CC0|CC BY [0-9.]+|CC BY-SA [0-9.]+( [a-z]{2})?)$/;
 
 export function validateTimepieces(entries, partSlugs) {
   const errors = [];
@@ -239,6 +239,10 @@ export function validateTimepieces(entries, partSlugs) {
         errors.push(
           `${where}: image.licence "${image.licence}" is not in the allowlist (Public domain | CC0 | CC BY x.y | CC BY-SA x.y)`,
         );
+      }
+      if (image.caption !== undefined &&
+          (typeof image.caption !== 'string' || image.caption.trim() === '' || image.caption.includes('—'))) {
+        errors.push(`${where}: image.caption must be a non-empty string with no em dash`);
       }
       for (const field of ['licenceUrl', 'sourceUrl']) {
         const value = image[field];

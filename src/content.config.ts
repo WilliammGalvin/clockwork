@@ -43,6 +43,7 @@ const timepieces = defineCollection({
       licence: zod.string(),
       licenceUrl: zod.string().regex(/^https:\/\//),
       sourceUrl: zod.string().regex(/^https:\/\//),
+      caption: zod.string().optional(),
     }),
     sources: zod
       .array(
