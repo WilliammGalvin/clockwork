@@ -4,7 +4,7 @@
 
 **Goal:** Give visitors a choice at `/learn`: a guided curriculum that walks through a complete watch movement from first principles to a running, readable watch, or the existing grouped reference of individual part pages.
 
-**Architecture:** A curriculum data model in `src/data/learn.ts` derives its order from the existing `READING_ORDER` (power flow) and maps each step to an existing LearnPage content file, so no horology prose is duplicated. New routes `/learn/curriculum` and `/learn/curriculum/[step]` reuse the part-page frontmatter (role, connections, in-simulator, key numbers, sourced history) through a shared article component extracted from `src/pages/learn/parts/[slug].astro`. A small `PowerFlowStrip` component shows movement direction and the current step with subtle CSS motion that is fully removed under `prefers-reduced-motion`. Existing routes, slugs, anchors, and deep links are preserved.
+**Architecture:** A curriculum data model in `src/data/learn.ts` derives its order from the existing `READING_ORDER` (power flow) and maps each step to an existing LearnPage content file, so no horology prose is duplicated. New routes `/learn/guided` and `/learn/guided/[step]` reuse the part-page frontmatter (role, connections, in-simulator, key numbers, sourced history) through a shared article component extracted from `src/pages/learn/parts/[slug].astro`. A small `PowerFlowStrip` component shows movement direction and the current step with subtle CSS motion that is fully removed under `prefers-reduced-motion`. Existing routes, slugs, anchors, and deep links are preserved.
 
 **Tech Stack:** Astro 7.5.3, TypeScript 6, Astro content collections, Vitest 5, Playwright 1.66 (e2e/visual/a11y), `scripts/validate-content.mjs` gates.
 
@@ -23,12 +23,12 @@
 
 - **Power-flow sequence is the standard teaching order.** Public horology courses and references teach the movement from power source to regulator: mainspring barrel → going train wheels/pinions → escape wheel → pallet fork → balance and hairspring → structure and dial/hands (Smiths Watches, *Watchmaking 101*; Targa Journal, *How a Mechanical Watch Movement Works*; Horopedia, *Watch movement and its components*). The repo's `READING_ORDER` already encodes exactly this order, so the curriculum formalises it rather than inventing a new one. Sources opened for this plan: targa.com/journal/horology/how-a-mechanical-watch-movement-works, thehorologue.com/article/movement-overview.html, horopedia.org/watch-movement/, smiths.watch/pages/watchmaking-101, atlas.watchmuseum.org/academy/how-a-mechanical-watch-works.
 - **Novices learn better from guided, worked sequences first.** Instructional-design research consistently finds worked-example and explicit-instruction-first approaches beat unguided problem solving for novices (example–problem pair studies; Kirschner, Sweller & Clark, *Putting Students on the Path to Learning*, American Educator 36(1) 2012). This supports a *guided* path for first contact, with the grouped reference retained for lookup once a schema exists. Sources: sciencedirect.com/science/article/abs/pii/S0361476X1000055X, link.springer.com/article/10.1007/s10212-019-00445-5, files.eric.ed.gov/fulltext/EJ971752.pdf.
-- **`teach` skill principles applied (not its file workspace):** short self-contained lessons with one tangible win each; knowledge first, then practice with tight feedback. Mapped to this repo: one curriculum step = one lesson, the "practice with feedback" is the existing simulator try-it deep link per step, and the part pages double as the reference documents (glossary-like key numbers). Retrieval practice is honoured lightly (one recall prompt per step, native `<details>`, no quiz engine) — see Open questions.
+- **`teach` skill principles applied (not its file workspace):** short self-contained lessons with one tangible win each; knowledge first, then practice with tight feedback. Mapped to this repo: one curriculum step = one lesson, the "practice with feedback" is the existing simulator try-it deep link per step, and the part pages double as the reference documents (glossary-like key numbers). Retrieval practice is honoured lightly (one recall prompt per step, native `<details>`, no quiz engine) — see Decisions recorded.
 - **Existing audit position to supersede explicitly:** the simulator design spec defers a "how a watch works narrative page" and quizzes. This plan is that narrative, delivered as a sequenced path over existing part content rather than a new long-form page. The copy doc amendment (Task 2) records the supersession.
 
 ## Review Focus
 
-- A visitor arriving from the landing hero ("Learn how watches work" → /learn) must see the choice immediately and understand both options in one screen, at 390px without scrolling past a wall of text. Test: hub screenshot review (Task 8).
+- A visitor arriving from the landing hero ("Horology" → /learn) must see the choice immediately and understand both options in one screen, at 390px without scrolling past a wall of text. Test: hub screenshot review (Task 8).
 - Curriculum step order must match `READING_ORDER` exactly, or prev/next on part pages and curriculum pages will disagree. Test: data test asserting equality (Task 1).
 - Any new sentence containing a date, count, or period is a factual claim: it must reuse a number already in `PartDef` or a sourced history item verbatim. Test: code review checklist in Task 2 plus `validate:content`.
 - The movement-direction graphic must never be the only carrier of "where am I": current step needs visible text (`Step N of M`), the strip is `aria-hidden`, and a text equivalent states the flow. Test: a11y spec + screenshot (Tasks 4, 8).
@@ -42,12 +42,12 @@ Grounding in the current repo (all paths repo-relative):
 
 | File | Responsibility now | Change in this plan |
 |---|---|---|
-| `src/data/learn.ts` | `READING_ORDER`, `LEARN_GROUPS`, `TRY_IT_TEXT`, key-number generators | Add `CURRICULUM_STEPS` (overview + one entry per `READING_ORDER` slug) with lesson title, intro, recall prompt/answer; tests pin order and copy gates |
+| `src/data/learn.ts` | `READING_ORDER`, `LEARN_GROUPS`, `TRY_IT_TEXT`, key-number generators | Add `GUIDED_STEPS` (overview + one entry per `READING_ORDER` slug) with lesson title, intro, recall prompt/answer; tests pin order and copy gates |
 | `src/content/parts/*.md` | Single source for part prose incl. sourced history (`sourceUrl`) | No new prose duplication; only if a step needs a fact, it reuses these fields. Any genuinely new fact lands here first with `sourceUrl` |
 | `src/pages/learn/index.astro` | Grouped reference index (the current `/learn`) | Add two-path choice at top; groups become the "reference" path under `#reference` |
-| `src/pages/learn/parts/[slug].astro` | Part template: role, connections, in-sim, key numbers, history, try-it, prev/next in reading order | Extract shared article sections into `src/components/PartArticle.astro`; add "Step N of the curriculum" cross-link |
-| `src/pages/learn/curriculum/index.astro` (new) | — | Step list for the guided path, each row linking to its step page |
-| `src/pages/learn/curriculum/[step].astro` (new) | — | Step lesson: intro, purpose strip, part article, recall prompt, try-it, curriculum prev/next |
+| `src/pages/learn/parts/[slug].astro` | Part template: role, connections, in-sim, key numbers, history, try-it, prev/next in reading order | Extract shared article sections into `src/components/PartArticle.astro`; add "Step N in the guided path" cross-link |
+| `src/pages/learn/guided/index.astro` (new) | — | Step list for the guided path, each row linking to its step page |
+| `src/pages/learn/guided/[step].astro` (new) | — | Step lesson: intro, purpose strip, part article, recall prompt, try-it, curriculum prev/next |
 | `src/components/PowerFlowStrip.astro` (new) | — | Direction graphic: barrel→…→balance nodes, current step marked in text + fill, subtle pulse motion, reduced-motion off |
 | `src/pages/learn/timeline.astro` | Sourced timeline entries | Unchanged (curriculum steps link to existing anchors, no new entries) |
 | `src/pages/sitemap.xml.ts` | Sitemap generation | Include curriculum index + step paths |
@@ -59,7 +59,7 @@ Grounding in the current repo (all paths repo-relative):
 
 - **Curriculum step shape** (in `src/data/learn.ts`, TypeScript only, no build step):
   ```ts
-  export interface CurriculumStep {
+  export interface GuidedStep {
     /** 'overview', or a slug from READING_ORDER. */
     slug: string;
     /** Lesson headline, sentence case, e.g. 'Start with the barrel'. */
@@ -70,13 +70,13 @@ Grounding in the current repo (all paths repo-relative):
     recallQuestion: string;
     recallAnswer: string;
   }
-  export const CURRICULUM_STEPS: CurriculumStep[] = [ /* overview first, then READING_ORDER verbatim filter */ ];
+  export const GUIDED_STEPS: GuidedStep[] = [ /* overview first, then READING_ORDER verbatim filter */ ];
   ```
-  Invariants (tested): `CURRICULUM_STEPS.map(s => s.slug)` equals `['overview', ...READING_ORDER]`; every slug resolves to a content entry (or `going-train`, which is LearnPage-only per the design spec §Horology learning pages); every `intro` ≤25 words and contains no `—`.
+  Invariants (tested): `GUIDED_STEPS.map(s => s.slug)` equals `['overview', ...READING_ORDER]`; every slug resolves to a content entry (or `going-train`, which is LearnPage-only per the design spec §Horology learning pages); every `intro` ≤25 words and contains no `—`.
 - **Step → part page mapping:** step pages render the mapped part's frontmatter via the shared `PartArticle` component (role, connections, inSimulator, key numbers from `keyNumbersFor`, history with `sourceUrl`s). The `going-train` overview step reuses the existing going-train LearnPage the same way. No copy is forked.
 - **Simulator deep links:** each step's try-it uses the existing `TRY_IT_TEXT[slug]` and `/simulator?part=<slug>` (plus `?train=example&part=<slug>` for escapement steps, mirroring `EXAMPLE_TRAIN_PART_SLUGS`). The final hands step links `?train=example` so the learner sees the assembled, running watch.
 - **History facts:** curriculum steps surface the part's existing history items and link to existing timeline anchors (`historyAnchor(slug, date)`). No step introduces a date not already carrying a `sourceUrl` in a content file.
-- **Sitemap:** `src/pages/sitemap.xml.ts` gains `/learn/curriculum` and one path per step. Existing part/timeline paths unchanged.
+- **Sitemap:** `src/pages/sitemap.xml.ts` gains `/learn/guided` and one path per step. Existing part/timeline paths unchanged.
 
 ## Graphics: movement direction and purpose
 
@@ -91,7 +91,7 @@ Grounding in the current repo (all paths repo-relative):
 |---|---|
 | Unsupported or misleading horology claims in new lesson copy | Copy-doc-first rule (`CONTRIBUTING.md:37-39`); intros may only restate facts already in part frontmatter or `PartDef` numbers; validator requires `sourceUrl` on any history item; Task 2 checklist reviews every new sentence against its source before code |
 | Excessive or unclear copy | Hard caps: intro ≤25 words, recall Q/A ≤20 words each, hub cards ≤2 sentences; gate enforced in `validate-content` extension + unit tests; em dash ban enforced by test on built pages |
-| Navigation confusion between paths | One hub (`/learn`) with two labelled choices, reference groups keep their existing headings/slugs under `#reference`; breadcrumbs `Learn / Curriculum / Step N` on step pages; part pages link *into* the curriculum ("Step N of the curriculum") rather than replacing prev/next; both paths always one click back to `/learn` |
+| Navigation confusion between paths | One hub (`/learn`) with two labelled choices, reference groups keep their existing headings/slugs under `#reference`; breadcrumbs `Learn / Guided / Step N` on step pages; part pages link *into* the guided path ("Step N in the guided path") rather than replacing prev/next; both paths always one click back to `/learn` |
 | Motion accessibility | Reduced-motion kills the pulse entirely; strip is `aria-hidden` with a text equivalent; no focusable elements inside the strip; animation is opacity-only (no vestibular transform travel) |
 | Visual inconsistency | Tokens only (`--brass` sole accent, `--border` never carries meaning alone per `DESIGN.md`); 44rem read measure; Silkscreen headings; new pages screenshot-reviewed against existing Learn pages before baselines are accepted |
 | Order drift between `READING_ORDER` copies (`learn.ts` vs `scripts/build-captions.mjs`) | Curriculum derives from `READING_ORDER`; existing mirror test stays, plus a new test asserting curriculum order equals it |
@@ -107,24 +107,24 @@ Grounding in the current repo (all paths repo-relative):
 
 **Interfaces:**
 - Consumes: `READING_ORDER` (existing, `src/data/learn.ts:7-21`).
-- Produces: `CurriculumStep`, `CURRICULUM_STEPS`, `curriculumStepForSlug(slug): CurriculumStep | undefined`, `curriculumIndexForSlug(slug): number` (0-based over part steps, -1 when absent). Step 0 is `overview`.
+- Produces: `GuidedStep`, `GUIDED_STEPS`, `guidedStepForSlug(slug): GuidedStep | undefined`, `guidedIndexForSlug(slug): number` (0-based over part steps, -1 when absent). Step 0 is `overview`.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 test('curriculum order equals reading order after the overview', () => {
-  expect(CURRICULUM_STEPS.map((s) => s.slug)).toEqual(['overview', ...READING_ORDER]);
+  expect(GUIDED_STEPS.map((s) => s.slug)).toEqual(['overview', ...READING_ORDER]);
 });
 test('every step intro is short, plain, and dash-free', () => {
-  for (const step of CURRICULUM_STEPS) {
+  for (const step of GUIDED_STEPS) {
     expect(step.intro.split(/\s+/).length).toBeLessThanOrEqual(25);
     expect(step.intro).not.toContain('—');
     expect(step.title).not.toContain('—');
   }
 });
 test('slug lookup round-trips', () => {
-  expect(curriculumStepForSlug('escape-wheel')?.slug).toBe('escape-wheel');
-  expect(curriculumIndexForSlug('hands')).toBe(READING_ORDER.length - 1);
+  expect(guidedStepForSlug('escape-wheel')?.slug).toBe('escape-wheel');
+  expect(guidedIndexForSlug('hands')).toBe(READING_ORDER.length - 1);
 });
 ```
 
@@ -157,7 +157,7 @@ git commit -m "add curriculum step data derived from reading order"
 - Test: `src/sim/__tests__/content.test.ts` (extend the fixture-dir validator tests already there)
 
 **Interfaces:**
-- Consumes: `CURRICULUM_STEPS` copy from Task 1.
+- Consumes: `GUIDED_STEPS` copy from Task 1.
 - Produces: validator errors for: empty/over-25-word intro, em dash in any curriculum field, step slug not in `READING_ORDER` ∪ `overview`.
 
 - [ ] **Step 1: Write the copy in the copy doc**
@@ -213,8 +213,8 @@ git commit -m "add power-flow strip showing movement direction and current step"
 - Modify: `src/pages/learn/index.astro`
 
 **Interfaces:**
-- Consumes: `CURRICULUM_STEPS` (step count for the card copy, e.g. "13 steps from barrel to hands" — generated, not typed).
-- Produces: above the existing groups, two panels: guided path card linking `/learn/curriculum/`, reference card linking `#reference`. Existing group sections get `id="reference"` on their wrapper. H1 stays "Learn: the parts of a watch movement" (pinned by tests/a11y heading assertions — update those tests if the hub copy changes any asserted string).
+- Consumes: `GUIDED_STEPS` (step count for the card copy, e.g. "13 steps from barrel to hands" — generated, not typed).
+- Produces: above the existing groups, two panels: guided path card linking `/learn/guided/`, reference card linking `#reference`. Existing group sections get `id="reference"` on their wrapper. H1 stays "Learn: the parts of a watch movement" (pinned by tests/a11y heading assertions — update those tests if the hub copy changes any asserted string).
 
 - [ ] **Step 1: Add the choice block**
 
@@ -240,7 +240,7 @@ git commit -m "add two-path choice to the Learn hub"
 
 **Interfaces:**
 - Consumes: one LearnPage entry + its `PartDef` + key numbers (same props the current template computes inline: `part`, `def`, `tryItText`, history anchors).
-- Produces: the existing sections 1-6 of the part template (name/tier1, What it does, How it connects, In the simulator, Key numbers, History). `[slug].astro` keeps try-it, see-also, prev/next, and gains: when the slug is in the curriculum, a line `Step N of the curriculum` linking to `/learn/curriculum/<slug>`.
+- Produces: the existing sections 1-6 of the part template (name/tier1, What it does, How it connects, In the simulator, Key numbers, History). `[slug].astro` keeps try-it, see-also, prev/next, and gains: when the slug is in the curriculum, a line `Step N in the guided path` linking to `/learn/guided/<slug>`.
 
 - [ ] **Step 1: Extract without visual change**
 
@@ -248,7 +248,7 @@ Move markup verbatim; `npm run test:visual` must still pass for `learn-part-pall
 
 - [ ] **Step 2: Add the cross-link**
 
-Compute `curriculumIndexForSlug(part.slug)`; render only when ≥0. Update `tests/site.test.ts` part-page assertions in the same commit.
+Compute `guidedIndexForSlug(part.slug)`; render only when ≥0. Update `tests/site.test.ts` part-page assertions in the same commit.
 
 - [ ] **Step 3: Verify + commit**
 
@@ -261,25 +261,25 @@ git commit -m "extract shared part article and link part pages into the curricul
 ### Task 6: Curriculum index and step pages
 
 **Files:**
-- Create: `src/pages/learn/curriculum/index.astro`
-- Create: `src/pages/learn/curriculum/[step].astro`
+- Create: `src/pages/learn/guided/index.astro`
+- Create: `src/pages/learn/guided/[step].astro`
 - Modify: `src/pages/sitemap.xml.ts`
 
 **Interfaces:**
-- Consumes: `CURRICULUM_STEPS`, `getCollection('parts')`, `PartArticle`, `PowerFlowStrip`, `TRY_IT_TEXT`.
-- Produces: `/learn/curriculum` (ordered step list: number, title, part name, one-line intro, link), `/learn/curriculum/<slug>` per step plus `/learn/curriculum/overview`. Step template order: breadcrumb (Learn / Curriculum), `Step N of M` + lesson title (H1), intro, `PowerFlowStrip currentSlug`, `PartArticle`, recall `<details><summary>` prompt, try-it CTA, prev/next step links, link back to the part reference page ("Reference: <part name>").
+- Consumes: `GUIDED_STEPS`, `getCollection('parts')`, `PartArticle`, `PowerFlowStrip`, `TRY_IT_TEXT`.
+- Produces: `/learn/guided` (ordered step list: number, title, part name, one-line intro, link), `/learn/guided/<slug>` per step plus `/learn/guided/overview`. Step template order: breadcrumb (Learn / Guided), `Step N of M` + lesson title (H1), intro, `PowerFlowStrip currentSlug`, `PartArticle`, recall `<details><summary>` prompt, try-it CTA, prev/next step links, link back to the part reference page ("Reference: <part name>").
 
 - [ ] **Step 1: Index page**
 
-Static from `CURRICULUM_STEPS`; each row shows its one sourced history date when the mapped part has one (reuse `historyAnchor`), otherwise no date. No new fetches.
+Static from `GUIDED_STEPS`; each row shows its one sourced history date when the mapped part has one (reuse `historyAnchor`), otherwise no date. No new fetches.
 
 - [ ] **Step 2: Step template**
 
-`getStaticPaths` over `CURRICULUM_STEPS`. Overview step renders its intro + strip + links to step 1 and the going-train part page (no `PartArticle`). Part steps render `PartArticle` for the mapped slug. Prev/next follow curriculum order (overview first, hands last with a closing link to `/simulator?train=example`).
+`getStaticPaths` over `GUIDED_STEPS`. Overview step renders its intro + strip + links to step 1 and the going-train part page (no `PartArticle`). Part steps render `PartArticle` for the mapped slug. Prev/next follow curriculum order (overview first, hands last with a closing link to `/simulator?train=example`).
 
 - [ ] **Step 3: Sitemap**
 
-Add `/learn/curriculum` + every step path from the same data.
+Add `/learn/guided` + every step path from the same data.
 
 - [ ] **Step 4: Verify**
 
@@ -289,7 +289,7 @@ Expected: build-output suites pass; sitemap contains curriculum paths (assert in
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/pages/learn/curriculum/ src/pages/sitemap.xml.ts tests/site.test.ts
+git add src/pages/learn/guided/ src/pages/sitemap.xml.ts tests/site.test.ts
 git commit -m "add curriculum index and step pages over existing part content"
 ```
 
@@ -322,7 +322,7 @@ test('reference path is unchanged', async ({ page }) => {
   await expect(page.getByRole('link', { name: /curriculum/i })).toBeVisible();
 });
 test('step try-it deep-links into the simulator', async ({ page }) => {
-  await page.goto('/learn/curriculum/escape-wheel');
+  await page.goto('/learn/guided/escape-wheel');
   await page.getByRole('link', { name: /open the escape wheel in the simulator/i }).click();
   await expect(page).toHaveURL(/\/simulator\?part=escape-wheel/);
 });
@@ -353,7 +353,7 @@ git commit -m "cover both Learn paths with e2e and axe flows"
 - [ ] **Step 1: Capture the sweep**
 
 With `astro preview` running (stop any `astro dev` first — port 4321 conflict), screenshot at 1440×900 and 390×844:
-`/learn`, `/learn/curriculum`, `/learn/curriculum/overview`, `/learn/curriculum/centre-wheel` (mid-train step), `/learn/curriculum/hands` (final step), `/learn/parts/pallet-fork` (reference regression check).
+`/learn`, `/learn/guided`, `/learn/guided/overview`, `/learn/guided/centre-wheel` (mid-train step), `/learn/guided/hands` (final step), `/learn/parts/pallet-fork` (reference regression check).
 Save to `docs/qa/learn-two-paths/` and eyeball every frame: hub choice legible without scrolling at 390px, strip states readable (current step in text, not colour alone), no horizontal overflow, reduced-motion emulation shot shows the static strip.
 
 - [ ] **Step 2: Add visual tests + baselines**
@@ -379,12 +379,12 @@ git add tests/visual/simulator.spec.ts tests/visual/__snapshots__/
 git commit -m "add Learn two-path visual baselines after screenshot review"
 ```
 
-## Open questions / blocking unknowns
+## Decisions recorded (2026-12-27)
 
-1. **Recall prompts vs deferred quizzes.** The design spec defers quizzes; the `teach` skill recommends retrieval practice. This plan assumes a light native `<details>` recall prompt per step (no scoring, no JS). If that still reads as a quiz, drop the prompt and keep intro + try-it only — Task 1 data loses two fields, nothing else changes. **Needs a human decision before Task 6 wording is final.**
-2. **Route name.** `/learn/curriculum/<slug>` is assumed (user's word). Alternative `/learn/course/` would touch all internal links; decide before Task 6, since URLs are public once shipped.
-3. **Structure placement.** The plan keeps the existing `READING_ORDER` (bridges before mainplate, both after regulating) for consistency with part-page prev/next. An assembly-order alternative (mainplate first as the bed) is plausible for a build-along narrative. **Needs a horology-savvy review pass** on the final step list; changing order later means updating curriculum + part prev/next together.
-4. **Progress state.** Assumed none (consistent with the simulator's no-persistence rule). If progress ticks are wanted later, that is a separate spec decision (URL hash vs `sessionStorage`), out of scope here.
+1. **Recall prompts: kept, light form.** One native `<details>` recall prompt per step (Tasks 1 and 6 carry the fields and rendering; no scoring, no JS). Rationale: retrieval practice is the `teach` skill's storage-strength mechanism and costs one collapsed prompt per step; the design spec's deferred "quizzes" meant a quiz feature, not a recall line. The copy doc amendment (Task 2) records this supersession explicitly.
+2. **Route name: `/learn/guided/<slug>`.** Chosen over `/learn/curriculum/` and `/learn/course/`: "guided" names the contrast with the reference path in the URL itself. All routes, sitemap entries, and e2e URLs in this plan use `/learn/guided/`. The internal data name stays `GUIDED_STEPS`.
+3. **Structure placement: keep reading order.** Bridges then mainplate after regulating, matching existing part-page prev/next exactly (zero drift risk). An assembly-order alternative (mainplate first) remains a possible future edit, but only as a deliberate change to `READING_ORDER` + curriculum together.
+4. **Progress state: none in v1.** Best user experience for a 14-step, freely revisitable path on a no-persistence site: orientation comes from "Step N of M" text and the strip position, not stored ticks (which go stale and imply accounts). The documented upgrade path, if ever wanted, is `sessionStorage` visited-step ticks scoped to the tab session — a separate small spec, not part of this plan.
 5. **Research gaps not blocking:** no source found yet for guard-pin/incabloc depth beyond the existing sourced items — plan reuses existing history only, so no new research is required to ship. A future step could add depth on the fusee and recoil escapements with new sourced items, following the copy-doc-first rule.
 
 ## Out of scope (list, do not fix here)
@@ -398,5 +398,5 @@ git commit -m "add Learn two-path visual baselines after screenshot review"
 ## Self-review notes
 
 - Spec coverage: two paths (Tasks 4, 6), curriculum sequence grounded in `READING_ORDER` and external power-flow teaching order (Task 1), reference preserved (Tasks 4-5), graphics with direction/purpose and reduced-motion (Task 3), data contracts (Task 1 interfaces), risks (Review Focus + table), verification with screenshots and named commands (Task 8), blockers isolated above.
-- Type consistency: `CURRICULUM_STEPS`, `curriculumStepForSlug`, `curriculumIndexForSlug`, `PowerFlowStrip currentSlug`, `PartArticle` props are used identically across tasks.
+- Type consistency: `GUIDED_STEPS`, `guidedStepForSlug`, `guidedIndexForSlug`, `PowerFlowStrip currentSlug`, `PartArticle` props are used identically across tasks.
 - Copy rule check: every new string goes through the copy doc (Task 2) before code; no em dashes in any new string; word caps enforced by the extended validator.

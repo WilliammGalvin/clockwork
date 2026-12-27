@@ -1,0 +1,245 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { render, type CollectionEntry } from 'astro:content';
+import type { PartDef } from '../data/types';
+
+interface Props {
+  entry: CollectionEntry<'parts'>;
+  def?: PartDef;
+  keyNumbers: string[];
+  /** Overrides the part name as the H1 (guided step lesson titles). */
+  heading?: string;
+}
+
+const { entry, def, keyNumbers, heading } = Astro.props;
+const { data: part } = entry;
+const { Content } = await render(entry);
+
+// process.cwd() is the project root for both `astro dev` and `astro build`;
+// import.meta.url resolves to a Vite dev URL in dev mode, not a file path.
+const imagePath = join(
+  process.cwd(),
+  'public/assets/learn',
+  `${part.slug}.png`,
+);
+const hasImage = existsSync(imagePath);
+if (!hasImage) {
+  console.warn(
+    `Learn page ${part.slug}: missing reference image at public/assets/learn/${part.slug}.png. Run node scripts/audit-parts/learn-images.mjs`,
+  );
+}
+
+const layerLabel: Record<string, string> = {
+  mainplate: 'Mainplate',
+  'gear-train': 'Gear train',
+  bridges: 'Bridges',
+  'dial-hands': 'Dial and hands',
+};
+---
+
+<h1>{heading ?? part.name}</h1>
+<p class="lead">{part.tier1}</p>
+<slot />
+
+<section class="panel" aria-labelledby="part-role-heading">
+  <h2 id="part-role-heading">What it does</h2>
+  <div class="part-role-with-image">
+    <p>{part.role}</p>
+    {
+      hasImage ? (
+        <figure class="part-reference-image">
+          <img
+            src={`/assets/learn/${part.slug}.png`}
+            alt={`${part.name} reference illustration`}
+            width="900"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      ) : (
+        <p class="part-image-missing">
+          Reference image not available for {part.name} yet.
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="part-connections-heading">
+  <h2 id="part-connections-heading">How it connects</h2>
+  <p>{part.connections}</p>
+</section>
+
+<section class="panel" aria-labelledby="part-simulator-heading">
+  <h2 id="part-simulator-heading">In the simulator</h2>
+  <p>{part.inSimulator}</p>
+</section>
+
+<section class="panel" aria-labelledby="part-key-numbers-heading">
+  <h2 id="part-key-numbers-heading">Key numbers</h2>
+  {
+    keyNumbers.length > 0 ? (
+      <ul class="key-numbers">
+        {keyNumbers.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    ) : (
+      <p>None.</p>
+    )
+  }
+  {def && <p class="home-layer">Home layer: {layerLabel[def.homeLayer] ?? def.homeLayer}.</p>}
+</section>
+
+<section class="panel" aria-labelledby="part-history-heading">
+  <h2 id="part-history-heading">History</h2>
+  {
+    part.history.length > 0 ? (
+      <ul class="history-list">
+        {part.history.map((item) => (
+          <li class="history-item">
+            <span class="history-date">{item.date}:</span> {item.text}{' '}
+            <a href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source</a>
+          </li>
+        ))}
+      </ul>
+    ) : null
+  }
+  <div class="part-content">
+    <Content />
+  </div>
+</section>
+
+<style>
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 0.5rem;
+    font-size: 1.075rem;
+    color: var(--muted);
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .panel p {
+    margin: 0;
+    color: var(--text);
+  }
+  .part-role-with-image {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .part-role-with-image p {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .part-reference-image {
+    flex: 0 0 300px;
+    margin: 0;
+  }
+  .part-reference-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: #17142b;
+  }
+  .part-image-missing {
+    flex: 0 0 300px;
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--border);
+    border-radius: 0.375rem;
+    color: var(--muted);
+  }
+  .key-numbers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .key-numbers li {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .key-numbers li:last-child {
+    border-bottom: 0;
+  }
+  .panel .home-layer {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+  .history-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .history-item {
+    padding: 0.9rem 1rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+  }
+  .history-date {
+    font-weight: 600;
+    color: var(--brass);
+  }
+  .part-content {
+    color: var(--text);
+  }
+  .part-content :global(h3) {
+    margin: 1.25rem 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--brass);
+  }
+  .part-content :global(p) {
+    margin: 0 0 1rem;
+  }
+  .part-content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+    .part-role-with-image {
+      flex-direction: column;
+    }
+    .part-reference-image {
+      flex-basis: auto;
+      width: 100%;
+      max-width: 360px;
+    }
+    .panel .part-image-missing {
+      flex-basis: auto;
+      width: 100%;
+      max-width: 360px;
+    }
+  }
+</style>

@@ -59,7 +59,9 @@ describe('demo part assets (docs/qa/demo-audit/part-design-plan.md)', () => {
         }
       }
     }
-  });
+    // Builds 28+ procedural assets (extrusions); generation time, not
+    // an assertion under test, so allow more than the 5s default.
+  }, 30_000);
 
   test('unknown asset id throws', () => {
     expect(() => buildPartAsset('no-such-part')).toThrow(/unknown part asset/);
