@@ -1,0 +1,123 @@
+---
+interface Props {
+  currentSlug?: string;
+}
+
+const { currentSlug } = Astro.props;
+
+// Flow order subset of READING_ORDER: mainspring-barrel, centre-wheel,
+// third-wheel, fourth-wheel, escape-wheel, pallet-fork, balance-wheel.
+const nodes = [
+  { slug: 'mainspring-barrel', label: 'Barrel' },
+  { slug: 'centre-wheel', label: 'Centre' },
+  { slug: 'third-wheel', label: 'Third' },
+  { slug: 'fourth-wheel', label: 'Fourth' },
+  { slug: 'escape-wheel', label: 'Escape wheel' },
+  { slug: 'pallet-fork', label: 'Pallet fork' },
+  { slug: 'balance-wheel', label: 'Balance' },
+] as const;
+
+const currentIndex = currentSlug
+  ? nodes.findIndex((node) => node.slug === currentSlug)
+  : -1;
+---
+
+<div class="power-flow-strip" aria-hidden="true">
+  {
+    nodes.map((node, index) => {
+      const isCurrent = index === currentIndex;
+      const isDone = currentIndex >= 0 && index < currentIndex;
+      return (
+        <>
+          {index > 0 && (
+            <span class="power-flow-arrow" aria-hidden="true">
+              &rarr;
+            </span>
+          )}
+          <span
+            class="power-flow-node"
+            {...(isCurrent ? { 'data-current': '' } : {})}
+            {...(isDone ? { 'data-done': '' } : {})}
+          >
+            {isDone && (
+              <span class="power-flow-check" aria-hidden="true">
+                &#10003;
+              </span>
+            )}
+            <span class="power-flow-label">{node.label}</span>
+            {isCurrent && (
+              <span class="power-flow-current-suffix">(this step)</span>
+            )}
+          </span>
+        </>
+      );
+    })
+  }
+</div>
+
+<style>
+  .power-flow-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem 0.5rem;
+    max-width: 100%;
+  }
+  .power-flow-node {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    gap: 0.35rem;
+    padding: 0.45rem 0.75rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .power-flow-label {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .power-flow-arrow {
+    flex-shrink: 0;
+    color: var(--faint);
+    line-height: 1.4;
+  }
+  .power-flow-node[data-done] {
+    background: color-mix(in srgb, var(--brass) 14%, var(--panel-deep));
+  }
+  .power-flow-check {
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .power-flow-node[data-current] {
+    border-color: var(--brass);
+    color: var(--brass);
+    font-weight: 700;
+    animation: power-pulse 1.6s ease-in-out infinite;
+  }
+  .power-flow-current-suffix {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  @keyframes power-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .power-flow-node[data-current] {
+      animation: none;
+    }
+  }
+</style>
