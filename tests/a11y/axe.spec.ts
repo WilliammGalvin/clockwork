@@ -113,6 +113,12 @@ test('Learn part page (pallet fork) has no serious/critical axe violations', asy
   await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/');
 });
 
+test('timeline page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/timeline/');
+  await expect(page.getByRole('heading', { name: 'Dates in the history of the movement' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/timeline/');
+});
+
 test('simulator empty plate has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/simulator');
   await waitForSimulator(page);

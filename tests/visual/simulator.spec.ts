@@ -99,6 +99,15 @@ test('landing desktop (1440×900)', async ({ page }) => {
   await expect(page).toHaveScreenshot('landing-desktop.png', VISUAL_OPTS);
 });
 
+test('timeline desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/timeline/');
+  await expect(
+    page.getByRole('heading', { name: 'Dates in the history of the movement' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timeline.png', VISUAL_OPTS);
+});
+
 test('Learn hub with two-path choice', async ({ page }) => {
   await page.goto('/learn');
   await expect(
