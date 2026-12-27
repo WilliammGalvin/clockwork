@@ -1,6 +1,17 @@
 import { PART_BY_SLUG } from './parts';
 import type { PartDef } from './types';
 
+/** Teaching order of the 7 timekeeping device types (by regulator). Transcribed from copy doc section 10. */
+export const TYPES_ORDER = [
+  'sundials',
+  'water-clocks',
+  'mechanical-verge',
+  'pendulum-clocks',
+  'balance-wheel',
+  'quartz-clocks',
+  'atomic-clocks',
+] as const;
+
 /** Reading order of the 13 Learn pages (power flow). Mirrors READING_ORDER in scripts/build-captions.mjs. */
 export const READING_ORDER = [
   'mainspring-barrel',

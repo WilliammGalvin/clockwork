@@ -117,7 +117,8 @@ gates stay manual and are recorded in
 ## Accessibility automation
 
 `tests/a11y/axe.spec.ts` runs the pinned axe-core (injected from the
-lockfile copy) against `/`, `/learn`, `/learn/parts/pallet-fork/`, and
+lockfile copy) against `/`, `/learn`, `/learn/parts/pallet-fork/`,
+`/learn/types/`, `/learn/types/atomic-clocks/`, and
 `/simulator` in both the empty-plate and example-loaded states, and
 fails on any serious or critical violation (WCAG 2.2 AA target).
 `tests/e2e/keyboard.spec.ts` covers the keyboard-only path the mouse
@@ -145,6 +146,8 @@ to git) and are written by `tests/visual/simulator.spec.ts`:
   pallet stones and fork must be legible in the frame.
 - `landing-desktop.png` — landing page at 1440×900.
 - `learn-part-pallet-fork.png` — Learn part page at 1440×900.
+- `types-hub.png` — Learn types hub at 1440×900.
+- `types-sundials.png` — sundials type page (photo layout) at 1440×900.
 
 Comparison tolerance is `maxDiffPixelRatio: 0.001` (≤0.1% of pixels)
 with CSS animations disabled; the visual project emulates

@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TYPES_ORDER } from '../../../data/learn';
+
+const entries = await getCollection('types');
+const bySlug = new Map(entries.map((e) => [e.data.slug, e.data]));
+const types = TYPES_ORDER.map((slug) => bySlug.get(slug)).filter(
+  (d): d is NonNullable<typeof d> => Boolean(d),
+);
+---
+
+<BaseLayout
+  read
+  title="Types of timekeeping device | Clockwork"
+  description="Every clock needs a regular process that marks off equal intervals. This section is organised by regulator, from the moving shadow of the sun to the radiation of atoms."
+>
+  <p class="eyebrow"><a class="eyebrow-link" href="/learn/">Learn</a></p>
+  <h1>Types of timekeeping device</h1>
+  <p class="lead">
+    Every clock needs two things. It needs a regular process that marks off
+    equal intervals, and a way of counting those intervals and showing the
+    result. The regular process is the regulator. This section is organised
+    by regulator, from the moving shadow of the sun to the radiation of atoms.
+  </p>
+  <p>
+    Hourglasses and candle clocks measure an interval rather than telling the
+    time of day, and a sundial shows solar time, the time given by the sun's
+    position. The devices below do more than measure an interval. Each one
+    keeps count of its intervals, so it can show the time of day, and each one
+    fails in its own way when conditions change.
+  </p>
+  <p class="hint">
+    Read them in order, or jump to the one you want. The order is roughly the
+    order in which the regulators took over from one another. Where this copy
+    overlaps the timeline, it links there rather than restating the entry.
+  </p>
+
+  <section class="panel" aria-labelledby="types-heading">
+    <h2 id="types-heading">The regulators, in order</h2>
+    <ul class="type-list">
+      {
+        types.map((type) => (
+          <li>
+            <a class="type-link" href={`/learn/types/${type.slug}/`}>
+              <span class="type-name">{type.name}</span>
+              <span class="type-summary">{type.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <p class="cta-row">
+    <a class="btn" href="/learn/">Back to the parts of a watch movement</a>
+    <a class="btn" href="/learn/timeline/">Read the timeline</a>
+  </p>
+</BaseLayout>
+
+<style>
+  .eyebrow { margin: 0 0 0.5rem; font-family: 'Silkscreen', monospace; font-size: 0.95rem; line-height: 1.4; }
+  .eyebrow-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--brass); text-decoration: none; }
+  .eyebrow-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.25; overflow-wrap: break-word; }
+  .lead { margin: 0 0 1rem; font-size: 1.075rem; color: var(--text); }
+  p { color: var(--text); }
+  .hint { color: var(--muted); margin: 0; }
+  .panel { margin-top: 1.5rem; padding: 1.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
+  .panel h2 { margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.3; }
+  .type-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .type-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; min-height: 44px; padding: 0.65rem 0.9rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; text-decoration: none; }
+  .type-link:hover { border-color: var(--brass); text-decoration: none; }
+  .type-link:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .type-name { font-family: 'Silkscreen', monospace; font-size: 1rem; line-height: 1.4; color: var(--brass); }
+  .type-summary { font-size: 0.95rem; color: var(--muted); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 1rem; background: var(--panel); border: 1px solid var(--brass); border-radius: 0.375rem; color: var(--brass); font-weight: 600; text-decoration: none; }
+  .btn:hover { background: var(--brass); color: var(--panel-deep); text-decoration: none; }
+  .btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  @media (max-width: 899px) {
+    .panel { padding: 1rem; }
+    .type-link { flex-direction: column; gap: 0.15rem; }
+  }
+</style>

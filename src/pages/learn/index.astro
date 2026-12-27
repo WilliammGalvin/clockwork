@@ -48,6 +48,7 @@ const groups = LEARN_GROUPS.map((group) => ({
 
   <p class="cta-row">
     <a class="btn" href="/learn/timeline/">Read the timeline</a>
+    <a class="btn" href="/learn/types/">Read about the types of timekeeping device</a>
   </p>
 </BaseLayout>
 
@@ -129,6 +130,9 @@ const groups = LEARN_GROUPS.map((group) => ({
     color: var(--muted);
   }
   .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin: 1.5rem 0 0;
   }
   .btn {

@@ -175,3 +175,23 @@ test('rim-flick on the balance sets the inspector amplitude readout above zero',
   expect(Number(match![1])).toBeGreaterThan(0);
   expect(Number(match![1])).toBeLessThanOrEqual(315);
 });
+
+test('learn → types hub → quartz subpage → back, and balance page reaches the simulator', async ({
+  page,
+}) => {
+  await page.goto('/learn/');
+  await page.getByRole('link', { name: 'Read about the types of timekeeping device' }).click();
+  await expect(page).toHaveURL(/\/learn\/types\/$/);
+  await expect(page.getByRole('heading', { name: 'Types of timekeeping device' })).toBeVisible();
+
+  await page.getByRole('link', { name: /Quartz clocks/ }).click();
+  await expect(page).toHaveURL(/\/learn\/types\/quartz-clocks\/$/);
+  await expect(page.getByRole('heading', { name: 'Quartz clocks' })).toBeVisible();
+  await expect(page.getByText('What it keeps time by')).toBeVisible();
+
+  await page.goto('/learn/types/balance-wheel/');
+  await page.getByRole('link', { name: 'Load the example train and watch it count' }).click();
+  await expect(page).toHaveURL(/\/simulator\?train=example$/);
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+});

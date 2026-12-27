@@ -103,3 +103,15 @@ test('simulator with the example train loaded has no serious/critical axe violat
   );
   await expectNoSeriousOrCritical(page, '/simulator?train=example');
 });
+
+test('types hub has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/types/');
+  await expect(page.getByRole('heading', { name: 'Types of timekeeping device' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/types/');
+});
+
+test('atomic clocks type page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/types/atomic-clocks/');
+  await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/types/atomic-clocks/');
+});
