@@ -21,6 +21,43 @@ test('hub choice reaches the guided path and walks barrel to centre', async ({ p
   await expect(page.locator('.step-kicker')).toContainText('Step 2 of 13');
 });
 
+test('header Learn dropdown opens by keyboard, closes on Escape, and reaches parts and timeline', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const button = page.getByRole('button', { name: /Learn/ });
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#learn-menu')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#learn-menu')).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await page.getByRole('link', { name: 'Pallet fork', exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/parts\/pallet-fork\/$/);
+
+  await page.getByRole('button', { name: /Learn/ }).click();
+  await page.getByRole('link', { name: /Timeline/ }).first().click();
+  await expect(page).toHaveURL(/\/learn\/timeline\/$/);
+});
+
+test('header dropdown fits a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Learn/ }).click();
+  const box = await page.locator('#learn-menu').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  await page.getByRole('link', { name: /Standards and certifications/ }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/$/);
+});
+
 test('hub lists every way to learn and each card reaches its page', async ({ page }) => {
   await page.goto('/learn');
   await expect(page.getByRole('heading', { name: 'Ways to learn' })).toBeVisible();

@@ -1,5 +1,6 @@
 ---
 import { SITE_DOMAIN } from '../../site.config';
+import { READING_ORDER } from '../data/learn';
 
 interface Props {
   title: string;
@@ -21,13 +22,31 @@ const pathname = Astro.url.pathname;
 const currentPage =
   pathname === '/'
     ? 'home'
-    : pathname.startsWith('/learn/timeline')
-      ? 'timeline'
-      : pathname.startsWith('/learn/')
-        ? 'learn'
-        : pathname.startsWith('/simulator')
-          ? 'simulator'
-          : undefined;
+    : pathname.startsWith('/learn/')
+      ? 'learn'
+      : pathname.startsWith('/simulator')
+        ? 'simulator'
+        : undefined;
+
+/** Short nav labels derived from part slugs (sentence case, no data fork). */
+const shortPartLabel = (slug: string) =>
+  slug
+    .split('-')
+    .map((word, i) => (i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
+    .join(' ');
+
+const LEARN_MENU_PATHS = [
+  { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement' },
+  { href: '/learn/', label: 'Parts reference', sub: 'Look up an individual part' },
+  { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source' },
+  { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks' },
+  { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source' },
+  {
+    href: '/learn/standards/',
+    label: 'Standards and certifications',
+    sub: 'ISO 6425, ISO 22810, COSC and Swiss Made',
+  },
+] as const;
 ---
 
 <!doctype html>
@@ -242,6 +261,102 @@ const currentPage =
         text-decoration: underline;
         text-underline-offset: 0.2em;
       }
+      .site-header-inner {
+        position: relative;
+      }
+      .nav-item--dropdown {
+        position: relative;
+      }
+      .nav-dropdown-button {
+        font: inherit;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+      }
+      .nav-caret {
+        font-size: 0.75em;
+        line-height: 1;
+      }
+      .learn-menu {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        z-index: 60;
+        width: min(36rem, calc(100vw - 2rem));
+        max-height: min(70vh, 34rem);
+        overflow-y: auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        text-align: left;
+      }
+      .learn-menu-heading {
+        margin: 0.25rem 0 0.5rem;
+        font-family: 'Silkscreen', monospace;
+        font-size: 0.85rem;
+        color: var(--brass);
+      }
+      .learn-menu ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .learn-menu-paths {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem 0.75rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .learn-menu-path-link {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.375rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .learn-menu-path-link:hover {
+        background: var(--panel-deep);
+        color: var(--brass);
+        text-decoration: none;
+      }
+      .learn-menu-path-label {
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .learn-menu-path-sub {
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.4;
+      }
+      .learn-menu-parts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 0.75rem;
+      }
+      .learn-menu-part-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.375rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .learn-menu-part-link:hover {
+        background: var(--panel-deep);
+        color: var(--brass);
+        text-decoration: none;
+      }
+      .learn-menu a:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
       @media (max-width: 899px) {
         main {
           padding: 1.5rem 1rem;
@@ -273,6 +388,19 @@ const currentPage =
           margin-left: 0.3rem;
           padding: 0 0.75rem;
         }
+        .nav-item--dropdown {
+          position: static;
+        }
+        .learn-menu {
+          left: 1rem;
+          right: 1rem;
+          width: auto;
+          top: calc(100% + 0.5rem);
+        }
+        .learn-menu-paths,
+        .learn-menu-parts {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -284,9 +412,46 @@ const currentPage =
         <nav aria-label="Site">
           <ul>
             <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>Home</a></li>
-            <li><a class="nav-link" href="/learn/" aria-current={currentPage === 'learn' ? 'page' : undefined}>Learn</a></li>
-            <li><a class="nav-link" href="/learn/timeline/" aria-current={currentPage === 'timeline' ? 'page' : undefined}>Timeline</a></li>
-            <li><a class="nav-link nav-cta" href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulator</a></li>
+            <li class="nav-item--dropdown">
+              <button
+                type="button"
+                class="nav-link nav-dropdown-button"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="learn-menu"
+                aria-current={currentPage === 'learn' ? 'page' : undefined}
+              >
+                Learn <span class="nav-caret" aria-hidden="true">&#9662;</span>
+              </button>
+              <div class="learn-menu" id="learn-menu" hidden>
+                <p class="learn-menu-heading">Start learning</p>
+                <ul class="learn-menu-paths">
+                  {
+                    LEARN_MENU_PATHS.map((path) => (
+                      <li>
+                        <a class="learn-menu-path-link" href={path.href}>
+                          <span class="learn-menu-path-label">{path.label}</span>
+                          <span class="learn-menu-path-sub">{path.sub}</span>
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+                <p class="learn-menu-heading">Parts</p>
+                <ul class="learn-menu-parts">
+                  {
+                    READING_ORDER.map((slug) => (
+                      <li>
+                        <a class="learn-menu-part-link" href={`/learn/parts/${slug}/`}>
+                          {shortPartLabel(slug)}
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+            </li>
+            <li><a class="nav-link nav-cta" href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulation</a></li>
           </ul>
         </nav>
       </div>
@@ -295,5 +460,32 @@ const currentPage =
       <slot />
     </main>
     <footer class="site-footer">Built with ❤️ by William Galvin</footer>
+    <script>
+      const learnButton = document.querySelector<HTMLButtonElement>('.nav-dropdown-button');
+      const learnMenu = document.getElementById('learn-menu');
+      if (learnButton && learnMenu) {
+        const setOpen = (open: boolean) => {
+          learnButton.setAttribute('aria-expanded', String(open));
+          learnMenu.hidden = !open;
+        };
+        learnButton.addEventListener('click', () => {
+          setOpen(learnMenu.hidden);
+        });
+        document.addEventListener('click', (event) => {
+          if (
+            !learnMenu.hidden &&
+            !(event.target instanceof Element && event.target.closest('.nav-item--dropdown'))
+          ) {
+            setOpen(false);
+          }
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !learnMenu.hidden) {
+            setOpen(false);
+            learnButton.focus();
+          }
+        });
+      }
+    </script>
   </body>
 </html>

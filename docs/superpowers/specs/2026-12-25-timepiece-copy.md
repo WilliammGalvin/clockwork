@@ -91,7 +91,10 @@ hairsprings in 2006. Each date is explained in a few lines, linked to the
 part it belongs to, and given its source.
 Link: Read the timeline
 
-**Footer:** None. The header nav is the only site navigation.
+**Header nav:** Three items. Home (link). Learn (dropdown button
+opening the guided path, parts reference, timeline, types, notable
+timepieces, standards, then every part by name). Simulation (link to
+`/simulator`). **Footer:** Built with ❤️ by William Galvin.
 
 **Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
 Learn works anywhere.

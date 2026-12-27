@@ -223,12 +223,17 @@ skip-link is 0.25rem. Everything else is square-edged; hairline 1px
 
 Sticky full-width band (`--panel`, bottom 1px border), 72rem inner box:
 Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover).
-Nav is threaded text links, not boxes: each `.nav-link` is a 44px-minimum
-`--muted` text link that turns brass on hover, with a short brass rule
-under the label on hover/current (never colour alone); the current page
-gets brass text + rule. `Simulator` alone is a filled brass pill CTA
-(`.nav-cta`, `--panel-deep` text, 999px radius); when current it gains an
-inset deep ring plus underline so state is never colour-alone. The footer
+Nav has three items — Home, Learn, Simulation — as threaded text links,
+not boxes: each `.nav-link` is a 44px-minimum `--muted` text link that
+turns brass on hover, with a short brass rule under the label on
+hover/current (never colour alone); the current section gets brass text
++ rule. `Learn` is a disclosure button (`aria-expanded`/`aria-controls`)
+opening a panel (`--panel`, 1px border, 0.5rem radius) with the learning
+paths first, then every part by name; Escape closes it and refocuses
+the button, and on mobile the panel spans the header width. `Simulation`
+alone is a filled brass pill CTA (`.nav-cta`, `--panel-deep` text, 999px
+radius); when current it gains an inset deep ring plus underline so
+state is never colour-alone. The footer
 is a single centred credit line (`Built with ❤️ by William Galvin`,
 `--muted` on `--bg`) under a top border. Mobile: two rows, slimmer links, targets still 44px+. Focus:
 global 2px brass `:focus-visible` outline, 2px offset.
