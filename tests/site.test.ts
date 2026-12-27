@@ -144,6 +144,25 @@ describe('learn index and timeline', () => {
     const sourceCount = html.split('Source for ').length - 1;
     expect(sourceCount).toBeGreaterThanOrEqual(11);
   });
+
+  test('timeline carries the full-history entries with their ids', () => {
+    const html = read('learn/timeline/index.html');
+    for (const id of [
+      '1656-huygens-pendulum-clock',
+      '1759-harrison-h4',
+      '1801-breguet-tourbillon',
+      '1810-first-wristwatch-claims',
+      '1960-bulova-accutron',
+      '1969-seiko-quartz-astron',
+    ]) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    for (const s of ['tourbillon', 'pendulum', 'H4', 'Accutron', 'Quartz Astron', '1960', '1969']) {
+      expect(html).toContain(s);
+    }
+    const sourceCount = html.split('Source for ').length - 1;
+    expect(sourceCount).toBeGreaterThanOrEqual(17);
+  });
 });
 
 describe('sitemap and 404', () => {

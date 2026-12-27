@@ -232,7 +232,8 @@ export function validateTimeline(entries, learnSlugs, partEntries = []) {
     if (Array.isArray(data.anchors) && data.anchors.length === 0 && typeof data.slug === 'string') {
       allIds.add(data.slug);
     }
-    if (data.image != null) {
+    // The shared parser yields the YAML null literal as the string "null".
+    if (data.image != null && data.image !== 'null') {
       if (typeof data.image !== 'object' || Array.isArray(data.image)) {
         errors.push(`${where}: image must be {type:"part",slug}, {type:"diagram",name} or null`);
       } else if (data.image.type === 'part') {
