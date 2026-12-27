@@ -9,6 +9,10 @@
 //   are uppercase (calm sentence-case tone rule).
 // - seeAlso entries are known Learn slugs or timeline#<anchor> links whose
 //   anchor is derived from a history item (see historyAnchor).
+// - guided steps in src/data/learn.ts (text-scanned; this script is plain
+//   Node ESM and cannot import TS): slug order is overview + READING_ORDER,
+//   intros are non-empty and at most 25 words, recall fields at most 20
+//   words, and no curriculum field contains an em dash.
 // Part pages having a ?part=<slug> link is checked in Task 4 build output.
 // Task 8 (headless determinism probe) needs no gate here: CI runs the
 // vitest determinism test alongside validate:content.
@@ -41,7 +45,70 @@ const REQUIRED_STRING_FIELDS = [
   'inSimulator',
 ];
 
-export function validateContent(entries, partSlugs) {
+const GUIDED_FIELDS = ['title', 'intro', 'recallQuestion', 'recallAnswer'];
+
+/**
+ * Text-scan GUIDED_STEPS out of src/data/learn.ts. The entries are single
+ * lines of single-quoted strings without escapes, so a bounded scan over
+ * each object literal is enough; anything unmatched is not a step.
+ */
+export function parseGuidedSteps(source) {
+  const steps = [];
+  const re =
+    /slug:\s*'([^']+)'\s*,\s*title:\s*'([^']*)'\s*,\s*intro:\s*'([^']*)'\s*,\s*recallQuestion:\s*'([^']*)'\s*,\s*recallAnswer:\s*'([^']*)'/g;
+  let m;
+  while ((m = re.exec(source)) !== null) {
+    steps.push({
+      slug: m[1],
+      title: m[2],
+      intro: m[3],
+      recallQuestion: m[4],
+      recallAnswer: m[5],
+    });
+  }
+  return steps;
+}
+
+export function validateGuidedSteps(steps, readingOrder = READING_ORDER) {
+  const errors = [];
+  const expected = ['overview', ...readingOrder];
+  const slugs = steps.map((s) => s.slug);
+  if (slugs.length !== expected.length || slugs.some((s, i) => s !== expected[i])) {
+    errors.push(
+      `guided steps: slug order is [${slugs.join(', ')}], expected [${expected.join(', ')}]`,
+    );
+  }
+  for (const step of steps) {
+    const where = `guided step "${step.slug}"`;
+    for (const field of GUIDED_FIELDS) {
+      const value = step[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+        continue;
+      }
+      if (value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash: "${value}"`);
+      }
+    }
+    if (typeof step.intro === 'string') {
+      const n = wordCount(step.intro);
+      if (n > 25) {
+        errors.push(`${where}: intro is ${n} words (max 25 words): "${step.intro}"`);
+      }
+    }
+    for (const field of ['recallQuestion', 'recallAnswer']) {
+      if (typeof step[field] === 'string') {
+        const n = wordCount(step[field]);
+        if (n > 20) {
+          errors.push(`${where}: ${field} is ${n} words (max 20 words): "${step[field]}"`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+export function validateContent(entries, partSlugs, guidedSteps) {
   const errors = [];
   const learnSlugs = new Set([...partSlugs, 'going-train']);
   const slugs = new Map();
@@ -155,6 +222,10 @@ export function validateContent(entries, partSlugs) {
     errors.push('missing LearnPage content for slug "going-train" (LearnPage-only)');
   }
 
+  if (guidedSteps !== undefined) {
+    errors.push(...validateGuidedSteps(guidedSteps));
+  }
+
   return { errors, anchors };
 }
 
@@ -170,14 +241,30 @@ function main() {
     process.exit(1);
   }
 
-  const { errors } = validateContent(entries, partDefSlugs());
+  const learnArg = process.argv.find((a) => a.startsWith('--learn-file='));
+  const learnFile = learnArg
+    ? resolve(learnArg.slice('--learn-file='.length))
+    : join(ROOT, 'src', 'data', 'learn.ts');
+  let guidedSteps;
+  try {
+    guidedSteps = parseGuidedSteps(readFileSync(learnFile, 'utf8'));
+    if (guidedSteps.length === 0) {
+      console.error(`validate-content: no guided steps found in ${learnFile}`);
+      process.exit(1);
+    }
+  } catch (err) {
+    console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  const { errors } = validateContent(entries, partDefSlugs(), guidedSteps);
   if (errors.length > 0) {
     console.error(`validate-content: ${errors.length} error(s):`);
     for (const e of errors) console.error(`- ${e}`);
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs)`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${guidedSteps.length} guided steps`,
   );
 }
 

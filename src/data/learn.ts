@@ -75,6 +75,137 @@ export const TRY_IT_TEXT: Record<string, string> = {
   hands: 'Open the hands in the simulator',
 };
 
+export interface GuidedStep {
+  /** 'overview', or a slug from READING_ORDER. */
+  slug: string;
+  /** Lesson headline, sentence case. */
+  title: string;
+  /** 1-2 sentences, at most 25 words. One idea. First-use terms explained. */
+  intro: string;
+  /** Retrieval prompt shown collapsed; answer revealed in place. */
+  recallQuestion: string;
+  recallAnswer: string;
+}
+
+/**
+ * Guided curriculum steps, transcribed from copy doc §3.14: an overview
+ * step, then one step per READING_ORDER slug in that order. Intros restate
+ * only facts already in the part content files or PartDef numbers.
+ */
+export const GUIDED_STEPS: GuidedStep[] = [
+  {
+    slug: 'overview',
+    title: 'Start with the whole movement',
+    intro: 'Power starts in the mainspring barrel and ends at the dial. Each step follows that flow and names one part in turn.',
+    recallQuestion: 'Where does power start, and where does it end?',
+    recallAnswer: 'Power starts in the mainspring barrel. It ends at the dial and hands.',
+  },
+  {
+    slug: 'mainspring-barrel',
+    title: 'Start with the barrel',
+    intro: 'Inside the barrel, a wound spring pushes the great wheel around. Its teeth drive the next pinion, a small gear on a shaft.',
+    recallQuestion: 'What drives the centre wheel pinion?',
+    recallAnswer: 'The teeth on the outside of the barrel, called the great wheel.',
+  },
+  {
+    slug: 'centre-wheel',
+    title: 'Meet the centre wheel',
+    intro: 'The centre wheel turns seven times for each barrel turn. Its shaft is called an arbor, and it carries the minute hand.',
+    recallQuestion: 'How many times does the centre arbor turn per barrel turn?',
+    recallAnswer: 'Seven times. The barrel has 84 teeth and the pinion has 12 leaves.',
+  },
+  {
+    slug: 'third-wheel',
+    title: 'Continue to the third wheel',
+    intro: 'The third wheel does the same job one stage further on. The centre wheel drives its pinion, and its wheel drives the fourth pinion.',
+    recallQuestion: 'What does the third wheel drive?',
+    recallAnswer: 'Its wheel drives the fourth wheel pinion. Its pinion is driven by the centre wheel.',
+  },
+  {
+    slug: 'fourth-wheel',
+    title: 'Reach one turn a minute',
+    intro: 'The fourth wheel turns exactly once a minute. It carries the seconds hand and drives the escape wheel pinion.',
+    recallQuestion: 'How long does the fourth wheel take for one turn?',
+    recallAnswer: 'Exactly one minute, which is 60 seconds. That rate carries the seconds hand.',
+  },
+  {
+    slug: 'going-train',
+    title: 'See the whole going train',
+    intro: 'Each stage multiplies speed by a wheel and the next pinion. Together they multiply roughly five thousandfold, from barrel to escape wheel.',
+    recallQuestion: 'Why does no single pair of gears span the whole multiplication?',
+    recallAnswer: 'No single pair can span it, so the stages share the work and multiply together.',
+  },
+  {
+    slug: 'escape-wheel',
+    title: 'Meet the escape wheel',
+    intro: 'The escape wheel has fifteen hooked teeth and turns in steps. It advances half a tooth per beat, then rests locked.',
+    recallQuestion: 'What does the escape wheel do once per beat?',
+    recallAnswer: 'It advances half a tooth and locks against a pallet stone.',
+  },
+  {
+    slug: 'pallet-fork',
+    title: 'Follow the pallet fork',
+    intro: 'The pallet fork rocks ten degrees, catching and releasing escape teeth. Its slot meets a jewel on the balance staff, an arbor carrying a roller.',
+    recallQuestion: 'How far does the pallet fork swing?',
+    recallAnswer: 'About ten degrees in total, limited by the banking pins.',
+  },
+  {
+    slug: 'balance-wheel',
+    title: 'Meet the balance wheel',
+    intro: 'The balance wheel swings back and forth at a steady rate. The fork touches it only near the centre of each swing.',
+    recallQuestion: 'About how much of each swing is the balance free?',
+    recallAnswer: 'Most of it. The fork touches it for about a tenth of the time.',
+  },
+  {
+    slug: 'hairspring',
+    title: 'Add the hairspring',
+    intro: 'The hairspring is a flat spiral pinned to the balance staff. As the balance turns, its coils wind tighter one way and open the other.',
+    recallQuestion: 'What fixes the beat rate with the balance?',
+    recallAnswer: 'The hairspring stiffness against the balance inertia fixes the rate.',
+  },
+  {
+    slug: 'bridges-and-cocks',
+    title: 'Look at the bridges and cocks',
+    intro: 'Bridges span the movement and cap the train from above. Each bears a jewel hole over a pivot end, and the arbors spin in them.',
+    recallQuestion: 'What do bridges hold in place?',
+    recallAnswer: 'They hold pivot ends in jewel holes. Removing one would leave pivots unsupported in a real watch.',
+  },
+  {
+    slug: 'mainplate-and-jewels',
+    title: 'Stand back at the mainplate',
+    intro: 'The mainplate is the foundation every lower pivot runs in. The gear train sits in its wells, and bridges cap it from above.',
+    recallQuestion: 'Where does every lower pivot run?',
+    recallAnswer: 'In a jewel bearing in the mainplate. The plate itself never moves.',
+  },
+  {
+    slug: 'dial',
+    title: 'Read the result on the dial',
+    intro: 'The dial hides the movement and presents twelve hours around its edge. Hands turn above it, and it drives nothing itself.',
+    recallQuestion: 'Does the dial drive anything?',
+    recallAnswer: 'No. It sits above the train and shows the result while the train runs underneath.',
+  },
+  {
+    slug: 'hands',
+    title: 'Put the hands on their arbors',
+    intro: 'A hand follows the arbor it sits on. The minute hand rides the centre arbor, and the seconds hand rides the fourth arbor.',
+    recallQuestion: 'What decides each hand rate?',
+    recallAnswer: 'Where the hand sits. The minute hand turns once an hour, the seconds hand once a minute.',
+  },
+];
+
+/** Guided step for a slug ('overview' included), or undefined when absent. */
+export function guidedStepForSlug(slug: string): GuidedStep | undefined {
+  return GUIDED_STEPS.find((s) => s.slug === slug);
+}
+
+/**
+ * 0-based index over the part steps of GUIDED_STEPS (the READING_ORDER
+ * index), or -1 when absent, including for the 'overview' step.
+ */
+export function guidedIndexForSlug(slug: string): number {
+  return READING_ORDER.indexOf(slug as (typeof READING_ORDER)[number]);
+}
+
 /**
  * Key-number lines for parts whose PartDef carries no geared numbers.
  * Transcribed from copy doc §3 "Key numbers" for those parts; geared

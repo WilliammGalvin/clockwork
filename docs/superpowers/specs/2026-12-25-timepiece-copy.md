@@ -127,6 +127,29 @@ in the simulator.
 **Reading-order hint:** New here? Start with the barrel, and follow the
 power along.
 
+### 2.1 Two paths at /learn (added 2026-12-27)
+
+The Learn index offers two ways in. The guided path is for a first
+visit. The reference path is the grouped part pages below, kept exactly
+as they are for lookup.
+
+**Guided path card:**
+- **Title:** Work through a complete movement
+- **Body:** Follow power from the barrel to the hands, one part at a
+  time, and try each part in the simulator.
+- **Link:** Work through a complete movement
+
+**Reference path card:**
+- **Title:** Look up an individual part
+- **Body:** Find one part page with its role, connections, key numbers
+  and history, grouped by job.
+- **Link:** Look up a part
+
+The guided path carries one light recall prompt per step (see §3.14).
+This supersedes the deferred quizzes in the simulator design spec: that
+deferral meant a scored quiz feature, not a single recall line shown
+collapsed on the page.
+
 ---
 
 ## 3. Learn part pages
@@ -478,6 +501,100 @@ here both sweep continuously — a real seconds hand at this beat rate steps).
 **Tier 3:** "Wrong ratios still run. The hands show the wrong time —
 that is the tell."
 
+### 3.14 Guided path lessons (added 2026-12-27)
+
+One step per part in reading order, after a short overview. Each intro
+is at most 25 words and carries one idea for a reader meeting the
+terms for the first time: *pinion* is explained at the barrel step,
+*arbor* at the centre wheel step, and *staff* at the pallet fork step,
+then reused. Each step ends with one recall prompt and a short answer,
+at most 20 words each. Every fact restates the part page in §3 above
+or a number from its PartDef. No new dates or counts are introduced.
+
+**Overview: `overview`**
+- **Title:** Start with the whole movement
+- **Intro:** Power starts in the mainspring barrel and ends at the dial. Each step follows that flow and names one part in turn.
+- **Recall question:** Where does power start, and where does it end?
+- **Recall answer:** Power starts in the mainspring barrel. It ends at the dial and hands.
+
+**Mainspring barrel: `mainspring-barrel`**
+- **Title:** Start with the barrel
+- **Intro:** Inside the barrel, a wound spring pushes the great wheel around. Its teeth drive the next pinion, a small gear on a shaft.
+- **Recall question:** What drives the centre wheel pinion?
+- **Recall answer:** The teeth on the outside of the barrel, called the great wheel.
+
+**Centre wheel: `centre-wheel`**
+- **Title:** Meet the centre wheel
+- **Intro:** The centre wheel turns seven times for each barrel turn. Its shaft is called an arbor, and it carries the minute hand.
+- **Recall question:** How many times does the centre arbor turn per barrel turn?
+- **Recall answer:** Seven times. The barrel has 84 teeth and the pinion has 12 leaves.
+
+**Third wheel: `third-wheel`**
+- **Title:** Continue to the third wheel
+- **Intro:** The third wheel does the same job one stage further on. The centre wheel drives its pinion, and its wheel drives the fourth pinion.
+- **Recall question:** What does the third wheel drive?
+- **Recall answer:** Its wheel drives the fourth wheel pinion. Its pinion is driven by the centre wheel.
+
+**Fourth wheel: `fourth-wheel`**
+- **Title:** Reach one turn a minute
+- **Intro:** The fourth wheel turns exactly once a minute. It carries the seconds hand and drives the escape wheel pinion.
+- **Recall question:** How long does the fourth wheel take for one turn?
+- **Recall answer:** Exactly one minute, which is 60 seconds. That rate carries the seconds hand.
+
+**Going train: `going-train`**
+- **Title:** See the whole going train
+- **Intro:** Each stage multiplies speed by a wheel and the next pinion. Together they multiply roughly five thousandfold, from barrel to escape wheel.
+- **Recall question:** Why does no single pair of gears span the whole multiplication?
+- **Recall answer:** No single pair can span it, so the stages share the work and multiply together.
+
+**Escape wheel: `escape-wheel`**
+- **Title:** Meet the escape wheel
+- **Intro:** The escape wheel has fifteen hooked teeth and turns in steps. It advances half a tooth per beat, then rests locked.
+- **Recall question:** What does the escape wheel do once per beat?
+- **Recall answer:** It advances half a tooth and locks against a pallet stone.
+
+**Pallet fork: `pallet-fork`**
+- **Title:** Follow the pallet fork
+- **Intro:** The pallet fork rocks ten degrees, catching and releasing escape teeth. Its slot meets a jewel on the balance staff, an arbor carrying a roller.
+- **Recall question:** How far does the pallet fork swing?
+- **Recall answer:** About ten degrees in total, limited by the banking pins.
+
+**Balance wheel: `balance-wheel`**
+- **Title:** Meet the balance wheel
+- **Intro:** The balance wheel swings back and forth at a steady rate. The fork touches it only near the centre of each swing.
+- **Recall question:** About how much of each swing is the balance free?
+- **Recall answer:** Most of it. The fork touches it for about a tenth of the time.
+
+**Hairspring: `hairspring`**
+- **Title:** Add the hairspring
+- **Intro:** The hairspring is a flat spiral pinned to the balance staff. As the balance turns, its coils wind tighter one way and open the other.
+- **Recall question:** What fixes the beat rate with the balance?
+- **Recall answer:** The hairspring stiffness against the balance inertia fixes the rate.
+
+**Bridges and cocks: `bridges-and-cocks`**
+- **Title:** Look at the bridges and cocks
+- **Intro:** Bridges span the movement and cap the train from above. Each bears a jewel hole over a pivot end, and the arbors spin in them.
+- **Recall question:** What do bridges hold in place?
+- **Recall answer:** They hold pivot ends in jewel holes. Removing one would leave pivots unsupported in a real watch.
+
+**Mainplate and jewels: `mainplate-and-jewels`**
+- **Title:** Stand back at the mainplate
+- **Intro:** The mainplate is the foundation every lower pivot runs in. The gear train sits in its wells, and bridges cap it from above.
+- **Recall question:** Where does every lower pivot run?
+- **Recall answer:** In a jewel bearing in the mainplate. The plate itself never moves.
+
+**Dial: `dial`**
+- **Title:** Read the result on the dial
+- **Intro:** The dial hides the movement and presents twelve hours around its edge. Hands turn above it, and it drives nothing itself.
+- **Recall question:** Does the dial drive anything?
+- **Recall answer:** No. It sits above the train and shows the result while the train runs underneath.
+
+**Hands: `hands`**
+- **Title:** Put the hands on their arbors
+- **Intro:** A hand follows the arbor it sits on. The minute hand rides the centre arbor, and the seconds hand rides the fourth arbor.
+- **Recall question:** What decides each hand rate?
+- **Recall answer:** Where the hand sits. The minute hand turns once an hour, the seconds hand once a minute.
+
 ---
 
 ## 4. Timeline page
@@ -693,6 +810,10 @@ drag the barrel in, or load the example train."
   description §4 intro, first two sentences.
 - Simulator: title "Simulator — build a watch, piece by piece"; `noindex`
   is **not** set (shareable), description §1 meta reused.
+- Guided index: title "Guided: a complete watch movement, step by step";
+  description: the guided path card body in §2.1.
+- Guided step: title "{Lesson title} | Learn"; description: the step
+  intro in §3.14.
 - OG image alt (landing): "A pixelated watch movement, exploded into its
   parts." Part OG alt pattern: "{Part}, rendered in the simulator's
   pixelated metal style."
