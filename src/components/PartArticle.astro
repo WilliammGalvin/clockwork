@@ -8,9 +8,11 @@ interface Props {
   entry: CollectionEntry<'parts'>;
   def?: PartDef;
   keyNumbers: string[];
+  /** Overrides the part name as the H1 (guided step lesson titles). */
+  heading?: string;
 }
 
-const { entry, def, keyNumbers } = Astro.props;
+const { entry, def, keyNumbers, heading } = Astro.props;
 const { data: part } = entry;
 const { Content } = await render(entry);
 
@@ -36,7 +38,7 @@ const layerLabel: Record<string, string> = {
 };
 ---
 
-<h1>{part.name}</h1>
+<h1>{heading ?? part.name}</h1>
 <p class="lead">{part.tier1}</p>
 <slot />
 
