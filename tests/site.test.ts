@@ -221,7 +221,8 @@ describe('learn index and timeline', () => {
     expect(html).toContain('Dates in the history of the movement');
     expect(html.toLowerCase()).not.toContain('eleven');
     expect(landing).not.toContain('Eleven dates');
-    expect(landing).toContain('Dates in the history of the movement');
+    expect(landing).toContain('>Learn more</h2>');
+    expect(landing).not.toContain('>Dates in the history of the movement</h2>');
   });
 
   test('timeline part images resolve in public and dist, diagrams are labelled', () => {

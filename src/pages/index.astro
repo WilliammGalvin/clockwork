@@ -51,36 +51,28 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </section>
 
   <section class="below" aria-label="Learn and timeline">
-    <div class="panels-row">
-      <section class="panel" aria-labelledby="textbook-heading">
-        <h2 id="textbook-heading">Read about each part first</h2>
-        <p>
-          Every part has its own short page: what it does, what it connects
-          to, and where it came from. Read a page, then open that part in the
-          simulator.
-        </p>
-        <p class="cta-row"><a class="btn" href="/learn/">Browse the parts</a></p>
-      </section>
-
-      <section class="panel" aria-labelledby="timeline-heading">
-        <h2 id="timeline-heading">Dates in the history of the movement</h2>
-        <p>
-          From the verge escapement of the late 13th century to silicon
-          hairsprings and the quartz watch. Each date is explained in a few
-          lines, linked to the part it belongs to where it has one, and given
-          its source.
-        </p>
-        <p class="cta-row"><a class="btn" href="/learn/timeline/">Read the timeline</a></p>
-      </section>
-    </div>
-
-    <section class="panel" aria-labelledby="timepieces-heading">
-      <h2 id="timepieces-heading">Eight timepieces with stories</h2>
-      <p>
-        From a longitude timekeeper in 1759 to the first quartz wristwatch in
-        1969, eight watches and their stories, each with its source.
-      </p>
-      <p class="cta-row"><a class="btn" href="/learn/timepieces/">Meet the timepieces</a></p>
+    <section class="panel" aria-labelledby="explore-heading">
+      <h2 id="explore-heading">Learn more</h2>
+      <ul class="explore-list">
+        <li>
+          <a class="explore-link" href="/learn/">
+            <span class="explore-name">Browse the parts</span>
+            <span class="explore-desc">Every part has its own short page: what it does, what it connects to, and where it came from.</span>
+          </a>
+        </li>
+        <li>
+          <a class="explore-link" href="/learn/timeline/">
+            <span class="explore-name">Read the timeline</span>
+            <span class="explore-desc">From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch, each with its source.</span>
+          </a>
+        </li>
+        <li>
+          <a class="explore-link" href="/learn/timepieces/">
+            <span class="explore-name">Meet the timepieces</span>
+            <span class="explore-desc">From a longitude timekeeper in 1759 to the first quartz wristwatch in 1969, eight watches and their stories, each with its source.</span>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <noscript>
@@ -187,21 +179,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: var(--panel-deep);
     text-decoration: none;
   }
-  .btn-secondary,
-  .btn {
+  .btn-secondary {
     background: var(--panel);
     border: 1px solid var(--brass);
     color: var(--brass);
   }
-  .btn-secondary:hover,
-  .btn:hover {
+  .btn-secondary:hover {
     background: var(--brass);
     color: var(--panel-deep);
     text-decoration: none;
   }
   .btn-primary:focus-visible,
-  .btn-secondary:focus-visible,
-  .btn:focus-visible {
+  .btn-secondary:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
@@ -217,26 +206,45 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     border-radius: 0.375rem;
     color: var(--muted);
   }
-  .panels-row {
+  .explore-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .panels-row .panel {
+  .explore-link {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    min-height: 44px;
+    padding: 0.65rem 0.9rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
   }
-  .panels-row p {
-    margin: 0 0 1rem;
+  .explore-link:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    text-decoration: none;
   }
-  .below > .panel {
-    margin-top: 1rem;
+  .explore-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
-  .below > .panel p {
-    margin: 0 0 1rem;
+  .explore-name {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--brass);
   }
-  .panels-row .cta-row {
-    margin-top: auto;
+  .explore-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
   .noscript-note {
     margin: 2rem 0 0;
@@ -262,8 +270,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       right: 1.25rem;
       opacity: 0.3;
     }
-    .panels-row {
-      grid-template-columns: 1fr;
+    .explore-link {
+      flex-direction: column;
+      gap: 0.15rem;
     }
     .hero-sub--desktop,
     .hero-ctas--desktop {

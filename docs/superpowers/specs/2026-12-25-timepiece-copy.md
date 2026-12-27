@@ -78,18 +78,16 @@ full speed.
 **CTA microcopy (under buttons):** The example train starts paused, so
 nothing runs away from you.
 
-**Learn teaser — heading:** Read about each part first
-**Teaser copy:** Every part has its own short page: what it does, what it
-connects to, and where it came from. Read a page, then open that part in
-the simulator.
-**Teaser link:** Browse the parts
-
-**Timeline teaser:**
-Heading: Eleven dates in the history of the movement
-Copy: From the verge escapement of the late 13th century to silicon
-hairsprings in 2006. Each date is explained in a few lines, linked to the
-part it belongs to, and given its source.
-Link: Read the timeline
+**Explore menu:** One calm panel headed "Learn more" with three quick
+link rows (name, then one sentence). It replaces the former teaser cards.
+- **Browse the parts** — Every part has its own short page: what it does,
+  what it connects to, and where it came from. (Link: `/learn/`)
+- **Read the timeline** — From the verge escapement of the late 13th
+  century to silicon hairsprings and the quartz watch, each with its
+  source. (Link: `/learn/timeline/`)
+- **Meet the timepieces** — From a longitude timekeeper in 1759 to the
+  first quartz wristwatch in 1969, eight watches and their stories, each
+  with its source. (Link: `/learn/timepieces/`)
 
 **Header nav:** Three items. Home (link). Learn (dropdown button
 opening the guided path, parts reference, timeline, types, notable
