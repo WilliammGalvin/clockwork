@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -162,6 +162,29 @@ describe('learn index and timeline', () => {
     }
     const sourceCount = html.split('Source for ').length - 1;
     expect(sourceCount).toBeGreaterThanOrEqual(17);
+  });
+
+  test('timeline part images resolve in public and dist, diagrams are labelled', () => {
+    const html = read('learn/timeline/index.html');
+    const dir = join(ROOT, 'src/content/timeline');
+    let diagramExpected = 0;
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+      const text = readFileSync(join(dir, file), 'utf8');
+      const part = text.match(/type:\s*"part"\s*\n\s*slug:\s*"([^"]+)"/);
+      if (part) {
+        const slug = part[1];
+        expect(html, `${file}: timeline figure for ${slug}`).toContain(
+          `src="/assets/learn/${slug}.png"`,
+        );
+        expect(existsSync(join(ROOT, `public/assets/learn/${slug}.png`)), `${slug} in public/`).toBe(true);
+        expect(existsSync(join(DIST, `assets/learn/${slug}.png`)), `${slug} in dist/`).toBe(true);
+      }
+      if (/type:\s*"diagram"/.test(text)) diagramExpected += 1;
+    }
+    expect(diagramExpected).toBeGreaterThanOrEqual(3);
+    const diagramCount = html.split('Diagram. Not to scale.').length - 1;
+    expect(diagramCount).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('Rendered in this simulator.');
   });
 });
 
