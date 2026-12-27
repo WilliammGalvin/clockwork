@@ -21,6 +21,26 @@ test('hub choice reaches the guided path and walks barrel to centre', async ({ p
   await expect(page.locator('.step-kicker')).toContainText('Step 2 of 13');
 });
 
+test('hub lists every way to learn and each card reaches its page', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(page.getByRole('heading', { name: 'Ways to learn' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Read the timeline' }).click();
+  await expect(page).toHaveURL(/\/learn\/timeline\/$/);
+
+  await page.goto('/learn');
+  await page.getByRole('link', { name: 'Read about notable timepieces' }).click();
+  await expect(page).toHaveURL(/\/learn\/timepieces\/$/);
+  await expect(page.getByRole('heading', { name: 'Notable timepieces' })).toBeVisible();
+
+  await page.goto('/learn');
+  await page.getByRole('link', { name: 'Read about standards and certifications' }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'Standards and certifications' }),
+  ).toBeVisible();
+});
+
 test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
   await page.goto('/learn/guided/centre-wheel/');
   const summary = page.locator('.recall summary');

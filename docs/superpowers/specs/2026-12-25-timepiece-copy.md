@@ -127,11 +127,13 @@ in the simulator.
 **Reading-order hint:** New here? Start with the barrel, and follow the
 power along.
 
-### 2.1 Two paths at /learn (added 2026-12-27)
+### 2.1 Ways to learn at /learn (updated 2026-12-27 for beta 1.0)
 
-The Learn index offers two ways in. The guided path is for a first
-visit. The reference path is the grouped part pages below, kept exactly
-as they are for lookup.
+The Learn index lists every way in, before the reference groups. The
+guided path is for a first visit. The reference path is the grouped
+part pages below, kept exactly as they are for lookup. History, device
+types, notable timepieces and standards sit alongside as equal choices,
+so no route is only reachable by scrolling past the parts list.
 
 **Guided path card:**
 - **Title:** Work through a complete movement
@@ -144,6 +146,29 @@ as they are for lookup.
 - **Body:** Find one part page with its role, connections, key numbers
   and history, grouped by job.
 - **Link:** Look up a part
+
+**Timeline card:**
+- **Title:** Read the timeline
+- **Body:** Dated entries from the verge escapement to silicon
+  hairsprings, each with its source.
+- **Link:** Read the timeline
+
+**Types card:**
+- **Title:** Types of timekeeping device
+- **Body:** Sundials to atomic clocks, grouped by the regulator that
+  keeps count.
+- **Link:** Read about each type
+
+**Timepieces card:**
+- **Title:** Notable timepieces
+- **Body:** Eight timepieces, each with its source.
+- **Link:** Read about notable timepieces
+
+**Standards card:**
+- **Title:** Standards and certifications
+- **Body:** What ISO 6425, ISO 22810, COSC and Swiss Made actually
+  require.
+- **Link:** Read about standards and certifications
 
 The guided path carries one light recall prompt per step (see §3.14).
 This supersedes the deferred quizzes in the simulator design spec: that

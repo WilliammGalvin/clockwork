@@ -117,6 +117,26 @@ describe('learn index and timeline', () => {
     expect(html).toContain('id="reference"');
   });
 
+  test('learn hub lists every way to learn before the reference groups', () => {
+    const html = read('learn/index.html');
+    expect(html).toContain('id="ways-to-learn-heading"');
+    expect(html).toContain('>Ways to learn</h2>');
+    for (const href of [
+      'href="/learn/guided/"',
+      'href="#reference"',
+      'href="/learn/timeline/"',
+      'href="/learn/types/"',
+      'href="/learn/timepieces/"',
+      'href="/learn/standards/"',
+    ]) {
+      expect(html).toContain(href);
+    }
+    const waysAt = html.indexOf('Ways to learn');
+    const referenceAt = html.indexOf('id="reference"');
+    expect(waysAt).toBeGreaterThan(-1);
+    expect(referenceAt).toBeGreaterThan(waysAt);
+  });
+
   test('guided index links to the overview and every step', () => {
     const html = read('learn/guided/index.html');
     expect(html).toContain('href="/learn/guided/overview/"');

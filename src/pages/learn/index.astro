@@ -22,14 +22,13 @@ const groups = LEARN_GROUPS.map((group) => ({
   <h1>Learn: the parts of a watch movement</h1>
   <p class="lead">
     Power starts in the mainspring. The gear train multiplies its speed.
-    The escapement cuts it into beats. Read the pages in order, or jump to
-    a part. Each page has a button that opens that part in the simulator.
+    The escapement cuts it into beats.
   </p>
-  <p class="hint">Start with the barrel and follow the power through the train.</p>
 
+  <h2 class="ways-heading" id="ways-to-learn-heading">Ways to learn</h2>
   <div class="path-choice">
     <section class="panel path-card" aria-labelledby="guided-path-heading">
-      <h2 id="guided-path-heading">Work through a complete movement</h2>
+      <h3 id="guided-path-heading">Work through a complete movement</h3>
       <p>
         Follow power from the barrel to the hands, one part at a time, and
         try each part in the simulator.
@@ -39,13 +38,47 @@ const groups = LEARN_GROUPS.map((group) => ({
       </p>
     </section>
     <section class="panel path-card" aria-labelledby="reference-path-heading">
-      <h2 id="reference-path-heading">Look up an individual part</h2>
+      <h3 id="reference-path-heading">Look up an individual part</h3>
       <p>
         Find one part page with its role, connections, key numbers and
         history, grouped by job.
       </p>
       <p class="cta-row">
         <a class="btn" href="#reference">Look up a part</a>
+      </p>
+    </section>
+    <section class="panel path-card" aria-labelledby="timeline-path-heading">
+      <h3 id="timeline-path-heading">Read the timeline</h3>
+      <p>
+        Dated entries from the verge escapement to silicon hairsprings,
+        each with its source.
+      </p>
+      <p class="cta-row">
+        <a class="btn" href="/learn/timeline/">Read the timeline</a>
+      </p>
+    </section>
+    <section class="panel path-card" aria-labelledby="types-path-heading">
+      <h3 id="types-path-heading">Types of timekeeping device</h3>
+      <p>
+        Sundials to atomic clocks, grouped by the regulator that keeps
+        count.
+      </p>
+      <p class="cta-row">
+        <a class="btn" href="/learn/types/">Read about each type</a>
+      </p>
+    </section>
+    <section class="panel path-card" aria-labelledby="timepieces-path-heading">
+      <h3 id="timepieces-path-heading">Notable timepieces</h3>
+      <p>Eight timepieces, each with its source.</p>
+      <p class="cta-row">
+        <a class="btn" href="/learn/timepieces/">Read about notable timepieces</a>
+      </p>
+    </section>
+    <section class="panel path-card" aria-labelledby="standards-path-heading">
+      <h3 id="standards-path-heading">Standards and certifications</h3>
+      <p>What ISO 6425, ISO 22810, COSC and Swiss Made actually require.</p>
+      <p class="cta-row">
+        <a class="btn" href="/learn/standards/">Read about standards and certifications</a>
       </p>
     </section>
   </div>
@@ -71,27 +104,6 @@ const groups = LEARN_GROUPS.map((group) => ({
   }
   </div>
 
-  <section class="panel group" aria-labelledby="group-standards-and-certifications">
-    <h2 id="group-standards-and-certifications">Standards and certifications</h2>
-    <p class="group-intro">
-      What ISO 6425, ISO 22810, COSC, Swiss Made and the Geneva Seal
-      actually require, and what makes a watch a dive watch.
-    </p>
-    <ul class="part-list">
-      <li>
-        <a class="part-link" href="/learn/standards/">
-          <span class="part-name">Standards and certifications</span>
-          <span class="part-tier">Divers' watches, water resistance, chronometers and Swiss Made, with sources</span>
-        </a>
-      </li>
-    </ul>
-  </section>
-
-  <p class="cta-row">
-    <a class="btn" href="/learn/timeline/">Read the timeline</a>
-    <a class="btn" href="/learn/types/">Read about the types of timekeeping device</a>
-    <a class="btn" href="/learn/timepieces/">Read about notable timepieces</a>
-  </p>
 </BaseLayout>
 
 <style>
@@ -113,9 +125,19 @@ const groups = LEARN_GROUPS.map((group) => ({
     font-size: 1.075rem;
     color: var(--text);
   }
-  .hint {
-    margin: 0;
-    color: var(--muted);
+  .ways-heading {
+    margin: 1.5rem 0 0;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    scroll-margin-top: 6rem;
+  }
+  .path-card h3 {
+    margin: 0 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--brass);
   }
   .panel {
     margin-top: 1.5rem;
@@ -128,7 +150,7 @@ const groups = LEARN_GROUPS.map((group) => ({
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
-    margin-top: 1.5rem;
+    margin-top: 0.75rem;
   }
   .path-choice .panel {
     margin-top: 0;
@@ -233,6 +255,9 @@ const groups = LEARN_GROUPS.map((group) => ({
       grid-template-columns: 1fr;
     }
     #reference {
+      scroll-margin-top: 10.5rem;
+    }
+    .ways-heading {
       scroll-margin-top: 10.5rem;
     }
   }

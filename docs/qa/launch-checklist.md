@@ -122,3 +122,19 @@ frame-time number from CI is an acceptance result.
   (item b above).
 - Pallet-stone/jewel legibility at max zoom with a coupled fork + balance
   build (carried from Task 9; example train has no fork/balance).
+
+## Beta 1.0 status (2026-12-27)
+
+- Pallet legibility item above is closed: the example train now includes
+  the coupled fork and balance, and the escapement max-zoom visual
+  baseline (`tests/visual/__snapshots__/escapement-max-zoom.png`) shows
+  the stones, fork and jewel distinguishably; it is eyeballed on every
+  baseline regeneration.
+- Still outstanding for a full launch (manual gates, not runnable in CI):
+  the reference-hardware perf p95 run (item b) and the 3-of-4 unmoderated
+  user test in `docs/qa/user-test-protocol.md`. Neither has been run for
+  beta 1.0; do not record them as passed until they are.
+- Known CI caveat carried from PRs #1 to #3: visual baselines fail in the
+  CI rendering environment on all pages including untouched ones, while
+  local visual suites pass. Content, type, axe, e2e and Vercel checks
+  pass in CI. See `docs/qa/post-merge-audit-2026-12-27.md`.
