@@ -387,10 +387,12 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
         layerZ + el.planeY * SUBPLANE_Z_STEP_MM,
       );
       if (kind === 'greatWheel') {
-        // Barrel drum behind the great wheel.
+        // Barrel drum behind the great wheel: smaller than the wheel and
+        // in a darker steel tone so the great wheel's spoke openings
+        // read against it instead of filling with flat brass.
         const drum = new THREE.Mesh(
-          new THREE.CylinderGeometry(el.pitchRadiusMm * 0.92, el.pitchRadiusMm * 0.92, 0.55, 48),
-          materialFor('brass', 1),
+          new THREE.CylinderGeometry(el.pitchRadiusMm * 0.62, el.pitchRadiusMm * 0.62, 0.55, 48),
+          materialFor('bridge', 1),
         );
         drum.rotation.x = Math.PI / 2;
         drum.position.z = layerZ + el.planeY * SUBPLANE_Z_STEP_MM - 0.35;
