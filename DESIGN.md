@@ -92,8 +92,7 @@ so a token change re-skins the whole site, simulator chrome included
 **Key Characteristics:**
 
 - One token set, one brass accent, no second accent colour anywhere.
-- One sticky formatted header on every page. There is no footer; pages
-  end at the main element.
+- One sticky formatted header and one minimal credit footer on every page.
 - Three explicit widths: 72rem shell, 44rem reading measure, 80rem simulator.
 - Flat tonal layering (bg → panel → panel-deep), 1px borders, no shadows.
 - Every text/background pair ≥4.5:1 (verified); every target ≥44px.
@@ -229,8 +228,9 @@ Nav is threaded text links, not boxes: each `.nav-link` is a 44px-minimum
 under the label on hover/current (never colour alone); the current page
 gets brass text + rule. `Simulator` alone is a filled brass pill CTA
 (`.nav-cta`, `--panel-deep` text, 999px radius); when current it gains an
-inset deep ring plus underline so state is never colour-alone. There is
-no footer. Mobile: two rows, slimmer links, targets still 44px+. Focus:
+inset deep ring plus underline so state is never colour-alone. The footer
+is a single centred credit line (`Built with ❤️ by William Galvin`,
+`--muted` on `--bg`) under a top border. Mobile: two rows, slimmer links, targets still 44px+. Focus:
 global 2px brass `:focus-visible` outline, 2px offset.
 
 ### Panel

@@ -40,7 +40,7 @@ describe('landing page', () => {
     expect(html).not.toContain('Three small steps');
     expect(html).not.toContain('Or start with the textbook');
     expect(html).not.toContain('Seven hundred years');
-    expect(html).not.toContain('<footer');
+    expect(html).toContain('Built with ❤️ by William Galvin');
   });
 });
 
