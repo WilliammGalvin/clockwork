@@ -404,7 +404,8 @@ const LEARN_MENU_PATHS = [
         /* Groups keep their natural height: stretching them to the
            tallest column spread short groups' links over large gaps. */
         align-items: start;
-        gap: 1.1rem 1.25rem;
+        /* Generous row gap separates the two rows of part groups. */
+        gap: 1.9rem 1.25rem;
       }
       .learn-menu-group-heading {
         margin: 0 0 0.45rem;
@@ -412,7 +413,8 @@ const LEARN_MENU_PATHS = [
         border-bottom: 1px solid var(--border);
         font-family: 'Silkscreen', monospace;
         font-size: 0.8rem;
-        color: var(--brass);
+        /* Subordinate to the brass section heading above the groups. */
+        color: var(--faint);
       }
       .learn-menu-group-list {
         display: grid;
