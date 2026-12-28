@@ -261,12 +261,23 @@ describe('validate-content script (fixture dirs)', () => {
     return dest;
   };
 
-  const runValidatorWithTimepieces = (partsDir: string, tpDir: string) =>
-    spawnSync(
+  const runValidatorWithTimepieces = (partsDir: string, tpDir: string) => {
+    // Isolate from the real models collection: its entries cross-check
+    // relatedTimepieceSlug against the real timepieces, which the
+    // one-entry fixture dir cannot satisfy.
+    const modelsDir = join(tpDir, '..', 'models-empty');
+    mkdirSync(modelsDir, { recursive: true });
+    return spawnSync(
       process.execPath,
-      [VALIDATOR, `--content-dir=${partsDir}`, `--timepieces-dir=${tpDir}`],
+      [
+        VALIDATOR,
+        `--content-dir=${partsDir}`,
+        `--timepieces-dir=${tpDir}`,
+        `--models-dir=${modelsDir}`,
+      ],
       { cwd: ROOT, encoding: 'utf8' },
     );
+  };
 
   test('a valid timepiece entry passes', () => {
     const dest = fixtureDir();

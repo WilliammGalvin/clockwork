@@ -475,6 +475,70 @@ describe('watch brands', () => {
   });
 });
 
+describe('watch model encyclopedia', () => {
+  test('index groups models by brand and links the model page', () => {
+    const html = read('watches/index.html');
+    expect(html).toContain('>Watch models</h1>');
+    expect(html).toContain('href="/watches/omega/"');
+    expect(html).toContain('href="/watches/omega/speedmaster-professional/"');
+    expect(html).toContain('Omega Speedmaster Professional');
+    expect(html).toContain('Chronograph');
+  });
+
+  test('brand-with-models page lists its models and links brand facts', () => {
+    const html = read('watches/omega/index.html');
+    expect(html).toContain('Omega models');
+    expect(html).toContain('href="/watches/omega/speedmaster-professional/"');
+    expect(html).toContain('href="/brands/omega/"');
+    expect(html).toContain('src="/assets/brands/omega.png"');
+  });
+
+  test('model detail renders facts, movement, case, variants, image credit and sources', () => {
+    const html = read('watches/omega/speedmaster-professional/index.html');
+    expect(html).toContain('Omega Speedmaster Professional');
+    for (const label of [
+      'Facts',
+      'Introduced',
+      'Intended use',
+      'Current references',
+      'Why it exists',
+      'Innovations',
+      'Movement',
+      'Calibre',
+      '3861',
+      'Case',
+      'Variants',
+      'Sources',
+      'Where to read next',
+    ]) {
+      expect(html, label).toContain(label);
+    }
+    expect(html).toContain('src="/assets/models/omega/speedmaster-professional.webp"');
+    expect(
+      existsSync(join(DIST, 'assets/models/omega/speedmaster-professional.webp')),
+      'model image in dist/',
+    ).toBe(true);
+    expect(
+      existsSync(join(ROOT, 'public/assets/models/omega/speedmaster-professional.webp')),
+      'model image in public/',
+    ).toBe(true);
+    // Image credit and licence are linked; the related timepiece resolves.
+    expect(html).toContain('href="https://creativecommons.org/licenses/by-sa/2.0"');
+    expect(html).toContain('CC BY-SA 2.0');
+    expect(html).toContain('href="/learn/timepieces/#omega-speedmaster"');
+    expect(html).toContain('href="/brands/omega/"');
+    expect(html).not.toContain('TBD');
+    expect(html.includes('—')).toBe(false);
+  });
+
+  test('sitemap lists the watches index, brand and model pages', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/watches/');
+    expect(xml).toContain('/watches/omega/');
+    expect(xml).toContain('/watches/omega/speedmaster-professional/');
+  });
+});
+
 describe('sitemap and 404', () => {
   test('404 page exists at dist/404.html', () => {
     const html = read('404.html');
