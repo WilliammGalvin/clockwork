@@ -617,14 +617,23 @@ const LEARN_MENU_PATHS = [
       @media (max-width: 899px) {
         main {
           padding: 1.5rem 1rem;
-          scroll-margin-top: 10.5rem;
+          /* Header below is ~110px (0.5rem pad + 44px wordmark row +
+             0.35rem gap + 44px nav row + 0.5rem pad + border). */
+          scroll-margin-top: 7.75rem;
         }
         .site-header-inner {
-          padding-right: 1rem;
-          padding-left: 1rem;
+          padding: 0.5rem 1rem;
           flex-direction: column;
           align-items: flex-start;
-          gap: 0.5rem;
+          gap: 0.35rem;
+        }
+        .wordmark {
+          font-size: 1.3rem;
+        }
+        /* Nav row spans the header width so its items can spread on
+           the roomier narrow widths instead of huddling left. */
+        .site-header nav {
+          align-self: stretch;
         }
         /* Tighter links on narrow screens so the nav row fits one line
            (Home/Learn/Brands/Sandbox) instead of wrapping tall. */
@@ -632,16 +641,22 @@ const LEARN_MENU_PATHS = [
          Learn menu's own lists and overrides their layout. */
       .site-header nav > ul {
           flex-wrap: nowrap;
-          gap: 0.1rem;
+          justify-content: space-between;
+          gap: 0.25rem;
+        }
+        /* Never squish a label to fit: at 320px the row must fit at
+           full size (verified by measurement), not shrink text. */
+        .site-header nav > ul > li {
+          flex-shrink: 0;
         }
         .nav-link {
-          padding: 0 0.45rem;
-          font-size: 0.8rem;
-          letter-spacing: 0.02em;
+          padding: 0 0.55rem;
+          font-size: 0.875rem;
+          letter-spacing: 0.03em;
         }
         .nav-link::after {
-          right: 0.45rem;
-          left: 0.45rem;
+          right: 0.55rem;
+          left: 0.55rem;
         }
         .nav-item--dropdown {
           position: static;
@@ -654,50 +669,97 @@ const LEARN_MENU_PATHS = [
         }
         .nav-search-button {
           position: absolute;
-          top: 0.6rem;
+          top: 0.5rem;
           right: 1rem;
         }
         .learn-menu {
-          left: 1rem;
-          right: 1rem;
+          left: 0.75rem;
+          right: 0.75rem;
           width: auto;
           top: calc(100% + 0.5rem);
+          /* Bottom edge stays in the visual viewport below the
+             ~110px stacked header; dvh tracks mobile browser chrome. */
+          max-height: calc(100dvh - 8rem);
+          padding: 0.85rem;
+          -webkit-overflow-scrolling: touch;
         }
       }
       @media (max-width: 560px) {
-        .learn-menu .learn-menu-groups {
-          grid-template-columns: 1fr 1fr;
-        }
         /* Slimmer again so all four items (with the split Learn caret
            button) fit one line at 320px with 44px targets; at the
-           899px sizing the row overflowed. Direct child only: a plain
-           descendant selector also matches the Learn menu's own lists
-           and overrides their layout. */
+           899px sizing the row overflowed. Fit comes from tighter
+           inline padding and narrower header margins, not from
+           shrinking the type to the 0.75rem floor, as the old
+           0.66rem rule did.
+           Direct child only: a plain descendant selector also matches
+           the Learn menu's own lists and overrides their layout. */
+        .site-header-inner {
+          padding-right: 0.75rem;
+          padding-left: 0.75rem;
+        }
         .site-header nav > ul {
           gap: 0;
         }
         .nav-link {
-          padding: 0 0.28rem;
-          font-size: 0.66rem;
+          padding: 0 0.26rem;
+          font-size: 0.75rem;
           letter-spacing: 0;
         }
         .nav-link::after {
-          right: 0.28rem;
-          left: 0.28rem;
+          right: 0.26rem;
+          left: 0.26rem;
         }
         .nav-learn-link {
-          padding-right: 0.18rem;
+          padding-right: 0.1rem;
         }
         .nav-learn-link::after {
-          right: 0.18rem;
+          right: 0.1rem;
         }
         .nav-dropdown-button {
-          padding: 0 0.15rem;
+          padding: 0 0.12rem;
+        }
+        .nav-search-button {
+          right: 0.75rem;
+        }
+        .learn-menu {
+          left: 0.75rem;
+          right: 0.75rem;
+        }
+        /* Two-column groups with a tighter row gap so less of the
+           panel is spent on space between group rows. */
+        .learn-menu .learn-menu-groups {
+          grid-template-columns: 1fr 1fr;
+          gap: 1.25rem 0.75rem;
+        }
+        .learn-menu .learn-menu-paths {
+          gap: 0.4rem 0.5rem;
         }
         /* Icon only at the narrowest widths so the one-line nav still
            fits; the button keeps its aria-label and 44px target. */
         .nav-search-label {
           display: none;
+        }
+      }
+      /* Between 361px and 560px the row has room for the 899px type
+         size again; only the 320px floor needs the slimmer rule. */
+      @media (min-width: 361px) and (max-width: 560px) {
+        .nav-link {
+          padding: 0 0.45rem;
+          font-size: 0.85rem;
+          letter-spacing: 0.03em;
+        }
+        .nav-link::after {
+          right: 0.45rem;
+          left: 0.45rem;
+        }
+        .nav-learn-link {
+          padding-right: 0.12rem;
+        }
+        .nav-learn-link::after {
+          right: 0.12rem;
+        }
+        .nav-dropdown-button {
+          padding: 0 0.15rem;
         }
       }
     </style>
