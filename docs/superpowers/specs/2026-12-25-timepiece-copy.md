@@ -1539,7 +1539,8 @@ brand reads as one consistent set. Credits recorded per brand below.
   with George Daniels.
 - **Sources:** https://www.omegawatches.com/chronicle/1848-the-first-workshop ·
   https://www.omegawatches.com/chronicle/1880-a-new-home
-- **Logo:** Wikimedia Commons `Omega logo.svg`, public domain.
+- **Logo:** Wikimedia Commons `Omega Logo.svg` (Ω symbol over the
+  wordmark, sourced from omegawatches.com), public domain.
 
 ### 12.3 Patek Philippe
 - **Founded:** 1839, Geneva, as Patek, Czapek & Cie by Antoine Norbert
@@ -1599,8 +1600,9 @@ brand reads as one consistent set. Credits recorded per brand below.
   manufacture to assembly, a model Seiko dates to Seikosha.
 - **Sources:** https://www.seiko.co.jp/en/group/history ·
   https://museum.seiko.co.jp/en/knowledge/relation_08
-- **Logo:** Official site footer logo (`footer_logo_black.svg` from
-  seiko.co.jp), trademark of Seiko Group, shown for identification.
+- **Logo:** Official site header logo (`header_logo.png` from
+  seiko.co.jp, the SEIKO wordmark), trademark of Seiko Group, shown
+  for identification.
 
 ### 12.7 Citizen
 - **Founded:** 1918, Tokyo, as the Shokosha Watch Research Institute;
@@ -1614,8 +1616,9 @@ brand reads as one consistent set. Credits recorded per brand below.
   (Switzerland).
 - **Sources:** https://www.citizen.co.jp/global/aboutus/history.html ·
   https://www.citizenwatch-global.com/about/history.html
-- **Logo:** Official site primary logo PNG (citizenwatch.com, Demandware
-  library), trademark of Citizen Watch, shown for identification.
+- **Logo:** Official site black wordmark (`logo_bk.svg` from
+  citizen.co.jp), trademark of Citizen Watch, shown for
+  identification.
 
 ### 12.8 Longines
 - **Founded:** 1832, Saint-Imier, when Auguste Agassiz joined a watch

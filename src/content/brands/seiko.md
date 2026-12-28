@@ -15,7 +15,7 @@ sources:
   - label: "Seiko Museum, integrated production"
     url: "https://museum.seiko.co.jp/en/knowledge/relation_08"
 image:
-  src: "/assets/brands/seiko.svg"
+  src: "/assets/brands/seiko.png"
   alt: "Seiko logo"
   credit: "Logo (c) Seiko Group, via seiko.co.jp"
   sourceUrl: "https://www.seiko.co.jp/en/"

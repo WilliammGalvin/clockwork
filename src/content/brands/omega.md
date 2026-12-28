@@ -18,5 +18,5 @@ image:
   src: "/assets/brands/omega.png"
   alt: "Omega logo"
   credit: "Public domain, via Wikimedia Commons"
-  sourceUrl: "https://commons.wikimedia.org/wiki/File:Omega_logo.svg"
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Omega_Logo.svg"
 ---

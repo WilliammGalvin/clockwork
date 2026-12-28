@@ -228,10 +228,14 @@ Nav has four items — Home, Learn, Brands, Simulation — as threaded text link
 not boxes: each `.nav-link` is a 44px-minimum `--muted` text link that
 turns brass on hover, with a short brass rule under the label on
 hover/current (never colour alone); the current section gets brass text
-+ rule. `Learn` is a disclosure button (`aria-expanded`/`aria-controls`)
-opening a panel (`--panel`, 1px border, 0.5rem radius) with the learning
-paths first, then every part by name; Escape closes it and refocuses
-the button, and on mobile the panel spans the header width. `Simulation`
++ rule. `Learn` is a split control: the `Learn` link navigates to the
+hub at `/learn/`, and the separate caret button beside it is the
+disclosure (`aria-expanded`/`aria-controls`, named "Toggle Learn
+menu") opening a panel (`--panel`, 1px border, 0.5rem radius) with the
+learning paths first, then every part by name (brass diamond markers,
+grouped subheaders in `--faint`); Escape closes it and refocuses the
+caret button, tabbing out closes it, and on mobile the panel spans
+the header width. `Simulation`
 alone is a filled brass pill CTA (`.nav-cta`, `--panel-deep` text, 999px
 radius); when current it gains an inset deep ring plus underline so
 state is never colour-alone. The footer
