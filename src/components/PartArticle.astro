@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { render, type CollectionEntry } from 'astro:content';
 import type { PartDef } from '../data/types';
 import { parseKeyNumberRows } from '../data/learn';
+import Icon from './Icon.astro';
 
 interface Props {
   entry: CollectionEntry<'parts'>;
@@ -119,7 +120,7 @@ const layerLabel: Record<string, string> = {
         {part.history.map((item) => (
           <li class="history-item">
             <span class="history-date">{item.date}:</span> {item.text}{' '}
-            <a class="source-link" href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source</a>
+            <a class="source-link" href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source<Icon name="external" size={14} /></a>
           </li>
         ))}
       </ul>
@@ -260,6 +261,7 @@ const layerLabel: Record<string, string> = {
   .source-link {
     display: inline-flex;
     align-items: center;
+    gap: 0.3rem;
     min-height: 44px;
     font-size: 0.85rem;
     color: var(--faint);

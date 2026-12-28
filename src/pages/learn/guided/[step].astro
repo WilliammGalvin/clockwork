@@ -5,6 +5,7 @@ import PartArticle from '../../../components/PartArticle.astro';
 import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
+import Icon from '../../../components/Icon.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   GUIDED_STEPS,
@@ -93,16 +94,16 @@ const tryItHref = part
         <h1>{step.title}</h1>
         <p class="lead">{step.intro}</p>
         <p class="step-links">
-          <a class="step-cta" href="/learn/guided/mainspring-barrel/">Start with the barrel</a>
+          <a class="step-cta" href="/learn/guided/mainspring-barrel/">Start with the barrel<Icon name="arrow-right" size={16} /></a>
           <a class="step-cta step-cta--secondary" href="/learn/parts/going-train/">
-            Read the going train overview
+            Read the going train overview<Icon name="book" size={16} />
           </a>
         </p>
         <section class="panel" aria-labelledby="overview-sandbox-heading">
           <h2 id="overview-sandbox-heading">{OVERVIEW_SANDBOX_PANEL.heading}</h2>
           {OVERVIEW_SANDBOX_PANEL.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
           <p class="overview-sandbox-link">
-            <a href="/sandbox">Open the sandbox</a>
+            <a href="/sandbox"><Icon name="flask" size={16} />Open the sandbox</a>
           </p>
         </section>
       </>
@@ -150,7 +151,7 @@ const tryItHref = part
       <section class="panel" aria-labelledby="guided-try-it-heading">
         <h2 id="guided-try-it-heading">Try it</h2>
         <p class="try-it">
-          <a class="try-it-link" href={tryItHref}>{tryItText}</a>
+          <a class="try-it-link" href={tryItHref}><Icon name="play" size={16} />{tryItText}</a>
         </p>
         <p class="reference-link">
           Reference: <a href={`/learn/parts/${part.slug}/`}>{part.name}</a>
@@ -181,7 +182,7 @@ const tryItHref = part
           isLastStep && (
             <li>
               <a class="reading-order-link" href="/sandbox?train=example">
-                Load the example train<PrevNextArrow direction="next" />
+                <Icon name="play" size={16} />Load the example train<PrevNextArrow direction="next" />
               </a>
             </li>
           )
@@ -284,6 +285,7 @@ const tryItHref = part
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--brass);
@@ -323,6 +325,7 @@ const tryItHref = part
   .overview-sandbox-link a {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     color: var(--brass);
   }
@@ -437,6 +440,7 @@ const tryItHref = part
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--brass);
@@ -478,6 +482,7 @@ const tryItHref = part
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--panel);

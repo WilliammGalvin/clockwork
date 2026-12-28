@@ -236,7 +236,7 @@ get instant state changes. `Learn` is a split control: the `Learn` link
 navigates to the hub at `/learn/`, and the separate caret button beside it
 is the disclosure (`aria-expanded`/`aria-controls`, named "Toggle Learn
 menu") opening a panel (`--panel`, 1px border, 0.5rem radius) with the
-learning paths first, then every part by name (brass diamond markers,
+learning paths first (each with a small decorative glyph), then every part by name (brass diamond markers,
 grouped subheaders in `--faint`); Escape closes it and refocuses the
 caret button, tabbing out closes it, and on mobile the panel spans
 the header width. The caret is centred in its button with symmetric
@@ -252,6 +252,21 @@ nav row keeps its one-line fit at 320px. The footer
 is a single centred credit line (`Built with ❤️ by William Galvin`,
 `--muted` on `--bg`) under a top border. Mobile: two rows, slimmer links, targets still 44px+. Focus:
 global 2px brass `:focus-visible` outline, 2px offset.
+
+### Icons
+
+Inline stroke SVGs only (`src/components/Icon.astro`; `src/ui/icons.ts`
+mirrors the same paths for JS-built simulator chrome): one 24-unit grid,
+1.8 stroke rendered at 16–20px beside 400-weight labels, `currentColor`
+with no new colours, fonts or shadows. Icons are decorative
+(`aria-hidden`, `focusable="false"`) wherever a text label exists; an
+icon-only control (the ≤560px Search toggle) keeps its `aria-label`.
+Nav glyphs (Home, Learn, Brands, Sandbox) keep the muted text-link
+treatment — Sandbox carries no filled pill — and drop out at ≤560px so
+the header row stays one line at 320px. The same glyph set marks Learn
+dropdown/hub wayfinding rows, hero/explore CTAs, Try-it and reading-order
+links (play/arrows), source links (external arrow) and simulator
+transport actions; eyebrows carry the small brass diamond marker.
 
 ### Panel
 

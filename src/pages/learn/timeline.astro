@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TIMELINE_TIMEPIECE_SLUG } from '../../data/timepiece-brands';
+import Icon from '../../components/Icon.astro';
 
 const partEntries = await getCollection('parts');
 const bySlug = new Map(partEntries.map((e) => [e.data.slug, e.data]));
@@ -138,8 +139,8 @@ function primaryId(entry: (typeof timeline)[number]): string {
               </>
             )}
             {(partSlugs.length > 0 || (timepieceSlug && timepieceName) || relatedModel) && ' · '}
-            <a href={sourceUrl} rel="noopener" aria-label={`Source for ${heading}`}>
-              Source
+            <a class="source-link" href={sourceUrl} rel="noopener" aria-label={`Source for ${heading}`}>
+              Source<Icon name="external" size={14} />
             </a>
           </p>
         </section>
@@ -166,6 +167,7 @@ function primaryId(entry: (typeof timeline)[number]): string {
     line-height: 1.4;
     color: var(--brass);
   }
+  .source-link { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; }
   .eyebrow-link {
     display: inline-flex;
     align-items: center;
