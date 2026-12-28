@@ -239,10 +239,12 @@ const inHouseWord =
     color: var(--text);
     text-decoration: none;
   }
-  .brand-order-link:hover {
-    border-color: var(--brass);
-    color: var(--brass);
-    text-decoration: none;
+  @media (hover: hover) {
+    .brand-order-link:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+      text-decoration: none;
+    }
   }
   .brand-order-link:focus-visible {
     outline: 2px solid var(--brass);

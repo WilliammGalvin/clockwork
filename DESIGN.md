@@ -49,7 +49,7 @@ components:
     textColor: "{colors.text}"
     rounded: "{rounded.chip}"
     height: "44px"
-    padding: "0 0.9rem"
+    padding: "0 0.7rem"
   button-primary:
     backgroundColor: "{colors.brass}"
     textColor: "{colors.panel-deep}"
@@ -135,7 +135,7 @@ Contrast (WCAG relative-luminance, verified in Task 1; every text pair
 | `--faint` | 6.04:1 | 5.73:1 | 6.20:1 |
 
 Filled-brass pairs: `--panel-deep` on `--brass` 9.95:1; `--bg` on `--brass`
-9.70:1. Simulator captions (text on panel-deep at 85% over the stage) are
+9.70:1. Simulator captions (text on panel-deep at 88% over the stage) are
 ≥11.22:1 even over a white or brass plate.
 
 ### Named Rules
@@ -187,9 +187,10 @@ One shell, three named widths — all explicit tokens/rules, never one-offs:
 Container behaviour: `margin: 0 auto`, padding 3rem/1.25rem desktop
 (1.5rem/1rem ≤899px). Breakpoint is a single 899px (`max-width: 899px`)
 everywhere. At ≤899px the header stacks (wordmark row, then one nav row;
-nav links slim so all four links fit one line at 390px with 44px targets),
+nav links slim so all four links fit one line at 390px with 44px targets,
+and slim further at ≤560px so the row still fits one line at 320px),
 grids collapse to one column, and there is no horizontal scroll at 390px
-on any page.
+or 320px on any page.
 
 Spacing rhythm: 1rem/1.25rem panel padding and gaps; 3rem hero-to-content
 separation on the landing.
@@ -223,7 +224,7 @@ skip-link is 0.25rem. Everything else is square-edged; hairline 1px
 
 Sticky full-width band (`--panel`, bottom 1px border), 72rem inner box:
 Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover).
-Nav has three items — Home, Learn, Simulation — as threaded text links,
+Nav has four items — Home, Learn, Brands, Simulation — as threaded text links,
 not boxes: each `.nav-link` is a 44px-minimum `--muted` text link that
 turns brass on hover, with a short brass rule under the label on
 hover/current (never colour alone); the current section gets brass text
@@ -288,16 +289,17 @@ outside this token pass; overlay cues keep redundant shape/text signals
   so the skip-link landing is visible without shifting layout).
 - **Targets:** ≥44px height and width for nav, buttons, chips, tray items.
 - **Reduced motion:** `@media (prefers-reduced-motion: reduce)` disables
-  the hero wheel's 48s turn; no transitions
-  or reveal animations exist elsewhere. The sticky header itself never
-  animates.
+  the hero wheel's 48s turn. The only transitions elsewhere are the nav
+  link's colour change (120ms) and its brass rule (160ms). The sticky
+  header itself never animates.
 
 ## Per-Mode Notes
 
 - **Persuade — landing (`/`):** one dominant filled-brass CTA per viewport
-  ("Enter the simulator" desktop, "Start with Learn" mobile), full-bleed
-  `--panel-deep` hero band inside the 72rem shell with decorative wheel
-  glyph, then two CTA cards (parts reference and timeline).
+  ("Enter the simulator" desktop, "Start with Learn" mobile) beside the
+  example-train secondary, full-bleed `--panel-deep` hero band inside the
+  72rem shell with decorative wheel glyph, then a "Learn more" panel with
+  four explore rows (parts, timeline, timepieces, brands).
   Motion (the hero wheel) is decorative-only and off under reduced-motion.
 - **Read — Learn / timeline / part / 404:** 44rem measure (`read` prop),
   eyebrow → brass Silkscreen h1 → lead, panels/rows for scanning, boxed

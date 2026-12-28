@@ -191,9 +191,11 @@ const LEARN_MENU_PATHS = [
         text-decoration: none;
         white-space: nowrap;
       }
-      .wordmark:hover {
-        color: var(--brass);
-        text-decoration: none;
+      @media (hover: hover) {
+        .wordmark:hover {
+          color: var(--brass);
+          text-decoration: none;
+        }
       }
       .site-header nav ul {
         display: flex;
@@ -237,12 +239,16 @@ const LEARN_MENU_PATHS = [
         transform-origin: left;
         transition: transform 160ms ease;
       }
-      .nav-link:hover {
-        color: var(--brass);
-        background: color-mix(in srgb, var(--brass) 9%, transparent);
-        text-decoration: none;
+      @media (hover: hover) {
+        .nav-link:hover {
+          color: var(--brass);
+          background: color-mix(in srgb, var(--brass) 9%, transparent);
+          text-decoration: none;
+        }
+        .nav-link:hover::after {
+          transform: scaleX(1);
+        }
       }
-      .nav-link:hover::after,
       .nav-link[aria-current='page']::after {
         transform: scaleX(1);
       }
@@ -260,10 +266,12 @@ const LEARN_MENU_PATHS = [
       .nav-cta::after {
         display: none;
       }
-      .nav-cta:hover {
-        background: var(--brass);
-        color: var(--panel-deep);
-        filter: brightness(1.08);
+      @media (hover: hover) {
+        .nav-cta:hover {
+          background: var(--brass);
+          color: var(--panel-deep);
+          filter: brightness(1.08);
+        }
       }
       /* Filled CTA is already brass; mark current with an inset deep ring
          plus weight (colour alone would be invisible against the fill). */
@@ -285,6 +293,11 @@ const LEARN_MENU_PATHS = [
         border: 0;
         cursor: pointer;
       }
+      /* The global brass ring targets links; the dropdown is a button. */
+      .nav-dropdown-button:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
       .nav-caret {
         display: inline-block;
         width: 0;
@@ -304,6 +317,7 @@ const LEARN_MENU_PATHS = [
         width: min(36rem, calc(100vw - 2rem));
         max-height: min(85vh, 44rem);
         overflow-y: auto;
+        overscroll-behavior: contain;
         background: var(--panel);
         border: 1px solid var(--border);
         border-radius: 0.5rem;
@@ -339,10 +353,12 @@ const LEARN_MENU_PATHS = [
         color: var(--text);
         text-decoration: none;
       }
-      .learn-menu-path-link:hover {
-        background: var(--panel-deep);
-        color: var(--brass);
-        text-decoration: none;
+      @media (hover: hover) {
+        .learn-menu-path-link:hover {
+          background: var(--panel-deep);
+          color: var(--brass);
+          text-decoration: none;
+        }
       }
       .learn-menu-path-label {
         font-weight: 600;
@@ -377,10 +393,12 @@ const LEARN_MENU_PATHS = [
         color: var(--text);
         text-decoration: none;
       }
-      .learn-menu-part-link:hover {
-        background: var(--panel-deep);
-        color: var(--brass);
-        text-decoration: none;
+      @media (hover: hover) {
+        .learn-menu-part-link:hover {
+          background: var(--panel-deep);
+          color: var(--brass);
+          text-decoration: none;
+        }
       }
       .learn-menu a:focus-visible {
         outline: 2px solid var(--brass);
@@ -399,7 +417,7 @@ const LEARN_MENU_PATHS = [
           gap: 0.5rem;
         }
         /* Tighter links on narrow screens so the nav row fits one line
-           (Home/Learn/Timeline/Simulator) instead of wrapping tall. */
+           (Home/Learn/Brands/Simulation) instead of wrapping tall. */
         .site-header nav ul {
           flex-wrap: nowrap;
           gap: 0.1rem;
@@ -431,6 +449,24 @@ const LEARN_MENU_PATHS = [
         .learn-menu .learn-menu-groups {
           grid-template-columns: 1fr 1fr;
         }
+        /* Slimmer again so all four items fit one line at 320px with
+           44px targets; at the 899px sizing the row overflowed. */
+        .site-header nav ul {
+          gap: 0.04rem;
+        }
+        .nav-link {
+          padding: 0 0.28rem;
+          font-size: 0.7rem;
+          letter-spacing: 0;
+        }
+        .nav-link::after {
+          right: 0.28rem;
+          left: 0.28rem;
+        }
+        .nav-cta {
+          margin-left: 0.2rem;
+          padding: 0 0.5rem;
+        }
       }
     </style>
   </head>
@@ -446,7 +482,6 @@ const LEARN_MENU_PATHS = [
               <button
                 type="button"
                 class="nav-link nav-dropdown-button"
-                aria-haspopup="true"
                 aria-expanded="false"
                 aria-controls="learn-menu"
                 aria-current={currentPage === 'learn' ? 'page' : undefined}
@@ -513,6 +548,17 @@ const LEARN_MENU_PATHS = [
           if (
             !learnMenu.hidden &&
             !(event.target instanceof Element && event.target.closest('.nav-item--dropdown'))
+          ) {
+            setOpen(false);
+          }
+        });
+        // Tabbing past the last item (or back out) closes the menu, so it
+        // never stays open over the page while focus is elsewhere.
+        const dropdownItem = learnButton.closest<HTMLElement>('.nav-item--dropdown');
+        dropdownItem?.addEventListener('focusout', (event: FocusEvent) => {
+          if (
+            event.relatedTarget instanceof Node &&
+            !dropdownItem.contains(event.relatedTarget)
           ) {
             setOpen(false);
           }

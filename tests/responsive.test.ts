@@ -48,6 +48,14 @@ describe('landing mobile variant (<900px, copy doc §1)', () => {
   });
 });
 
+describe('header nav at very narrow widths', () => {
+  test('ships a slimmer nav rule below 560px so four items fit at 320px', () => {
+    const html = readDist('index.html');
+    const css = linkedCssText(html);
+    expect(css).toMatch(/(max-width:\s*560px|width<=560px)/);
+  });
+});
+
 describe('simulator narrow-viewport behaviour', () => {
   test('ships breakpoint CSS for tray strip, inspector sheet and compact transport', () => {
     const bundle = simulatorBundleText();

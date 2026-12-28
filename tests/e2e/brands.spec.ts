@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 
 test('nav reaches the brands grid and a brand page with sources', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Brands' }).click();
+  await page.getByRole('link', { name: 'Brands', exact: true }).click();
   await expect(page).toHaveURL(/\/brands\/?$/);
   await expect(
     page.getByRole('heading', { name: 'Watch brands' }),

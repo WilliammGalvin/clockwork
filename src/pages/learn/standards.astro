@@ -230,6 +230,9 @@ const groups = STANDARD_GROUPS.map((group) => ({
     font-size: 0.95rem;
   }
   .entry-source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     color: var(--brass);
   }
   .cta-row {
@@ -239,6 +242,7 @@ const groups = STANDARD_GROUPS.map((group) => ({
     margin: 1.5rem 0 0;
   }
   .btn {
+    font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -247,7 +251,7 @@ const groups = STANDARD_GROUPS.map((group) => ({
     border: 1px solid var(--brass);
     border-radius: 0.375rem;
     color: var(--brass);
-    font-weight: 600;
+    font-weight: 400;
     text-decoration: none;
   }
   .btn:hover {

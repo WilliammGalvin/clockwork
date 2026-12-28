@@ -78,7 +78,7 @@ full speed.
 **CTA microcopy (under buttons):** The example train starts paused, so
 nothing runs away from you.
 
-**Explore menu:** One calm panel headed "Learn more" with three quick
+**Explore menu:** One calm panel headed "Learn more" with four quick
 link rows (name, then one sentence). It replaces the former teaser cards.
 - **Browse the parts** — Every part has its own short page: what it does,
   what it connects to, and where it came from. (Link: `/learn/`)
@@ -88,11 +88,15 @@ link rows (name, then one sentence). It replaces the former teaser cards.
 - **Meet the timepieces** — From a longitude timekeeper in 1759 to the
   first quartz wristwatch in 1969, eight watches and their stories, each
   with its source. (Link: `/learn/timepieces/`)
+- **Meet the brands** — Twelve watch brands with their logos, each with
+  its founding, home and claims checked against sources.
+  (Link: `/brands/`)
 
-**Header nav:** Three items. Home (link). Learn (dropdown button
+**Header nav:** Four items. Home (link). Learn (dropdown button
 opening the guided path, parts reference, timeline, types, notable
-timepieces, standards, then every part by name). Simulation (link to
-`/simulator`). **Footer:** Built with ❤️ by William Galvin.
+timepieces, standards, then every part by name). Brands (link to
+`/brands/`). Simulation (link to `/simulator`).
+**Footer:** Built with ❤️ by William Galvin.
 
 **Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
 Learn works anywhere.

@@ -72,6 +72,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <span class="explore-desc">From a longitude timekeeper in 1759 to the first quartz wristwatch in 1969, eight watches and their stories, each with its source.</span>
           </a>
         </li>
+        <li>
+          <a class="explore-link" href="/brands/">
+            <span class="explore-name">Meet the brands</span>
+            <span class="explore-desc">Twelve watch brands with their logos, each with its founding, home and claims checked against sources.</span>
+          </a>
+        </li>
       </ul>
     </section>
 
@@ -158,15 +164,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     margin: 1.75rem 0 0;
   }
   .btn-primary,
-  .btn-secondary,
-  .btn {
+  .btn-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 44px;
     padding: 0.5rem 1.1rem;
     border-radius: 0.375rem;
-    font-weight: 600;
+    /* Silkscreen ships only 400; a heavier ask would be synthesised. */
+    font-weight: 400;
     text-decoration: none;
   }
   .btn-primary {
@@ -174,20 +180,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     border: 1px solid var(--brass);
     color: var(--panel-deep);
   }
-  .btn-primary:hover {
-    border-color: var(--text);
-    color: var(--panel-deep);
-    text-decoration: none;
+  @media (hover: hover) {
+    .btn-primary:hover {
+      border-color: var(--text);
+      color: var(--panel-deep);
+      text-decoration: none;
+    }
   }
   .btn-secondary {
     background: var(--panel);
     border: 1px solid var(--brass);
     color: var(--brass);
   }
-  .btn-secondary:hover {
-    background: var(--brass);
-    color: var(--panel-deep);
-    text-decoration: none;
+  @media (hover: hover) {
+    .btn-secondary:hover {
+      background: var(--brass);
+      color: var(--panel-deep);
+      text-decoration: none;
+    }
   }
   .btn-primary:focus-visible,
   .btn-secondary:focus-visible {
@@ -226,10 +236,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: var(--text);
     text-decoration: none;
   }
-  .explore-link:hover {
-    border-color: var(--brass);
-    color: var(--brass);
-    text-decoration: none;
+  @media (hover: hover) {
+    .explore-link:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+      text-decoration: none;
+    }
   }
   .explore-link:focus-visible {
     outline: 2px solid var(--brass);

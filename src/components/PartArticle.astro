@@ -101,7 +101,7 @@ const layerLabel: Record<string, string> = {
         {part.history.map((item) => (
           <li class="history-item">
             <span class="history-date">{item.date}:</span> {item.text}{' '}
-            <a href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source</a>
+            <a class="source-link" href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source</a>
           </li>
         ))}
       </ul>
@@ -159,7 +159,7 @@ const layerLabel: Record<string, string> = {
     height: auto;
     border: 1px solid var(--border);
     border-radius: 0.375rem;
-    background: #17142b;
+    background: var(--panel-deep);
   }
   .part-image-missing {
     flex: 0 0 300px;
@@ -207,6 +207,11 @@ const layerLabel: Record<string, string> = {
   .history-date {
     font-weight: 600;
     color: var(--brass);
+  }
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .part-content {
     color: var(--text);
