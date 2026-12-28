@@ -65,6 +65,8 @@ export interface TransportHandle {
   state(): TransportState;
 }
 
+export type TransportVariant = 'full' | 'minimal';
+
 export function mountTransport(
   playbackMount: HTMLElement,
   opts: TransportState & {
@@ -74,8 +76,13 @@ export function mountTransport(
     onFit?(): void;
     onHelp?(): void;
     onLoadExample?(): void;
+    /** 'minimal' (embeds): Play/Pause + presets + Fit only, no mute/help/example, no live region. */
+    variant?: TransportVariant;
+    /** When set, the global Space shortcut fires only for events inside this subtree (embeds). */
+    scopeTo?: HTMLElement | null;
   },
 ): TransportHandle {
+  const minimal = opts.variant === 'minimal';
   let playing = opts.playing;
   let preset: SpeedPresetId = opts.preset ?? DEFAULT_SPEED_PRESET;
   let presetChosen = opts.preset !== undefined;
@@ -95,10 +102,12 @@ export function mountTransport(
   // Polite announcements for phase/preset changes only (C1-20); the
   // visible beat readout above stays aria-live="off" so beats are
   // never announced one by one.
-  const live = document.createElement('span');
-  live.className = 'sim-sr-only';
-  live.setAttribute('aria-live', 'polite');
-  live.setAttribute('aria-atomic', 'true');
+  const live = minimal ? null : document.createElement('span');
+  if (live) {
+    live.className = 'sim-sr-only';
+    live.setAttribute('aria-live', 'polite');
+    live.setAttribute('aria-atomic', 'true');
+  }
   let lastAnnounced = '';
   const muteBtn = document.createElement('button');
   muteBtn.type = 'button';
@@ -114,8 +123,10 @@ export function mountTransport(
     );
     playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
     badge.textContent = badgeForPreset(preset);
-    muteBtn.textContent = isMuted() ? 'Turn sound on' : 'Turn sound off';
-    muteBtn.setAttribute('aria-pressed', isMuted() ? 'true' : 'false');
+    if (!minimal) {
+      muteBtn.textContent = isMuted() ? 'Turn sound on' : 'Turn sound off';
+      muteBtn.setAttribute('aria-pressed', isMuted() ? 'true' : 'false');
+    }
     for (const [id, el] of presetBtns) {
       el.setAttribute('aria-pressed', id === preset ? 'true' : 'false');
       el.classList.toggle('sim-speed-preset--active', id === preset);
@@ -130,7 +141,7 @@ export function mountTransport(
       : visualStatus.startsWith('Paused')
         ? `${visualStatus} · ${badgeForPreset(preset)}`
         : `Paused · ${badgeForPreset(preset)}`;
-    if (announcement && announcement !== lastAnnounced) {
+    if (live && announcement && announcement !== lastAnnounced) {
       lastAnnounced = announcement;
       live.textContent = announcement;
     }
@@ -174,9 +185,11 @@ export function mountTransport(
     refresh();
     opts.onToggleMute?.(isMuted());
   };
-  muteBtn.addEventListener('click', onMuteClick);
-  disposers.push(() => muteBtn.removeEventListener('click', onMuteClick));
-  playbackBar.appendChild(muteBtn);
+  if (!minimal) {
+    muteBtn.addEventListener('click', onMuteClick);
+    disposers.push(() => muteBtn.removeEventListener('click', onMuteClick));
+    playbackBar.appendChild(muteBtn);
+  }
 
   const action = (
     label: string,
@@ -195,11 +208,13 @@ export function mountTransport(
     return btn;
   };
   action('Fit view', 'Fit view', opts.onFit);
-  action('Open help', 'Open help', opts.onHelp);
-  action('Load example train', 'Load example train', opts.onLoadExample);
+  if (!minimal) {
+    action('Open help', 'Open help', opts.onHelp);
+    action('Load example train', 'Load example train', opts.onLoadExample);
+  }
 
   playbackBar.appendChild(status);
-  playbackBar.appendChild(live);
+  if (live) playbackBar.appendChild(live);
   playbackMount.appendChild(playbackBar);
 
   // Space toggles play/pause except when a control already owns Space.
@@ -209,6 +224,9 @@ export function mountTransport(
     const tag = target?.tagName;
     if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (target?.isContentEditable) return;
+    // Embeds scope Space to their own subtree so reading the host page
+    // never toggles the simulation (Phase 1 module boundary).
+    if (opts.scopeTo && !(target && opts.scopeTo.contains(target))) return;
     event.preventDefault();
     togglePlay();
   };

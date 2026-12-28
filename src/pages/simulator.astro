@@ -52,7 +52,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   async function boot() {
     try {
       const mod = await import('../ui/simulator-app');
-      if (root) mod.mountSimulatorApp(root);
+      if (root) {
+        const app = mod.mountSimulatorApp(root);
+        // Retain the handle and tear the mount down on pagehide so
+        // rAF/listeners/WebGL contexts never outlive the page
+        // (destroy is idempotent; Phase 1 lifecycle fix).
+        addEventListener('pagehide', () => app.destroy(), { once: true });
+      }
     } catch {
       document.getElementById('sim-loading')?.remove();
       if (failure) failure.hidden = false;

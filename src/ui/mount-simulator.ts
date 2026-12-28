@@ -46,6 +46,14 @@ import { chainState } from '../sim/session';
 // elements under default-src 'self' — see vercel.json).
 import './simulator.css';
 
+export type SimulatorChromeRegion =
+  | 'tray'
+  | 'layers'
+  | 'inspector'
+  | 'help'
+  | 'onboarding'
+  | 'captions';
+
 export interface MountSimulatorOpts {
   session: Session;
   onEdit(e: Edit): void;
@@ -59,6 +67,13 @@ export interface MountSimulatorOpts {
   /** Cold visit (returning tab) shows the one-line onboarding. */
   coldVisit?: boolean;
   initialPreset?: SpeedPresetId;
+  /** Per-region chrome inclusion; every region defaults to shown (sandbox shell unchanged). */
+  chrome?: Partial<Record<SimulatorChromeRegion, boolean>>;
+  transportVariant?: 'full' | 'minimal' | 'none';
+  /** When false, no audio is unlocked or played (embeds stay silent). Defaults true. */
+  sound?: boolean;
+  /** When true, global ?/F/Ctrl+Z keys fire only inside this mount (embeds). */
+  scopeKeysToRoot?: boolean;
 }
 
 export interface SimulatorHandle {
@@ -74,7 +89,8 @@ export interface SimulatorHandle {
   captionQueue: CaptionQueue;
   /** Element Task 11 mounts canvas + overlay into. */
   stage: HTMLElement;
-  tray: ReturnType<typeof mountTray>;
+  /** Absent when the tray chrome region is disabled (embeds). */
+  tray: ReturnType<typeof mountTray> | undefined;
 }
 
 
@@ -84,6 +100,9 @@ export function mountSimulator(
   opts: MountSimulatorOpts,
 ): SimulatorHandle {
   const queue = new CaptionQueue();
+  const chromeOn = (region: SimulatorChromeRegion): boolean =>
+    opts.chrome?.[region] !== false;
+  const soundOn = opts.sound !== false;
   let session = opts.session;
   let playing = false;
   let preset: SpeedPresetId = opts.initialPreset ?? DEFAULT_SPEED_PRESET;
@@ -105,12 +124,12 @@ export function mountSimulator(
 
   const layersMount = document.createElement('div');
   layersMount.className = 'sim-layers-mount';
-  shell.appendChild(layersMount);
+  if (chromeOn('layers')) shell.appendChild(layersMount);
 
   const trayMount = document.createElement('aside');
   trayMount.className = 'sim-tray';
   trayMount.setAttribute('aria-label', 'Parts tray');
-  shell.appendChild(trayMount);
+  if (chromeOn('tray')) shell.appendChild(trayMount);
 
   const stage = document.createElement('div');
   stage.className = 'sim-stage';
@@ -131,38 +150,44 @@ export function mountSimulator(
   // the caption live region's announcements (C1-17/C1-20 round 1).
   const captionAnchor = document.createElement('div');
   captionAnchor.className = 'sim-caption-anchor';
-  shell.appendChild(captionAnchor);
-  const captionRegion = mountCaptionRegion(captionAnchor, queue);
+  if (chromeOn('captions')) shell.appendChild(captionAnchor);
+  const captionRegion = chromeOn('captions')
+    ? mountCaptionRegion(captionAnchor, queue)
+    : undefined;
 
   const inspectorMount = document.createElement('aside');
   inspectorMount.className = 'sim-inspector-mount';
   inspectorMount.setAttribute('aria-label', 'Part inspector');
-  shell.appendChild(inspectorMount);
+  if (chromeOn('inspector')) shell.appendChild(inspectorMount);
 
   const onboardingMount = document.createElement('div');
   onboardingMount.className = 'sim-onboarding-mount';
-  shell.appendChild(onboardingMount);
+  if (chromeOn('onboarding')) shell.appendChild(onboardingMount);
 
   const helpMount = document.createElement('div');
   helpMount.className = 'sim-help-mount';
-  shell.appendChild(helpMount);
+  if (chromeOn('help')) shell.appendChild(helpMount);
 
-  const onboarding = mountOnboarding(onboardingMount, {
-    coldVisit: opts.coldVisit,
-    queue,
-    // Stage is the shell's existing programmatic focus target
-    // (tabindex=-1; see its creation above) — the least surprising
-    // landing spot when the dismiss button is removed under focus.
-    focusTarget: stage,
-  });
+  const onboarding = chromeOn('onboarding')
+    ? mountOnboarding(onboardingMount, {
+        coldVisit: opts.coldVisit,
+        queue,
+        // Stage is the shell's existing programmatic focus target
+        // (tabindex=-1; see its creation above) — the least surprising
+        // landing spot when the dismiss button is removed under focus.
+        focusTarget: stage,
+      })
+    : undefined;
 
-  const tray = mountTray(trayMount, {
-    session,
-    onEdit: (e) => {
-      if (e.kind === 'place') {
-        const home = homeLayerForSlug(e.slug);
-        if (home && home !== layers.activeLayer()) {
-          layers.setActiveLayer(home);
+  let layers: ReturnType<typeof mountLayers> | undefined;
+  const tray = chromeOn('tray')
+    ? mountTray(trayMount, {
+        session,
+        onEdit: (e) => {
+          if (e.kind === 'place') {
+            const home = homeLayerForSlug(e.slug);
+            if (home && layers && home !== layers.activeLayer()) {
+              layers.setActiveLayer(home);
           opts.onLayerChange?.(home);
           if (!homeCaptionShownFor.has(home)) {
             homeCaptionShownFor.add(home);
@@ -179,88 +204,101 @@ export function mountSimulator(
           queue.push({ priority: 'tier1', tier: 'tier1', text: tier1, key: e.slug });
         }
       }
-      opts.onEdit(e);
-      if (e.kind === 'place') {
-        // Keyboard tray placement (Enter/Space on the tray item) leaves
-        // focus on that button, where the app's arrow-key nudge and the
-        // transport's Space-to-play shortcuts deliberately do not fire.
-        // Move focus to the stage so the placed selection can be nudged
-        // and played with the keyboard path the help overlay documents.
-        stage.focus({ preventScroll: true });
-      }
-    },
-  });
+          opts.onEdit(e);
+          if (e.kind === 'place') {
+            // Keyboard tray placement (Enter/Space on the tray item) leaves
+            // focus on that button, where the app's arrow-key nudge and the
+            // transport's Space-to-play shortcuts deliberately do not fire.
+            // Move focus to the stage so the placed selection can be nudged
+            // and played with the keyboard path the help overlay documents.
+            stage.focus({ preventScroll: true });
+          }
+        },
+      })
+    : undefined;
 
-  const layers = mountLayers(layersMount, {
-    activeLayer: session.activeLayer,
-    onChange: (id) => opts.onLayerChange?.(id),
-  });
+  if (chromeOn('layers')) {
+    layers = mountLayers(layersMount, {
+      activeLayer: session.activeLayer,
+      onChange: (id) => opts.onLayerChange?.(id),
+    });
+  }
 
-  let helpHandle: ReturnType<typeof mountHelp>;
-  const inspector = mountInspector(inspectorMount, {
-    session,
-    onEdit: (e) => opts.onEdit(e),
-    onSelect: (id) => opts.onSelect?.(id),
-    balanceState: () => {
-      const chain = chainState(session.instances);
-      return {
-        amplitudeDeg: session.amplitudeDeg,
-        coupledRunning: chain.coupled && chain.eligible,
-      };
-    },
-  });
+  let helpHandle: ReturnType<typeof mountHelp> | undefined;
+  const inspector = chromeOn('inspector')
+    ? mountInspector(inspectorMount, {
+        session,
+        onEdit: (e) => opts.onEdit(e),
+        onSelect: (id) => opts.onSelect?.(id),
+        balanceState: () => {
+          const chain = chainState(session.instances);
+          return {
+            amplitudeDeg: session.amplitudeDeg,
+            coupledRunning: chain.coupled && chain.eligible,
+          };
+        },
+      })
+    : undefined;
 
-  const transport = mountTransport(playbackMount, {
-    playing,
-    preset,
-    onPlayPause: (next) => {
-      playing = next;
-      if (next) {
-        unlockAudio();
-        if (session.instances.length === 0) {
-          queue.push({
-            priority: 'mesh',
-            tier: 'state',
-            text: 'Empty plate. Drag in the barrel, or load the example train.',
-          });
+  const transport =
+    opts.transportVariant === 'none'
+      ? undefined
+      : mountTransport(playbackMount, {
+          playing,
+          preset,
+          variant: opts.transportVariant === 'minimal' ? 'minimal' : 'full',
+          scopeTo: opts.scopeKeysToRoot ? shell : null,
+          onPlayPause: (next) => {
+            playing = next;
+            if (next) {
+              if (soundOn) unlockAudio();
+              if (session.instances.length === 0) {
+                queue.push({
+                  priority: 'mesh',
+                  tier: 'state',
+                  text: 'Empty plate. Drag in the barrel, or load the example train.',
+                });
+              }
+            }
+            opts.onPlayPause?.(next);
+          },
+          onPresetChange: (id) => {
+            preset = id;
+            opts.onPresetChange?.(id);
+          },
+          onFit: () => opts.onFit?.(),
+          onHelp: () => helpHandle?.open(),
+          onLoadExample: () => opts.onEdit({ kind: 'loadExample' }),
+        });
+
+  if (chromeOn('help')) {
+    helpHandle = mountHelp(helpMount, {
+      isPlaying: () => playing,
+      pause: () => {
+        if (playing) {
+          playing = false;
+          transport?.setState({ playing: false });
+          opts.onPlayPause?.(false);
         }
-      }
-      opts.onPlayPause?.(next);
-    },
-    onPresetChange: (id) => {
-      preset = id;
-      opts.onPresetChange?.(id);
-    },
-    onFit: () => opts.onFit?.(),
-    onHelp: () => helpHandle.open(),
-    onLoadExample: () => opts.onEdit({ kind: 'loadExample' }),
-  });
-
-  helpHandle = mountHelp(helpMount, {
-    isPlaying: () => playing,
-    pause: () => {
-      if (playing) {
-        playing = false;
-        transport.setState({ playing: false });
-        opts.onPlayPause?.(false);
-      }
-    },
-    resume: () => {
-      if (!playing) {
-        playing = true;
-        unlockAudio();
-        transport.setState({ playing: true });
-        opts.onPlayPause?.(true);
-      }
-    },
-  });
+      },
+      resume: () => {
+        if (!playing) {
+          playing = true;
+          if (soundOn) unlockAudio();
+          transport?.setState({ playing: true });
+          opts.onPlayPause?.(true);
+        }
+      },
+    });
+  }
 
   // '?' opens help; 'F' fits when nothing else owns the key.
   const onGlobalKey = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable) return;
-    if (event.key === '?') helpHandle.toggle();
+    if (opts.scopeKeysToRoot && !(target && shell.contains(target))) return;
+    if (event.key === '?') helpHandle?.toggle();
     else if ((event.key === 'f' || event.key === 'F') && !event.metaKey && !event.ctrlKey) {
       opts.onFit?.();
     } else if (
@@ -280,13 +318,13 @@ export function mountSimulator(
 
   function handleEvents(events: SimEvent[], next: Session) {
     for (const event of events) {
-      if (event.kind === 'placed') onboarding.notifyPlaced(event.slug);
+      if (event.kind === 'placed') onboarding?.notifyPlaced(event.slug);
       if (event.kind === 'meshed') {
-        onboarding.notifyMeshed();
-        playMeshClick();
+        onboarding?.notifyMeshed();
+        if (soundOn) playMeshClick();
       }
-      if (event.kind === 'locked') playLockThunk();
-      captionForEvent(queue, event, next.instances);
+      if (event.kind === 'locked' && soundOn) playLockThunk();
+      if (chromeOn('captions')) captionForEvent(queue, event, next.instances);
     }
   }
 
@@ -297,23 +335,23 @@ export function mountSimulator(
     update(next, events = []) {
       session = next;
       handleEvents(events, next);
-      inspector.update(next, chainState(next.instances).solve);
-      layers.setActiveLayer(next.activeLayer);
-      transport.setState({ playing, preset });
+      inspector?.update(next, chainState(next.instances).solve);
+      layers?.setActiveLayer(next.activeLayer);
+      transport?.setState({ playing, preset });
     },
     notifyBeat(beat, phaseName, alt = false) {
       beatCount = beat;
       const mult = presetById(preset).multiplier;
       const gain = mult >= 1 ? 0.35 : mult >= 1 / 3 ? 0.7 : 1;
-      playTick(alt ?? beat % 2 === 1, gain);
-      transport.setState({
+      if (soundOn) playTick(alt ?? beat % 2 === 1, gain);
+      transport?.setState({
         statusText: phaseName ? `Beat ${beat} · ${phaseName.toLowerCase()}` : `Beat ${beat}`,
       });
       void beatCount;
     },
     notifyFirstBeat() {
       queue.noteFirstBeat();
-      playFirstBeatChime();
+      if (soundOn) playFirstBeatChime();
       queue.push({
         priority: 'milestone',
         tier: 'milestone',
@@ -323,24 +361,25 @@ export function mountSimulator(
     },
     setPlaying(next) {
       playing = next;
-      transport.setState({ playing: next });
+      transport?.setState({ playing: next });
     },
     setPreset(next) {
       preset = next;
-      transport.setState({ preset: next });
+      transport?.setState({ preset: next });
     },
     setStatusText(text) {
-      transport.setState({ statusText: text });
+      transport?.setState({ statusText: text });
     },
     destroy() {
       for (const dispose of disposers) dispose();
-      tray.destroy();
-      layers.destroy();
-      inspector.destroy();
-      transport.destroy();
-      onboarding.destroy();
-      helpHandle.destroy();
-      captionRegion.destroy();
+      disposers.length = 0;
+      tray?.destroy();
+      layers?.destroy();
+      inspector?.destroy();
+      transport?.destroy();
+      onboarding?.destroy();
+      helpHandle?.destroy();
+      captionRegion?.destroy();
       shell.remove();
       void EMPTY_SELECTION_LINE;
       void PLATE_CENTRE;
