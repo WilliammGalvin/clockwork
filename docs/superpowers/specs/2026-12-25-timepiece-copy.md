@@ -1923,4 +1923,22 @@ going-train label is unchanged ("Load the example train and watch it
 count"). Sandbox-bound links are otherwise unchanged in Phase 3;
 embedded models on the part pages arrive in Phase 4.
 
+## 17. Embedded working models (added 2026-12-28, simulator refactor plan Phase 4)
+
+Learning pages gain an embedded, view-only working model of the
+movement (the sandbox module in isolated configuration: example-train
+placements framed on the page's part, minimal transport, no sound, no
+tray/inspector/captions). It lazy-loads when scrolled near, pauses
+offscreen, and never autoplays sound or motion under reduced motion.
+Strings:
+
+- Section heading on part/guided/guide/type pages: **Working model**.
+- Embed region label: **Working model**.
+- Placeholder line (shown before load, and without JavaScript):
+  "A working model of this part loads here when you scroll to it."
+- Load button (reduced-motion or manual load): **Load the working
+  model**.
+- The sandbox-bound Try-it links stay as amended in §16; the embed
+  sits directly above the Try-it panel on part and guided pages.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
