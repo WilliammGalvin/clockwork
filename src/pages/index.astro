@@ -126,7 +126,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: var(--brass);
     opacity: 0.4;
     pointer-events: none;
+  }
+  /* Rotation lives on the inner <g> so a mask on the <svg> (mobile)
+     stays fixed in space while the gear turns beneath it. The <g>
+     bounding box is the symmetric teeth square, so its centre is the
+     wheel centre and the motion matches the previous whole-svg spin. */
+  .wheel g {
     animation: turn 48s linear infinite;
+    transform-origin: center;
+    transform-box: fill-box;
   }
   @keyframes turn {
     to {
@@ -276,12 +284,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       padding: 2.25rem 1.25rem;
       margin-bottom: 2rem;
     }
+    /* Bold mobile treatment: a large wheel centred on the hero's
+       right edge beside the heading (hero is overflow:hidden), so
+       its ring and teeth enter through the top edge and rotate
+       through the clear strip above the eyebrow. The mask is centred
+       just above that strip and fades to transparent before the arc,
+       spokes or teeth reach the eyebrow, heading or sub-copy, so
+       copy sits on plain panel-deep. Slowed to 72s: at 320px the 48s
+       desktop period would move the teeth noticeably faster. */
     .wheel {
-      width: 72px;
-      height: 72px;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      opacity: 0.3;
+      width: 320px;
+      height: 320px;
+      top: -60px;
+      right: -160px;
+      bottom: auto;
+      opacity: 0.55;
+      -webkit-mask-image: radial-gradient(
+        circle 170px at 41% 12%,
+        #000 0,
+        #000 24%,
+        transparent 52%
+      );
+      mask-image: radial-gradient(
+        circle 170px at 41% 12%,
+        #000 0,
+        #000 24%,
+        transparent 52%
+      );
+    }
+    .wheel g {
+      animation-duration: 72s;
     }
     .explore-link {
       flex-direction: column;
@@ -299,7 +331,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .wheel {
+    .wheel,
+    .wheel g {
       animation: none;
     }
   }

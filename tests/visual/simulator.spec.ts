@@ -99,6 +99,16 @@ test('landing desktop (1440×900)', async ({ page }) => {
   await expect(page).toHaveScreenshot('landing-desktop.png', VISUAL_OPTS);
 });
 
+test('landing mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Horology' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('landing-mobile.png', VISUAL_OPTS);
+});
+
 test('types hub (1440×900)', async ({ page }) => {
   await page.goto('/learn/types/');
   await expect(
