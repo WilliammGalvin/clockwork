@@ -28,10 +28,10 @@ test('searching "hairspring" surfaces the hairspring part page', async ({ page }
   await expect(page.getByRole('option', { name: /Hairspring/ }).first()).toBeVisible();
   await expect(page.locator('#site-search-status')).toContainText('result');
 
-  // ArrowDown + Enter follows the active result.
-  await input(page).press('ArrowDown');
+  // Enter follows the active (first-ranked) result: the part page
+  // itself, ahead of its introduction and guided step.
   await input(page).press('Enter');
-  await expect(page).toHaveURL(/\/learn\/(parts|guided)\/hairspring\/$/);
+  await expect(page).toHaveURL(/\/learn\/parts\/hairspring\/$/);
 });
 
 test('Cmd/Ctrl+K opens search, focuses the input, and arrows navigate', async ({ page }) => {
