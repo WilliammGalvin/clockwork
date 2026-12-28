@@ -67,6 +67,9 @@ const brands = [...entries].sort(
   .brand-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    /* Every row takes the height of the tallest content, so all cards
+       are the same size at any viewport width. */
+    grid-auto-rows: 1fr;
     gap: 0.75rem;
     margin: 0;
     padding: 0;
@@ -76,6 +79,8 @@ const brands = [...entries].sort(
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    box-sizing: border-box;
+    height: 100%;
     min-height: 44px;
     padding: 0.9rem;
     background: var(--panel);
@@ -112,6 +117,9 @@ const brands = [...entries].sort(
     font-family: 'Silkscreen', monospace;
     font-size: 1.05rem;
     line-height: 1.35;
+    /* Two-line reserve: names wrap to one or two lines depending on
+       length, and the meta line should start at the same height. */
+    min-height: calc(2 * 1.05rem * 1.35);
     color: var(--brass);
   }
   .brand-meta {
