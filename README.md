@@ -85,11 +85,14 @@ Production project config, recorded for the person who links the project:
   project from `main` only once `main` is ready to be production, and make
   the first linked deploy deliberately. Preview deployments follow from
   pull requests after that.
-- **Status at Task 13:** not yet deployed. This checkout has no GitHub
-  remote and no linked Vercel project, so there is no production or preview
-  URL to record yet. This is the previews-only position until a human links
-  the repository: when Git integration is connected, the first deployment
-  from `main` becomes production, as noted above.
+- **Status at beta 1.0 (2026-12-28):** the repository is on GitHub and
+  `develop` is the integration branch. The Vercel project `clockwork`
+  (williammgalvin-projects) is linked from the developer's checkout.
+  `develop` has now been merged into `main` (whose history was
+  unrelated: it previously held only this README) and pushed, making
+  the first deployment from `main` the production deployment, as
+  noted above. Previews follow from pull requests, and merges to
+  `develop` do not deploy.
 - **Domain:** `clockwork.williamgalvin.me`, held in the single config
   constant in `site.config.ts` (`SITE_DOMAIN`). Canonical and Open Graph
   URLs are built from it; internal links in the site stay relative.

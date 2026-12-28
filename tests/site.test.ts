@@ -1,0 +1,485 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const ROOT = join(import.meta.dirname, '..');
+const DIST = join(ROOT, 'dist');
+
+const read = (rel: string): string => {
+  const path = join(DIST, rel);
+  expect(existsSync(path), `${rel} should exist in dist/`).toBe(true);
+  return readFileSync(path, 'utf8');
+};
+
+const LEARN_SLUGS = [
+  'mainspring-barrel',
+  'centre-wheel',
+  'third-wheel',
+  'fourth-wheel',
+  'going-train',
+  'escape-wheel',
+  'pallet-fork',
+  'balance-wheel',
+  'hairspring',
+  'bridges-and-cocks',
+  'mainplate-and-jewels',
+  'dial',
+  'hands',
+];
+
+describe('landing page', () => {
+  test('contains both CTA hrefs', () => {
+    const html = read('index.html');
+    expect(html).toContain('href="/simulator"');
+    expect(html).toContain('href="/simulator?train=example"');
+    expect(html).toContain('>Horology</h1>');
+    expect(html).toContain(
+      'Horology is the study of timekeeping devices. This site explains',
+    );
+    expect(html).not.toContain('The example train starts paused.');
+    expect(html).not.toContain('Three small steps');
+    expect(html).not.toContain('Or start with the textbook');
+    expect(html).not.toContain('Seven hundred years');
+    expect(html).toContain('Meet the brands');
+    expect(html).toContain('property="og:image" content="https://clockwork.williamgalvin.me/og.png"');
+    expect(existsSync(join(DIST, 'og.png')), 'og.png in dist/').toBe(true);
+    expect(html).toContain('Built with ❤️ by William Galvin');
+  });
+});
+
+describe('learn part pages', () => {
+  test('pallet-fork page exists with Try it deep link', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('Try it');
+    expect(html).toContain('href="/simulator?part=pallet-fork"');
+    expect(html).toContain('href="/simulator?train=example&amp;part=pallet-fork"');
+  });
+
+  test('hairspring page contains 1795', () => {
+    const html = read('learn/parts/hairspring/index.html');
+    expect(html).toContain('1795');
+  });
+
+  test('all 13 part pages exist, each with its Try it link', () => {
+    for (const slug of LEARN_SLUGS) {
+      const html = read(`learn/parts/${slug}/index.html`);
+      if (slug === 'going-train') {
+        expect(html).toContain('href="/simulator?train=example"');
+      } else {
+        expect(html).toContain(`href="/simulator?part=${slug}"`);
+      }
+    }
+  });
+
+  test('every part page shows its reference image and the asset resolves in dist', () => {
+    for (const slug of LEARN_SLUGS) {
+      const html = read(`learn/parts/${slug}/index.html`);
+      expect(html).toContain(`src="/assets/learn/${slug}.png"`);
+      expect(existsSync(join(DIST, `assets/learn/${slug}.png`)), `${slug} image in dist/`).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/learn/${slug}.png`)), `${slug} image in public/`).toBe(true);
+    }
+  });
+
+  test('part template blocks appear in spec order', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    const headings = [
+      'What it does',
+      'How it connects',
+      'In the simulator',
+      'Key numbers',
+      'History',
+      'Try it',
+      'See also',
+    ];
+    const positions = headings.map((h) => html.indexOf(h));
+    for (const [i, pos] of positions.entries()) {
+      expect(pos, headings[i]).toBeGreaterThanOrEqual(0);
+    }
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  test('key numbers are generated for a geared part', () => {
+    const html = read('learn/parts/centre-wheel/index.html');
+    expect(html).toContain('80');
+    expect(html).toContain('12');
+  });
+
+  test('prev/next follows reading order', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('href="/learn/parts/escape-wheel/"');
+    expect(html).toContain('href="/learn/parts/balance-wheel/"');
+  });
+});
+
+describe('learn index and timeline', () => {
+  test('learn index offers the guided path and the reference anchor', () => {
+    const html = read('learn/index.html');
+    expect(html).toContain('href="/learn/guided/"');
+    expect(html).toContain('Work through a complete movement');
+    expect(html).toContain('href="#reference"');
+    expect(html).toContain('id="reference"');
+  });
+
+  test('learn hub lists every way to learn before the reference groups', () => {
+    const html = read('learn/index.html');
+    expect(html).toContain('id="ways-to-learn-heading"');
+    expect(html).toContain('>Ways to learn</h2>');
+    for (const href of [
+      'href="/learn/guided/"',
+      'href="#reference"',
+      'href="/learn/timeline/"',
+      'href="/learn/types/"',
+      'href="/learn/timepieces/"',
+      'href="/learn/standards/"',
+    ]) {
+      expect(html).toContain(href);
+    }
+    const waysAt = html.indexOf('Ways to learn');
+    const referenceAt = html.indexOf('id="reference"');
+    expect(waysAt).toBeGreaterThan(-1);
+    expect(referenceAt).toBeGreaterThan(waysAt);
+  });
+
+  test('guided index links to the overview and every step', () => {
+    const html = read('learn/guided/index.html');
+    expect(html).toContain('href="/learn/guided/overview/"');
+    for (const slug of LEARN_SLUGS) {
+      expect(html).toContain(`href="/learn/guided/${slug}/"`);
+    }
+  });
+
+  test('guided step page carries step number, recall, try-it and reference link', () => {
+    const html = read('learn/guided/centre-wheel/index.html');
+    expect(html).toContain('Step 2 of 13 in the guided path');
+    expect(html).toContain('How many times does the centre arbor turn per barrel turn?');
+    expect(html).toContain('href="/simulator?part=centre-wheel"');
+    expect(html).toContain('href="/learn/parts/centre-wheel/"');
+    expect(html).toContain('Next: Continue to the third wheel');
+  });
+
+  test('part pages cross-link into the guided path', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toContain('href="/learn/guided/pallet-fork/"');
+    expect(html).toContain('Step 7 in the guided path');
+  });
+
+  test('learn index links to every part', () => {
+    const html = read('learn/index.html');
+    for (const slug of LEARN_SLUGS) {
+      expect(html).toContain(`href="/learn/parts/${slug}/"`);
+    }
+  });
+
+  test('timeline carries every history anchor referenced by seeAlso', () => {
+    const html = read('learn/timeline/index.html');
+    const anchors = [
+      'c-1400-1430-mainspring-barrel',
+      '15th-century-mainspring-barrel',
+      'late-17th-century-centre-wheel',
+      'late-17th-century-dial',
+      'late-17th-century-hands',
+      'late-13th-century-escape-wheel',
+      'c-1754-1756-escape-wheel',
+      'c-1754-1756-pallet-fork',
+      '1675-balance-wheel',
+      '2006-balance-wheel',
+      '1675-hairspring',
+      '1795-hairspring',
+      '1704-bridges-and-cocks',
+      '1934-bridges-and-cocks',
+      '1704-mainplate-and-jewels',
+      '1902-mainplate-and-jewels',
+      '1934-pallet-fork',
+    ];
+    for (const anchor of anchors) {
+      expect(html).toContain(`id="${anchor}"`);
+    }
+    expect(html).toContain('1795');
+    const sourceCount = html.split('Source for ').length - 1;
+    expect(sourceCount).toBeGreaterThanOrEqual(11);
+  });
+
+  test('timeline carries the full-history entries with their ids', () => {
+    const html = read('learn/timeline/index.html');
+    for (const id of [
+      '1656-huygens-pendulum-clock',
+      '1759-harrison-h4',
+      '1801-breguet-tourbillon',
+      '1810-first-wristwatch-claims',
+      '1960-bulova-accutron',
+      '1969-seiko-quartz-astron',
+    ]) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    for (const s of ['tourbillon', 'pendulum', 'H4', 'Accutron', 'Quartz Astron', '1960', '1969']) {
+      expect(html).toContain(s);
+    }
+    const sourceCount = html.split('Source for ').length - 1;
+    expect(sourceCount).toBeGreaterThanOrEqual(17);
+  });
+
+  test('timeline heading and landing teaser carry no numeral', () => {
+    const html = read('learn/timeline/index.html');
+    const landing = read('index.html');
+    expect(html).toContain('Dates in the history of the movement');
+    expect(html.toLowerCase()).not.toContain('eleven');
+    expect(landing).not.toContain('Eleven dates');
+    expect(landing).toContain('>Learn more</h2>');
+    expect(landing).not.toContain('>Dates in the history of the movement</h2>');
+  });
+
+  test('timeline part images resolve in public and dist, diagrams are labelled', () => {
+    const html = read('learn/timeline/index.html');
+    const dir = join(ROOT, 'src/content/timeline');
+    let diagramExpected = 0;
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
+      const text = readFileSync(join(dir, file), 'utf8');
+      const part = text.match(/type:\s*"part"\s*\n\s*slug:\s*"([^"]+)"/);
+      if (part) {
+        const slug = part[1];
+        expect(html, `${file}: timeline figure for ${slug}`).toContain(
+          `src="/assets/learn/${slug}.png"`,
+        );
+        expect(existsSync(join(ROOT, `public/assets/learn/${slug}.png`)), `${slug} in public/`).toBe(true);
+        expect(existsSync(join(DIST, `assets/learn/${slug}.png`)), `${slug} in dist/`).toBe(true);
+      }
+      if (/type:\s*"diagram"/.test(text)) diagramExpected += 1;
+    }
+    expect(diagramExpected).toBeGreaterThanOrEqual(3);
+    const diagramCount = html.split('Diagram. Not to scale.').length - 1;
+    expect(diagramCount).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('Rendered in this simulator.');
+  });
+});
+
+describe('learn type pages', () => {
+  const TYPE_SLUGS = [
+    'sundials',
+    'water-clocks',
+    'mechanical-verge',
+    'pendulum-clocks',
+    'balance-wheel',
+    'quartz-clocks',
+    'atomic-clocks',
+  ];
+
+  test('hub exists, links every type in order, and Learn index links the hub', () => {
+    const hub = read('learn/types/index.html');
+    let last = -1;
+    for (const slug of TYPE_SLUGS) {
+      const href = `href="/learn/types/${slug}/"`;
+      const pos = hub.indexOf(href);
+      expect(pos, slug).toBeGreaterThan(last);
+      last = pos;
+    }
+    const learn = read('learn/index.html');
+    expect(learn).toContain('href="/learn/types/"');
+  });
+
+  test('every type page exists with sourced history and a credited photo', () => {
+    for (const slug of TYPE_SLUGS) {
+      const html = read(`learn/types/${slug}/index.html`);
+      expect(html, slug).toContain('What it keeps time by');
+      expect(html, slug).toContain('A known example');
+      expect(html, slug).toContain('Source');
+      expect(html, slug).toContain(`src="/assets/types/${slug}.jpg"`);
+      expect(html, slug).toContain('Credit:');
+      expect(existsSync(join(DIST, `assets/types/${slug}.jpg`)), `${slug} image in dist`).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/types/${slug}.jpg`)), `${slug} image in public`).toBe(true);
+    }
+  });
+
+  test('balance-wheel type page links the example train; atomic page carries the caesium figure', () => {
+    const balance = read('learn/types/balance-wheel/index.html');
+    expect(balance).toContain('href="/simulator?train=example"');
+    expect(balance).toContain('href="/learn/parts/balance-wheel/"');
+    const atomic = read('learn/types/atomic-clocks/index.html');
+    expect(atomic).toContain('9 192 631 770');
+    expect(atomic).toContain('Receiving atomic time is not generating it');
+  });
+
+  test('type pages have no em dashes', () => {
+    for (const slug of TYPE_SLUGS) {
+      const html = read(`learn/types/${slug}/index.html`);
+      expect(html.includes('—'), slug).toBe(false);
+    }
+    expect(read('learn/types/index.html').includes('—')).toBe(false);
+  });
+});
+
+const TIMEPIECE_SLUGS = [
+  'harrison-h4',
+  'breguet-tourbillon',
+  'cartier-santos',
+  'rolex-oyster',
+  'jaeger-lecoultre-reverso',
+  'longines-hour-angle',
+  'omega-speedmaster',
+  'seiko-quartz-astron-35sq',
+];
+
+// Exact built headings, aligned with TIMEPIECE_SLUGS (year order 1759..1969).
+const TIMEPIECE_HEADINGS = [
+  'Harrison H4 marine timekeeper (1759)',
+  'Breguet tourbillon patent (1801)',
+  'Cartier Santos (1904)',
+  'Rolex Oyster (1926)',
+  'Jaeger-LeCoultre Reverso (1931)',
+  'Longines Lindbergh Hour Angle watch (1931)',
+  'Omega Speedmaster (1965 and 1969)',
+  'Seiko Quartz Astron 35SQ (25 December 1969)',
+];
+
+describe('notable timepieces', () => {
+  test('page exists with all eight anchors and headings', () => {
+    const html = read('learn/timepieces/index.html');
+    for (const slug of TIMEPIECE_SLUGS) {
+      expect(html).toContain(`id="${slug}"`);
+    }
+    for (const heading of TIMEPIECE_HEADINGS) {
+      expect(html).toContain(heading);
+    }
+  });
+
+  test('entries are on the page in chronological order (1759 to 1969)', () => {
+    const html = read('learn/timepieces/index.html');
+    const positions = TIMEPIECE_HEADINGS.map((h) => html.indexOf(h));
+    for (const [i, pos] of positions.entries()) {
+      expect(pos, TIMEPIECE_HEADINGS[i]).toBeGreaterThanOrEqual(0);
+    }
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  test('every entry shows its image and the asset exists in dist and public', () => {
+    const html = read('learn/timepieces/index.html');
+    for (const slug of TIMEPIECE_SLUGS) {
+      expect(html).toContain(`src="/assets/timepieces/${slug}.webp"`);
+      expect(existsSync(join(DIST, `assets/timepieces/${slug}.webp`)), `${slug} image in dist/`).toBe(true);
+      expect(existsSync(join(ROOT, `public/assets/timepieces/${slug}.webp`)), `${slug} image in public/`).toBe(true);
+    }
+    expect(html.match(/src="\/assets\/timepieces\/[^"]+"/g) ?? []).toHaveLength(8);
+  });
+
+  test('every entry has at least one https source link with rel="noopener"', () => {
+    const html = read('learn/timepieces/index.html');
+    const sourceLinks = html.match(/href="https:\/\/[^"]+"[^>]*rel="noopener"[^>]*>Source:/g) ?? [];
+    expect(sourceLinks.length).toBeGreaterThanOrEqual(8);
+    // Per entry: the segment from its anchor to the next anchor carries a source link.
+    const anchorPositions = TIMEPIECE_SLUGS.map((slug) => html.indexOf(`id="${slug}"`));
+    for (const [i, slug] of TIMEPIECE_SLUGS.entries()) {
+      const end = i + 1 < anchorPositions.length ? anchorPositions[i + 1] : html.length;
+      const segment = html.slice(anchorPositions[i], end);
+      expect(segment, slug).toMatch(/href="https:\/\/[^"]+"[^>]*rel="noopener"[^>]*>Source:/);
+    }
+  });
+
+  test('every figcaption carries a credit with a licence link', () => {
+    const html = read('learn/timepieces/index.html');
+    const captions = html.match(/<figcaption[^>]*>.*?<\/figcaption>/gs) ?? [];
+    expect(captions).toHaveLength(8);
+    for (const caption of captions) {
+      expect(caption).toMatch(/href="https:\/\/creativecommons\.org\/[^"]+"[^>]*rel="noopener"[^>]*>[^<]+<\/a>/);
+    }
+  });
+
+  test('landing, Learn index and timeline each link to the timepieces page', () => {
+    expect(read('index.html')).toContain('href="/learn/timepieces/"');
+    expect(read('learn/index.html')).toContain('href="/learn/timepieces/"');
+    expect(read('learn/timeline/index.html')).toContain('href="/learn/timepieces/"');
+  });
+
+  test('sitemap contains the timepieces page', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/learn/timepieces/');
+  });
+});
+
+const BRAND_SLUGS = [
+  'vacheron-constantin',
+  'breguet',
+  'longines',
+  'jaeger-lecoultre',
+  'patek-philippe',
+  'cartier',
+  'omega',
+  'tag-heuer',
+  'audemars-piguet',
+  'seiko',
+  'rolex',
+  'citizen',
+];
+
+describe('watch brands', () => {
+  test('header nav links to Brands from the landing page', () => {
+    const html = read('index.html');
+    expect(html).toContain('href="/brands/"');
+    expect(html).toContain('>Brands</a>');
+  });
+
+  test('index links every brand in founding order with its logo asset', () => {
+    const html = read('brands/index.html');
+    expect(html).toContain('>Watch brands</h1>');
+    let last = -1;
+    for (const slug of BRAND_SLUGS) {
+      const href = `href="/brands/${slug}/"`;
+      const pos = html.indexOf(href);
+      expect(pos, slug).toBeGreaterThan(last);
+      last = pos;
+    }
+    const logoSrcs = html.match(/src="\/assets\/brands\/[^"]+"/g) ?? [];
+    expect(logoSrcs).toHaveLength(12);
+    for (const slug of BRAND_SLUGS) {
+      const file = readdirSync(join(DIST, 'assets/brands')).find((f) =>
+        f.startsWith(slug),
+      );
+      expect(file, slug).toBeDefined();
+      expect(existsSync(join(ROOT, `public/assets/brands/${file}`)), `${slug} logo in public/`).toBe(true);
+    }
+  });
+
+  test('every brand page exists with facts, sources and a credited logo', () => {
+    for (const slug of BRAND_SLUGS) {
+      const html = read(`brands/${slug}/index.html`);
+      expect(html, slug).toContain('Movements made in-house');
+      expect(html, slug).toContain('Known for');
+      expect(html, slug).toMatch(/href="https:\/\/[^"]+"[^>]*rel="noopener"/);
+      expect(html, slug).toContain('Source page');
+      expect(html.includes('—'), slug).toBe(false);
+    }
+  });
+
+  test('Rolex page carries its founding and in-house line; Longines is marked not in-house', () => {
+    const rolex = read('brands/rolex/index.html');
+    expect(rolex).toContain('1905');
+    expect(rolex).toContain('Yes. Integrated manufacture');
+    const longines = read('brands/longines/index.html');
+    expect(longines).toContain('No. Movements are made for Longines by ETA');
+  });
+
+  test('sitemap lists the brands index and every brand page', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/brands/');
+    for (const slug of BRAND_SLUGS) {
+      expect(xml).toContain(`/brands/${slug}/`);
+    }
+  });
+});
+
+describe('sitemap and 404', () => {
+  test('404 page exists at dist/404.html', () => {
+    const html = read('404.html');
+    expect(html).toContain('Page not found.');
+  });
+
+  test('sitemap lists all routes', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/learn/parts/pallet-fork');
+    expect(xml).toContain('/learn/timeline');
+    expect(xml).toContain('/learn/types/');
+    expect(xml).toContain('/learn/types/atomic-clocks');
+    expect(xml).toContain('/simulator');
+    for (const slug of LEARN_SLUGS) {
+      expect(xml).toContain(`/learn/parts/${slug}`);
+    }
+  });
+});

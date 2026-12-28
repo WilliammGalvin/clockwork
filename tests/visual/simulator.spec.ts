@@ -1,0 +1,246 @@
+import { expect, test } from '@playwright/test';
+import { stableStageGeometry, waitForSimulator } from '../e2e/helpers';
+
+/**
+ * Visual regression baselines (plan Task 4).
+ *
+ * Baseline set: example train at default framing, escapement at max
+ * zoom, landing desktop, and one Learn part page — all at the spec's
+ * named 1440×900 viewport, tolerance maxDiffPixelRatio 0.001 (0.1%).
+ * Baselines are Linux-rendered (locally with the same pinned Chromium
+ * + SwiftShader args CI uses); updating them is a reviewed PR change
+ * via `npx playwright test tests/visual --update-snapshots` plus human
+ * review of the PNGs — never an auto-commit from CI.
+ *
+ * Determinism measures: the visual project emulates
+ * prefers-reduced-motion (no typed caption reveal, landing gears at
+ * rest) and every screenshot disables CSS animations. Simulator shots
+ * wait for the stage-anchored example-train caption to settle (it now
+ * stays until replaced, C1-20, so the same text is in every run),
+ * and for the stage geometry to settle before zooming/shooting.
+ * Simulator shots are taken paused (example train loads paused at
+ * Study speed), so no gear is mid-motion.
+ */
+
+const VISUAL_OPTS = { maxDiffPixelRatio: 0.001, animations: 'disabled' as const };
+
+/** Wait until webfonts are usable and two animation frames have painted. */
+async function settlePage(page: import('@playwright/test').Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+}
+
+/**
+ * Wait until the caption slot holds the example-train line, so runs
+ * differ by nothing transient (captions persist until replaced).
+ */
+async function waitForCaptionExpired(page: import('@playwright/test').Page): Promise<void> {
+  const captions = page.locator('.sim-captions');
+  await expect
+    .poll(async () => (await captions.textContent())?.trim() ?? '', { timeout: 20_000 })
+    .not.toBe('');
+}
+
+test('example train at default framing (1440×900)', async ({ page }) => {
+  await page.goto('/simulator?train=example');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+  // Exact copy-doc §6.3 caption proves the load landed before settling.
+  await expect(page.locator('.sim-captions')).toContainText(
+    'Example train loaded. Take it apart and rebuild it.',
+  );
+  await waitForCaptionExpired(page);
+  await stableStageGeometry(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('example-train-default.png', VISUAL_OPTS);
+});
+
+test('escapement at max zoom', async ({ page }) => {
+  // Deep link centres the camera on the placed escape wheel
+  // (?part + ?focus, design spec deep-link contract). Saturating the
+  // wheel-zoom OUT to the app's min-zoom clamp first makes the start
+  // zoom deterministic regardless of boot-time stage size; a fixed
+  // wheel-in from there lands on the spec's camera endpoint
+  // ("escapement fills screen", design spec Play controls) where the
+  // 15 club teeth and the fork/balance coupling are legible. (The
+  // literal max-zoom clamp lands inside the escape arbor — an
+  // illegible mush frame, rejected on review of the first candidate.)
+  // The cursor sits at the stage centre — the escape wheel's screen
+  // position after focusing — so zooming keeps it centred.
+  await page.goto('/simulator?train=example&part=escape-wheel&focus=escape-wheel&speed=study');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-heading')).toHaveText('Escape wheel 1');
+  await waitForCaptionExpired(page);
+  await stableStageGeometry(page);
+  const stage = page.locator('[data-sim-stage]');
+  const box = await stage.boundingBox();
+  if (!box) throw new Error('simulator stage has no bounding box');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, 1000);
+    await page.waitForTimeout(40);
+  }
+  await page.mouse.wheel(0, -1000);
+  await page.waitForTimeout(150);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('escapement-max-zoom.png', VISUAL_OPTS);
+});
+
+test('landing desktop (1440×900)', async ({ page }) => {
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Horology' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('landing-desktop.png', VISUAL_OPTS);
+});
+
+test('types hub (1440×900)', async ({ page }) => {
+  await page.goto('/learn/types/');
+  await expect(
+    page.getByRole('heading', { name: 'Types of timekeeping device' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('types-hub.png', VISUAL_OPTS);
+});
+
+test('sundials type page (1440×900)', async ({ page }) => {
+  await page.goto('/learn/types/sundials/');
+  await expect(page.getByRole('heading', { name: 'Sundials' })).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('types-sundials.png', VISUAL_OPTS);
+});
+
+test('timeline desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/timeline/');
+  await expect(
+    page.getByRole('heading', { name: 'Dates in the history of the movement' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timeline.png', VISUAL_OPTS);
+});
+
+test('Learn hub with two-path choice', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(
+    page.getByRole('heading', { name: 'Ways to learn' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-hub.png', VISUAL_OPTS);
+});
+
+test('Guided path index', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await expect(
+    page.getByRole('heading', { name: 'Work through a complete movement' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guided-index.png', VISUAL_OPTS);
+});
+
+test('Guided step page — centre wheel', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.getByRole('heading', { name: 'Meet the centre wheel' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guided-step-centre.png', VISUAL_OPTS);
+});
+
+test('Learn part page — pallet fork', async ({ page }) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-part-pallet-fork.png', VISUAL_OPTS);
+});
+
+test('notable timepieces desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/timepieces/');
+  await expect(
+    page.getByRole('heading', { name: 'Notable timepieces' }),
+  ).toBeVisible();
+  // The first entry's photograph sits at the foot of the top viewport;
+  // wait for its lazy load so the baseline is not a placeholder frame.
+  await page.locator('.entry figure img').first().evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timepieces.png', VISUAL_OPTS);
+});
+
+test('notable timepieces entry — Cartier Santos', async ({ page }) => {
+  await page.goto('/learn/timepieces/#cartier-santos');
+  await expect(
+    page.getByRole('heading', { name: 'Cartier Santos (1904)' }),
+  ).toBeVisible();
+  await page.locator('#cartier-santos').scrollIntoViewIfNeeded();
+  await page.locator('figure img[src*="cartier-santos"]').evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timepieces-cartier-santos.png', VISUAL_OPTS);
+});
+
+async function waitForLogoLoaded(page: import('@playwright/test').Page): Promise<void> {
+  await page.locator('.brand-logo').first().evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+}
+
+test('watch brands index desktop (1440×900)', async ({ page }) => {
+  await page.goto('/brands/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch brands' }),
+  ).toBeVisible();
+  await waitForLogoLoaded(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('brands-index.png', VISUAL_OPTS);
+});
+
+test('watch brand page — Rolex (1440×900)', async ({ page }) => {
+  await page.goto('/brands/rolex/');
+  await expect(page.getByRole('heading', { name: 'Rolex' })).toBeVisible();
+  await waitForLogoLoaded(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('brands-rolex.png', VISUAL_OPTS);
+});
+
+test('watch brands index mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/brands/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch brands' }),
+  ).toBeVisible();
+  await waitForLogoLoaded(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('brands-index-mobile.png', VISUAL_OPTS);
+});
+
+test('notable timepieces mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/timepieces/');
+  await expect(
+    page.getByRole('heading', { name: 'Notable timepieces' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-timepieces-mobile.png', VISUAL_OPTS);
+});

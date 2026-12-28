@@ -1,0 +1,132 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const entries = await getCollection('brands');
+const brands = [...entries].sort(
+  (a, b) => a.data.foundedYear - b.data.foundedYear || a.data.name.localeCompare(b.data.name),
+);
+---
+
+<BaseLayout
+  read
+  title="Watch brands | Clockwork"
+  description="Twelve watch brands, each with its founding, home and claims checked against sources."
+>
+  <p class="eyebrow">Brands</p>
+  <h1>Watch brands</h1>
+  <p class="lead">
+    Twelve watch brands, each with its founding, home and claims checked
+    against sources. Pick a brand to read its summary and sourced facts.
+  </p>
+
+  <ul class="brand-grid">
+    {
+      brands.map((entry) => (
+        <li>
+          <a class="brand-card" href={`/brands/${entry.data.slug}/`}>
+            <span class="brand-logo-tile">
+              <img
+                class="brand-logo"
+                src={entry.data.image.src}
+                alt={entry.data.image.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span class="brand-name">{entry.data.name}</span>
+            <span class="brand-meta">
+              {entry.data.foundedLabel} · {entry.data.location}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--brass);
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 1.5rem;
+    font-size: 1.075rem;
+    color: var(--text);
+  }
+  .brand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    /* Every row takes the height of the tallest content, so all cards
+       are the same size at any viewport width. */
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .brand-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 44px;
+    padding: 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .brand-card:hover {
+      border-color: var(--brass);
+      text-decoration: none;
+    }
+  }
+  .brand-card:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .brand-logo-tile {
+    display: grid;
+    place-items: center;
+    height: 6.5rem;
+    padding: 1rem;
+    box-sizing: border-box;
+    background: var(--text);
+    border-radius: 0.375rem;
+  }
+  .brand-logo {
+    height: 2.75rem;
+    width: auto;
+    max-width: 75%;
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .brand-name {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    /* Two-line reserve: names wrap to one or two lines depending on
+       length, and the meta line should start at the same height. */
+    min-height: calc(2 * 1.05rem * 1.35);
+    color: var(--brass);
+  }
+  .brand-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+</style>

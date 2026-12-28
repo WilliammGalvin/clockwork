@@ -1,0 +1,322 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const partEntries = await getCollection('parts');
+const bySlug = new Map(partEntries.map((e) => [e.data.slug, e.data]));
+
+// Entries live in src/content/timeline (see src/content.config.ts).
+// Legacy ids are stored per entry in `anchors`; entries without legacy
+// anchors are addressed by their slug, which already carries the date.
+const timelineEntries = await getCollection('timeline');
+const timeline = [...timelineEntries].sort(
+  (a, b) => a.data.sortYear - b.data.sortYear || a.data.slug.localeCompare(b.data.slug),
+);
+
+function primaryId(entry: (typeof timeline)[number]): string {
+  return entry.data.anchors[0] ?? entry.data.slug;
+}
+---
+
+<BaseLayout
+  read
+  title="Timeline: dates in the history of the movement"
+  description="From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch. Each date is explained in a few lines, linked to the part it belongs to where it has one, and given its source. Where historians argue, the page says so."
+>
+  <p class="eyebrow">Timeline</p>
+  <h1>Dates in the history of the movement</h1>
+  <p class="lead">
+    From the verge escapement of the late 13th century to silicon hairsprings
+    and the quartz watch. Each date is explained in a few lines, linked to the
+    part it belongs to where it has one, and given its source. Where historians
+    argue, the page says so.
+  </p>
+
+  <nav class="date-index" aria-label="Timeline dates">
+    <ul>
+      {
+        timeline.map((entry) => (
+          <li>
+            <a class="date-chip" href={`#${primaryId(entry)}`}>
+              {entry.data.dateLabel}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  {
+    timeline.map((entry) => {
+      const { heading, text, sourceUrl, partSlugs, anchors, image } = entry.data;
+      const primary = primaryId(entry);
+      return (
+        <section class="panel entry" aria-labelledby={primary}>
+          <p class="entry-kind">{entry.data.kind}</p>
+          <h2 id={primary}>{heading}</h2>
+          <p class="entry-text">{text}</p>
+          {
+            image?.type === 'part' && (
+              <figure class="entry-figure">
+                <img
+                  src={`/assets/learn/${image.slug}.png`}
+                  width="900"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt={`${bySlug.get(image.slug)?.name ?? image.slug} as rendered in this simulator`}
+                />
+                <figcaption>Rendered in this simulator.</figcaption>
+              </figure>
+            )
+          }
+          {
+            image?.type === 'diagram' && (
+              <figure class="entry-figure">
+                {
+                  image.name === '1656-huygens-pendulum-clock' && (
+                    <svg
+                      class="entry-diagram"
+                      viewBox="0 0 200 170"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <rect x="55" y="10" width="90" height="8" class="diagram-fill-soft" />
+                      <circle cx="100" cy="34" r="10" class="diagram-line" />
+                      <line x1="100" y1="38" x2="116" y2="130" class="diagram-line" />
+                      <circle cx="118" cy="142" r="17" class="diagram-fill" />
+                      <line x1="70" y1="58" x2="82" y2="58" class="diagram-soft" />
+                      <line x1="118" y1="58" x2="130" y2="58" class="diagram-soft" />
+                    </svg>
+                  )
+                }
+                {
+                  image.name === '1759-harrison-h4' && (
+                    <svg
+                      class="entry-diagram"
+                      viewBox="0 0 200 180"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <rect x="92" y="18" width="16" height="12" class="diagram-fill-soft" />
+                      <circle cx="100" cy="22" r="9" class="diagram-line" />
+                      <circle cx="100" cy="100" r="62" class="diagram-line" />
+                      <circle cx="100" cy="100" r="48" class="diagram-soft" />
+                      <circle cx="100" cy="114" r="20" class="diagram-line" />
+                      <line x1="80" y1="114" x2="120" y2="114" class="diagram-soft" />
+                      <line x1="100" y1="100" x2="126" y2="82" class="diagram-line" />
+                      <line x1="100" y1="100" x2="84" y2="116" class="diagram-line" />
+                    </svg>
+                  )
+                }
+                {
+                  image.name === '1801-breguet-tourbillon' && (
+                    <svg
+                      class="entry-diagram"
+                      viewBox="0 0 200 180"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <circle cx="100" cy="92" r="62" class="diagram-line" />
+                      <path d="M 52 52 A 62 62 0 0 1 140 42" class="diagram-soft" />
+                      <polygon points="140,42 128,40 136,54" class="diagram-fill" />
+                      <circle cx="100" cy="80" r="22" class="diagram-line" />
+                      <line x1="78" y1="80" x2="122" y2="80" class="diagram-soft" />
+                      <line x1="100" y1="58" x2="100" y2="102" class="diagram-soft" />
+                      <circle cx="100" cy="122" r="12" class="diagram-line" />
+                      <line x1="100" y1="110" x2="100" y2="102" class="diagram-soft" />
+                    </svg>
+                  )
+                }
+                <figcaption>
+                  Diagram. Not to scale.
+                  {
+                    image.name === '1656-huygens-pendulum-clock' &&
+                      ' A pendulum rod and bob hang from the clock frame.'
+                  }
+                  {
+                    image.name === '1759-harrison-h4' &&
+                      ' A pocket-watch outline with its balance showing.'
+                  }
+                  {
+                    image.name === '1801-breguet-tourbillon' &&
+                      ' A rotating cage carrying the balance and escape wheel.'
+                  }
+                </figcaption>
+              </figure>
+            )
+          }
+          <p class="entry-refs">
+            {partSlugs.map((slug, i) => {
+              const part = bySlug.get(slug);
+              return (
+                <>
+                  {i > 0 && ' · '}
+                  {i > 0 && anchors[i] && <span id={anchors[i]} />}
+                  <a href={`/learn/parts/${slug}/`}>{part?.name ?? slug}</a>
+                </>
+              );
+            })}
+            {partSlugs.length > 0 && ' · '}
+            <a href={sourceUrl} rel="noopener" aria-label={`Source for ${heading}`}>
+              Source
+            </a>
+          </p>
+        </section>
+      );
+    })
+  }
+
+  <p class="note">
+    Not dated on purpose: Geneva stripes and perlage (finishing techniques,
+    described not invented on a date), and "Swiss lever" as a single moment
+    (it is Mudge's lever plus a century of Swiss development).
+    Whole watches have stories of their own. Read about
+    <a href="/learn/timepieces/">eight notable timepieces</a>, from a longitude
+    timekeeper to the first quartz wristwatch.
+  </p>
+</BaseLayout>
+
+<style>
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--brass);
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 1.5rem;
+    font-size: 1.075rem;
+    color: var(--text);
+  }
+  .date-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .date-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0.85rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .date-chip:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    text-decoration: none;
+  }
+  }
+  .date-chip:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .entry-kind {
+    margin: 0 0 0.25rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .entry h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    scroll-margin-top: 6rem;
+  }
+  .entry-refs span[id] {
+    scroll-margin-top: 6rem;
+  }
+  .entry-text {
+    margin: 0 0 0.75rem;
+    color: var(--text);
+  }
+  .entry-figure {
+    margin: 0 0 0.75rem;
+    max-width: 18rem;
+  }
+  .entry-figure img,
+  .entry-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--panel-deep);
+  }
+  .entry-figure figcaption {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .diagram-line {
+    stroke: var(--brass);
+    fill: none;
+    stroke-width: 3;
+  }
+  .diagram-soft {
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 2;
+  }
+  .diagram-fill {
+    fill: var(--brass);
+  }
+  .diagram-fill-soft {
+    fill: var(--muted);
+  }
+  .entry-refs {
+    margin: 0;
+    color: var(--muted);
+  }
+  .entry-refs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .note {
+    margin: 1.25rem 0 0;
+    padding: 1rem 1.25rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--muted);
+  }
+  /* Sentence-internal link: keep it inline, but extend the hit area
+     vertically to at least the WCAG 2.5.8 24px minimum. */
+  .note a {
+    padding-block: 0.3rem;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+    .entry h2,
+    .entry-refs span[id] {
+      scroll-margin-top: 10.5rem;
+    }
+  }
+</style>

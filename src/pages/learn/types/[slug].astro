@@ -1,0 +1,241 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TYPES_ORDER, firstSentence, truncateAtWord } from '../../../data/learn';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('types');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data: type } = entry;
+const { Content } = await render(entry);
+
+const typeEntries = await getCollection('types');
+const typeBySlug = new Map(typeEntries.map((e) => [e.data.slug, e.data]));
+const partEntries = await getCollection('parts');
+const partBySlug = new Map(partEntries.map((e) => [e.data.slug, e.data]));
+
+const index = TYPES_ORDER.indexOf(type.slug as (typeof TYPES_ORDER)[number]);
+const prevType = index > 0 ? typeBySlug.get(TYPES_ORDER[index - 1]) : undefined;
+const nextType =
+  index >= 0 && index < TYPES_ORDER.length - 1
+    ? typeBySlug.get(TYPES_ORDER[index + 1])
+    : undefined;
+
+const title = `${type.name} | Clockwork`;
+const description = truncateAtWord(`${type.summary} ${firstSentence(type.regulator)}`, 155);
+
+// process.cwd() is the project root for both `astro dev` and `astro build`.
+const imagePath = join(process.cwd(), 'public/assets/types', `${type.slug}.jpg`);
+const hasImage = existsSync(imagePath);
+let imageWidth = 1200;
+let imageHeight = 800;
+if (hasImage) {
+  // Minimal JPEG SOF parser for honest width/height attributes.
+  const buf = readFileSync(imagePath);
+  let off = 2;
+  while (off < buf.length - 9) {
+    if (buf[off] !== 0xff) break;
+    const marker = buf[off + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      imageHeight = buf.readUInt16BE(off + 5);
+      imageWidth = buf.readUInt16BE(off + 7);
+      break;
+    }
+    off += 2 + buf.readUInt16BE(off + 2);
+  }
+}
+---
+
+<BaseLayout read title={title} description={description}>
+  <p class="eyebrow"><a class="eyebrow-link" href="/learn/types/">Types of timekeeping device</a></p>
+  <h1>{type.name}</h1>
+  <p class="lead">{type.summary}</p>
+
+  {
+    hasImage ? (
+      <figure class="type-image">
+        <img
+          src={`/assets/types/${type.slug}.jpg`}
+          alt={type.imageAlt || `${type.name} photograph`}
+          width={imageWidth}
+          height={imageHeight}
+          loading="lazy"
+          decoding="async"
+        />
+        {type.imageCredit && (
+          <figcaption>
+            {type.imageCredit}{' '}
+            {type.imageLicenceUrl && (
+              <>
+                <a href={type.imageLicenceUrl} rel="noopener">Licence</a>
+                {' · '}
+              </>
+            )}
+            {type.imageSourceUrl && (
+              <a href={type.imageSourceUrl} rel="noopener">Source page</a>
+            )}
+          </figcaption>
+        )}
+      </figure>
+    ) : (
+      <p class="image-missing">Photograph not available for {type.name} yet.</p>
+    )
+  }
+
+  <section class="panel" aria-labelledby="type-regulator-heading">
+    <h2 id="type-regulator-heading">What it keeps time by</h2>
+    <p>{type.regulator}</p>
+  </section>
+
+  <section class="panel" aria-labelledby="type-how-heading">
+    <h2 id="type-how-heading">How it works</h2>
+    <p>{type.howItWorks}</p>
+  </section>
+
+  <section class="panel" aria-labelledby="type-limits-heading">
+    <h2 id="type-limits-heading">Its limits</h2>
+    <p>{type.limits}</p>
+  </section>
+
+  <section class="panel" aria-labelledby="type-example-heading">
+    <h2 id="type-example-heading">A known example</h2>
+    <p>
+      <strong>{type.example.name}.</strong> {type.example.text}{' '}
+      <a class="source-link" href={type.example.sourceUrl} rel="noopener" aria-label={`Source for ${type.example.name}`}>Source</a>
+    </p>
+  </section>
+
+  {
+    type.history.length > 0 && (
+      <section class="panel" aria-labelledby="type-history-heading">
+        <h2 id="type-history-heading">History</h2>
+        <ul class="history-list">
+          {type.history.map((item) => (
+            <li class="history-item">
+              <span class="history-date">{item.date}:</span> {item.text}{' '}
+              <a class="source-link" href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${type.name}`}>Source</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <div class="type-content">
+    <Content />
+  </div>
+
+  {
+    type.slug === 'balance-wheel' && (
+      <section class="panel" aria-labelledby="type-try-heading">
+        <h2 id="type-try-heading">Try it</h2>
+        <p class="try-it">
+          <a class="try-it-link" href="/simulator?train=example">Load the example train and watch it count</a>
+          <a class="try-it-link try-it-link--secondary" href="/learn/parts/balance-wheel/">Read about the balance wheel</a>
+        </p>
+      </section>
+    )
+  }
+
+  {
+    type.seeAlso.length > 0 && (
+      <section class="panel" aria-labelledby="type-see-also-heading">
+        <h2 id="type-see-also-heading">Where to read next</h2>
+        <ul class="see-also-list">
+          {type.seeAlso.map((ref) => {
+            if (ref.startsWith('timeline#')) {
+              const anchor = ref.slice('timeline#'.length);
+              return (
+                <li>
+                  <a class="see-also-link" href={`/learn/timeline/#${anchor}`}>Timeline entry</a>
+                </li>
+              );
+            }
+            const part = partBySlug.get(ref);
+            if (part) {
+              return (
+                <li>
+                  <a class="see-also-link" href={`/learn/parts/${ref}/`}>{part.name}</a>
+                </li>
+              );
+            }
+            const otherType = typeBySlug.get(ref);
+            return (
+              <li>
+                <a class="see-also-link" href={`/learn/types/${ref}/`}>{otherType?.name ?? ref}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  <nav class="type-order" aria-label="Types in order">
+    <ul>
+      {prevType && (
+        <li>
+          <a class="type-order-link" href={`/learn/types/${prevType.slug}/`}>Previous: {prevType.name}</a>
+        </li>
+      )}
+      {nextType && (
+        <li>
+          <a class="type-order-link" href={`/learn/types/${nextType.slug}/`}>Next: {nextType.name}</a>
+        </li>
+      )}
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .eyebrow { margin: 0 0 0.5rem; font-family: 'Silkscreen', monospace; font-size: 0.95rem; line-height: 1.4; }
+  .eyebrow-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--brass); text-decoration: none; }
+  @media (hover: hover) {
+    .eyebrow-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  h1 { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.25; overflow-wrap: break-word; }
+  .lead { margin: 0 0 1rem; font-size: 1.075rem; color: var(--muted); }
+  .type-image { margin: 0 0 1.25rem; }
+  .type-image img { display: block; width: 100%; height: auto; max-height: 36rem; object-fit: contain; border: 1px solid var(--border); border-radius: 0.375rem; background: var(--panel-deep); }
+  .type-image figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+  .type-image figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+  .image-missing { padding: 1rem; border: 1px dashed var(--border); border-radius: 0.375rem; color: var(--muted); }
+  .panel { margin-top: 1.25rem; padding: 1.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
+  .panel h2 { margin: 0 0 0.75rem; font-size: 1.3rem; line-height: 1.3; }
+  .panel p { margin: 0; color: var(--text); }
+  .history-list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .history-item { padding: 0.9rem 1rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; color: var(--text); }
+  .history-date { font-weight: 600; color: var(--brass); }
+  .source-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .type-content { color: var(--text); }
+  .type-content :global(h2) { margin: 1.5rem 0 0.75rem; font-size: 1.3rem; line-height: 1.3; }
+  .type-content :global(p) { margin: 0 0 1rem; }
+  .try-it { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0; }
+  .try-it-link { font-family: 'Silkscreen', monospace; display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 1rem; background: var(--brass); border: 1px solid var(--brass); border-radius: 0.375rem; color: var(--panel-deep); text-decoration: none; font-weight: 400; }
+  .try-it-link--secondary { background: var(--panel-deep); border-color: var(--border); color: var(--brass); }
+  @media (hover: hover) {
+    .try-it-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  .try-it-link:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .see-also-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .see-also-link { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 0.9rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; color: var(--text); text-decoration: none; }
+  @media (hover: hover) {
+    .see-also-link:hover { border-color: var(--brass); color: var(--brass); text-decoration: none; }
+  }
+  .see-also-link:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .type-order ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  .type-order-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 1rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; color: var(--text); text-decoration: none; }
+  @media (hover: hover) {
+    .type-order-link:hover { border-color: var(--brass); color: var(--brass); text-decoration: none; }
+  }
+  .type-order-link:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  @media (max-width: 899px) { .panel { padding: 1rem; } }
+</style>

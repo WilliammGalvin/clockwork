@@ -1,0 +1,167 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { waitForSimulator } from '../e2e/helpers';
+
+/**
+ * axe-core is injected from the pinned lockfile copy (the axe-core
+ * package ships no Playwright builder entry in 4.14.x), then run in the
+ * page context as `window.axe.run()`.
+ */
+const AXE_SOURCE = readFileSync(
+  new URL('../../node_modules/axe-core/axe.min.js', import.meta.url),
+  'utf8',
+);
+
+interface AxeViolationLike {
+  id: string;
+  impact: string | null;
+  nodes: { target: string[] }[];
+}
+
+async function runAxe(page: import('@playwright/test').Page): Promise<AxeViolationLike[]> {
+  await page.addScriptTag({ content: AXE_SOURCE });
+  return page.evaluate(async () => {
+    const axe = (window as unknown as { axe: { run: () => Promise<{ violations: AxeViolationLike[] }> } }).axe;
+    const results = await axe.run();
+    return results.violations;
+  });
+}
+
+/**
+ * Accessibility automation (plan Task 5): zero serious/critical axe
+ * violations (WCAG 2.2 AA target, design spec Accessibility) on the
+ * landing, Learn index, one part page, and the simulator in both the
+ * empty-plate and example-loaded states. Moderate/minor findings are
+ * reported in the test output but do not fail the suite; any accepted
+ * risk is recorded in docs/qa/test-strategy.md with rationale.
+ */
+
+async function expectNoSeriousOrCritical(
+  page: import('@playwright/test').Page,
+  label: string,
+): Promise<void> {
+  const violations = await runAxe(page);
+  // Non-blocking findings are surfaced in output for the accepted-risk
+  // record in docs/qa/test-strategy.md; only serious/critical fail.
+  console.log(
+    `${label} axe (all impacts): ${JSON.stringify(
+      violations.map((v) => ({ id: v.id, impact: v.impact, targets: v.nodes.map((n) => n.target) })),
+    )}`,
+  );
+  const blocking = violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  );
+  expect(
+    blocking,
+    `${label}: serious/critical axe violations:\n${JSON.stringify(
+      blocking.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target) })),
+      null,
+      2,
+    )}`,
+  ).toEqual([]);
+}
+
+test('landing page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Horology' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/');
+});
+
+test('Learn index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(
+    page.getByRole('heading', { name: 'Learn: the parts of a watch movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn');
+});
+
+test('Notable timepieces page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/timepieces/');
+  await expect(
+    page.getByRole('heading', { name: /notable timepieces/i }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/timepieces/');
+});
+
+test('Guided path index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await expect(
+    page.getByRole('heading', { name: 'Work through a complete movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/');
+});
+
+test('Guided step page (centre wheel) has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.getByRole('heading', { name: 'Meet the centre wheel' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/');
+});
+
+test('Guided overview has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guided/overview/');
+  await expect(
+    page.getByRole('heading', { name: 'Start with the whole movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/overview/');
+});
+
+test('Learn part page (pallet fork) has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/');
+});
+
+test('timeline page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/timeline/');
+  await expect(page.getByRole('heading', { name: 'Dates in the history of the movement' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/timeline/');
+});
+
+test('simulator empty plate has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/simulator');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(0);
+  // Exact copy-doc §5 empty-selection line proves the shell mounted.
+  await expect(page.locator('.sim-inspector')).toContainText(
+    'Nothing selected. Select a part to see its numbers, or drag one in from the tray.',
+  );
+  await expectNoSeriousOrCritical(page, '/simulator (empty)');
+});
+
+test('simulator with the example train loaded has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/simulator?train=example');
+  await waitForSimulator(page);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+  await expect(page.locator('.sim-captions')).toContainText(
+    'Example train loaded. Take it apart and rebuild it.',
+  );
+  await expectNoSeriousOrCritical(page, '/simulator?train=example');
+});
+
+test('types hub has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/types/');
+  await expect(page.getByRole('heading', { name: 'Types of timekeeping device' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/types/');
+});
+
+test('brands index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/brands/');
+  await expect(page.getByRole('heading', { name: 'Watch brands' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/brands/');
+});
+
+test('Rolex brand page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/brands/rolex/');
+  await expect(page.getByRole('heading', { name: 'Rolex' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/brands/rolex/');
+});
+
+test('atomic clocks type page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/types/atomic-clocks/');
+  await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/types/atomic-clocks/');
+});

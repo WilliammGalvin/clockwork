@@ -1,0 +1,555 @@
+---
+import { SITE_DOMAIN } from '../../site.config';
+import { LEARN_GROUPS } from '../data/learn';
+
+interface Props {
+  title: string;
+  description: string;
+  /**
+   * Reading-measure variant: opts the page into the 44rem measure inside
+   * the 72rem shell (rendered as `main.read`). Pages not opted in get the
+   * full 72rem shell width.
+   */
+  read?: boolean;
+}
+
+const { title, description, read } = Astro.props;
+const isPlaceholderDomain = SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
+const canonical = isPlaceholderDomain
+  ? undefined
+  : `https://${SITE_DOMAIN}${Astro.url.pathname}`;
+const pathname = Astro.url.pathname;
+const currentPage =
+  pathname === '/'
+    ? 'home'
+    : pathname.startsWith('/learn/')
+      ? 'learn'
+      : pathname.startsWith('/brands/')
+        ? 'brands'
+        : pathname.startsWith('/simulator')
+        ? 'simulator'
+        : undefined;
+
+/** Short nav labels derived from part slugs (sentence case, no data fork). */
+const shortPartLabel = (slug: string) =>
+  slug
+    .split('-')
+    .map((word, i) => (i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
+    .join(' ');
+
+const LEARN_MENU_PATHS = [
+  { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement' },
+  { href: '/learn/', label: 'Parts reference', sub: 'Look up an individual part' },
+  { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source' },
+  { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks' },
+  { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source' },
+  {
+    href: '/learn/standards/',
+    label: 'Standards and certifications',
+    sub: 'ISO 6425, ISO 22810, COSC and Swiss Made',
+  },
+] as const;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {
+      canonical && (
+        <>
+          <meta property="og:image" content={`https://${SITE_DOMAIN}/og.png`} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta
+            property="og:image:alt"
+            content="Clockwork: a brass wheel on a dark aubergine background, with the words Horology, explained."
+          />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={`https://${SITE_DOMAIN}/og.png`} />
+        </>
+      )
+    }
+    <style is:global>
+      @font-face {
+        font-family: 'Silkscreen';
+        src: url('/fonts/Silkscreen-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #120b16;
+        --panel: #1a1120;
+        --panel-deep: #0d0714;
+        --border: #33203f;
+        --brass: #d9b26a;
+        --text: #f0e6f5;
+        --muted: #b094c4;
+        --faint: #a583ba;
+      }
+      body {
+        margin: 0;
+        /* Sticky-footer column: main grows, footer rests at page bottom. */
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.6;
+      }
+      h1,
+      h2 {
+        font-family: 'Silkscreen', monospace;
+        color: var(--brass);
+        font-weight: 400;
+      }
+      a {
+        color: var(--brass);
+        text-underline-offset: 0.2em;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      ::selection {
+        background: var(--brass);
+        color: var(--panel-deep);
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        /* Padding at rest (C2-04) so :focus only moves/colours the link
+           instead of growing it ~42px on reveal. */
+        padding: 0.6rem 1rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        z-index: 100;
+        background: var(--brass);
+        color: var(--panel-deep);
+      }
+      /* C2-04: visible landing cue for skip-link focus (was outline:none).
+         Inset outline shifts no layout. */
+      main:focus {
+        outline: 2px solid var(--brass);
+        outline-offset: -2px;
+      }
+      main {
+        box-sizing: border-box;
+        flex: 1 0 auto;
+        width: 100%;
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+        /* Keep the skip-link landing clear of the sticky header. */
+        scroll-margin-top: 4.75rem;
+      }
+      main.read {
+        max-width: 44rem;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        /* Full width inside the flex-column body (margin-inline:auto
+           would shrink-wrap the band to its content). */
+        width: 100%;
+        margin-inline: auto;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .site-header-inner {
+        box-sizing: border-box;
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.9rem;
+      }
+      .site-header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+      }
+      .site-footer {
+        flex-shrink: 0;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        text-align: center;
+        font-size: 0.9rem;
+        padding: 1.25rem 1rem 1.75rem;
+      }
+      .wordmark {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-family: 'Silkscreen', monospace;
+        font-size: 1.25rem;
+        line-height: 1;
+        color: var(--text);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      @media (hover: hover) {
+        .wordmark:hover {
+          color: var(--brass);
+          text-decoration: none;
+        }
+      }
+      .site-header nav ul {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      /* Text links rather than boxed buttons: muted at rest, brass on
+         hover/current, with a short brass rule that settles under the
+         label instead of a full border. The filled brass pill is kept
+         only for the simulator CTA, matching the hero primary button. */
+      .nav-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 0.7rem;
+        border-radius: 0.375rem;
+        color: var(--muted);
+        font-family: 'Silkscreen', monospace;
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: color 120ms ease, background-color 120ms ease;
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        right: 0.7rem;
+        bottom: 0.45rem;
+        left: 0.7rem;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 160ms ease;
+      }
+      @media (hover: hover) {
+        .nav-link:hover {
+          color: var(--brass);
+          background: color-mix(in srgb, var(--brass) 9%, transparent);
+          text-decoration: none;
+        }
+        .nav-link:hover::after {
+          transform: scaleX(1);
+        }
+      }
+      .nav-link[aria-current='page']::after {
+        transform: scaleX(1);
+      }
+      .nav-link[aria-current='page'] {
+        color: var(--brass);
+      }
+      .nav-cta {
+        margin-left: 0.5rem;
+        padding: 0 1.05rem;
+        border-radius: 999px;
+        background: var(--brass);
+        color: var(--panel-deep);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+      }
+      .nav-cta::after {
+        display: none;
+      }
+      @media (hover: hover) {
+        .nav-cta:hover {
+          background: var(--brass);
+          color: var(--panel-deep);
+          filter: brightness(1.08);
+        }
+      }
+      /* Filled CTA is already brass; mark current with an inset deep ring
+         plus weight (colour alone would be invisible against the fill). */
+      .nav-cta[aria-current='page'] {
+        color: var(--panel-deep);
+        box-shadow: inset 0 0 0 2px var(--panel-deep);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      .site-header-inner {
+        position: relative;
+      }
+      .nav-item--dropdown {
+        position: relative;
+      }
+      .nav-dropdown-button {
+        /* Font comes from .nav-link (Silkscreen), like the other nav items. */
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+      }
+      /* The global brass ring targets links; the dropdown is a button. */
+      .nav-dropdown-button:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      .nav-caret {
+        display: inline-block;
+        width: 0;
+        height: 0;
+        margin-left: 0.35rem;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid currentColor;
+        vertical-align: middle;
+      }
+      .learn-menu {
+        box-sizing: border-box;
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        z-index: 60;
+        width: min(36rem, calc(100vw - 2rem));
+        max-height: min(85vh, 44rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        text-align: left;
+      }
+      .learn-menu-heading {
+        margin: 0.25rem 0 0.5rem;
+        font-family: 'Silkscreen', monospace;
+        font-size: 0.85rem;
+        color: var(--brass);
+      }
+      .learn-menu ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .learn-menu .learn-menu-paths {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem 0.75rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .learn-menu-path-link {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.375rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+      @media (hover: hover) {
+        .learn-menu-path-link:hover {
+          background: var(--panel-deep);
+          color: var(--brass);
+          text-decoration: none;
+        }
+      }
+      .learn-menu-path-label {
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .learn-menu-path-sub {
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.4;
+      }
+      .learn-menu .learn-menu-groups {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem 1rem;
+      }
+      .learn-menu-group-heading {
+        margin: 0 0 0.25rem;
+        font-family: 'Silkscreen', monospace;
+        font-size: 0.8rem;
+        color: var(--brass);
+      }
+      .learn-menu-group-list {
+        display: grid;
+        gap: 0;
+      }
+      .learn-menu-part-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.375rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+      @media (hover: hover) {
+        .learn-menu-part-link:hover {
+          background: var(--panel-deep);
+          color: var(--brass);
+          text-decoration: none;
+        }
+      }
+      .learn-menu a:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      @media (max-width: 899px) {
+        main {
+          padding: 1.5rem 1rem;
+          scroll-margin-top: 10.5rem;
+        }
+        .site-header-inner {
+          padding-right: 1rem;
+          padding-left: 1rem;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+        /* Tighter links on narrow screens so the nav row fits one line
+           (Home/Learn/Brands/Simulation) instead of wrapping tall. */
+        .site-header nav ul {
+          flex-wrap: nowrap;
+          gap: 0.1rem;
+        }
+        .nav-link {
+          padding: 0 0.45rem;
+          font-size: 0.8rem;
+          letter-spacing: 0.02em;
+        }
+        .nav-link::after {
+          right: 0.45rem;
+          left: 0.45rem;
+        }
+        .nav-cta {
+          margin-left: 0.3rem;
+          padding: 0 0.75rem;
+        }
+        .nav-item--dropdown {
+          position: static;
+        }
+        .learn-menu {
+          left: 1rem;
+          right: 1rem;
+          width: auto;
+          top: calc(100% + 0.5rem);
+        }
+      }
+      @media (max-width: 560px) {
+        .learn-menu .learn-menu-groups {
+          grid-template-columns: 1fr 1fr;
+        }
+        /* Slimmer again so all four items fit one line at 320px with
+           44px targets; at the 899px sizing the row overflowed. */
+        .site-header nav ul {
+          gap: 0.04rem;
+        }
+        .nav-link {
+          padding: 0 0.28rem;
+          font-size: 0.7rem;
+          letter-spacing: 0;
+        }
+        .nav-link::after {
+          right: 0.28rem;
+          left: 0.28rem;
+        }
+        .nav-cta {
+          margin-left: 0.2rem;
+          padding: 0 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="/">Clockwork</a>
+        <nav aria-label="Site">
+          <ul>
+            <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>Home</a></li>
+            <li class="nav-item--dropdown">
+              <button
+                type="button"
+                class="nav-link nav-dropdown-button"
+                aria-expanded="false"
+                aria-controls="learn-menu"
+                aria-current={currentPage === 'learn' ? 'page' : undefined}
+              >
+                Learn <span class="nav-caret" aria-hidden="true"></span>
+              </button>
+              <div class="learn-menu" id="learn-menu" hidden>
+                <p class="learn-menu-heading">Start learning</p>
+                <ul class="learn-menu-paths">
+                  {
+                    LEARN_MENU_PATHS.map((path) => (
+                      <li>
+                        <a class="learn-menu-path-link" href={path.href}>
+                          <span class="learn-menu-path-label">{path.label}</span>
+                          <span class="learn-menu-path-sub">{path.sub}</span>
+                        </a>
+                      </li>
+                    ))
+                  }
+                </ul>
+                <p class="learn-menu-heading">Parts</p>
+                <div class="learn-menu-groups">
+                  {
+                    LEARN_GROUPS.map((group) => (
+                      <div class="learn-menu-group">
+                        <p class="learn-menu-group-heading">{group.heading}</p>
+                        <ul class="learn-menu-group-list">
+                          {group.slugs.map((slug) => (
+                            <li>
+                              <a class="learn-menu-part-link" href={`/learn/parts/${slug}/`}>
+                                {shortPartLabel(slug)}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </li>
+            <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}>Brands</a></li>
+            <li><a class="nav-link nav-cta" href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulation</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1" class={read ? 'read' : undefined}>
+      <slot />
+    </main>
+    <footer class="site-footer">Built with ❤️ by William Galvin</footer>
+    <script src="/scripts/learn-menu.js" defer></script>
+  </body>
+</html>

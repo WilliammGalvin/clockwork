@@ -1,0 +1,763 @@
+// Content validation gates for src/content/parts/*.md (npm run validate:content).
+// Exit 1 on any gate failure. Gates (plan Task 3 / design §6.4):
+// - slug parity: every PartDef slug has a LearnPage content file, content
+//   slugs are exactly the PartDefs plus going-train (LearnPage-only), and
+//   each file's slug matches its filename.
+// - every history item has date + text + sourceUrl (a URL).
+// - Tier-1 <= 7 words.
+// - no ALL-CAPS app copy: name/tier1/tier2/tier3 fail if >80% of letters
+//   are uppercase (calm sentence-case tone rule).
+// - seeAlso entries are known Learn slugs or timeline#<anchor> links whose
+//   anchor is derived from a history item (see historyAnchor).
+// - guided steps in src/data/learn.ts (text-scanned; this script is plain
+//   Node ESM and cannot import TS): slug order is overview + READING_ORDER,
+//   intros are non-empty and at most 25 words, recall fields at most 20
+//   words, and no curriculum field contains an em dash.
+// - timepieces (src/content/timepieces/*.md, may be empty): unique slugs
+//   matching filenames, required strings present, numeric year, at least
+//   one http(s) source, image fields non-empty with an allowlisted licence
+//   and https licence/source URLs, relatedPart (when present) an existing
+//   part slug, and no em dash in name/standfirst/dateLabel/body.
+// Part pages having a ?part=<slug> link is checked in Task 4 build output.
+// Task 8 (headless determinism probe) needs no gate here: CI runs the
+// vitest determinism test alongside validate:content.
+
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import {
+  READING_ORDER,
+  historyAnchor,
+  loadContent,
+  upperShare,
+  wordCount,
+} from './build-captions.mjs';
+
+const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+
+export function partDefSlugs(partsFile = join(ROOT, 'src', 'data', 'parts.ts')) {
+  const source = readFileSync(partsFile, 'utf8');
+  return [...source.matchAll(/slug:\s*'([^']+)'/g)].map((m) => m[1]);
+}
+
+const REQUIRED_STRING_FIELDS = [
+  'slug',
+  'name',
+  'tier1',
+  'tier3',
+  'role',
+  'connections',
+  'inSimulator',
+];
+
+const GUIDED_FIELDS = ['title', 'intro', 'recallQuestion', 'recallAnswer'];
+
+/**
+ * Text-scan GUIDED_STEPS out of src/data/learn.ts. The entries are single
+ * lines of single-quoted strings without escapes, so a bounded scan over
+ * each object literal is enough; anything unmatched is not a step.
+ */
+export function parseGuidedSteps(source) {
+  const steps = [];
+  const re =
+    /slug:\s*'([^']+)'\s*,\s*title:\s*'([^']*)'\s*,\s*intro:\s*'([^']*)'\s*,\s*recallQuestion:\s*'([^']*)'\s*,\s*recallAnswer:\s*'([^']*)'/g;
+  let m;
+  while ((m = re.exec(source)) !== null) {
+    steps.push({
+      slug: m[1],
+      title: m[2],
+      intro: m[3],
+      recallQuestion: m[4],
+      recallAnswer: m[5],
+    });
+  }
+  return steps;
+}
+
+export function validateGuidedSteps(steps, readingOrder = READING_ORDER) {
+  const errors = [];
+  const expected = ['overview', ...readingOrder];
+  const slugs = steps.map((s) => s.slug);
+  if (slugs.length !== expected.length || slugs.some((s, i) => s !== expected[i])) {
+    errors.push(
+      `guided steps: slug order is [${slugs.join(', ')}], expected [${expected.join(', ')}]`,
+    );
+  }
+  for (const step of steps) {
+    const where = `guided step "${step.slug}"`;
+    for (const field of GUIDED_FIELDS) {
+      const value = step[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+        continue;
+      }
+      if (value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash: "${value}"`);
+      }
+    }
+    if (typeof step.intro === 'string') {
+      const n = wordCount(step.intro);
+      if (n > 25) {
+        errors.push(`${where}: intro is ${n} words (max 25 words): "${step.intro}"`);
+      }
+    }
+    for (const field of ['recallQuestion', 'recallAnswer']) {
+      if (typeof step[field] === 'string') {
+        const n = wordCount(step[field]);
+        if (n > 20) {
+          errors.push(`${where}: ${field} is ${n} words (max 20 words): "${step[field]}"`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+export function validateContent(entries, partSlugs, guidedSteps) {
+  const errors = [];
+  const learnSlugs = new Set([...partSlugs, 'going-train']);
+  const slugs = new Map();
+
+  // Timeline anchors derived from every history item across all parts.
+  const anchors = new Set();
+  for (const { data } of entries) {
+    if (Array.isArray(data.history)) {
+      for (const item of data.history) {
+        if (item && typeof item.date === 'string' && typeof data.slug === 'string') {
+          anchors.add(historyAnchor(data.slug, item.date));
+        }
+      }
+    }
+  }
+
+  for (const { file, data } of entries) {
+    const where = `${file}`;
+    for (const field of REQUIRED_STRING_FIELDS) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+    if (!Array.isArray(data.tier2) || data.tier2.length === 0 ||
+        data.tier2.some((l) => typeof l !== 'string' || l.trim() === '')) {
+      errors.push(`${where}: tier2 must be a non-empty array of strings`);
+    }
+    if (!Array.isArray(data.history)) {
+      errors.push(`${where}: history must be an array`);
+    }
+    if (!Array.isArray(data.seeAlso)) {
+      errors.push(`${where}: seeAlso must be an array`);
+    }
+
+    const slug = data.slug;
+    if (typeof slug === 'string') {
+      if (slugs.has(slug)) errors.push(`${where}: duplicate slug "${slug}"`);
+      slugs.set(slug, file);
+      if (file !== `${slug}.md`) {
+        errors.push(`${where}: slug "${slug}" must match its filename`);
+      }
+      if (!learnSlugs.has(slug)) {
+        errors.push(
+          `${where}: unknown slug "${slug}" — no PartDef (and not going-train)`,
+        );
+      }
+    }
+
+    if (typeof data.tier1 === 'string') {
+      const n = wordCount(data.tier1);
+      if (n > 7) {
+        errors.push(`${where}: Tier-1 / tier1 is ${n} words (max 7): "${data.tier1}"`);
+      }
+    }
+
+    const capsFields = [
+      ['name', data.name],
+      ['tier1', data.tier1],
+      ['tier3', data.tier3],
+      ...(Array.isArray(data.tier2) ? data.tier2.map((l, i2) => [`tier2[${i2}]`, l]) : []),
+    ];
+    for (const [field, value] of capsFields) {
+      if (typeof value === 'string' && upperShare(value) > 0.8) {
+        errors.push(`${where}: ${field} is ALL-CAPS (>80% uppercase letters): "${value}"`);
+      }
+    }
+
+    if (Array.isArray(data.history)) {
+      data.history.forEach((item, idx) => {
+        const at = `${where}: history[${idx}]`;
+        if (!item || typeof item !== 'object') {
+          errors.push(`${at}: must be a {date, text, sourceUrl} item`);
+          return;
+        }
+        if (typeof item.date !== 'string' || item.date.trim() === '') {
+          errors.push(`${at}: missing date`);
+        }
+        if (typeof item.text !== 'string' || item.text.trim() === '') {
+          errors.push(`${at}: missing text`);
+        }
+        if (typeof item.sourceUrl !== 'string' || item.sourceUrl.trim() === '') {
+          errors.push(`${at}: missing sourceUrl`);
+        } else if (!/^https?:\/\/\S+$/.test(item.sourceUrl)) {
+          errors.push(`${at}: sourceUrl is not a URL: "${item.sourceUrl}"`);
+        }
+      });
+    }
+
+    if (Array.isArray(data.seeAlso)) {
+      for (const ref of data.seeAlso) {
+        if (typeof ref !== 'string') {
+          errors.push(`${where}: seeAlso entries must be strings`);
+        } else if (ref.startsWith('timeline#')) {
+          const anchor = ref.slice('timeline#'.length);
+          if (!anchors.has(anchor)) {
+            errors.push(`${where}: seeAlso timeline anchor "#${anchor}" does not exist`);
+          }
+        } else if (!learnSlugs.has(ref)) {
+          errors.push(`${where}: seeAlso references unknown slug "${ref}"`);
+        }
+      }
+    }
+  }
+
+  for (const slug of partSlugs) {
+    if (!slugs.has(slug)) {
+      errors.push(`missing LearnPage content for PartDef slug "${slug}"`);
+    }
+  }
+  if (!slugs.has('going-train')) {
+    errors.push('missing LearnPage content for slug "going-train" (LearnPage-only)');
+  }
+
+  if (guidedSteps !== undefined) {
+    errors.push(...validateGuidedSteps(guidedSteps));
+  }
+
+  return { errors, anchors };
+}
+
+/** Teaching order of the device types. Mirrors TYPES_ORDER in src/data/learn.ts. */
+export const TYPES_ORDER = [
+  'sundials',
+  'water-clocks',
+  'mechanical-verge',
+  'pendulum-clocks',
+  'balance-wheel',
+  'quartz-clocks',
+  'atomic-clocks',
+];
+
+const TYPE_REQUIRED_FIELDS = ['slug', 'name', 'summary', 'regulator', 'howItWorks', 'limits'];
+
+export function validateTypes(entries, { partSlugs, anchors, imageDir }) {
+  const errors = [];
+  const typeSlugs = new Set(TYPES_ORDER);
+  const learnSlugs = new Set([...partSlugs, 'going-train']);
+  const slugs = new Map();
+
+  const noEmDash = (where, field, value) => {
+    if (typeof value === 'string' && value.includes('—')) {
+      errors.push(`${where}: "${field}" contains an em dash (copy doc section 10 bans them)`);
+    }
+  };
+
+  for (const { file, data } of entries) {
+    const where = `${file}`;
+    for (const field of TYPE_REQUIRED_FIELDS) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+    const slug = data.slug;
+    if (typeof slug === 'string') {
+      if (slugs.has(slug)) errors.push(`${where}: duplicate slug "${slug}"`);
+      slugs.set(slug, file);
+      if (file !== `${slug}.md`) errors.push(`${where}: slug "${slug}" must match its filename`);
+      if (!typeSlugs.has(slug)) errors.push(`${where}: unknown type slug "${slug}"`);
+    }
+    if (typeof data.summary === 'string') {
+      const n = wordCount(data.summary);
+      if (n > 12) errors.push(`${where}: summary is ${n} words (max 12): "${data.summary}"`);
+      if (upperShare(data.summary) > 0.8) errors.push(`${where}: summary is ALL-CAPS`);
+    }
+    for (const field of [...TYPE_REQUIRED_FIELDS, 'imageAlt', 'imageCredit']) {
+      noEmDash(where, field, data[field]);
+    }
+    const ex = data.example;
+    if (!ex || typeof ex !== 'object' || typeof ex.name !== 'string' || ex.name.trim() === '' ||
+        typeof ex.text !== 'string' || ex.text.trim() === '') {
+      errors.push(`${where}: example must have name and text`);
+    } else {
+      noEmDash(where, 'example.text', ex.text);
+      if (!/^https?:\/\/\S+$/.test(ex.sourceUrl ?? '')) {
+        errors.push(`${where}: example.sourceUrl is not a URL: "${ex.sourceUrl}"`);
+      }
+    }
+    if (!Array.isArray(data.history)) {
+      errors.push(`${where}: history must be an array`);
+    }
+    if (Array.isArray(data.history)) {
+      data.history.forEach((item, idx) => {
+        const at = `${where}: history[${idx}]`;
+        if (!item || typeof item !== 'object') {
+          errors.push(`${at}: must be a {date, text, sourceUrl} item`);
+          return;
+        }
+        noEmDash(at, 'text', item.text);
+        if (typeof item.date !== 'string' || item.date.trim() === '') errors.push(`${at}: missing date`);
+        if (typeof item.text !== 'string' || item.text.trim() === '') errors.push(`${at}: missing text`);
+        if (!/^https?:\/\/\S+$/.test(item.sourceUrl ?? '')) {
+          errors.push(`${at}: sourceUrl is not a URL: "${item.sourceUrl}"`);
+        }
+      });
+    }
+    if (!Array.isArray(data.seeAlso)) {
+      errors.push(`${where}: seeAlso must be an array`);
+    }
+    if (Array.isArray(data.seeAlso)) {
+      for (const ref of data.seeAlso) {
+        if (typeof ref !== 'string') {
+          errors.push(`${where}: seeAlso entries must be strings`);
+        } else if (ref.startsWith('timeline#')) {
+          const anchor = ref.slice('timeline#'.length);
+          if (!anchors.has(anchor)) errors.push(`${where}: seeAlso timeline anchor "#${anchor}" does not exist`);
+        } else if (!learnSlugs.has(ref) && !typeSlugs.has(ref)) {
+          errors.push(`${where}: seeAlso references unknown slug "${ref}"`);
+        }
+      }
+    }
+    // Image credit gate: a shipped photo must carry alt + credit; a credit
+    // without its file is a broken promise.
+    const hasImage = existsSync(join(imageDir, `${slug}.jpg`));
+    const hasCredit = typeof data.imageCredit === 'string' && data.imageCredit.trim() !== '';
+    const hasAlt = typeof data.imageAlt === 'string' && data.imageAlt.trim() !== '';
+    if (hasImage && (!hasCredit || !hasAlt)) {
+      errors.push(`${where}: image exists but imageCredit/imageAlt is empty`);
+    }
+    if (hasImage && (typeof data.imageLicenceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.imageLicenceUrl) ||
+        typeof data.imageSourceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.imageSourceUrl))) {
+      errors.push(`${where}: image exists but imageLicenceUrl/imageSourceUrl is missing or not a URL`);
+    }
+    if (!hasImage && (hasCredit || hasAlt)) {
+      errors.push(`${where}: imageCredit/imageAlt set but no image at public/assets/types/${slug}.jpg`);
+    }
+  }
+
+  for (const slug of TYPES_ORDER) {
+    if (!slugs.has(slug)) errors.push(`missing type content for slug "${slug}"`);
+  }
+
+  return { errors };
+}
+
+const TIMEPIECE_REQUIRED_STRING_FIELDS = ['slug', 'name', 'dateLabel', 'standfirst'];
+
+const TIMEPIECE_IMAGE_FIELDS = ['src', 'alt', 'credit', 'licence', 'licenceUrl', 'sourceUrl'];
+
+const TIMEPIECE_LICENCE_RE = /^(Public domain|CC0|CC BY [0-9.]+|CC BY-SA [0-9.]+( [a-z]{2})?)$/;
+
+export function validateTimepieces(entries, partSlugs) {
+  const errors = [];
+  const knownParts = new Set(partSlugs ?? []);
+  const slugs = new Map();
+
+  for (const entry of entries ?? []) {
+    const { file, data, body } = entry;
+    const where = `${file}`;
+    if (!data || typeof data !== 'object') {
+      errors.push(`${where}: missing frontmatter data`);
+      continue;
+    }
+
+    for (const field of TIMEPIECE_REQUIRED_STRING_FIELDS) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+
+    const year = data.year;
+    const yearNumber =
+      typeof year === 'number' ? year : typeof year === 'string' && year.trim() !== '' ? Number(year) : NaN;
+    if (!Number.isFinite(yearNumber)) {
+      errors.push(`${where}: year is not a number: "${year}"`);
+    }
+
+    const slug = data.slug;
+    if (typeof slug === 'string' && slug.trim() !== '') {
+      if (slugs.has(slug)) errors.push(`${where}: duplicate slug "${slug}"`);
+      slugs.set(slug, file);
+      if (file !== `${slug}.md`) {
+        errors.push(`${where}: slug "${slug}" must match its filename`);
+      }
+    }
+
+    const sources = data.sources;
+    if (!Array.isArray(sources) || sources.length === 0) {
+      errors.push(`${where}: sources must have at least one source`);
+    } else {
+      sources.forEach((source, idx) => {
+        const at = `${where}: sources[${idx}]`;
+        if (!source || typeof source !== 'object') {
+          errors.push(`${at}: must be a {label, url} item`);
+          return;
+        }
+        if (typeof source.label !== 'string' || source.label.trim() === '') {
+          errors.push(`${at}: missing or empty "label"`);
+        }
+        if (typeof source.url !== 'string' || source.url.trim() === '') {
+          errors.push(`${at}: missing or empty "url"`);
+        } else if (!/^https?:\/\/\S+$/.test(source.url)) {
+          errors.push(`${at}: url is not http(s): "${source.url}"`);
+        }
+      });
+    }
+
+    const image = data.image;
+    if (!image || typeof image !== 'object' || Array.isArray(image)) {
+      errors.push(`${where}: missing image object`);
+    } else {
+      for (const field of TIMEPIECE_IMAGE_FIELDS) {
+        if (typeof image[field] !== 'string' || image[field].trim() === '') {
+          errors.push(`${where}: image.${field} is missing or empty`);
+        }
+      }
+      if (typeof image.licence === 'string' && image.licence.trim() !== '' &&
+          !TIMEPIECE_LICENCE_RE.test(image.licence.trim())) {
+        errors.push(
+          `${where}: image.licence "${image.licence}" is not in the allowlist (Public domain | CC0 | CC BY x.y | CC BY-SA x.y)`,
+        );
+      }
+      if (image.caption !== undefined &&
+          (typeof image.caption !== 'string' || image.caption.trim() === '' || image.caption.includes('—'))) {
+        errors.push(`${where}: image.caption must be a non-empty string with no em dash`);
+      }
+      for (const field of ['licenceUrl', 'sourceUrl']) {
+        const value = image[field];
+        if (typeof value === 'string' && value.trim() !== '' && !/^https:\/\/\S+$/.test(value)) {
+          errors.push(`${where}: image.${field} is not https: "${value}"`);
+        }
+      }
+    }
+
+    if (data.related !== undefined && data.related !== null) {
+      const rel = data.related;
+      if (!rel || typeof rel !== 'object' || Array.isArray(rel) ||
+          typeof rel.label !== 'string' || rel.label.trim() === '' || rel.label.includes('—') ||
+          typeof rel.href !== 'string' ||
+          !/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/.test(rel.href)) {
+        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor> or /learn/timepieces/#<slug>`);
+      }
+    }
+
+    if (data.relatedPart !== undefined && data.relatedPart !== null && data.relatedPart !== '') {
+      if (typeof data.relatedPart !== 'string' || !knownParts.has(data.relatedPart)) {
+        errors.push(`${where}: relatedPart "${data.relatedPart}" is not an existing part slug`);
+      }
+    }
+
+    for (const field of ['name', 'standfirst', 'dateLabel']) {
+      const value = data[field];
+      if (typeof value === 'string' && value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash: "${value}"`);
+      }
+    }
+    if (typeof body === 'string' && body.includes('—')) {
+      errors.push(`${where}: body contains an em dash`);
+    }
+  }
+
+  return errors;
+}
+
+const TIMELINE_KINDS = ['Clock', 'Watch', 'Movement part', 'Material', 'Electronic', 'Context'];
+
+/** Primary timeline id for an entry: first legacy anchor, else its slug. */
+export function timelinePrimaryId(data) {
+  if (Array.isArray(data.anchors) && data.anchors.length > 0) return data.anchors[0];
+  return data.slug;
+}
+
+export function validateTimeline(entries, learnSlugs, partEntries = []) {
+  const errors = [];
+  const allowed = new Set(learnSlugs);
+  const slugs = new Map();
+  const seenAnchors = new Map();
+  const allIds = new Set();
+
+  for (const { file, data } of entries) {
+    const where = `timeline: ${file}`;
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+    } else {
+      if (slugs.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+      slugs.set(data.slug, file);
+      if (file !== `${data.slug}.md`) {
+        errors.push(`${where}: slug "${data.slug}" must match its filename`);
+      }
+    }
+    for (const field of ['dateLabel', 'heading', 'text']) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      }
+    }
+    // The shared frontmatter parser yields scalars as strings; the Astro
+    // schema enforces a real number at build. Accept a numeric string here.
+    const sortYear = typeof data.sortYear === 'string' ? Number(data.sortYear) : data.sortYear;
+    if (typeof sortYear !== 'number' || !Number.isFinite(sortYear) || data.sortYear === '') {
+      errors.push(`${where}: sortYear must be a number`);
+    }
+    if (!TIMELINE_KINDS.includes(data.kind)) {
+      errors.push(`${where}: kind "${data.kind}" is not one of ${TIMELINE_KINDS.join(', ')}`);
+    }
+    if (typeof data.sourceUrl !== 'string' || !/^https?:\/\/\S+$/.test(data.sourceUrl)) {
+      errors.push(`${where}: sourceUrl is not a URL: "${data.sourceUrl}"`);
+    }
+    if (typeof data.text === 'string' && (data.text.includes('—') || data.text.includes('!'))) {
+      errors.push(`${where}: text must not contain em dashes or exclamation marks`);
+    }
+    if (typeof data.heading === 'string' && (data.heading.includes('—') || data.heading.includes('!'))) {
+      errors.push(`${where}: heading must not contain em dashes or exclamation marks`);
+    }
+    if (!Array.isArray(data.partSlugs)) {
+      errors.push(`${where}: partSlugs must be an array`);
+    } else {
+      for (const s of data.partSlugs) {
+        if (!allowed.has(s)) errors.push(`${where}: partSlugs references unknown slug "${s}"`);
+      }
+    }
+    if (!Array.isArray(data.anchors)) {
+      errors.push(`${where}: anchors must be an array`);
+    } else {
+      for (const a of data.anchors) {
+        if (typeof a !== 'string' || a.trim() === '') {
+          errors.push(`${where}: anchors entries must be non-empty strings`);
+        } else if (seenAnchors.has(a)) {
+          errors.push(`${where}: duplicate anchor "${a}" (also in ${seenAnchors.get(a)})`);
+        } else {
+          seenAnchors.set(a, file);
+          allIds.add(a);
+        }
+      }
+    }
+    // Entries with no legacy anchors are addressed by their slug.
+    if (Array.isArray(data.anchors) && data.anchors.length === 0 && typeof data.slug === 'string') {
+      allIds.add(data.slug);
+    }
+    // The shared parser yields the YAML null literal as the string "null".
+    if (data.image != null && data.image !== 'null') {
+      if (typeof data.image !== 'object' || Array.isArray(data.image)) {
+        errors.push(`${where}: image must be {type:"part",slug}, {type:"diagram",name} or null`);
+      } else if (data.image.type === 'part') {
+        if (!allowed.has(data.image.slug)) {
+          errors.push(`${where}: image slug "${data.image.slug}" is not a known Learn slug`);
+        }
+      } else if (data.image.type === 'diagram') {
+        if (typeof data.image.name !== 'string' || data.image.name.trim() === '') {
+          errors.push(`${where}: diagram image must have a name`);
+        }
+      } else {
+        errors.push(`${where}: image type "${data.image.type}" is not supported`);
+      }
+    }
+  }
+
+  // Every timeline#<anchor> referenced from a part seeAlso must exist here.
+  for (const { file, data } of partEntries) {
+    if (!Array.isArray(data.seeAlso)) continue;
+    for (const ref of data.seeAlso) {
+      if (typeof ref === 'string' && ref.startsWith('timeline#')) {
+        const anchor = ref.slice('timeline#'.length);
+        if (!allIds.has(anchor)) {
+          errors.push(
+            `timeline: ${file}: seeAlso timeline anchor "#${anchor}" has no timeline entry id`,
+          );
+        }
+      }
+    }
+  }
+
+  return { errors, ids: allIds };
+}
+
+const BRAND_IN_HOUSE_LEVELS = ['yes', 'partly', 'no'];
+
+/** Watch brand entries (copy doc section 12): sourced facts and logo files. */
+export function validateBrands(entries, { imageDir } = {}) {
+  const errors = [];
+  const seen = new Set();
+  for (const { file, data } of entries) {
+    const where = `brands: ${file}`;
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+      continue;
+    }
+    if (seen.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+    seen.add(data.slug);
+    if (file !== `${data.slug}.md`) {
+      errors.push(`${where}: slug "${data.slug}" must match its filename`);
+    }
+    for (const field of ['name', 'foundedLabel', 'location', 'summary', 'knownFor']) {
+      const value = data[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      } else if (value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash`);
+      }
+    }
+    if (typeof data.summary === 'string' && wordCount(data.summary) > 60) {
+      errors.push(`${where}: summary is ${wordCount(data.summary)} words (max 60)`);
+    }
+    const foundedYear = Number(data.foundedYear);
+    if (!Number.isInteger(foundedYear) || foundedYear < 1400 || foundedYear > 2026) {
+      errors.push(`${where}: foundedYear must be an integer year, got ${JSON.stringify(data.foundedYear)}`);
+    }
+    const inHouse = data.inHouse;
+    if (!inHouse || typeof inHouse !== 'object' || Array.isArray(inHouse)) {
+      errors.push(`${where}: missing inHouse object`);
+    } else {
+      if (!BRAND_IN_HOUSE_LEVELS.includes(inHouse.level)) {
+        errors.push(`${where}: inHouse.level "${inHouse.level}" is not one of ${BRAND_IN_HOUSE_LEVELS.join(' | ')}`);
+      }
+      if (typeof inHouse.text !== 'string' || inHouse.text.trim() === '' || inHouse.text.includes('—')) {
+        errors.push(`${where}: inHouse.text must be a non-empty string with no em dash`);
+      }
+    }
+    if (!Array.isArray(data.sources) || data.sources.length === 0) {
+      errors.push(`${where}: sources must be a non-empty array`);
+    } else {
+      data.sources.forEach((source, idx) => {
+        const at = `${where}: sources[${idx}]`;
+        if (!source || typeof source !== 'object' || Array.isArray(source)) {
+          errors.push(`${at}: must be a {label, url} object`);
+          return;
+        }
+        if (typeof source.label !== 'string' || source.label.trim() === '') {
+          errors.push(`${at}: missing or empty "label"`);
+        }
+        if (typeof source.url !== 'string' || !/^https?:\/\/\S+$/.test(source.url)) {
+          errors.push(`${at}: url is not http(s): "${source.url}"`);
+        }
+      });
+    }
+    const image = data.image;
+    if (!image || typeof image !== 'object' || Array.isArray(image)) {
+      errors.push(`${where}: missing image object`);
+    } else {
+      for (const field of ['src', 'alt', 'credit', 'sourceUrl']) {
+        if (typeof image[field] !== 'string' || image[field].trim() === '') {
+          errors.push(`${where}: image.${field} is missing or empty`);
+        }
+      }
+      if (typeof image.src === 'string' && !image.src.startsWith('/assets/brands/')) {
+        errors.push(`${where}: image.src must point at /assets/brands/: "${image.src}"`);
+      }
+      if (typeof image.sourceUrl === 'string' && image.sourceUrl.trim() !== '' &&
+          !/^https:\/\/\S+$/.test(image.sourceUrl)) {
+        errors.push(`${where}: image.sourceUrl is not https: "${image.sourceUrl}"`);
+      }
+      if (imageDir && typeof image.src === 'string') {
+        const fileName = image.src.split('/').pop();
+        if (fileName && !existsSync(join(imageDir, fileName))) {
+          errors.push(`${where}: image file missing at public/assets/brands/${fileName}`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+function main() {
+  const arg = process.argv.find((a) => a.startsWith('--content-dir='));
+  const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
+
+  let entries;
+  try {
+    entries = loadContent(contentDir);
+  } catch (err) {
+    console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  let timelineEntries;
+  try {
+    timelineEntries = loadContent(join(ROOT, 'src', 'content', 'timeline'));
+  } catch (err) {
+    console.error(`validate-content: timeline: ${err.message}`);
+    process.exit(1);
+  }
+
+  const learnArg = process.argv.find((a) => a.startsWith('--learn-file='));
+  const learnFile = learnArg
+    ? resolve(learnArg.slice('--learn-file='.length))
+    : join(ROOT, 'src', 'data', 'learn.ts');
+  let guidedSteps;
+  try {
+    guidedSteps = parseGuidedSteps(readFileSync(learnFile, 'utf8'));
+    if (guidedSteps.length === 0) {
+      console.error(`validate-content: no guided steps found in ${learnFile}`);
+      process.exit(1);
+    }
+  } catch (err) {
+    console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  const timepiecesArg = process.argv.find((a) => a.startsWith('--timepieces-dir='));
+  const timepiecesDir = timepiecesArg
+    ? resolve(timepiecesArg.slice('--timepieces-dir='.length))
+    : join(ROOT, 'src', 'content', 'timepieces');
+  let timepieceEntries;
+  try {
+    timepieceEntries = loadContent(timepiecesDir);
+  } catch (err) {
+    console.error(`validate-content: ${err.message}`);
+    process.exit(1);
+  }
+
+  const partSlugs = partDefSlugs();
+  const { errors, anchors } = validateContent(entries, partSlugs, guidedSteps);
+  errors.push(...validateTimeline(timelineEntries, READING_ORDER, entries).errors);
+  errors.push(...validateTimepieces(timepieceEntries, partSlugs));
+
+  let typeEntries = [];
+  try {
+    typeEntries = loadContent(join(ROOT, 'src', 'content', 'types'));
+  } catch (err) {
+    errors.push(`types content: ${err.message}`);
+  }
+  if (typeEntries.length > 0) {
+    const typeResult = validateTypes(typeEntries, {
+      partSlugs,
+      anchors,
+      imageDir: join(ROOT, 'public', 'assets', 'types'),
+    });
+    errors.push(...typeResult.errors);
+  }
+
+  const brandsArg = process.argv.find((a) => a.startsWith('--brands-dir='));
+  const brandsDir = brandsArg
+    ? resolve(brandsArg.slice('--brands-dir='.length))
+    : join(ROOT, 'src', 'content', 'brands');
+  let brandEntries = [];
+  try {
+    brandEntries = loadContent(brandsDir);
+  } catch (err) {
+    errors.push(`brands content: ${err.message}`);
+  }
+  if (brandEntries.length > 0) {
+    errors.push(...validateBrands(brandEntries, {
+      imageDir: join(ROOT, 'public', 'assets', 'brands'),
+    }));
+  }
+
+  if (errors.length > 0) {
+    console.error(`validate-content: ${errors.length} error(s):`);
+    for (const e of errors) console.error(`- ${e}`);
+    process.exit(1);
+  }
+  console.log(
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guidedSteps.length} guided steps`,
+  );
+}
+
+const invokedDirectly =
+  process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (invokedDirectly) main();

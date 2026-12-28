@@ -1,0 +1,542 @@
+{
+  "record": "docs/qa/demo-audit/ASSET-GENERATION-RECORD.md",
+  "version": 2,
+  "three_version_pinned": "0.188.0 (package.json; renderer defaults are version-specific)",
+  "units": "mm",
+  "axes": "origin at arbor centre, extrusion +z from 0, gear tooth gap centred on angle 0",
+  "sources": [
+    "src/render/part-assets.ts",
+    "src/render/geometry.ts",
+    "src/data/parts.ts",
+    "scripts/audit-parts/gallery.ts",
+    "scripts/audit-parts/gallery.html",
+    "scripts/audit-parts/shoot.mjs",
+    "scripts/audit-parts/manifest.py",
+    "scripts/audit-parts/vite.config.mjs",
+    "src/render/renderer.ts"
+  ],
+  "palette_gallery_canonical": {
+    "brass": {
+      "hex": "#c9a24b",
+      "metalness": 0.85,
+      "roughness": 0.38
+    },
+    "gold": {
+      "hex": "#d8af5e",
+      "metalness": 0.95,
+      "roughness": 0.28
+    },
+    "steel": {
+      "hex": "#b9bdc6",
+      "metalness": 0.9,
+      "roughness": 0.32
+    },
+    "bluedSteel": {
+      "hex": "#2b4fd8",
+      "metalness": 0.85,
+      "roughness": 0.35
+    },
+    "pinionSteel": {
+      "hex": "#6d7fb8",
+      "metalness": 0.85,
+      "roughness": 0.35
+    },
+    "ruby": {
+      "hex": "#d81e3c",
+      "metalness": 0.1,
+      "roughness": 0.2
+    },
+    "plate": {
+      "hex": "#8f97a8",
+      "metalness": 0.6,
+      "roughness": 0.55
+    },
+    "bridge": {
+      "hex": "#9aa0ad",
+      "metalness": 0.85,
+      "roughness": 0.45
+    },
+    "dialBlue": {
+      "hex": "#1d2a52",
+      "metalness": 0.4,
+      "roughness": 0.5
+    },
+    "dialBlack": {
+      "hex": "#111114",
+      "metalness": 0.3,
+      "roughness": 0.6
+    },
+    "black": {
+      "hex": "#17171c",
+      "metalness": 0.4,
+      "roughness": 0.6
+    }
+  },
+  "palette_note": "Hex values are sRGB as authored; three converts to linear working space and the gallery renders through NeutralToneMapping (v2), so hex + pipeline together define displayed colour. Simulator exceptions: plate #2d2942/0.35/0.75, ruby #b01e32/0.10/0.25 emissive #30040a, pinion = pinionSteel; simulator sets no tone mapping (default).",
+  "material_type": "MeshStandardMaterial",
+  "colour_pipeline": {
+    "color_management_enabled": true,
+    "output_color_space": "SRGBColorSpace (explicit)",
+    "tone_mapping": "NeutralToneMapping (explicit; ?tone=aces|none only for A/B reviews)",
+    "tone_mapping_exposure": 1.0,
+    "environment_intensity": 1.0
+  },
+  "lighting": {
+    "background_hex": "#17142b",
+    "ambient": {
+      "hex": "#ffffff",
+      "intensity": 0.55
+    },
+    "key": {
+      "hex": "#fff1d6",
+      "intensity": 2.2,
+      "position": [
+        18,
+        24,
+        40
+      ]
+    },
+    "fill": {
+      "hex": "#bfd4ff",
+      "intensity": 0.9,
+      "position": [
+        -24,
+        -10,
+        30
+      ]
+    },
+    "shadows": "none",
+    "environment": "PMREM procedural scene, sigma 0.04; BackSide sphere #3a3560 r=10; planes 6x3: #fff2d8@(0,8,0), #bfd4ff@(-8,2,4), #ffd9a0@(8,3,-2), all lookAt origin; no external HDR"
+  },
+  "screenshot": {
+    "canvas_px": [
+      1800,
+      1800
+    ],
+    "note": "1800px master = 2x supersample of 900px display size, MSAA antialias on; lossless PNG (never JPEG)",
+    "antialias": true,
+    "preserveDrawingBuffer": true,
+    "pixelRatio": 1,
+    "camera": "orthographic; half=max(size.x,size.y,1)*0.68 from asset Box3; near 0.1 far 500; position=centre+(0.30*half,-0.65*half,2.2*half); lookAt box centre"
+  },
+  "geometry_rules": {
+    "addendum_factor_module": 0.85,
+    "dedendum_factor_module": 1.15,
+    "club_lean_fraction_pitch": 0.18,
+    "crossings": "tapered arc-sampled holes; half-width 0.29*sector at hub to 0.34*sector at rim; inner radius 0.22*rootRadius; going wheels 5, escape 4, pinions 0",
+    "extrusion_bevel_mm_assets": 0.015,
+    "extrusion_bevel_mm_geometry_ts": 0.01,
+    "bevel_segments": 1,
+    "curve_segments_assets": 36,
+    "curve_segments_geometry_ts": 24,
+    "max_components_per_asset": 5
+  },
+  "glb_pipeline": {
+    "steps": "validate (official glTF validator, nonzero on error) -> weld -> prune -> meshopt (LAST; consumers need MeshoptDecoder from three/addons)",
+    "tool": "@gltf-transform/cli (npx, unpinned dev tool; record the version validate prints)",
+    "extensions_required": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ]
+  },
+  "regeneration_commands": [
+    "npm ci --ignore-scripts",
+    "npx vitest run src/render/__tests__/part-assets.test.ts src/render/__tests__/geometry.test.ts src/render/__tests__/budgets.test.ts",
+    "npx vite --config scripts/audit-parts/vite.config.mjs",
+    "node scripts/audit-parts/shoot.mjs",
+    "for f in public/assets/parts/*.glb; do npx -y @gltf-transform/cli validate \"$f\" && npx -y @gltf-transform/cli weld \"$f\" \"$f.w.glb\" && npx -y @gltf-transform/cli prune \"$f.w.glb\" \"$f.p.glb\" && npx -y @gltf-transform/cli meshopt \"$f.p.glb\" \"$f.o.glb\" && mv \"$f.o.glb\" \"$f\" && rm -f \"$f.w.glb\" \"$f.p.glb\" || exit 1; done",
+    "python3 scripts/audit-parts/manifest.py"
+  ],
+  "skills_consulted_v2": [
+    "cloudai-x/threejs-skills@threejs-fundamentals (50K installs, r188: pixelRatio cap, tone mapping options, sRGB default)",
+    "cloudai-x/threejs-skills@threejs-asset-pipeline (28.8K: gltf-transform inspect/validate/optimize, meshopt last, decoder wiring)",
+    "roble3/cc-blender-skill@blender-rendering (4.8K: AgX/Filmic over Standard, supersample-then-downscale, lossless PNG masters)"
+  ],
+  "asset_count": 32,
+  "assets": [
+    {
+      "id": "balance-wheel",
+      "png": "docs/qa/demo-audit/parts/balance-wheel.png",
+      "png_sha256": "3c57e14bebc704cc35eb97ceb00119c6ca65101557f1c99945bf6c38c9872cc5",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/balance-wheel.glb",
+      "glb_sha256": "feb9788abc4505b66b69e92edb0d2603f88ad4ac9ab0e003d91db15afcb5f200",
+      "glb_bytes": 87604
+    },
+    {
+      "id": "bezel-octagonal",
+      "png": "docs/qa/demo-audit/parts/bezel-octagonal.png",
+      "png_sha256": "8173e3d0b2e56eb97bc629b908150509125043557ffc6205c7266f87ca4aed5d",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/bezel-octagonal.glb",
+      "glb_sha256": "30eac4b79f889baac0974a8995486f10f9e38890933669845031f2d7b0510056",
+      "glb_bytes": 29124
+    },
+    {
+      "id": "bezel-tachymeter",
+      "png": "docs/qa/demo-audit/parts/bezel-tachymeter.png",
+      "png_sha256": "5a56c202b5fd56dab79af349cbaf499f301732e21968b6def941bd872c016b1b",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/bezel-tachymeter.glb",
+      "glb_sha256": "f9fca07c3aa4f85658170d85db2a3a3524397f05138974c1501f434dd13d1726",
+      "glb_bytes": 43096
+    },
+    {
+      "id": "bracelet",
+      "png": "docs/qa/demo-audit/parts/bracelet.png",
+      "png_sha256": "6def37f2412e2f34bfd8da877e1694a36679811cd61708c7e89775495743b269",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/bracelet.glb",
+      "glb_sha256": "81c439f08498efb8c496f05ef3028e83589bef432b3cb60dc6c2223e9bda98ee",
+      "glb_bytes": 4468
+    },
+    {
+      "id": "bridges-and-cocks",
+      "png": "docs/qa/demo-audit/parts/bridges-and-cocks.png",
+      "png_sha256": "89ea744ea345c5425513339fcfd32beb9c4c320bbf2e90809835d558217d0297",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/bridges-and-cocks.glb",
+      "glb_sha256": "d4f36f6bb129557e847d87cd9d36b47714f7941b3bbb19716118d8bf984e5022",
+      "glb_bytes": 70708
+    },
+    {
+      "id": "case-royal-oak",
+      "png": "docs/qa/demo-audit/parts/case-royal-oak.png",
+      "png_sha256": "f0ad28a40425c037f9d9f5cbde1d5cc58e0c74e67e835f27765e419ee726d053",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/case-royal-oak.glb",
+      "glb_sha256": "05708bd704b0020caa29b70a6d646a42cd24056c7b969bf5d59d10b3e06ec131",
+      "glb_bytes": 11756
+    },
+    {
+      "id": "case-speedmaster",
+      "png": "docs/qa/demo-audit/parts/case-speedmaster.png",
+      "png_sha256": "54eac880e7de3bc68cd285e1f0893ba30302052e987a1de2cd980dc194ba34dd",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/case-speedmaster.glb",
+      "glb_sha256": "1519f0172fab08cf03cbc8a7fce8bff7f445c39ace44f204d9f3cc2f90a83169",
+      "glb_bytes": 19032
+    },
+    {
+      "id": "centre-wheel",
+      "png": "docs/qa/demo-audit/parts/centre-wheel.png",
+      "png_sha256": "8494e25f0d8a0d1e5469412fa2dbf925b12dfa77aaff95520bbbc5eebe06c337",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/centre-wheel.glb",
+      "glb_sha256": "745e4d52df6ebaa404885a2ef774a7a2f415c3d81523a474efd92296d8c1dd04",
+      "glb_bytes": 86408
+    },
+    {
+      "id": "chronograph-wheel",
+      "png": "docs/qa/demo-audit/parts/chronograph-wheel.png",
+      "png_sha256": "837f0385ab173aabf254b47fc122d117ce9f5bfd382543cbe4b2494416d9d599",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/chronograph-wheel.glb",
+      "glb_sha256": "92ef5c011aadc5b4a5d88d49d06c831d36c7d306724087b2fb748ddf1b8a69bd",
+      "glb_bytes": 77628
+    },
+    {
+      "id": "clutch-wheel",
+      "png": "docs/qa/demo-audit/parts/clutch-wheel.png",
+      "png_sha256": "d1bab78d293c359d9dd398bcbc022295856b6a7530941a02f72222b5bd38b008",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/clutch-wheel.glb",
+      "glb_sha256": "3c75097e8d6d329b5df68d298707fd7aba044c136162e2c85d3429e1aca05435",
+      "glb_bytes": 57776
+    },
+    {
+      "id": "coaxial-escape-wheel",
+      "png": "docs/qa/demo-audit/parts/coaxial-escape-wheel.png",
+      "png_sha256": "03012b1f523515f6d0f2dd3f2a586aee41cdf26f87a9778d0162360ab7bf5b0f",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/coaxial-escape-wheel.glb",
+      "glb_sha256": "10236ecd580d3fd471861150ee60a96842a62953492bec54e3402ab9d8dd4dec",
+      "glb_bytes": 44064
+    },
+    {
+      "id": "coaxial-pallet-fork",
+      "png": "docs/qa/demo-audit/parts/coaxial-pallet-fork.png",
+      "png_sha256": "370004c833e9c0546030299c4b5b3dc0e36137db3906c9c02fdc950c9b66e747",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/coaxial-pallet-fork.glb",
+      "glb_sha256": "962b2c22eaf54bbfbec5b8dca94d890ac9bec98b44b0b55464dc514575352a15",
+      "glb_bytes": 12608
+    },
+    {
+      "id": "crown",
+      "png": "docs/qa/demo-audit/parts/crown.png",
+      "png_sha256": "6f89d78cf9f9785110bacd6b7987ef8f6f96b52941421de27a9a7e33ad02c1fb",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/crown.glb",
+      "glb_sha256": "8704fa04ecec73df9ce8623aec08f528de394bb14eb12b9a310e3d6f42dddf66",
+      "glb_bytes": 34760
+    },
+    {
+      "id": "dial-chronograph",
+      "png": "docs/qa/demo-audit/parts/dial-chronograph.png",
+      "png_sha256": "bf18b2ca51cb73c4a6382866a44dfeb17f5b32ab2fbc58204b19ec689e13e2b7",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/dial-chronograph.glb",
+      "glb_sha256": "7ed38961d90e47591a4f4fad41da98c709cab0116aad61a52e2e2366c7dee232",
+      "glb_bytes": 38460
+    },
+    {
+      "id": "dial",
+      "png": "docs/qa/demo-audit/parts/dial.png",
+      "png_sha256": "7bbd662546e2e3a8a4283d69558e8e7ff38f46e38ebac87fc7132a590a094390",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/dial.glb",
+      "glb_sha256": "25e9fac8ac91b1c183bef9032c7f19aeb6f164387d6e97caf0b5ad66afed3ffa",
+      "glb_bytes": 74952
+    },
+    {
+      "id": "escape-wheel",
+      "png": "docs/qa/demo-audit/parts/escape-wheel.png",
+      "png_sha256": "919d5fc59eb0e82597f6d41c668fa2c0833a2c3925c3e1f98ac10c6e4c1ddd4d",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/escape-wheel.glb",
+      "glb_sha256": "93e20b0c080ce1816cc737ab136978b977eeb8d9562d16818ef034246384bbb1",
+      "glb_bytes": 50228
+    },
+    {
+      "id": "fourth-wheel",
+      "png": "docs/qa/demo-audit/parts/fourth-wheel.png",
+      "png_sha256": "c39a9296d4bbc80f3477c853c4422d00ba84b4fb537909fc6f8da61cd0d3e12f",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/fourth-wheel.glb",
+      "glb_sha256": "9695a67124b15afa2e143e8b01a7142a25db51bad3b89bd7a79376bc687c86aa",
+      "glb_bytes": 104388
+    },
+    {
+      "id": "going-train",
+      "png": "docs/qa/demo-audit/parts/going-train.png",
+      "png_sha256": "21ee6262c7016942038ca90cc977a8fe50b59fa656e75de9bb9f7b4ee810e688",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/going-train.glb",
+      "glb_sha256": "28e3cf7b786074b6996db977845ffb6fa38bbd8b7b3f421f8900ee0a3bfe3760",
+      "glb_bytes": 342488
+    },
+    {
+      "id": "hairspring",
+      "png": "docs/qa/demo-audit/parts/hairspring.png",
+      "png_sha256": "107fbad853c22f7c74e275094d6d54df700c488374fda53a380fe9a3300540d0",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/hairspring.glb",
+      "glb_sha256": "c2abcc1ffa25cb017023a46551c0d0ff7eb17975b3a12b8751a0a610cf4bce98",
+      "glb_bytes": 27588
+    },
+    {
+      "id": "hammer",
+      "png": "docs/qa/demo-audit/parts/hammer.png",
+      "png_sha256": "cc6b4c4c23829abaf76daa90033a275b785db370b085953d862849baa3cfaf62",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/hammer.glb",
+      "glb_sha256": "4747a5d688ed3e43a27be3424b9fb7d040d5256fbbc548f8bb832e169efe06dd",
+      "glb_bytes": 10372
+    },
+    {
+      "id": "hands-chronograph",
+      "png": "docs/qa/demo-audit/parts/hands-chronograph.png",
+      "png_sha256": "5b4348c0167005b0744cd29efd65808d3163a7b2c66cb41dfaf8c65cd0ccafe0",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/hands-chronograph.glb",
+      "glb_sha256": "4292f2337681a361851931dc48c5b551f13aa7c5b752a6d031b76b2c85953e84",
+      "glb_bytes": 20860
+    },
+    {
+      "id": "hands",
+      "png": "docs/qa/demo-audit/parts/hands.png",
+      "png_sha256": "6ef59c5c712d9abe778652c2ed84302d4602052a7c6df908ae9c8ecede7567c7",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/hands.glb",
+      "glb_sha256": "1c1634f3017a96e692f7bbb01bd4f7a1366d58e33ea07b379da12acbb39fc20b",
+      "glb_bytes": 20820
+    },
+    {
+      "id": "heart-cam",
+      "png": "docs/qa/demo-audit/parts/heart-cam.png",
+      "png_sha256": "7592066f8180f113731b0db4186a74a5e7c1778e87a84d1d656cba60a0781c57",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/heart-cam.glb",
+      "glb_sha256": "e988aa8ade6d1669c1f6c99ba7576e88bb87f6c2ee38e45acba86513b514ad75",
+      "glb_bytes": 28736
+    },
+    {
+      "id": "jewel-chaton",
+      "png": "docs/qa/demo-audit/parts/jewel-chaton.png",
+      "png_sha256": "cb4275df6bd8b7ffd961b5330e27a9a87556afe4d190468c5e53f49960d27e4f",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/jewel-chaton.glb",
+      "glb_sha256": "c9c980ad9d7232d6ce1e70c00ac14a2496abfec2d559eafd97a65b5330fb59d0",
+      "glb_bytes": 17336
+    },
+    {
+      "id": "mainplate-and-jewels",
+      "png": "docs/qa/demo-audit/parts/mainplate-and-jewels.png",
+      "png_sha256": "4e382aa7e07d70f5d36e0dfdae6c6e4c02357127a6e3beab337271685585dc55",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/mainplate-and-jewels.glb",
+      "glb_sha256": "9925a6b71ca72ae5bd180e01052387c8ccd1e62a660f02d42db6a13ff3114989",
+      "glb_bytes": 134952
+    },
+    {
+      "id": "mainspring-barrel",
+      "png": "docs/qa/demo-audit/parts/mainspring-barrel.png",
+      "png_sha256": "81cd6cb8a7ea26edbab1ce27b834a96012a203167e4eb9309111242918d2b59b",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/mainspring-barrel.glb",
+      "glb_sha256": "f9f24a155aa7659cdde82d0eebb9fb51d7a9f6b5b9d0e1e6f638db21c5d0b974",
+      "glb_bytes": 86588
+    },
+    {
+      "id": "pallet-fork",
+      "png": "docs/qa/demo-audit/parts/pallet-fork.png",
+      "png_sha256": "e4d24d17d05b8225a673fedb6ec45ce4550a2b7a05c2201b3f2eed64d62c9625",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/pallet-fork.glb",
+      "glb_sha256": "9698323bb6e6c32899b816f59b7b35856de595b0f826d7605886d3166114640b",
+      "glb_bytes": 21104
+    },
+    {
+      "id": "pusher",
+      "png": "docs/qa/demo-audit/parts/pusher.png",
+      "png_sha256": "186ed2e21a9e8fb02dc5f28a19a2596972862545696430c53b7e32424233d644",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/pusher.glb",
+      "glb_sha256": "bbf4c0e2dd48a872c140a962338a26bb64357bad3229b130f788cbb00ed255f1",
+      "glb_bytes": 34812
+    },
+    {
+      "id": "ratchet-wheel",
+      "png": "docs/qa/demo-audit/parts/ratchet-wheel.png",
+      "png_sha256": "1decd1ecc66fd8c901c3a18b58b58f7b09843fd790e5c6c66b78ec6ca2b28f95",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/ratchet-wheel.glb",
+      "glb_sha256": "2461eed6d55bda13692522b27135d39001767b8879779ac8d379b11f3453796a",
+      "glb_bytes": 52824
+    },
+    {
+      "id": "rotor",
+      "png": "docs/qa/demo-audit/parts/rotor.png",
+      "png_sha256": "2af6409873df5fcb02dd288e84ac3c33e899c96adeebb8858c283af6f243afed",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/rotor.glb",
+      "glb_sha256": "f0bbc9c69f3debc9f7220b0dad541618288ab1ff01d3a14cf2a1e0007d15de31",
+      "glb_bytes": 49188
+    },
+    {
+      "id": "screw",
+      "png": "docs/qa/demo-audit/parts/screw.png",
+      "png_sha256": "27a695f88a7403a19528970fcf432f169d89e770968563e10cdf64b19546fd14",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/screw.glb",
+      "glb_sha256": "3d0600ecad3df61e6c55a18f11a58911aa1e2278f40c8e63f1567f0d3e713fc1",
+      "glb_bytes": 14828
+    },
+    {
+      "id": "third-wheel",
+      "png": "docs/qa/demo-audit/parts/third-wheel.png",
+      "png_sha256": "23a5c3c6101dd5e75c54d9ba2a0c41617b0c84bd062034dc0d2071e8c16e51f0",
+      "png_px": [
+        1800,
+        1800
+      ],
+      "glb": "public/assets/parts/third-wheel.glb",
+      "glb_sha256": "b2251a38b9dfa5162df056c309ec4905724d2f8f9f2fd1a29973adeb078380c4",
+      "glb_bytes": 76912
+    }
+  ]
+}

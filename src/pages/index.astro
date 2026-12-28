@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Clockwork: Horology"
+  description="Horology is the study of timekeeping devices. Learn about timepieces, their parts, and their history, then build a working movement in the interactive simulator."
+>
+  <section class="hero" aria-labelledby="hero-heading">
+    <svg
+      class="wheel"
+      viewBox="0 0 100 100"
+      width="150"
+      height="150"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g fill="currentColor">
+        <rect x="46" y="4" width="8" height="16" />
+        <rect x="46" y="4" width="8" height="16" transform="rotate(60 50 50)" />
+        <rect x="46" y="4" width="8" height="16" transform="rotate(120 50 50)" />
+        <rect x="46" y="4" width="8" height="16" transform="rotate(180 50 50)" />
+        <rect x="46" y="4" width="8" height="16" transform="rotate(240 50 50)" />
+        <rect x="46" y="4" width="8" height="16" transform="rotate(300 50 50)" />
+        <circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="6" />
+        <rect x="47" y="20" width="6" height="26" />
+        <circle cx="50" cy="50" r="5" />
+      </g>
+    </svg>
+    <div class="hero-inner">
+      <p class="eyebrow">The study of timekeeping</p>
+      <h1 id="hero-heading">Horology</h1>
+      <p class="hero-sub hero-sub--desktop">
+        Horology is the study of timekeeping devices. This site explains
+        timepieces, their parts, and their history. Then use the interactive
+        simulator to build a working movement and watch it run.
+      </p>
+      <p class="hero-sub hero-sub--mobile">
+        Horology is the study of timekeeping devices. Learn about timepieces,
+        their parts, and their history here. Best on desktop for the simulator.
+      </p>
+      <p class="hero-ctas hero-ctas--desktop">
+        <a class="btn-primary" href="/simulator">Enter the simulator</a>
+        <a class="btn-secondary" href="/simulator?train=example">Load the example train</a>
+      </p>
+      <p class="hero-ctas hero-ctas--mobile">
+        <a class="btn-primary" href="/learn/">Start with Learn</a>
+        <a class="btn-secondary" href="/simulator?train=example">Load the example train</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="below" aria-label="Learn and timeline">
+    <section class="panel" aria-labelledby="explore-heading">
+      <h2 id="explore-heading">Learn more</h2>
+      <ul class="explore-list">
+        <li>
+          <a class="explore-link" href="/learn/">
+            <span class="explore-name">Browse the parts</span>
+            <span class="explore-desc">Every part has its own short page: what it does, what it connects to, and where it came from.</span>
+          </a>
+        </li>
+        <li>
+          <a class="explore-link" href="/learn/timeline/">
+            <span class="explore-name">Read the timeline</span>
+            <span class="explore-desc">From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch, each with its source.</span>
+          </a>
+        </li>
+        <li>
+          <a class="explore-link" href="/learn/timepieces/">
+            <span class="explore-name">Meet the timepieces</span>
+            <span class="explore-desc">From a longitude timekeeper in 1759 to the first quartz wristwatch in 1969, eight watches and their stories, each with its source.</span>
+          </a>
+        </li>
+        <li>
+          <a class="explore-link" href="/brands/">
+            <span class="explore-name">Meet the brands</span>
+            <span class="explore-desc">Twelve watch brands with their logos, each with its founding, home and claims checked against sources.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <noscript>
+      <p class="noscript-note">
+        The Learn pages work without JavaScript. The simulator needs it.
+      </p>
+    </noscript>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 3.5rem 3rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    margin-bottom: 3rem;
+  }
+  /* Softened scanlines kept on the hero band only: overlay darkens rows
+     without changing text/background contrast, and stays non-interactive. */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgb(0 0 0 / 0.14) 0 2px,
+      transparent 2px 5px
+    );
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 44rem;
+  }
+  .wheel {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    width: 120px;
+    height: 120px;
+    color: var(--brass);
+    opacity: 0.4;
+    pointer-events: none;
+    animation: turn 48s linear infinite;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .eyebrow {
+    font-family: 'Silkscreen', monospace;
+    color: var(--brass);
+    letter-spacing: 0.18em;
+    font-size: 0.95rem;
+    margin: 0 0 1rem;
+  }
+  .hero h1 {
+    color: var(--text);
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    line-height: 1.12;
+    max-width: 14ch;
+    margin: 0 0 1.5rem;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1.12rem;
+    max-width: 36rem;
+    margin: 0;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    margin: 1.75rem 0 0;
+  }
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border-radius: 0.375rem;
+    /* Silkscreen ships only 400; a heavier ask would be synthesised. */
+    font-weight: 400;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--brass);
+    border: 1px solid var(--brass);
+    color: var(--panel-deep);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover {
+      border-color: var(--text);
+      color: var(--panel-deep);
+      text-decoration: none;
+    }
+  }
+  .btn-secondary {
+    background: var(--panel);
+    border: 1px solid var(--brass);
+    color: var(--brass);
+  }
+  @media (hover: hover) {
+    .btn-secondary:hover {
+      background: var(--brass);
+      color: var(--panel-deep);
+      text-decoration: none;
+    }
+  }
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .below h2 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    margin: 0 0 1rem;
+  }
+  .panel {
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--muted);
+  }
+  .explore-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .explore-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    min-height: 44px;
+    padding: 0.65rem 0.9rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .explore-link:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+      text-decoration: none;
+    }
+  }
+  .explore-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .explore-name {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--brass);
+  }
+  .explore-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    max-width: 38rem;
+  }
+  .noscript-note {
+    margin: 2rem 0 0;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--muted);
+  }
+  .hero-sub--mobile,
+  .hero-ctas--mobile {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .hero {
+      padding: 2.25rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .wheel {
+      width: 72px;
+      height: 72px;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      opacity: 0.3;
+    }
+    .explore-link {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .hero-sub--desktop,
+    .hero-ctas--desktop {
+      display: none;
+    }
+    .hero-sub--mobile {
+      display: block;
+    }
+    .hero-ctas--mobile {
+      display: flex;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wheel {
+      animation: none;
+    }
+  }
+</style>

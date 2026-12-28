@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Learn two-path flows (plan 2026-12-27-learn-two-paths, Task 7):
+ * hub choice -> guided walk -> simulator deep link, and the reference
+ * path still reaching part pages untouched.
+ */
+
+test('hub choice reaches the guided path and walks barrel to centre', async ({ page }) => {
+  await page.goto('/learn');
+  await page.getByRole('link', { name: 'Work through a complete movement' }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/$/);
+
+  await page.getByRole('link', { name: /Start with the barrel/ }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/mainspring-barrel\/$/);
+  await expect(page.getByRole('heading', { name: 'Start with the barrel' })).toBeVisible();
+  await expect(page.locator('.step-kicker')).toContainText('Step 1 of 13');
+
+  await page.getByRole('link', { name: /Next: Meet the centre wheel/ }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/centre-wheel\/$/);
+  await expect(page.locator('.step-kicker')).toContainText('Step 2 of 13');
+});
+
+test('header Learn dropdown opens by keyboard, closes on Escape, and reaches parts and timeline', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const button = page.getByRole('button', { name: /Learn/ });
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#learn-menu')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#learn-menu')).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await page.getByRole('link', { name: 'Pallet fork', exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/parts\/pallet-fork\/$/);
+
+  await page.getByRole('button', { name: /Learn/ }).click();
+  await page.getByRole('link', { name: /Timeline/ }).first().click();
+  await expect(page).toHaveURL(/\/learn\/timeline\/$/);
+});
+
+test('header dropdown fits a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Learn/ }).click();
+  const box = await page.locator('#learn-menu').boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  await page.getByRole('link', { name: /Standards and certifications/ }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/$/);
+});
+
+test('hub lists every way to learn and each card reaches its page', async ({ page }) => {
+  await page.goto('/learn');
+  await expect(page.getByRole('heading', { name: 'Ways to learn' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Read the timeline' }).click();
+  await expect(page).toHaveURL(/\/learn\/timeline\/$/);
+
+  await page.goto('/learn');
+  await page.getByRole('link', { name: /Notable timepieces/ }).click();
+  await expect(page).toHaveURL(/\/learn\/timepieces\/$/);
+  await expect(page.getByRole('heading', { name: 'Notable timepieces' })).toBeVisible();
+
+  await page.goto('/learn');
+  await page.getByRole('link', { name: /Standards and certifications/ }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'Standards and certifications' }),
+  ).toBeVisible();
+});
+
+test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  const summary = page.locator('.recall summary');
+  await expect(page.locator('.recall p')).toBeHidden();
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.recall p')).toContainText('Seven times.');
+});
+
+test('step try-it deep-links into the simulator', async ({ page }) => {
+  await page.goto('/learn/guided/escape-wheel/');
+  await page.getByRole('link', { name: 'Open the escape wheel in the simulator' }).click();
+  await expect(page).toHaveURL(/\/simulator\?part=escape-wheel$/);
+});
+
+test('reference path anchors the groups and part pages link back to guided', async ({ page }) => {
+  await page.goto('/learn');
+  await page.getByRole('link', { name: /Look up an individual part/ }).click();
+  await expect(page).toHaveURL(/#reference$/);
+  await expect(page.locator('#reference')).toBeVisible();
+
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(
+    page.getByRole('link', { name: 'Step 7 in the guided path' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Step 7 in the guided path' }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/pallet-fork\/$/);
+});

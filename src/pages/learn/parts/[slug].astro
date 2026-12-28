@@ -1,0 +1,287 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PartArticle from '../../../components/PartArticle.astro';
+import { PART_BY_SLUG } from '../../../data/parts';
+import {
+  EXAMPLE_TRAIN_PART_SLUGS,
+  READING_ORDER,
+  TRY_IT_TEXT,
+  firstSentence,
+  goingTrainKeyNumbers,
+  historyAnchor,
+  keyNumbersFor,
+  truncateAtWord,
+} from '../../../data/learn';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('parts');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data: part } = entry;
+
+const bySlug = new Map(
+  (await getCollection('parts')).map((e) => [e.data.slug, e.data]),
+);
+
+const def = PART_BY_SLUG.get(part.slug);
+const keyNumbers = def ? keyNumbersFor(def) : goingTrainKeyNumbers();
+
+const index = READING_ORDER.indexOf(part.slug as (typeof READING_ORDER)[number]);
+const guidedStep = index >= 0 ? index + 1 : undefined;
+const prevSlug = index > 0 ? READING_ORDER[index - 1] : undefined;
+const nextSlug =
+  index >= 0 && index < READING_ORDER.length - 1
+    ? READING_ORDER[index + 1]
+    : undefined;
+const prevPart = prevSlug ? bySlug.get(prevSlug) : undefined;
+const nextPart = nextSlug ? bySlug.get(nextSlug) : undefined;
+
+const title = `${part.name} | Clockwork`;
+const description = truncateAtWord(
+  `${part.tier1} ${firstSentence(part.role)}`,
+  155,
+);
+
+const tryItText = TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator';
+const tryItHref =
+  part.slug === 'going-train'
+    ? '/simulator?train=example'
+    : `/simulator?part=${part.slug}`;
+const showExampleLink =
+  part.slug !== 'going-train' && EXAMPLE_TRAIN_PART_SLUGS.includes(part.slug);
+---
+
+<BaseLayout read title={title} description={description}>
+  <p class="eyebrow"><a class="eyebrow-link" href="/learn/">Learn</a></p>
+  <PartArticle entry={entry} def={def} keyNumbers={keyNumbers}>
+    {
+      guidedStep && (
+        <p class="guided-link">
+          <a href={`/learn/guided/${part.slug}/`}>Step {guidedStep} in the guided path</a>
+        </p>
+      )
+    }
+  </PartArticle>
+
+  <section class="panel" aria-labelledby="part-try-it-heading">
+    <h2 id="part-try-it-heading">Try it</h2>
+    <p class="try-it">
+      <a class="try-it-link" href={tryItHref}>{tryItText}</a>
+      {
+        showExampleLink && (
+          <a class="try-it-link try-it-link--secondary" href={`/simulator?train=example&part=${part.slug}`}>
+            Load the example train
+          </a>
+        )
+      }
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="part-see-also-heading">
+    <h2 id="part-see-also-heading">See also</h2>
+    {
+      part.seeAlso.length > 0 ? (
+        <ul class="see-also-list">
+          {part.seeAlso.map((ref) => {
+            if (ref.startsWith('timeline#')) {
+              const anchor = ref.slice('timeline#'.length);
+              const dated = part.history.find(
+                (h) => historyAnchor(part.slug, h.date) === anchor,
+              );
+              return (
+                <li>
+                  <a class="see-also-link" href={`/learn/timeline/#${anchor}`}>
+                    Timeline{dated ? `: ${dated.date}` : ''}
+                  </a>
+                </li>
+              );
+            }
+            const target = bySlug.get(ref);
+            return (
+              <li>
+                <a class="see-also-link" href={`/learn/parts/${ref}/`}>{target?.name ?? ref}</a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p>Nothing here yet.</p>
+      )
+    }
+  </section>
+
+  <nav class="reading-order" aria-label="Reading order">
+    <ul>
+      {prevPart && prevSlug && (
+        <li>
+          <a class="reading-order-link" href={`/learn/parts/${prevSlug}/`}>
+            Previous: {prevPart.name}
+          </a>
+        </li>
+      )}
+      {nextPart && nextSlug && (
+        <li>
+          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}</a>
+        </li>
+      )}
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .eyebrow-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .eyebrow-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  }
+  .guided-link {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+  }
+  .guided-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .panel p {
+    margin: 0;
+    color: var(--text);
+  }
+  .try-it {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+  }
+  .try-it-link {
+    font-family: 'Silkscreen', monospace;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 0.375rem;
+    color: var(--panel-deep);
+    text-decoration: none;
+    font-weight: 400;
+  }
+  .try-it-link--secondary {
+    background: var(--panel-deep);
+    border-color: var(--border);
+    color: var(--brass);
+  }
+  @media (hover: hover) {
+    .try-it-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  }
+  @media (hover: hover) {
+    .try-it-link--secondary:hover {
+    border-color: var(--brass);
+  }
+  }
+  .try-it-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .see-also-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .see-also-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .see-also-link:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    text-decoration: none;
+  }
+  }
+  .see-also-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .reading-order ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reading-order-link {
+    font-family: 'Silkscreen', monospace;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .reading-order-link:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    text-decoration: none;
+  }
+  }
+  .reading-order-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,239 @@
+/**
+ * Transport bar: Play/Pause (Space), speed presets only (STUDY 0.1× /
+ * SLOW ⅓× / REAL 1× — no slider in v1; first Play defaults to STUDY),
+ * a badge whose text always matches the multiplier, prominent mute,
+ * Fit view, Help, Load example train, Go home. Labels transcribed from
+ * copy doc §5; phase status lines from copy doc §6.4.
+ */
+import { isMuted, setMuted, unlockAudio } from './audio';
+
+export type SpeedPresetId = 'study' | 'slow' | 'real';
+
+export interface SpeedPreset {
+  id: SpeedPresetId;
+  multiplier: number;
+  label: string;
+  badge: string;
+}
+
+export const SPEED_PRESETS: SpeedPreset[] = [
+  { id: 'study', multiplier: 0.1, label: 'Study speed', badge: 'Study speed · 10× slower' },
+  { id: 'slow', multiplier: 1 / 3, label: 'Slow', badge: 'Slow · 3× slower' },
+  { id: 'real', multiplier: 1, label: 'Real time', badge: 'Real time' },
+];
+
+export const DEFAULT_SPEED_PRESET: SpeedPresetId = 'study';
+
+export function presetById(id: SpeedPresetId): SpeedPreset {
+  return SPEED_PRESETS.find((p) => p.id === id) ?? SPEED_PRESETS[0];
+}
+
+export function badgeForPreset(id: SpeedPresetId): string {
+  return presetById(id).badge;
+}
+
+const PHASE_WORDS: Record<string, string> = {
+  LOCK: 'locked',
+  UNLOCK: 'unlocking',
+  IMPULSE: 'impulse',
+  DROP: 'drop',
+};
+
+/** Paused-at-STUDY phase label (copy doc §6.4). Empty while playing. */
+export function formatPhaseStatus(playing: boolean, phaseName?: string): string {
+  if (playing) return '';
+  const word = phaseName ? (PHASE_WORDS[phaseName] ?? phaseName.toLowerCase()) : undefined;
+  return word ? `Paused: ${word}` : 'Paused';
+}
+
+/** Text tick equivalent that survives reduced-motion and mute. */
+export function beatReadout(beat: number, phaseName?: string): string {
+  const word = phaseName ? (PHASE_WORDS[phaseName] ?? phaseName.toLowerCase()) : undefined;
+  return word ? `Beat ${beat} · ${word}` : `Beat ${beat}`;
+}
+
+export interface TransportState {
+  playing: boolean;
+  preset: SpeedPresetId;
+  /** Beat/phase readout text, e.g. "Beat 142 · impulse". */
+  statusText?: string;
+}
+
+export interface TransportHandle {
+  destroy(): void;
+  setState(state: Partial<TransportState>): void;
+  state(): TransportState;
+}
+
+export function mountTransport(
+  playbackMount: HTMLElement,
+  opts: TransportState & {
+    onPlayPause?(playing: boolean): void;
+    onPresetChange?(preset: SpeedPresetId): void;
+    onToggleMute?(muted: boolean): void;
+    onFit?(): void;
+    onHelp?(): void;
+    onLoadExample?(): void;
+  },
+): TransportHandle {
+  let playing = opts.playing;
+  let preset: SpeedPresetId = opts.preset ?? DEFAULT_SPEED_PRESET;
+  let presetChosen = opts.preset !== undefined;
+  const disposers: (() => void)[] = [];
+
+  const playbackBar = document.createElement('div');
+  playbackBar.className = 'sim-playback';
+
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.className = 'sim-transport-play';
+  const badge = document.createElement('span');
+  badge.className = 'sim-speed-badge';
+  const status = document.createElement('span');
+  status.className = 'sim-transport-status';
+  status.setAttribute('aria-live', 'off');
+  // Polite announcements for phase/preset changes only (C1-20); the
+  // visible beat readout above stays aria-live="off" so beats are
+  // never announced one by one.
+  const live = document.createElement('span');
+  live.className = 'sim-sr-only';
+  live.setAttribute('aria-live', 'polite');
+  live.setAttribute('aria-atomic', 'true');
+  let lastAnnounced = '';
+  const muteBtn = document.createElement('button');
+  muteBtn.type = 'button';
+  muteBtn.className = 'sim-transport-mute';
+
+  const presetBtns = new Map<SpeedPresetId, HTMLElement>();
+
+  function refresh() {
+    playBtn.textContent = playing ? 'Pause' : 'Play';
+    playBtn.setAttribute(
+      'aria-label',
+      playing ? 'Pause the simulation' : 'Play the simulation',
+    );
+    playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    badge.textContent = badgeForPreset(preset);
+    muteBtn.textContent = isMuted() ? 'Turn sound on' : 'Turn sound off';
+    muteBtn.setAttribute('aria-pressed', isMuted() ? 'true' : 'false');
+    for (const [id, el] of presetBtns) {
+      el.setAttribute('aria-pressed', id === preset ? 'true' : 'false');
+      el.classList.toggle('sim-speed-preset--active', id === preset);
+    }
+    const phase = status.getAttribute('data-phase') ?? undefined;
+    const visualStatus = opts.statusText ?? formatPhaseStatus(playing, phase);
+    status.textContent = visualStatus;
+    // C2-03: a preset change while paused must announce the new speed,
+    // not only "Paused" (the badge is visual-only otherwise).
+    const announcement = playing
+      ? badgeForPreset(preset)
+      : visualStatus.startsWith('Paused')
+        ? `${visualStatus} · ${badgeForPreset(preset)}`
+        : `Paused · ${badgeForPreset(preset)}`;
+    if (announcement && announcement !== lastAnnounced) {
+      lastAnnounced = announcement;
+      live.textContent = announcement;
+    }
+  }
+
+  function togglePlay() {
+    if (!presetChosen) preset = DEFAULT_SPEED_PRESET;
+    playing = !playing;
+    if (playing) unlockAudio();
+    refresh();
+    opts.onPlayPause?.(playing);
+  }
+
+  const onPlayClick = () => togglePlay();
+  playBtn.addEventListener('click', onPlayClick);
+  disposers.push(() => playBtn.removeEventListener('click', onPlayClick));
+  playbackBar.appendChild(playBtn);
+  playbackBar.appendChild(badge);
+
+  SPEED_PRESETS.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sim-speed-preset';
+    if (i === 0) btn.classList.add('sim-speed-preset--first');
+    if (i === SPEED_PRESETS.length - 1) btn.classList.add('sim-speed-preset--last');
+    btn.textContent = p.label;
+    const onClick = () => {
+      preset = p.id;
+      presetChosen = true;
+      refresh();
+      opts.onPresetChange?.(p.id);
+    };
+    btn.addEventListener('click', onClick);
+    disposers.push(() => btn.removeEventListener('click', onClick));
+    presetBtns.set(p.id, btn);
+    playbackBar.appendChild(btn);
+  });
+
+  const onMuteClick = () => {
+    setMuted(!isMuted());
+    refresh();
+    opts.onToggleMute?.(isMuted());
+  };
+  muteBtn.addEventListener('click', onMuteClick);
+  disposers.push(() => muteBtn.removeEventListener('click', onMuteClick));
+  playbackBar.appendChild(muteBtn);
+
+  const action = (
+    label: string,
+    ariaLabel: string,
+    fn?: () => void,
+  ): HTMLElement => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sim-transport-action';
+    btn.textContent = label;
+    btn.setAttribute('aria-label', ariaLabel);
+    const onClick = () => fn?.();
+    btn.addEventListener('click', onClick);
+    disposers.push(() => btn.removeEventListener('click', onClick));
+    playbackBar.appendChild(btn);
+    return btn;
+  };
+  action('Fit view', 'Fit view', opts.onFit);
+  action('Open help', 'Open help', opts.onHelp);
+  action('Load example train', 'Load example train', opts.onLoadExample);
+
+  playbackBar.appendChild(status);
+  playbackBar.appendChild(live);
+  playbackMount.appendChild(playbackBar);
+
+  // Space toggles play/pause except when a control already owns Space.
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== ' ') return;
+    const target = event.target as HTMLElement | null;
+    const tag = target?.tagName;
+    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (target?.isContentEditable) return;
+    event.preventDefault();
+    togglePlay();
+  };
+  if (typeof globalThis.addEventListener === 'function') {
+    globalThis.addEventListener('keydown', onKeyDown as EventListener);
+    disposers.push(() =>
+      globalThis.removeEventListener('keydown', onKeyDown as EventListener),
+    );
+  }
+
+  refresh();
+  return {
+    setState(state) {
+      if (state.playing !== undefined) playing = state.playing;
+      if (state.preset !== undefined) {
+        preset = state.preset;
+        presetChosen = true;
+      }
+      if (state.statusText !== undefined) opts.statusText = state.statusText;
+      refresh();
+    },
+    state: () => ({ playing, preset, statusText: opts.statusText }),
+    destroy() {
+      for (const dispose of disposers) dispose();
+      playbackMount.textContent = '';
+    },
+  };
+}
