@@ -9,6 +9,11 @@ sourceUrl: "https://www.breguet.com/en/magazine-quai-de-l-horloge/273661/first-w
 partSlugs: ["hands"]
 anchors: []
 image:
-  type: "part"
-  slug: "hands"
+  type: "photo"
+  src: "/assets/timeline/1810-first-wristwatch-claims.webp"
+  alt: "Modern Breguet Reine de Naples oval wristwatch with mother-of-pearl dial on a black background"
+  credit: "Rama"
+  licence: "CC BY-SA 3.0 fr"
+  licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en"
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Breguet_Reine_de_Naples-P4140430-black.jpg"
 ---
