@@ -30,8 +30,8 @@ const LEARN_SLUGS = [
 describe('landing page', () => {
   test('contains both CTA hrefs', () => {
     const html = read('index.html');
-    expect(html).toContain('href="/sandbox"');
-    expect(html).toContain('href="/sandbox?train=example"');
+    expect(html).toContain('href="/sandbox/"');
+    expect(html).toContain('href="/sandbox/?train=example"');
     expect(html).toContain('>Horology</h1>');
     expect(html).toContain(
       'Horology is the study of timekeeping devices. This site explains',
