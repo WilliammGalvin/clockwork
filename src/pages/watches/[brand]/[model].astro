@@ -39,7 +39,22 @@ const ORIGIN_LABELS: Record<string, string> = {
 // Entries without a recorded size render without width/height attributes
 // rather than with guessed ones.
 const IMAGE_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  'omega/speedmaster-professional': { width: 896, height: 1200 },
+  'audemars-piguet/royal-oak': { width: 900, height: 1200 },
+  'breguet/type-xx': { width: 900, height: 902 },
+  'cartier/santos': { width: 900, height: 1300 },
+  'cartier/tank': { width: 900, height: 600 },
+  'citizen/eco-drive': { width: 900, height: 1213 },
+  'jaeger-lecoultre/reverso': { width: 900, height: 1291 },
+  'longines/legend-diver': { width: 900, height: 1286 },
+  'longines/spirit-zulu-time': { width: 900, height: 996 },
+  'omega/seamaster-diver-300m': { width: 900, height: 1200 },
+  'omega/speedmaster-professional': { width: 900, height: 1206 },
+  'patek-philippe/calatrava': { width: 900, height: 1284 },
+  'rolex/daytona': { width: 900, height: 1115 },
+  'rolex/gmt-master-ii': { width: 900, height: 1200 },
+  'rolex/submariner': { width: 900, height: 1200 },
+  'seiko/astron': { width: 900, height: 1172 },
+  'tag-heuer/carrera': { width: 900, height: 954 },
 };
 
 export async function getStaticPaths() {
@@ -176,12 +191,30 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
       <dd>{model.movement.calibre}</dd>
       <dt>Type</dt>
       <dd>{MOVEMENT_TYPE_LABELS[model.movement.type] ?? model.movement.type}</dd>
-      <dt>Jewels</dt>
-      <dd>{model.movement.jewels}</dd>
-      <dt>Frequency</dt>
-      <dd>{model.movement.frequency}</dd>
-      <dt>Power reserve</dt>
-      <dd>{model.movement.powerReserveLabel}</dd>
+      {
+        model.movement.jewels !== undefined && (
+          <>
+            <dt>Jewels</dt>
+            <dd>{model.movement.jewels}</dd>
+          </>
+        )
+      }
+      {
+        model.movement.frequency !== undefined && (
+          <>
+            <dt>Frequency</dt>
+            <dd>{model.movement.frequency}</dd>
+          </>
+        )
+      }
+      {
+        model.movement.powerReserveLabel !== undefined && (
+          <>
+            <dt>Power reserve</dt>
+            <dd>{model.movement.powerReserveLabel}</dd>
+          </>
+        )
+      }
       <dt>Origin</dt>
       <dd>{ORIGIN_LABELS[model.movement.origin] ?? model.movement.origin}. {model.movement.originText}</dd>
     </dl>
@@ -194,8 +227,14 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
       <dd>{model.case.material}</dd>
       <dt>Diameter</dt>
       <dd>{model.case.diameterLabel}</dd>
-      <dt>Water resistance</dt>
-      <dd>{model.case.waterResistanceLabel}</dd>
+      {
+        model.case.waterResistanceLabel !== undefined && (
+          <>
+            <dt>Water resistance</dt>
+            <dd>{model.case.waterResistanceLabel}</dd>
+          </>
+        )
+      }
       <dt>Signature elements</dt>
       <dd>
         <ul class="plain-list">
@@ -211,8 +250,15 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
       {
         model.variants.map((variant) => (
           <li>
-            <strong>{variant.name}</strong> ({variant.reference}, {variant.yearLabel}).{' '}
-            {variant.note}
+            <strong>{variant.name}</strong>
+            {variant.reference || variant.yearLabel ? (
+              <>
+                {' '}
+                (
+                {[variant.reference, variant.yearLabel].filter(Boolean).join(', ')})
+              </>
+            ) : null}
+            . {variant.note}
           </li>
         ))
       }
