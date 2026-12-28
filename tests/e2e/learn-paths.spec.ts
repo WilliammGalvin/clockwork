@@ -11,7 +11,7 @@ test('hub choice reaches the guided path and walks barrel to centre', async ({ p
   await page.getByRole('link', { name: 'Work through a complete movement' }).click();
   await expect(page).toHaveURL(/\/learn\/guided\/$/);
 
-  await page.getByRole('link', { name: /Start with the barrel/ }).click();
+  await page.getByRole('link', { name: 'Start with the barrel', exact: true }).click();
   await expect(page).toHaveURL(/\/learn\/guided\/mainspring-barrel\/$/);
   await expect(page.getByRole('heading', { name: 'Start with the barrel' })).toBeVisible();
   await expect(page.locator('.step-kicker')).toContainText('Step 1 of 13');
@@ -19,6 +19,42 @@ test('hub choice reaches the guided path and walks barrel to centre', async ({ p
   await page.getByRole('link', { name: /Next: Meet the centre wheel/ }).click();
   await expect(page).toHaveURL(/\/learn\/guided\/centre-wheel\/$/);
   await expect(page.locator('.step-kicker')).toContainText('Step 2 of 13');
+});
+
+test('guided index starts at the barrel, then continues after a visit', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await expect(page.locator('.power-flow-strip')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Start with the barrel', exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Start with the barrel', exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/guided\/mainspring-barrel\/$/);
+  await expect(page.locator('.power-flow-strip')).toHaveCount(0);
+
+  await page.goto('/learn/guided/');
+  await expect(
+    page.getByRole('link', { name: 'Continue with Meet the centre wheel', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('[data-guided-progress]')).toContainText('1 of 13 steps visited');
+  await expect(page.locator('[data-guided-row="mainspring-barrel"]')).toContainText('Visited');
+
+  await page.getByRole('button', { name: 'Reset progress' }).click();
+  await expect(
+    page.getByRole('link', { name: 'Start with the barrel', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-guided-row="mainspring-barrel"] .step-visited'),
+  ).toBeHidden();
+});
+
+test('guided progress does not leak into a fresh tab', async ({ page, context }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  const fresh = await context.browser()!.newContext();
+  const freshPage = await fresh.newPage();
+  await freshPage.goto('/learn/guided/');
+  await expect(
+    freshPage.getByRole('link', { name: 'Start with the barrel', exact: true }),
+  ).toBeVisible();
+  await fresh.close();
 });
 
 test('header Learn dropdown opens by keyboard, closes on Escape, and reaches parts and timeline', async ({

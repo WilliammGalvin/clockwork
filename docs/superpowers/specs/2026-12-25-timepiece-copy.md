@@ -635,6 +635,8 @@ or a number from its PartDef. No new dates or counts are introduced.
 - **Recall question:** What decides each hand rate?
 - **Recall answer:** Where the hand sits. The minute hand turns once an hour, the seconds hand once a minute.
 
+**Course home at `/learn/guided/` (redesigned 2026-12-28):** Steps grouped by job under an "All steps" heading. Primary action reads "Start with the barrel" before any visit in the tab, then "Continue with {step title}". Panel count line: "{count} steps". Progress line: "{visited} of {count} steps visited". Visited rows are marked "Visited". Reset action: "Reset progress". The power flow strip is removed; orientation comes from the step list and the "Step N of 13" kicker on each step page. Progress is session scoped (sessionStorage visited ticks), per the 2026-12-27 two-paths plan Decision 4.
+
 ---
 
 ## 4. Timeline page
@@ -1237,6 +1239,18 @@ space. The eighth is a coda, the first quartz wristwatch.
 **Closing note:** Every entry above carries its source. Where a claim
 is a maker's own, the entry says so. Image credits appear under each
 photograph.
+**Layout note (under the lead, added 2026-12-28 with the spine layout):**
+Entries are in date order. The spacing is even, not to scale.
+**Index links (added 2026-12-28):** the date index now reads by name and
+date, reusing each heading's text (`<name> (<dateLabel>)`), replacing the
+year-only chips. No new strings are introduced.
+**Image credit line pattern (added 2026-12-28):** each entry footer
+carries one photograph credit line, in this form:
+"Photograph: <credit>, <licence> licence for this photograph." The credit
+links to the image's source page (`sourceUrl` in the content file) and
+the licence name links to `licenceUrl`. The credit name also closes the
+figcaption as plain text, so attribution stays under the photograph
+itself. No two entries share identical link text under this pattern.
 
 **Entry points using this page:**
 - **Learn index button:** Read about notable timepieces

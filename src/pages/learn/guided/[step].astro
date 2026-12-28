@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
-import PowerFlowStrip from '../../../components/PowerFlowStrip.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   GUIDED_STEPS,
@@ -57,7 +56,7 @@ const tryItHref = part
 ---
 
 <BaseLayout read title={title} description={description}>
-  <nav class="breadcrumb" aria-label="Breadcrumb">
+  <nav class="breadcrumb" aria-label="Breadcrumb" data-guided-step={step.slug}>
     <ol>
       <li><a href="/learn/">Learn</a></li>
       <li aria-hidden="true">/</li>
@@ -73,9 +72,6 @@ const tryItHref = part
         <p class="step-kicker">Start here</p>
         <h1>{step.title}</h1>
         <p class="lead">{step.intro}</p>
-        <div class="strip-wrap">
-          <PowerFlowStrip />
-        </div>
         <p class="step-links">
           <a class="step-cta" href="/learn/guided/mainspring-barrel/">Start with the barrel</a>
           <a class="step-cta step-cta--secondary" href="/learn/parts/going-train/">
@@ -92,9 +88,6 @@ const tryItHref = part
           </p>
           <PartArticle entry={entry} def={def} keyNumbers={keyNumbers} heading={step.title}>
             <p class="step-intro">{step.intro}</p>
-            <div class="strip-wrap">
-              <PowerFlowStrip currentSlug={step.slug} />
-            </div>
           </PartArticle>
         </>
       )
@@ -153,6 +146,8 @@ const tryItHref = part
       }
     </ul>
   </nav>
+
+  <script src="/scripts/guided-progress.js" defer></script>
 </BaseLayout>
 
 <style>
@@ -203,9 +198,6 @@ const tryItHref = part
     font-size: 1.075rem;
     color: var(--text);
     line-height: 1.55;
-  }
-  .strip-wrap {
-    margin: 1rem 0 0.5rem;
   }
   .step-links {
     display: flex;

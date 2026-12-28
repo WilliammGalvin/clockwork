@@ -52,6 +52,7 @@ const renderedEntries = await Promise.all(
   <p class="eyebrow"><a class="eyebrow-link" href="/learn/">Learn</a></p>
   <h1>Notable timepieces</h1>
   <p class="lead">{PAGE_LEAD}</p>
+  <p class="spine-note">Entries are in date order. The spacing is even, not to scale.</p>
 
   <nav class="date-index" aria-label="Timepiece dates">
     <ul>
@@ -59,7 +60,7 @@ const renderedEntries = await Promise.all(
         entries.map((entry) => (
           <li>
             <a class="date-chip" href={`#${entry.data.slug}`}>
-              {entry.data.dateLabel}
+              {`${entry.data.name} (${entry.data.dateLabel})`}
             </a>
           </li>
         ))
@@ -67,6 +68,7 @@ const renderedEntries = await Promise.all(
     </ul>
   </nav>
 
+  <div class="timeline-spine">
   {
     renderedEntries.map(({ entry, Content }) => {
       const { slug, name, dateLabel, standfirst, image, sources, relatedPart, related } = entry.data;
@@ -76,8 +78,9 @@ const renderedEntries = await Promise.all(
         : undefined;
       return (
         <section class="panel entry" aria-labelledby={slug}>
+          <p class="entry-date">{dateLabel}</p>
           <h2 id={slug}>{`${name} (${dateLabel})`}</h2>
-          <figure>
+          <figure class={width < height ? 'figure--portrait' : undefined}>
             <img
               src={image.src}
               alt={image.alt}
@@ -87,38 +90,46 @@ const renderedEntries = await Promise.all(
               decoding="async"
             />
             <figcaption>
-              {image.caption ? `${image.caption} ` : ''}
-              {image.credit},{' '}
-              <a href={image.licenceUrl} rel="noopener">{image.licence}</a>
+              {image.caption ? `${image.caption} ${image.credit}.` : `${image.credit}.`}
             </figcaption>
           </figure>
           <p class="entry-lead">{standfirst}</p>
           <div class="entry-content">
             <Content />
           </div>
-          <ul class="entry-sources">
-            {sources.map((source) => (
-              <li>
-                <a href={source.url} rel="noopener">{`Source: ${source.label}`}</a>
-              </li>
-            ))}
-          </ul>
-          {relatedPart && relatedPartName && (
-            <p class="entry-related">
-              <a href={`/learn/parts/${relatedPart}/`}>
-                {`In the simulator's world: ${relatedPartName}`}
-              </a>
+          <div class="entry-footer">
+            <ul class="entry-sources">
+              {sources.map((source) => (
+                <li>
+                  <a href={source.url} rel="noopener">{`Source: ${source.label}`}</a>
+                </li>
+              ))}
+            </ul>
+            <p class="entry-credit">
+              {'Photograph: '}
+              <a href={image.sourceUrl} rel="noopener">{image.credit}</a>
+              {', '}
+              <a href={image.licenceUrl} rel="noopener">{`${image.licence} licence for this photograph`}</a>
+              {'.'}
             </p>
-          )}
-          {related && (
-            <p class="entry-related">
-              <a href={related.href}>{related.label}</a>
-            </p>
-          )}
+            {relatedPart && relatedPartName && (
+              <p class="entry-related">
+                <a href={`/learn/parts/${relatedPart}/`}>
+                  {`In the simulator's world: ${relatedPartName}`}
+                </a>
+              </p>
+            )}
+            {related && (
+              <p class="entry-related">
+                <a href={related.href}>{related.label}</a>
+              </p>
+            )}
+          </div>
         </section>
       );
     })
   }
+  </div>
 
   <p class="note">{CLOSING_NOTE}</p>
 </BaseLayout>
@@ -158,6 +169,54 @@ const renderedEntries = await Promise.all(
     font-size: 1.075rem;
     color: var(--text);
   }
+  .spine-note {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .timeline-spine {
+    position: relative;
+    margin-left: 7rem;
+  }
+  .timeline-spine::before {
+    content: "";
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--brass);
+  }
+  .timeline-spine .panel.entry {
+    position: relative;
+  }
+  .timeline-spine .panel.entry::before {
+    content: "";
+    position: absolute;
+    left: calc(-2rem - 6px);
+    top: 1.4rem;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--brass);
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .timeline-spine .panel.entry:has(h2:target)::before {
+    background: var(--brass);
+  }
+  .entry-date {
+    position: absolute;
+    left: -6.75rem;
+    width: 4.25rem;
+    text-align: right;
+    top: 1.3rem;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
   .date-index ul {
     display: flex;
     flex-wrap: wrap;
@@ -167,6 +226,7 @@ const renderedEntries = await Promise.all(
     list-style: none;
   }
   .date-chip {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -205,6 +265,10 @@ const renderedEntries = await Promise.all(
   .entry figure {
     margin: 0 0 1rem;
   }
+  .entry figure.figure--portrait {
+    width: min(100%, 24rem);
+    margin-inline: auto;
+  }
   .entry figure img {
     display: block;
     width: 100%;
@@ -218,13 +282,10 @@ const renderedEntries = await Promise.all(
     color: var(--muted);
     font-size: 0.9rem;
   }
-  .entry figcaption a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
   .entry-lead {
     margin: 0 0 0.75rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 2px solid var(--brass);
     font-size: 1.075rem;
     color: var(--text);
   }
@@ -237,10 +298,22 @@ const renderedEntries = await Promise.all(
   .entry-content :global(p:last-child) {
     margin-bottom: 0;
   }
+  .entry-content :global(p:has(> strong:first-child)) {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .entry-footer {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
   .entry-sources {
     display: grid;
     gap: 0;
-    margin: 0.75rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -250,6 +323,20 @@ const renderedEntries = await Promise.all(
     min-height: 44px;
   }
   .entry-sources a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .entry-credit {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .entry-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .entry-credit a:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
@@ -274,6 +361,18 @@ const renderedEntries = await Promise.all(
     color: var(--muted);
   }
   @media (max-width: 899px) {
+    .timeline-spine {
+      margin-left: 1.75rem;
+    }
+    .timeline-spine::before {
+      left: -1rem;
+    }
+    .timeline-spine .panel.entry::before {
+      left: calc(-1rem - 6px);
+    }
+    .entry-date {
+      display: none;
+    }
     .panel {
       padding: 1rem;
     }
