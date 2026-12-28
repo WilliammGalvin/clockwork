@@ -18,6 +18,11 @@ const isPlaceholderDomain = SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes(
 const canonical = isPlaceholderDomain
   ? undefined
   : `https://${SITE_DOMAIN}${Astro.url.pathname}`;
+/** Search/social snippets trim around 160 characters; trim whole words. */
+const metaDescription =
+  description.length > 160
+    ? `${description.slice(0, 157).slice(0, description.slice(0, 157).lastIndexOf(' '))}…`
+    : description;
 const pathname = Astro.url.pathname;
 const currentPage =
   pathname === '/'
@@ -58,10 +63,13 @@ const LEARN_MENU_PATHS = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
+    <meta name="theme-color" content="#120b16" />
+    <meta name="robots" content="max-image-preview:large" />
     {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="Clockwork" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:type" content="website" />
     {canonical && <meta property="og:url" content={canonical} />}
     {
@@ -76,6 +84,8 @@ const LEARN_MENU_PATHS = [
             content="Clockwork: a brass wheel on a dark aubergine background, with the words Horology, explained."
           />
           <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={metaDescription} />
           <meta name="twitter:image" content={`https://${SITE_DOMAIN}/og.png`} />
         </>
       )
