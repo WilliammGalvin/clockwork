@@ -89,7 +89,7 @@ const timepieces = defineCollection({
     related: zod
       .object({
         label: zod.string(),
-        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/),
+        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/|learn\/watch-types\/)#[a-z0-9-]+$/),
       })
       .optional(),
   }),
@@ -282,4 +282,43 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timepieces, timeline, brands, guides, models };
+// One content file per watch type by function (copy doc section 19).
+// Mirrors timepieces; related href targets are cross-checked by the
+// content validator, not here.
+const watchTypes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/watch-types' }),
+  schema: zod.object({
+    slug: zod.string(),
+    name: zod.string(),
+    category: zod.enum(['dive', 'gmt', 'chronograph', 'pilot-field', 'reversible']),
+    standfirst: zod.string(),
+    image: zod.object({
+      src: zod.string(),
+      alt: zod.string(),
+      credit: zod.string(),
+      licence: zod.string(),
+      licenceUrl: zod.string().regex(/^https:\/\//),
+      sourceUrl: zod.string().regex(/^https:\/\//),
+      caption: zod.string().optional(),
+    }),
+    sources: zod
+      .array(
+        zod.object({
+          label: zod.string(),
+          url: zod.string().regex(/^https:\/\//),
+          kind: zod.enum(['official', 'museum', 'reference']),
+        }),
+      )
+      .min(2),
+    related: zod
+      .array(
+        zod.object({
+          label: zod.string(),
+          href: zod.string(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { parts, types, timepieces, timeline, brands, guides, models, watchTypes };

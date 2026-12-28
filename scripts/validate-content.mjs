@@ -440,8 +440,8 @@ export function validateTimepieces(entries, partSlugs) {
       if (!rel || typeof rel !== 'object' || Array.isArray(rel) ||
           typeof rel.label !== 'string' || rel.label.trim() === '' || rel.label.includes('—') ||
           typeof rel.href !== 'string' ||
-          !/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/.test(rel.href)) {
-        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor> or /learn/timepieces/#<slug>`);
+          !/^\/(learn\/timeline\/|learn\/timepieces\/|learn\/watch-types\/)#[a-z0-9-]+$/.test(rel.href)) {
+        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor>, /learn/timepieces/#<slug> or /learn/watch-types/#<slug>`);
       }
     }
 
@@ -1105,6 +1105,168 @@ export function validateModels(entries, options = {}) {
   return errors;
 }
 
+/** Watch types by function (copy doc section 19). Mirrors WATCH_TYPES_ORDER in src/data/learn.ts. */
+export const WATCH_TYPES_ORDER = ['dive-watches', 'gmt', 'chronographs', 'pilot-field', 'reversible'];
+
+export const WATCH_TYPE_CATEGORIES = ['dive', 'gmt', 'chronograph', 'pilot-field', 'reversible'];
+
+export const WATCH_TYPE_SOURCE_KINDS = ['official', 'museum', 'reference'];
+
+const WATCH_TYPE_RELATED_RE =
+  /^\/(learn\/standards\/#entry-[a-z0-9-]+|learn\/timepieces\/#[a-z0-9-]+|brands\/[a-z0-9-]+\/|watches\/[a-z0-9-]+\/[a-z0-9-]+\/)$/;
+
+/** Watch types by function entries (copy doc section 19): sourced types with photos. */
+export function validateWatchTypes(entries, options = {}) {
+  const brandSlugs = options.brandSlugs instanceof Set ? options.brandSlugs : new Set(options.brandSlugs ?? []);
+  const timepieceSlugs =
+    options.timepieceSlugs instanceof Set ? options.timepieceSlugs : new Set(options.timepieceSlugs ?? []);
+  const standardsAnchors = options.standardsAnchors ?? null;
+  const imageDir = options.imageDir;
+  const errors = [];
+  const seen = new Set();
+  const knownOrder = new Set(WATCH_TYPES_ORDER);
+
+  const noEmDash = (where, field, value) => {
+    if (typeof value === 'string' && value.includes('—')) {
+      errors.push(`${where}: ${field} contains an em dash`);
+    }
+  };
+
+  for (const { file, data, body } of entries ?? []) {
+    const where = `watch-types: ${file}`;
+    if (!data || typeof data !== 'object') {
+      errors.push(`${where}: missing frontmatter data`);
+      continue;
+    }
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+      continue;
+    }
+    if (seen.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+    seen.add(data.slug);
+    if (file !== `${data.slug}.md`) {
+      errors.push(`${where}: slug "${data.slug}" must match its filename`);
+    }
+    if (!knownOrder.has(data.slug)) {
+      errors.push(`${where}: unknown watch type slug "${data.slug}"`);
+    }
+    for (const field of ['name', 'standfirst']) {
+      if (typeof data[field] !== 'string' || data[field].trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      } else {
+        noEmDash(where, field, data[field]);
+      }
+    }
+    if (!WATCH_TYPE_CATEGORIES.includes(data.category)) {
+      errors.push(`${where}: category "${data.category}" is not one of ${WATCH_TYPE_CATEGORIES.join(', ')}`);
+    }
+
+    if (!Array.isArray(data.sources) || data.sources.length < 2) {
+      errors.push(`${where}: sources must have at least two sources`);
+    } else {
+      let hasOfficialOrMuseum = false;
+      data.sources.forEach((source, idx) => {
+        const at = `${where}: sources[${idx}]`;
+        if (!source || typeof source !== 'object' || Array.isArray(source)) {
+          errors.push(`${at}: must be a {label, url, kind} object`);
+          return;
+        }
+        if (typeof source.label !== 'string' || source.label.trim() === '') {
+          errors.push(`${at}: missing or empty "label"`);
+        }
+        if (typeof source.url !== 'string' || !/^https:\/\/\S+$/.test(source.url)) {
+          errors.push(`${at}: url is not https: "${source.url}"`);
+        }
+        if (!WATCH_TYPE_SOURCE_KINDS.includes(source.kind)) {
+          errors.push(`${at}: kind "${source.kind}" is not one of ${WATCH_TYPE_SOURCE_KINDS.join(' | ')}`);
+        } else if (source.kind === 'official' || source.kind === 'museum') {
+          hasOfficialOrMuseum = true;
+        }
+      });
+      if (!hasOfficialOrMuseum) {
+        errors.push(`${where}: sources must include at least one official or museum source`);
+      }
+    }
+
+    const image = data.image;
+    if (!image || typeof image !== 'object' || Array.isArray(image)) {
+      errors.push(`${where}: missing image object`);
+    } else {
+      for (const field of ['src', 'alt', 'credit', 'licence', 'licenceUrl', 'sourceUrl']) {
+        if (typeof image[field] !== 'string' || image[field].trim() === '') {
+          errors.push(`${where}: image.${field} is missing or empty`);
+        }
+      }
+      if (typeof image.src === 'string' && image.src.trim() !== '') {
+        if (image.src !== `/assets/watch-types/${data.slug}.webp`) {
+          errors.push(`${where}: image.src must be /assets/watch-types/${data.slug}.webp: "${image.src}"`);
+        } else if (imageDir && !existsSync(join(imageDir, `${data.slug}.webp`))) {
+          errors.push(`${where}: image file missing at public/assets/watch-types/${data.slug}.webp`);
+        }
+      }
+      if (typeof image.licence === 'string' && image.licence.trim() !== '' &&
+          !TIMEPIECE_LICENCE_RE.test(image.licence.trim())) {
+        errors.push(
+          `${where}: image.licence "${image.licence}" is not in the allowlist (Public domain | CC0 | CC BY x.y | CC BY-SA x.y)`,
+        );
+      }
+      for (const field of ['licenceUrl', 'sourceUrl']) {
+        const value = image[field];
+        if (typeof value === 'string' && value.trim() !== '' && !/^https:\/\/\S+$/.test(value)) {
+          errors.push(`${where}: image.${field} is not https: "${value}"`);
+        }
+      }
+      noEmDash(where, 'image.alt', image.alt);
+      if (image.caption !== undefined && image.caption !== null) {
+        if (typeof image.caption !== 'string' || image.caption.trim() === '') {
+          errors.push(`${where}: image.caption must be a non-empty string with no em dash`);
+        } else {
+          noEmDash(where, 'image.caption', image.caption);
+        }
+      }
+    }
+
+    if (data.related !== undefined && data.related !== null) {
+      if (!Array.isArray(data.related)) {
+        errors.push(`${where}: related must be an array`);
+      } else {
+        data.related.forEach((rel, idx) => {
+          const at = `${where}: related[${idx}]`;
+          if (!rel || typeof rel !== 'object' || Array.isArray(rel) ||
+              typeof rel.label !== 'string' || rel.label.trim() === '' ||
+              typeof rel.href !== 'string' || !WATCH_TYPE_RELATED_RE.test(rel.href)) {
+            errors.push(`${at}: must be {label, href} with an allowed internal href`);
+            return;
+          }
+          noEmDash(at, 'label', rel.label);
+          const brandMatch = rel.href.match(/^\/brands\/([a-z0-9-]+)\/$/);
+          if (brandMatch && brandSlugs.size > 0 && !brandSlugs.has(brandMatch[1])) {
+            errors.push(`${at}: href "${rel.href}" has no brand entry`);
+          }
+          const timepieceMatch = rel.href.match(/^\/learn\/timepieces\/#([a-z0-9-]+)$/);
+          if (timepieceMatch && timepieceSlugs.size > 0 && !timepieceSlugs.has(timepieceMatch[1])) {
+            errors.push(`${at}: href "${rel.href}" has no timepiece entry`);
+          }
+          const standardsMatch = rel.href.match(/^\/learn\/standards\/#entry-([a-z0-9-]+)$/);
+          if (standardsMatch && standardsAnchors && !standardsAnchors.has(standardsMatch[1])) {
+            errors.push(`${at}: href "${rel.href}" has no standards entry`);
+          }
+        });
+      }
+    }
+
+    if (typeof body === 'string' && body.includes('—')) {
+      errors.push(`${where}: body contains an em dash`);
+    }
+  }
+
+  for (const slug of WATCH_TYPES_ORDER) {
+    if (!seen.has(slug)) errors.push(`watch-types: missing watch type content for slug "${slug}"`);
+  }
+
+  return errors;
+}
+
 function main() {
   const arg = process.argv.find((a) => a.startsWith('--content-dir='));
   const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
@@ -1229,13 +1391,52 @@ function main() {
     }));
   }
 
+  const watchTypesArg = process.argv.find((a) => a.startsWith('--watch-types-dir='));
+  const watchTypesDir = watchTypesArg
+    ? resolve(watchTypesArg.slice('--watch-types-dir='.length))
+    : join(ROOT, 'src', 'content', 'watch-types');
+  let watchTypeEntries = [];
+  try {
+    watchTypeEntries = loadContent(watchTypesDir);
+  } catch (err) {
+    errors.push(`watch-types content: ${err.message}`);
+  }
+  if (watchTypeEntries.length > 0) {
+    // Standards entry ids, text-scanned from src/data/learn.ts (plain
+    // Node ESM cannot import TS; ids are the `id: '<x>'` fields of
+    // STANDARD_ENTRIES, the only such fields in that block).
+    let standardsAnchors = null;
+    try {
+      const learnSource = readFileSync(learnFile, 'utf8');
+      const blockStart = learnSource.indexOf('STANDARD_ENTRIES');
+      const blockEnd = learnSource.indexOf('STANDARD_GROUPS', blockStart);
+      if (blockStart >= 0 && blockEnd > blockStart) {
+        standardsAnchors = new Set(
+          [...learnSource.slice(blockStart, blockEnd).matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]),
+        );
+      }
+    } catch {
+      standardsAnchors = null;
+    }
+    errors.push(...validateWatchTypes(watchTypeEntries, {
+      brandSlugs: new Set(
+        brandEntries.map((e) => e.data.slug).filter((s) => typeof s === 'string' && s.trim() !== ''),
+      ),
+      timepieceSlugs: new Set(
+        timepieceEntries.map((e) => e.data.slug).filter((s) => typeof s === 'string' && s.trim() !== ''),
+      ),
+      standardsAnchors,
+      imageDir: join(ROOT, 'public', 'assets', 'watch-types'),
+    }));
+  }
+
   if (errors.length > 0) {
     console.error(`validate-content: ${errors.length} error(s):`);
     for (const e of errors) console.error(`- ${e}`);
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guideEntries.length} guides, ${modelEntries.length} models, ${guidedSteps.length} guided steps`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guideEntries.length} guides, ${modelEntries.length} models, ${watchTypeEntries.length} watch types, ${guidedSteps.length} guided steps`,
   );
 }
 
