@@ -43,9 +43,12 @@ test('Cmd/Ctrl+K opens search, focuses the input, and arrows navigate', async ({
 
   await input(page).fill('hairspring');
   await expect(page.getByRole('option', { name: /Hairspring/ }).first()).toBeVisible();
+  // ArrowDown moves to the introduction entry; ArrowUp returns to the
+  // part page, which Enter then follows.
   await input(page).press('ArrowDown');
+  await input(page).press('ArrowUp');
   await input(page).press('Enter');
-  await expect(page).toHaveURL(/\/learn\/(parts|guided)\/hairspring\/$/);
+  await expect(page).toHaveURL(/\/learn\/parts\/hairspring\/$/);
 });
 
 test('"/" opens search when not typing in a field', async ({ page }) => {

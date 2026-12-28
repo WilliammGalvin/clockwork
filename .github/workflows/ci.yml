@@ -94,11 +94,31 @@ jobs:
           key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      # Baselines are Linux-rendered with Liberation Sans as the DOM
-      # sans; pin it here so text glyphs match the committed PNGs
-      # (see docs/qa/test-strategy.md).
+      # Baselines are rendered in an Ubuntu container with Liberation
+      # Sans as the DOM sans (see docs/qa/test-strategy.md and the
+      # visual spec header). The runner image's fontconfig prefers
+      # other sans families for the generic sans-serif alias, which
+      # shifts body text by a few px; installing the package alone is
+      # not enough — force the preference explicitly.
       - name: Pin DOM sans font for baselines
-        run: sudo apt-get install -y fonts-liberation
+        run: |
+          sudo apt-get install -y fonts-liberation fontconfig
+          sudo tee /etc/fonts/conf.d/50-liberation-sans.conf >/dev/null <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias>
+              <family>sans-serif</family>
+              <prefer><family>Liberation Sans</family></prefer>
+            </alias>
+            <alias>
+              <family>sans</family>
+              <prefer><family>Liberation Sans</family></prefer>
+            </alias>
+          </fontconfig>
+          EOF
+          sudo fc-cache -f >/dev/null
+          echo "sans-serif resolves to: $(fc-match sans-serif)"
       - name: Run visual regression against committed baselines
         run: npm run test:visual
       - name: Upload visual diff artifacts
