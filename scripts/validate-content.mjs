@@ -544,7 +544,7 @@ export function validateTimeline(entries, learnSlugs, partEntries = []) {
     // The shared parser yields the YAML null literal as the string "null".
     if (data.image != null && data.image !== 'null') {
       if (typeof data.image !== 'object' || Array.isArray(data.image)) {
-        errors.push(`${where}: image must be {type:"part",slug}, {type:"diagram",name} or null`);
+        errors.push(`${where}: image must be {type:"part",slug}, {type:"diagram",name}, {type:"photo",...} or null`);
       } else if (data.image.type === 'part') {
         if (!allowed.has(data.image.slug)) {
           errors.push(`${where}: image slug "${data.image.slug}" is not a known Learn slug`);
@@ -552,6 +552,35 @@ export function validateTimeline(entries, learnSlugs, partEntries = []) {
       } else if (data.image.type === 'diagram') {
         if (typeof data.image.name !== 'string' || data.image.name.trim() === '') {
           errors.push(`${where}: diagram image must have a name`);
+        }
+      } else if (data.image.type === 'photo') {
+        const photo = data.image;
+        for (const field of ['src', 'alt', 'credit', 'licence', 'licenceUrl', 'sourceUrl']) {
+          if (typeof photo[field] !== 'string' || photo[field].trim() === '') {
+            errors.push(`${where}: photo image.${field} is missing or empty`);
+          }
+        }
+        if (typeof photo.licence === 'string' && photo.licence.trim() !== '' &&
+            !TIMEPIECE_LICENCE_RE.test(photo.licence.trim())) {
+          errors.push(
+            `${where}: photo image.licence "${photo.licence}" is not in the allowlist (Public domain | CC0 | CC BY x.y | CC BY-SA x.y)`,
+          );
+        }
+        for (const field of ['licenceUrl', 'sourceUrl']) {
+          const value = photo[field];
+          if (typeof value === 'string' && value.trim() !== '' && !/^https:\/\//.test(value)) {
+            errors.push(`${where}: photo image.${field} is not https: "${value}"`);
+          }
+        }
+        if (typeof photo.src === 'string' && photo.src.trim() !== '') {
+          if (!/^\/assets\/timeline\/[a-z0-9-]+\.webp$/.test(photo.src)) {
+            errors.push(`${where}: photo image.src must be /assets/timeline/<slug>.webp: "${photo.src}"`);
+          } else if (!existsSync(join(ROOT, 'public', photo.src))) {
+            errors.push(`${where}: photo image.src "${photo.src}" does not exist under public/`);
+          }
+        }
+        if (typeof photo.alt === 'string' && photo.alt.includes('—')) {
+          errors.push(`${where}: photo image.alt must not contain an em dash`);
         }
       } else {
         errors.push(`${where}: image type "${data.image.type}" is not supported`);

@@ -187,7 +187,7 @@ One shell, three named widths — all explicit tokens/rules, never one-offs:
 Container behaviour: `margin: 0 auto`, padding 3rem/1.25rem desktop
 (1.5rem/1rem ≤899px). Breakpoint is a single 899px (`max-width: 899px`)
 everywhere. At ≤899px the header stacks (wordmark row, then one nav row;
-nav links slim so all four links fit one line at 390px with 44px targets,
+nav links slim so all links fit one line at 390px with 44px targets,
 and slim further at ≤560px so the row still fits one line at 320px),
 grids collapse to one column, and there is no horizontal scroll at 390px
 or 320px on any page.
@@ -201,9 +201,7 @@ entry headings and secondary ref anchors carry 6rem / 10.5rem likewise.
 
 ## Elevation & Depth
 
-Flat. No box shadows for elevation anywhere in chrome (one exception:
-the inset `--panel-deep` ring marking the current filled Simulator CTA,
-where colour alone would be invisible against the brass fill).
+Flat. No box shadows for elevation anywhere in chrome.
 
 Depth is tonal layering only: `--bg` page → `--panel` raised surfaces
 (header, panels, simulator mounts) → `--panel-deep` recessed/full-bleed
@@ -224,21 +222,32 @@ skip-link is 0.25rem. Everything else is square-edged; hairline 1px
 
 Sticky full-width band (`--panel`, bottom 1px border), 72rem inner box:
 Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover).
-Nav has four items — Home, Learn, Brands, Simulation — as threaded text links,
-not boxes: each `.nav-link` is a 44px-minimum `--muted` text link that
-turns brass on hover, with a short brass rule under the label on
+Nav has five items — Home, Learn, Brands, Simulation, Search — as threaded
+text links, not boxes: each `.nav-link` is a 44px-minimum `--muted` text
+link that turns brass on hover, with a short brass rule under the label on
 hover/current (never colour alone); the current section gets brass text
-+ rule. `Learn` is a split control: the `Learn` link navigates to the
-hub at `/learn/`, and the separate caret button beside it is the
-disclosure (`aria-expanded`/`aria-controls`, named "Toggle Learn
++ rule. No nav item is filled or boxed: `Simulation` (hook class
+`.nav-cta`) follows exactly the same pattern as the others, muted at rest
+and brass with the short underline when hovered or current, so it does not
+dominate the header. Nav colour/background and underline transitions run
+only under `prefers-reduced-motion: no-preference`; reduced-motion users
+get instant state changes. `Learn` is a split control: the `Learn` link
+navigates to the hub at `/learn/`, and the separate caret button beside it
+is the disclosure (`aria-expanded`/`aria-controls`, named "Toggle Learn
 menu") opening a panel (`--panel`, 1px border, 0.5rem radius) with the
 learning paths first, then every part by name (brass diamond markers,
 grouped subheaders in `--faint`); Escape closes it and refocuses the
 caret button, tabbing out closes it, and on mobile the panel spans
-the header width. `Simulation`
-alone is a filled brass pill CTA (`.nav-cta`, `--panel-deep` text, 999px
-radius); when current it gains an inset deep ring plus underline so
-state is never colour-alone. The footer
+the header width. The caret is centred in its button with symmetric
+padding, close to the `Learn` text. `Search` is a toggle button
+(magnifier icon + label, `aria-expanded`/`aria-controls`) opening a search
+panel under the header at full shell width: a labelled input filters a
+build-time static index (`/search-index.json`, no backend) as you type,
+results are links capped at eight, Arrow keys move through them,
+Enter opens the active result, Escape closes and refocuses the toggle,
+and a polite live region announces the result count. On narrow screens
+the Search toggle sits on the wordmark row (icon only at ≤560px) so the
+nav row keeps its one-line fit at 320px. The footer
 is a single centred credit line (`Built with ❤️ by William Galvin`,
 `--muted` on `--bg`) under a top border. Mobile: two rows, slimmer links, targets still 44px+. Focus:
 global 2px brass `:focus-visible` outline, 2px offset.
@@ -256,7 +265,8 @@ cards inside cards.
 Minimum 44px tall, 0.375rem radius, Silkscreen label. Primary: filled
 `--brass`, `--panel-deep` text. Secondary/boxed: `--panel` fill, brass
 border and text; hover fills brass. Exactly one filled primary per
-viewport (Persuade rule) — hero CTAs, nav Simulator CTA. `:focus-visible`
+viewport (Persuade rule) — hero CTAs. The header nav carries no filled
+primary. `:focus-visible`
 2px brass outline, 2px offset, on every button and link.
 
 ### Eyebrow / Chips

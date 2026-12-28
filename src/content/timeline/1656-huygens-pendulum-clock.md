@@ -9,6 +9,11 @@ sourceUrl: "https://www.aps.org/apsnews/2017/06/huygens-patents-first-pendulum-c
 partSlugs: []
 anchors: []
 image:
-  type: "diagram"
-  name: "1656-huygens-pendulum-clock"
+  type: "photo"
+  src: "/assets/timeline/1656-huygens-pendulum-clock.webp"
+  alt: "A longcase pendulum clock with a calendar dial"
+  credit: "The Metropolitan Museum of Art"
+  licence: "CC0"
+  licenceUrl: "https://creativecommons.org/publicdomain/zero/1.0/"
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Longcase_clock_with_calendar_MET_DP346432.jpg"
 ---

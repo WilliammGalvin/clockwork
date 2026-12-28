@@ -238,14 +238,24 @@ describe('learn index and timeline', () => {
     expect(landing).not.toContain('>Dates in the history of the movement</h2>');
   });
 
-  test('timeline part images resolve in public and dist, diagrams are labelled', () => {
+  test('timeline images resolve in public and dist, behind More information disclosures', () => {
     const html = read('learn/timeline/index.html');
     const dir = join(ROOT, 'src/content/timeline');
-    let diagramExpected = 0;
+    let photoCount = 0;
+    let partCount = 0;
     for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
       const text = readFileSync(join(dir, file), 'utf8');
+      const photo = text.match(/type:\s*"photo"\s*\n\s*src:\s*"([^"]+)"/);
+      if (photo) {
+        photoCount += 1;
+        const src = photo[1];
+        expect(html, `${file}: timeline photo ${src}`).toContain(`src="${src}"`);
+        expect(existsSync(join(ROOT, `public${src}`)), `${src} in public/`).toBe(true);
+        expect(existsSync(join(DIST, src.slice(1))), `${src} in dist/`).toBe(true);
+      }
       const part = text.match(/type:\s*"part"\s*\n\s*slug:\s*"([^"]+)"/);
       if (part) {
+        partCount += 1;
         const slug = part[1];
         expect(html, `${file}: timeline figure for ${slug}`).toContain(
           `src="/assets/learn/${slug}.png"`,
@@ -253,12 +263,41 @@ describe('learn index and timeline', () => {
         expect(existsSync(join(ROOT, `public/assets/learn/${slug}.png`)), `${slug} in public/`).toBe(true);
         expect(existsSync(join(DIST, `assets/learn/${slug}.png`)), `${slug} in dist/`).toBe(true);
       }
-      if (/type:\s*"diagram"/.test(text)) diagramExpected += 1;
+      expect(/type:\s*"diagram"/.test(text), `${file}: no crude diagram entries remain`).toBe(false);
     }
-    expect(diagramExpected).toBeGreaterThanOrEqual(3);
-    const diagramCount = html.split('Diagram. Not to scale.').length - 1;
-    expect(diagramCount).toBeGreaterThanOrEqual(3);
-    expect(html).toContain('Rendered in this simulator.');
+    expect(photoCount).toBeGreaterThanOrEqual(10);
+    expect(partCount).toBeGreaterThanOrEqual(1);
+    // Every card carries exactly one More information disclosure.
+    const detailsCount = html.split('class="entry-more"').length - 1;
+    expect(detailsCount).toBe(17);
+    expect(html.split('More information').length - 1).toBeGreaterThanOrEqual(17);
+    // The old simulator statements are gone everywhere.
+    expect(html).not.toContain('Rendered in this simulator.');
+    expect(html).not.toContain('as rendered in this simulator');
+    expect(html).not.toContain('Diagram. Not to scale.');
+    // Innovation-name headings, not bare years.
+    for (const heading of ['The verge escapement', 'The mainspring', 'The silicon hairspring', 'Mudge’s lever escapement'.replace('’', "'")]) {
+      expect(html).toContain(heading);
+    }
+  });
+
+  test('search index builds with expected routes and the header carries the search affordance', () => {
+    const indexPath = join(DIST, 'search-index.json');
+    expect(existsSync(indexPath), 'search-index.json in dist/').toBe(true);
+    const entries = JSON.parse(readFileSync(indexPath, 'utf8')) as Array<{ title: string; href: string; group: string; snippet: string }>;
+    expect(entries.length).toBeGreaterThanOrEqual(50);
+    const hrefs = new Set(entries.map((e) => e.href));
+    for (const href of ['/', '/simulator', '/learn/', '/learn/parts/hairspring/', '/learn/timeline/', '/learn/guided/hairspring/', '/learn/types/', '/learn/timepieces/', '/learn/standards/', '/brands/']) {
+      expect(hrefs.has(href), `search index carries ${href}`).toBe(true);
+    }
+    // A "hairspring" query over title+group+snippet surfaces the hairspring page.
+    const hits = entries.filter((e) => `${e.title} ${e.group} ${e.snippet}`.toLowerCase().includes('hairspring'));
+    expect(hits.some((e) => e.href === '/learn/parts/hairspring/')).toBe(true);
+    const html = read('index.html');
+    expect(html).toContain('id="site-search-toggle"');
+    expect(html).toContain('aria-controls="site-search-panel"');
+    expect(html).toContain('id="site-search-panel"');
+    expect(html).toContain('/scripts/site-search.js');
   });
 });
 

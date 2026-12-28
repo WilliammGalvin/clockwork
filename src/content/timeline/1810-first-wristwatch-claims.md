@@ -8,5 +8,7 @@ text: "Who made the first wristwatch is disputed, and neither claim is crowned h
 sourceUrl: "https://www.breguet.com/en/magazine-quai-de-l-horloge/273661/first-wristwatch"
 partSlugs: ["hands"]
 anchors: []
-image: null
+image:
+  type: "part"
+  slug: "hands"
 ---

@@ -9,6 +9,11 @@ sourceUrl: "https://www.breguet.com/en/breguet-house/1801-1823/patent-granted-co
 partSlugs: ["balance-wheel", "hairspring"]
 anchors: []
 image:
-  type: "diagram"
-  name: "1801-breguet-tourbillon"
+  type: "photo"
+  src: "/assets/timeline/1801-breguet-tourbillon.webp"
+  alt: "A tourbillon cage carrying the balance, seen through an open watch dial"
+  credit: "Guy Sie"
+  licence: "CC BY-SA 2.0"
+  licenceUrl: "https://creativecommons.org/licenses/by-sa/2.0/"
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Tourbillon_wheel_close-up_(3370466847).jpg"
 ---

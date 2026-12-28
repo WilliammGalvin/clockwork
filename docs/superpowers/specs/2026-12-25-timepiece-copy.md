@@ -645,37 +645,42 @@ or a number from its PartDef. No new dates or counts are introduced.
 **Intro:** Eleven dates that explain the parts in this simulator. Each one
 carries its source; where historians argue, the page says so.
 
-Entries (date heading · short text — full with sourceUrl in content files):
-- **Late 13th century** — The verge escapement appears in Europe, the
-  oldest known mechanical escapement. With a foliot, it makes the first
-  all-mechanical clocks possible — and recoils a little with every swing,
-  the flaw later escapements exist to fix.
-- **c. 1430** — Coiled springs replace hanging weights in clocks. The
-  oldest surviving mainspring clock dates to around this year; there is
-  no single inventor to credit.
-- **15th century** — The fusee, a cone that evens out the mainspring's
-  fading pull, appears beside the first spring-driven clocks.
-- **1675** — Huygens publishes the spiral hairspring and protects his
-  priority with an anagram. Hooke claims he thought of it years earlier.
-  Who was first is still argued; accuracy improves from hours a day to
-  minutes.
-- **Late 17th century** — Minute hands reach pocket watches — possible
-  only once hairspring watches could show minutes reliably.
-- **1704** — Fatio patents a way to drill pierced jewel bearings. Rubies
-  at the pivots begin their three-century career.
-- **c. 1754–1756** — Thomas Mudge invents the lever escapement. The balance
-  is touched only near the centre of its swing; the Swiss lever in this
-  simulator descends from it.
-- **1795** — Breguet raises the hairspring's last coil into its own plane,
-  curving it inward so the spring breathes concentrically. (His
-  tourbillon patent follows in 1801 — a different invention.)
-- **1902** — Verneuil's flame-fusion process makes synthetic ruby cheap
-  and uniform. Modern jewel bearings are almost all synthetic.
-- **1934** — Incabloc patents the lyre-spring shock protection carried by
-  balance cocks like ours: a knock moves the jewel bushing, and the
-  spring recentres it.
-- **2006** — Silicon hairsprings reach wristwatches: immune to magnetism,
-  resistant to corrosion — the modern chapter beyond our steel spring.
+Entries (innovation-name heading · short text — full with sourceUrl in
+content files; date labels stay as the card's date gutter):
+- **The verge escapement** (Late 13th century) — The verge escapement
+  appears in Europe, the oldest known mechanical escapement. With a
+  foliot, it makes the first all-mechanical clocks possible, and recoils
+  on every swing, the flaw later escapements fix.
+- **The mainspring** (c. 1430) — Coiled springs replace hanging weights
+  in clocks. The oldest surviving mainspring clock dates to around this
+  year; there is no single inventor to credit.
+- **The fusee** (15th century) — The fusee, a cone that evens out the
+  mainspring's fading pull, appears beside the first spring-driven clocks.
+- **The spiral hairspring** (1675) — Huygens publishes the spiral
+  hairspring and protects his priority with an anagram. Hooke claims he
+  thought of it years earlier. Who was first is still argued; accuracy
+  improves from hours a day to minutes.
+- **The minute hand** (Late 17th century) — Minute hands reach pocket
+  watches, once hairspring watches could show minutes reliably.
+- **Pierced jewel bearings** (1704) — Fatio patents a way to drill
+  pierced jewel bearings. Rubies at the pivots begin their three-century
+  career.
+- **Mudge's lever escapement** (c. 1754–1756) — Thomas Mudge invents the
+  lever escapement. The balance is touched only near the centre of its
+  swing; the Swiss lever in this simulator descends from it.
+- **Breguet's overcoil hairspring** (1795) — Breguet raises the
+  hairspring's last coil into its own plane, curving it inward so the
+  spring breathes concentrically. (His tourbillon patent follows in
+  1801. That is a different invention.)
+- **Synthetic ruby** (1902) — Verneuil's flame-fusion process makes
+  synthetic ruby cheap and uniform. Modern jewel bearings are almost all
+  synthetic.
+- **Incabloc shock protection** (1934) — Incabloc patents the lyre-spring
+  shock protection carried by balance cocks like ours: a knock moves the
+  jewel bushing, and the spring recentres it.
+- **The silicon hairspring** (2006) — Silicon hairsprings reach
+  wristwatches: immune to magnetism, resistant to corrosion. Our spring
+  is still steel.
 
 Not dated on purpose: Geneva stripes and perlage (finishing techniques,
 described not invented on a date), and "Swiss lever" as a single moment

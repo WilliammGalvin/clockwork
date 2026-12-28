@@ -18,38 +18,32 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <ul class="part-list">
       <li>
         <a class="part-link" href="/learn/guided/">
-          <span class="part-name">Work through a complete movement</span>
-          <span class="part-tier">Follow power from the barrel to the hands, one part at a time, and try each part in the simulator.</span>
+          <span class="part-name">Work through a complete movement</span><span class="part-tier">Follow power from the barrel to the hands, one part at a time, and try each part in the simulator.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/parts/">
-          <span class="part-name">Look up an individual part</span>
-          <span class="part-tier">Find one part page with its role, connections, key numbers and history, grouped by job.</span>
+          <span class="part-name">Look up an individual part</span><span class="part-tier">Find one part page with its role, connections, key numbers and history, grouped by job.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/timeline/">
-          <span class="part-name">Read the timeline</span>
-          <span class="part-tier">Dated entries from the verge escapement to silicon hairsprings, each with its source.</span>
+          <span class="part-name">Read the timeline</span><span class="part-tier">Dated entries from the verge escapement to silicon hairsprings, each with its source.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/types/">
-          <span class="part-name">Types of timekeeping device</span>
-          <span class="part-tier">Sundials to atomic clocks, grouped by the regulator that keeps count.</span>
+          <span class="part-name">Types of timekeeping device</span><span class="part-tier">Sundials to atomic clocks, grouped by the regulator that keeps count.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/timepieces/">
-          <span class="part-name">Notable timepieces</span>
-          <span class="part-tier">Eight timepieces, each with its source.</span>
+          <span class="part-name">Notable timepieces</span><span class="part-tier">Eight timepieces, each with its source.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/standards/">
-          <span class="part-name">Standards and certifications</span>
-          <span class="part-tier">What ISO 6425, ISO 22810, COSC and Swiss Made actually require.</span>
+          <span class="part-name">Standards and certifications</span><span class="part-tier">What ISO 6425, ISO 22810, COSC and Swiss Made actually require.</span>
         </a>
       </li>
     </ul>
@@ -88,12 +82,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     list-style: none;
   }
   .part-link {
+    /* Name above description at every width, so the paragraph always
+       sits under the subheading instead of wrapping beside it. */
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    box-sizing: border-box;
     min-height: 44px;
-    padding: 0.65rem 0.9rem;
+    padding: 0.6rem;
     background: var(--panel-deep);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
@@ -122,10 +118,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   @media (max-width: 899px) {
     .panel {
       padding: 1rem;
-    }
-    .part-link {
-      flex-direction: column;
-      gap: 0.15rem;
     }
   }
 </style>

@@ -225,6 +225,7 @@ const LEARN_MENU_PATHS = [
       }
       .site-header-inner {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem 1.5rem;
@@ -267,8 +268,8 @@ const LEARN_MENU_PATHS = [
       }
       /* Text links rather than boxed buttons: muted at rest, brass on
          hover/current, with a short brass rule that settles under the
-         label instead of a full border. The filled brass pill is kept
-         only for the simulator CTA, matching the hero primary button. */
+         label instead of a full border. Every item, Simulation included,
+         follows this pattern; no item carries a filled pill. */
       .nav-link {
         position: relative;
         display: inline-flex;
@@ -283,7 +284,12 @@ const LEARN_MENU_PATHS = [
         font-size: 0.9rem;
         letter-spacing: 0.04em;
         text-decoration: none;
-        transition: color 120ms ease, background-color 120ms ease;
+      }
+      /* Nav state changes are instant for reduced-motion users. */
+      @media (prefers-reduced-motion: no-preference) {
+        .nav-link {
+          transition: color 120ms ease, background-color 120ms ease;
+        }
       }
       .nav-link::after {
         content: '';
@@ -296,7 +302,11 @@ const LEARN_MENU_PATHS = [
         background: var(--brass);
         transform: scaleX(0);
         transform-origin: left;
-        transition: transform 160ms ease;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .nav-link::after {
+          transition: transform 160ms ease;
+        }
       }
       @media (hover: hover) {
         .nav-link:hover {
@@ -314,31 +324,98 @@ const LEARN_MENU_PATHS = [
       .nav-link[aria-current='page'] {
         color: var(--brass);
       }
-      .nav-cta {
-        margin-left: 0.5rem;
-        padding: 0 1.05rem;
-        border-radius: 999px;
-        background: var(--brass);
-        color: var(--panel-deep);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+      /* .nav-cta kept as a hook class on the Simulation link only; it now
+         shares the plain .nav-link styling (muted at rest, brass rule when
+         hovered or current) so no nav item dominates the header. */
+      .nav-search-button {
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        gap: 0.4rem;
       }
-      .nav-cta::after {
-        display: none;
+      .nav-search-button svg {
+        flex-shrink: 0;
+      }
+      .site-search-panel {
+        /* Full-width row below wordmark/nav inside the flex header. */
+        flex: 1 1 100%;
+        margin-top: 0.75rem;
+        padding: 0.75rem;
+        background: var(--panel-deep);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+      }
+      .site-search-label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-family: 'Silkscreen', monospace;
+        font-size: 0.85rem;
+        color: var(--brass);
+      }
+      .site-search-input {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        color: var(--text);
+        font: inherit;
+        font-size: 1rem;
+      }
+      .site-search-input:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      .site-search-status {
+        margin: 0.4rem 0 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .site-search-results {
+        list-style: none;
+        margin: 0.5rem 0 0;
+        padding: 0;
+        display: grid;
+        gap: 0.25rem;
+      }
+      .site-search-result-link {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.1rem;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 0.45rem 0.6rem;
+        border-radius: 0.375rem;
+        color: var(--text);
+        text-decoration: none;
       }
       @media (hover: hover) {
-        .nav-cta:hover {
-          background: var(--brass);
-          color: var(--panel-deep);
-          filter: brightness(1.08);
+        .site-search-result-link:hover {
+          background: var(--panel);
+          color: var(--brass);
+          text-decoration: none;
         }
       }
-      /* Filled CTA is already brass; mark current with an inset deep ring
-         plus weight (colour alone would be invisible against the fill). */
-      .nav-cta[aria-current='page'] {
-        color: var(--panel-deep);
-        box-shadow: inset 0 0 0 2px var(--panel-deep);
-        text-decoration: underline;
-        text-underline-offset: 0.2em;
+      .site-search-result-link:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      /* Keyboard-active result (aria-activedescendant on the input). */
+      .site-search-result.is-active .site-search-result-link {
+        background: var(--panel);
+        color: var(--brass);
+      }
+      .site-search-result-title {
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .site-search-result-meta {
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.4;
       }
       .site-header-inner {
         position: relative;
@@ -384,11 +461,10 @@ const LEARN_MENU_PATHS = [
         right: 0.15rem;
       }
       .nav-dropdown-button {
-        /* Caret sits against the Learn text, not centred in its 44px
-           target, so the split control reads as one item. */
-        justify-content: flex-start;
-        padding-left: 0.18rem;
-        padding-right: 0.2rem;
+        /* Caret centred in its 44px button (justify-content comes from
+           .nav-link), with symmetric padding so the space around the
+           arrow is even inside the unified split control. */
+        padding: 0 0.3rem;
       }
       .nav-dropdown-button::after {
         display: none;
@@ -402,7 +478,6 @@ const LEARN_MENU_PATHS = [
         display: inline-block;
         width: 0;
         height: 0;
-        margin-left: 0.35rem;
         border-left: 4px solid transparent;
         border-right: 4px solid transparent;
         border-top: 5px solid currentColor;
@@ -560,12 +635,19 @@ const LEARN_MENU_PATHS = [
           right: 0.45rem;
           left: 0.45rem;
         }
-        .nav-cta {
-          margin-left: 0.3rem;
-          padding: 0 0.75rem;
-        }
         .nav-item--dropdown {
           position: static;
+        }
+        /* On narrow screens the Search toggle moves to the wordmark row
+           (top right of the header shell) so the nav row keeps its
+           one-line fit at 320px; its panel still opens below the header. */
+        .nav-item--search {
+          position: static;
+        }
+        .nav-search-button {
+          position: absolute;
+          top: 0.6rem;
+          right: 1rem;
         }
         .learn-menu {
           left: 1rem;
@@ -602,11 +684,12 @@ const LEARN_MENU_PATHS = [
           right: 0.18rem;
         }
         .nav-dropdown-button {
-          padding-left: 0.15rem;
+          padding: 0 0.15rem;
         }
-        .nav-cta {
-          margin-left: 0.15rem;
-          padding: 0 0.42rem;
+        /* Icon only at the narrowest widths so the one-line nav still
+           fits; the button keeps its aria-label and 44px target. */
+        .nav-search-label {
+          display: none;
         }
       }
     </style>
@@ -675,8 +758,37 @@ const LEARN_MENU_PATHS = [
             </li>
             <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}>Brands</a></li>
             <li><a class="nav-link nav-cta" href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulation</a></li>
+            <li class="nav-item--search">
+              <button
+                type="button"
+                class="nav-link nav-search-button"
+                id="site-search-toggle"
+                aria-label="Search"
+                aria-expanded="false"
+                aria-controls="site-search-panel"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span class="nav-search-label">Search</span>
+              </button>
+            </li>
           </ul>
         </nav>
+        <div class="site-search-panel" id="site-search-panel" hidden>
+          <label class="site-search-label" for="site-search-input">Search Clockwork</label>
+          <input
+            class="site-search-input"
+            id="site-search-input"
+            type="search"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-controls="site-search-results"
+            aria-activedescendant=""
+          />
+          <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+          <ul class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></ul>
+        </div>
       </div>
     </header>
     <main id="main" tabindex="-1" class={read ? 'read' : undefined}>
@@ -684,5 +796,6 @@ const LEARN_MENU_PATHS = [
     </main>
     <footer class="site-footer">Built with ❤️ by William Galvin</footer>
     <script src="/scripts/learn-menu.js" defer></script>
+    <script src="/scripts/site-search.js" defer></script>
   </body>
 </html>

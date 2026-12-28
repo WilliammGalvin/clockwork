@@ -9,6 +9,11 @@ sourceUrl: "https://www.rmg.co.uk/collections/objects/rmgc-object-79142"
 partSlugs: []
 anchors: []
 image:
-  type: "diagram"
-  name: "1759-harrison-h4"
+  type: "photo"
+  src: "/assets/timeline/1759-harrison-h4.webp"
+  alt: "John Harrison's H4 marine timekeeper on display at Greenwich, white Roman numeral dial in its silver case beside the gilt movement"
+  credit: "Jordiferrer"
+  licence: "CC BY-SA 4.0"
+  licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:H4_timekeeper.jpg"
 ---
