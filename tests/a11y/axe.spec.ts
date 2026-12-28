@@ -67,6 +67,21 @@ test('landing page has no serious/critical axe violations', async ({ page }) => 
   await expectNoSeriousOrCritical(page, '/');
 });
 
+test('landing page with search overlay open has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Horology' })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  // Combobox role: the dialog shares this accessible name.
+  const input = page.getByRole('combobox', { name: 'Search Clockwork' });
+  await expect(input).toBeFocused();
+  await input.fill('hairspring');
+  await expect(page.getByRole('option', { name: /Hairspring/ }).first()).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /Search Clockwork/ })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/ (search open)');
+});
+
 test('Learn index has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn');
   await expect(page.getByRole('heading', { name: 'Learn', exact: true })).toBeVisible();
