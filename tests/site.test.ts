@@ -218,6 +218,16 @@ describe('learn index and timeline', () => {
     expect(sourceCount).toBeGreaterThanOrEqual(17);
   });
 
+  test('timeline uses a spine layout with no date-chip cluster', () => {
+    const html = read('learn/timeline/index.html');
+    expect(html).not.toContain('date-chip');
+    expect(html).not.toContain('date-index');
+    expect(html).toContain('class="timeline-spine"');
+    expect(html).toContain('The spacing is even, not to scale.');
+    const labelCount = html.split('class="entry-date"').length - 1;
+    expect(labelCount).toBe(17);
+  });
+
   test('timeline heading and landing teaser carry no numeral', () => {
     const html = read('learn/timeline/index.html');
     const landing = read('index.html');
