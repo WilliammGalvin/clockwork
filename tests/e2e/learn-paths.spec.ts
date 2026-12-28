@@ -93,11 +93,11 @@ test('step try-it deep-links into the simulator', async ({ page }) => {
   await expect(page).toHaveURL(/\/simulator\?part=escape-wheel$/);
 });
 
-test('reference path anchors the groups and part pages link back to guided', async ({ page }) => {
+test('reference path opens the parts reference page and part pages link back to guided', async ({ page }) => {
   await page.goto('/learn');
   await page.getByRole('link', { name: /Look up an individual part/ }).click();
-  await expect(page).toHaveURL(/#reference$/);
-  await expect(page.locator('#reference')).toBeVisible();
+  await expect(page).toHaveURL(/\/learn\/parts\/$/);
+  await expect(page.getByRole('heading', { name: /Watch movements/ })).toBeVisible();
 
   await page.goto('/learn/parts/pallet-fork/');
   await expect(

@@ -112,21 +112,21 @@ describe('learn part pages', () => {
 });
 
 describe('learn index and timeline', () => {
-  test('learn index offers the guided path and the reference anchor', () => {
+  test('learn index offers the guided path and links to the parts reference page', () => {
     const html = read('learn/index.html');
     expect(html).toContain('href="/learn/guided/"');
     expect(html).toContain('Work through a complete movement');
-    expect(html).toContain('href="#reference"');
-    expect(html).toContain('id="reference"');
+    expect(html).toContain('href="/learn/parts/"');
+    expect(html).toContain('Look up an individual part');
   });
 
-  test('learn hub lists every way to learn before the reference groups', () => {
+  test('learn hub lists every way to learn', () => {
     const html = read('learn/index.html');
     expect(html).toContain('id="ways-to-learn-heading"');
     expect(html).toContain('>Ways to learn</h2>');
     for (const href of [
       'href="/learn/guided/"',
-      'href="#reference"',
+      'href="/learn/parts/"',
       'href="/learn/timeline/"',
       'href="/learn/types/"',
       'href="/learn/timepieces/"',
@@ -134,10 +134,9 @@ describe('learn index and timeline', () => {
     ]) {
       expect(html).toContain(href);
     }
-    const waysAt = html.indexOf('Ways to learn');
-    const referenceAt = html.indexOf('id="reference"');
-    expect(waysAt).toBeGreaterThan(-1);
-    expect(referenceAt).toBeGreaterThan(waysAt);
+    expect(html.indexOf('Ways to learn')).toBeGreaterThan(-1);
+    // The grouped parts list lives on its own page, not on the landing page.
+    expect(html).not.toContain('id="watch-movements-heading"');
   });
 
   test('guided index links to the overview and every step', () => {
@@ -163,8 +162,9 @@ describe('learn index and timeline', () => {
     expect(html).toContain('Step 7 in the guided path');
   });
 
-  test('learn index links to every part', () => {
-    const html = read('learn/index.html');
+  test('parts reference page links to every part', () => {
+    const html = read('learn/parts/index.html');
+    expect(html).toContain('id="watch-movements-heading"');
     for (const slug of LEARN_SLUGS) {
       expect(html).toContain(`href="/learn/parts/${slug}/"`);
     }
@@ -473,6 +473,7 @@ describe('sitemap and 404', () => {
 
   test('sitemap lists all routes', () => {
     const xml = read('sitemap.xml');
+    expect(xml).toContain('/learn/parts/');
     expect(xml).toContain('/learn/parts/pallet-fork');
     expect(xml).toContain('/learn/timeline');
     expect(xml).toContain('/learn/types/');

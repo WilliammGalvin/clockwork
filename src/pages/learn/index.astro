@@ -1,25 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { LEARN_GROUPS, slugify } from '../../data/learn';
-
-const entries = await getCollection('parts');
-const bySlug = new Map(entries.map((e) => [e.data.slug, e.data]));
-const groups = LEARN_GROUPS.map((group) => ({
-  ...group,
-  parts: group.slugs
-    .map((slug) => bySlug.get(slug))
-    .filter((d): d is NonNullable<typeof d> => Boolean(d)),
-}));
 ---
 
 <BaseLayout
   read
-  title="Learn: the parts of a watch movement"
+  title="Learn"
   description="Short, sourced pages on each part of a watch movement: what it does, how it connects, and how to try it in the simulator."
 >
-  <p class="eyebrow">Learn</p>
-  <h1>Learn: the parts of a watch movement</h1>
+  <h1>Learn</h1>
   <p class="lead">
     Power starts in the mainspring. The gear train multiplies its speed.
     The escapement cuts it into beats.
@@ -35,7 +23,7 @@ const groups = LEARN_GROUPS.map((group) => ({
         </a>
       </li>
       <li>
-        <a class="part-link" href="#reference">
+        <a class="part-link" href="/learn/parts/">
           <span class="part-name">Look up an individual part</span>
           <span class="part-tier">Find one part page with its role, connections, key numbers and history, grouped by job.</span>
         </a>
@@ -66,42 +54,9 @@ const groups = LEARN_GROUPS.map((group) => ({
       </li>
     </ul>
   </section>
-
-  <div id="reference">
-    <section aria-labelledby="watch-movements-heading">
-      <h2 class="watch-movements-heading" id="watch-movements-heading">Watch movements</h2>
-      <p class="group-intro">Every part of a working movement, grouped by job.</p>
-  {
-    groups.map((group) => (
-      <section class="panel group" aria-labelledby={`group-${slugify(group.heading)}`}>
-        <h3 id={`group-${slugify(group.heading)}`}>{group.heading}</h3>
-        <p class="group-intro">{group.intro}</p>
-        <ul class="part-list">
-          {group.parts.map((part) => (
-            <li>
-              <a class="part-link" href={`/learn/parts/${part.slug}/`}>
-                <span class="part-name">{part.name}</span>
-                <span class="part-tier">{part.tier1}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
-    </section>
-  </div>
-
 </BaseLayout>
 
 <style>
-  .eyebrow {
-    margin: 0 0 0.5rem;
-    font-family: 'Silkscreen', monospace;
-    font-size: 0.95rem;
-    line-height: 1.4;
-    color: var(--brass);
-  }
   h1 {
     margin: 0 0 1rem;
     font-size: clamp(1.6rem, 4vw, 2.25rem);
@@ -120,33 +75,10 @@ const groups = LEARN_GROUPS.map((group) => ({
     border: 1px solid var(--border);
     border-radius: 0.375rem;
   }
-  #reference {
-    scroll-margin-top: 6rem;
-  }
   .panel h2 {
     margin: 0 0 0.5rem;
     font-size: 1.3rem;
     line-height: 1.3;
-    scroll-margin-top: 6rem;
-  }
-  .watch-movements-heading {
-    margin: 2rem 0 0.5rem;
-    font-size: 1.3rem;
-    line-height: 1.3;
-    scroll-margin-top: 6rem;
-  }
-  .group h3 {
-    margin: 0 0 0.5rem;
-    font-family: 'Silkscreen', monospace;
-    font-size: 1.15rem;
-    font-weight: 400;
-    line-height: 1.35;
-    color: var(--brass);
-    scroll-margin-top: 6rem;
-  }
-  .group-intro {
-    margin: 0 0 1rem;
-    color: var(--muted);
   }
   .part-list {
     display: grid;
@@ -169,9 +101,9 @@ const groups = LEARN_GROUPS.map((group) => ({
   }
   @media (hover: hover) {
     .part-link:hover {
-    border-color: var(--brass);
-    text-decoration: none;
-  }
+      border-color: var(--brass);
+      text-decoration: none;
+    }
   }
   .part-link:focus-visible {
     outline: 2px solid var(--brass);
@@ -191,17 +123,9 @@ const groups = LEARN_GROUPS.map((group) => ({
     .panel {
       padding: 1rem;
     }
-    .panel h2,
-    .group h3,
-    .watch-movements-heading {
-      scroll-margin-top: 10.5rem;
-    }
     .part-link {
       flex-direction: column;
       gap: 0.15rem;
-    }
-    #reference {
-      scroll-margin-top: 10.5rem;
     }
   }
 </style>
