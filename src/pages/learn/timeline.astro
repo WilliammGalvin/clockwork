@@ -322,6 +322,8 @@ function primaryId(entry: (typeof timeline)[number]): string {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    font-size: 0.85rem;
+    color: var(--faint);
   }
   .entry-refs {
     margin: 0.5rem 0 0;
@@ -332,6 +334,12 @@ function primaryId(entry: (typeof timeline)[number]): string {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  /* Only the external citation is subtext; the internal part/timepiece/model
+     refs in the same line stay brass navigation. */
+  .entry-refs a[href^="http"] {
+    font-size: 0.85rem;
+    color: var(--faint);
   }
   .note {
     margin: 1.25rem 0 0;
