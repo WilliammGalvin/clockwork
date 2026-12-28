@@ -10,6 +10,26 @@ Hero rebranded the same day: the landing leads with "Horology" and its
 definition (the study of timekeeping devices), then timepieces, their
 parts and history, and the interactive simulator. No text sits under
 the hero buttons; the paused-train note is removed.
+Amendment (2026-12-28, internal linking): cross-links added only in
+established patterns, reusing existing strings as link text unless
+noted here. (a) §11 timepiece entries gain a brand link reading
+"Brand: {brand name}" (brand name reused from §12) where the maker is
+a §12 brand; Harrison H4 has none. (b) §11 entries for Harrison H4 and
+Seiko Quartz Astron gain `related` timeline links reusing the §4
+headings ("Timeline entry: {heading}"); the Breguet tourbillon entry
+keeps its existing 1795 link, which its body explains. (c) §4 timeline
+entry-refs gain the §11 timepiece name as a link for the 1759, 1801
+and 1969 entries. (d) §12 brand pages gain a "Notable timepieces"
+panel (heading reused from §11) listing that brand's §11 entries by
+name and date label, linking to their §11 anchors; brands with no
+entry show no panel. (e) §3 part pages append §11 timepiece names to
+"See also" where the timepiece's existing `relatedPart` names the
+part. (f) §10: pendulum-clocks `seeAlso` corrected to the 1656
+timeline entry (was the 1675 hairspring anchor); quartz-clocks gains
+the 1969 timeline entry; atomic-clocks gains quartz-clocks (its body
+already states radio clocks keep time by quartz between syncs). (g)
+The §4 page eyebrow becomes a "Learn" link to `/learn/`, matching the
+§11 page. No other copy changes.
 Status: Audited (find-skills: ux-writing + antislop-copywriting via
 `npx skills use`, not installed) — all 15 BLOCKING items from
 `2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified

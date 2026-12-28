@@ -17,6 +17,9 @@ image:
   sourceUrl: https://commons.wikimedia.org/wiki/File:Seiko_Astron.jpg
   caption: >-
     A 1969 first-generation Seiko Quartz Astron, not a modern reissue.
+related:
+  label: 'Timeline entry: Seiko Quartz Astron'
+  href: /learn/timeline/#1969-seiko-quartz-astron
 sources:
   - label: 'The Seiko Museum Ginza: The birth of the quartz timepiece'
     url: https://museum.seiko.co.jp/en/knowledge/Quartz01

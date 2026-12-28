@@ -57,7 +57,8 @@ imageAlt: >-
 imageCredit: "Image: NIST-F2 atomic clock. Credit: NIST, public domain."
 imageLicenceUrl: https://creativecommons.org/publicdomain/mark/1.0/
 imageSourceUrl: https://www.nist.gov/image/f2atomicclockjpg
-seeAlso: []
+seeAlso:
+  - quartz-clocks
 ---
 
 ## Receiving atomic time is not generating it

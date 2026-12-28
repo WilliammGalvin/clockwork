@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TIMEPIECE_BRAND_SLUG } from '../../data/timepiece-brands';
 
 // Page copy transcribed verbatim from copy doc §11.
 const PAGE_TITLE = 'Notable timepieces: watches with stories';
@@ -40,6 +41,9 @@ const entries = (await getCollection('timepieces')).sort(
 const parts = await getCollection('parts');
 const partNameBySlug = new Map(parts.map((part) => [part.data.slug, part.data.name]));
 
+const brands = await getCollection('brands');
+const brandNameBySlug = new Map(brands.map((brand) => [brand.data.slug, brand.data.name]));
+
 const renderedEntries = await Promise.all(
   entries.map(async (entry) => ({
     entry,
@@ -76,6 +80,8 @@ const renderedEntries = await Promise.all(
       const relatedPartName = relatedPart
         ? (partNameBySlug.get(relatedPart) ?? relatedPart)
         : undefined;
+      const brandSlug = TIMEPIECE_BRAND_SLUG[slug];
+      const brandName = brandSlug ? brandNameBySlug.get(brandSlug) : undefined;
       return (
         <section class="panel entry" aria-labelledby={slug}>
           <p class="entry-date">{dateLabel}</p>
@@ -122,6 +128,11 @@ const renderedEntries = await Promise.all(
             {related && (
               <p class="entry-related">
                 <a href={related.href}>{related.label}</a>
+              </p>
+            )}
+            {brandSlug && brandName && (
+              <p class="entry-related">
+                <a href={`/brands/${brandSlug}/`}>{`Brand: ${brandName}`}</a>
               </p>
             )}
           </div>

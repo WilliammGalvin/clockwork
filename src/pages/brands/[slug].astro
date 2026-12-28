@@ -1,16 +1,36 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TIMEPIECE_BRAND_SLUG } from '../../data/timepiece-brands';
 
 export async function getStaticPaths() {
   const entries = await getCollection('brands');
+  const timepieces = await getCollection('timepieces');
+  const timepiecesByBrand = new Map<string, typeof timepieces>();
+  for (const timepiece of timepieces) {
+    const brandSlug = TIMEPIECE_BRAND_SLUG[timepiece.data.slug];
+    if (!brandSlug) continue;
+    const list = timepiecesByBrand.get(brandSlug) ?? [];
+    list.push(timepiece);
+    timepiecesByBrand.set(brandSlug, list);
+  }
+  for (const list of timepiecesByBrand.values()) {
+    list.sort(
+      (a, b) =>
+        a.data.year - b.data.year || a.data.slug.localeCompare(b.data.slug),
+    );
+  }
   return entries.map((entry) => ({
     params: { slug: entry.data.slug },
-    props: { entry, entries },
+    props: {
+      entry,
+      entries,
+      brandTimepieces: timepiecesByBrand.get(entry.data.slug) ?? [],
+    },
   }));
 }
 
-const { entry, entries } = Astro.props;
+const { entry, entries, brandTimepieces } = Astro.props;
 const { data: brand } = entry;
 
 const ordered = [...entries].sort(
@@ -71,6 +91,23 @@ const inHouseWord =
       </dd>
     </dl>
   </section>
+
+  {
+    brandTimepieces.length > 0 && (
+      <section class="panel" aria-labelledby="brand-timepieces-heading">
+        <h2 id="brand-timepieces-heading">Notable timepieces</h2>
+        <ul class="timepiece-list">
+          {brandTimepieces.map((timepiece) => (
+            <li>
+              <a href={`/learn/timepieces/#${timepiece.data.slug}`}>
+                {`${timepiece.data.name} (${timepiece.data.dateLabel})`}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   <section class="panel" aria-labelledby="brand-sources-heading">
     <h2 id="brand-sources-heading">Sources</h2>
@@ -206,12 +243,24 @@ const inHouseWord =
     font-size: 0.95rem;
     line-height: 1.45;
   }
-  .source-list {
+  .source-list,
+  .timepiece-list {
     display: grid;
     gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .timepiece-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-underline-offset: 0.2em;
+  }
+  .timepiece-list a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
   .source-list a {
     display: inline-flex;

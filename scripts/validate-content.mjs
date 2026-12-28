@@ -743,7 +743,8 @@ function main() {
 
   const partSlugs = partDefSlugs();
   const { errors, anchors } = validateContent(entries, partSlugs, guidedSteps);
-  errors.push(...validateTimeline(timelineEntries, READING_ORDER, entries).errors);
+  const timelineResult = validateTimeline(timelineEntries, READING_ORDER, entries);
+  errors.push(...timelineResult.errors);
   errors.push(...validateTimepieces(timepieceEntries, partSlugs));
 
   let typeEntries = [];
@@ -755,7 +756,10 @@ function main() {
   if (typeEntries.length > 0) {
     const typeResult = validateTypes(typeEntries, {
       partSlugs,
-      anchors,
+      // Timeline ids rendered on the timeline page (primary slug ids
+      // included), not only part-history anchors: type seeAlso entries
+      // may point at slug-addressed entries with no part anchors.
+      anchors: new Set([...anchors, ...timelineResult.ids]),
       imageDir: join(ROOT, 'public', 'assets', 'types'),
     });
     errors.push(...typeResult.errors);
