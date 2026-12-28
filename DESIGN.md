@@ -297,6 +297,18 @@ behaviour are unchanged. Canvas colours live in the renderer and are
 outside this token pass; overlay cues keep redundant shape/text signals
 (mesh ticks, lit power-path links when running).
 
+Embedded working models (`SimEmbed`, 2026-12-28 refactor): the same
+module in isolated configuration inside learning pages — a fourth,
+narrower context inside the 44rem read measure. Placeholder-first: a
+`--panel-deep` dashed panel ("A working model of this part loads here
+when you scroll to it.") until the lazy chunk mounts on approach;
+single-column shell (transport row over stage), `height: 26rem` at
+desktop and content height at ≤899px (stage `min-height: 18rem`);
+minimal transport (Play/Pause, presets, Fit view), no tray, layers,
+inspector, help, captions or sound; keyboard shortcuts scoped to the
+embed subtree; suspended while offscreen. The sandbox remains the
+80rem Operate surface; embeds never widen the read measure.
+
 ### Focus, targets, motion (cross-cutting rules)
 
 - **Focus:** every interactive element shows a 2px solid `--brass`

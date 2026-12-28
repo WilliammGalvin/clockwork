@@ -173,8 +173,14 @@ const placements = isolatedDemoPlacements(focus ?? 'going-train');
     min-height: 16rem;
   }
   @media (max-width: 899px) {
+    /* Mobile transport wraps tall (full-width presets, as in the
+       sandbox), so the embed heights to content like the sandbox
+       shell does instead of squeezing the stage. */
     :global(.sim-embed .sim-shell) {
-      height: 20rem;
+      height: auto;
+    }
+    :global(.sim-embed .sim-stage) {
+      min-height: 18rem;
     }
   }
 </style>
