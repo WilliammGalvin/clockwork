@@ -81,7 +81,7 @@ nothing runs away from you.
 **Explore menu:** One calm panel headed "Learn more" with four quick
 link rows (name, then one sentence). It replaces the former teaser cards.
 - **Browse the parts** — Every part has its own short page: what it does,
-  what it connects to, and where it came from. (Link: `/learn/`)
+  what it connects to, and where it came from. (Link: `/learn/parts/`)
 - **Read the timeline** — From the verge escapement of the late 13th
   century to silicon hairsprings and the quartz watch, each with its
   source. (Link: `/learn/timeline/`)
@@ -108,9 +108,14 @@ if you'd like to read first.
 
 ---
 
-## 2. Learn index
+## 2. Parts reference index
 
-**Title:** Learn — the parts of a watch movement
+The parts reference has its own page at `/learn/parts/`, separate from the
+general Learn landing page at `/learn/`. Part pages link back to the parts
+reference, and the Learn landing page and header menu link to it as
+"Parts reference" / "Look up an individual part".
+
+**Title:** Parts reference: the parts of a watch movement
 **Meta description:** Short, sourced pages on each part of a watch
 movement: what it does, how it connects, and how to try it in the
 simulator.
@@ -134,17 +139,16 @@ power along.
 
 ### 2.1 Ways to learn at /learn (updated 2026-12-27, compact menu)
 
-The Learn index lists every way in, before the reference groups, as one
-calm menu section: a single panel headed "Ways to learn" with six quick
-link rows. Each row shows the choice name followed by its one-sentence
-description. The guided path is for a first visit. The reference path is
-the grouped part pages below, kept exactly as they are for lookup.
+The Learn index lists every way in as one calm menu section: a single
+panel headed "Ways to learn" with six quick link rows. Each row shows the
+choice name followed by its one-sentence description. The guided path is
+for a first visit. The reference path is the parts reference page at
+`/learn/parts/`, kept exactly as the grouped part pages were for lookup.
 History, device types, notable timepieces and standards sit alongside
-as equal choices, so no route is only reachable by scrolling past the
-parts list. Below the ways menu, one section headed "Watch movements"
-encapsulates the reference groups (intro: "Every part of a working
-movement, grouped by job."), with each job group as a third-level
-heading.
+as equal choices. The parts reference page carries one section headed
+"Watch movements" encapsulating the reference groups (intro: "Every part
+of a working movement, grouped by job."), with each job group as a
+third-level heading.
 
 **Guided path row:**
 - **Title:** Work through a complete movement
@@ -156,7 +160,7 @@ heading.
 - **Title:** Look up an individual part
 - **Body:** Find one part page with its role, connections, key numbers
   and history, grouped by job.
-- **Link:** Look up an individual part
+- **Link:** Look up an individual part (to `/learn/parts/`)
 
 **Timeline row:**
 - **Title:** Read the timeline

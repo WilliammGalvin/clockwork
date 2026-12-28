@@ -69,10 +69,16 @@ test('landing page has no serious/critical axe violations', async ({ page }) => 
 
 test('Learn index has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn');
-  await expect(
-    page.getByRole('heading', { name: 'Learn: the parts of a watch movement' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn');
+});
+
+test('Parts reference page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/parts/');
+  await expect(
+    page.getByRole('heading', { name: 'Parts reference: the parts of a watch movement' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/');
 });
 
 test('Notable timepieces page has no serious/critical axe violations', async ({ page }) => {
