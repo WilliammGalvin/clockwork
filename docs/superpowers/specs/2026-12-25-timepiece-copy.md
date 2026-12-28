@@ -1871,4 +1871,54 @@ all part-page "In the simulator" sections and TRY_IT labels (those
 are amended with the tutorial-coverage phase of the same plan, when
 embedded models land on the part pages themselves).
 
+## 16. Sandbox tutorial coverage (added 2026-12-28, simulator refactor plan Phase 3)
+
+The sandbox loses its proactive teaching tips (onboarding beats,
+tier-1 placement captions, milestone narration) once the mechanics
+below are taught in the learning content. At-action diagnostic
+captions (locked loop, missing link, coupling broken, plate full,
+tab hidden) and the `?` help overlay stay in the sandbox: they are
+feedback at the moment of action, not a tutorial. Strings:
+
+**Guided overview panel — "Building in the sandbox":**
+
+- Paragraph 1: "The sandbox opens on an empty plate. Add parts from
+  the tray: drag one onto the plate, or select it and press Enter. A
+  wheel meshes with a pinion when the teeth are the same size and the
+  pitch circles meet at the right distance. The escape wheel, pallet
+  fork and balance couple when both escapement distances are right:
+  each reach ring turns green when its distance is within tolerance.
+  Press Play to run the train. Study speed runs ten times slower
+  than real time, Slow three times slower, and Real time keeps watch
+  pace. Fit view shows the whole plate, and Ctrl+Z undoes the last
+  change."
+- Paragraph 2: "If the train will not run, the sandbox names the
+  first missing link in power order, from barrel to escape pinion,
+  then fork and balance. A loop of gears that asks for two speeds at
+  once locks: remove one link in the red loop to free it. Removing
+  the balance while the fork is engaged leaves the train locked at
+  the pallets. The plate holds 64 parts, and two shafts cannot sit
+  in one place."
+- Paragraph 3: "Green and brighter means a distance is in tolerance.
+  A lit path means power is flowing. Your build lives in this tab:
+  refresh and it clears, and Learn pages open in a new tab so the
+  build survives. Hiding the tab pauses the movement, and it does
+  not resume on its own. Press ? in the sandbox for the keyboard
+  shortcuts: Space plays or pauses, the arrow keys nudge the
+  selected part, Delete sends it back to the tray, F fits the plate,
+  and Esc deselects."
+
+**Part page "In the simulator" additions:**
+
+- Going train: "Close a loop of gears and it locks itself: remove
+  one link in the red loop to free it."
+- Balance wheel: "Take the balance away while the fork is engaged
+  and the train locks at the pallets."
+
+**Try-it labels:** "Open the {part} in the sandbox" (was "…in the
+simulator"), including the "Open bridges and cocks…" variant. The
+going-train label is unchanged ("Load the example train and watch it
+count"). Sandbox-bound links are otherwise unchanged in Phase 3;
+embedded models on the part pages arrive in Phase 4.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
