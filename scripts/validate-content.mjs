@@ -761,7 +761,7 @@ export function validateModels(entries, options = {}) {
       errors.push(`${where}: slug "${data.slug}" must match its filename`);
     }
 
-    for (const field of ['brandSlug', 'name', 'dateLabel', 'summary', 'intendedUse', 'whyExists', 'statusNote', 'relatedTimepieceSlug']) {
+    for (const field of ['brandSlug', 'name', 'dateLabel', 'summary', 'intendedUse', 'whyExists', 'statusNote']) {
       reqString(where, data, field);
     }
     if (brandSlugs.size > 0 && typeof data.brandSlug === 'string' && data.brandSlug.trim() !== '' &&
@@ -811,8 +811,8 @@ export function validateModels(entries, options = {}) {
         errors.push(`${where}: references.current must be an array`);
       } else {
         refs.current.forEach((ref, idx) => {
-          if (typeof ref !== 'string' || ref.trim() === '') {
-            errors.push(`${where}: references.current[${idx}] must be a non-empty string`);
+          if (typeof ref !== 'string' || ref.trim() === '' || ref.trim() === 'TBD') {
+            errors.push(`${where}: references.current[${idx}] must be a non-empty string (no TBD sentinel)`);
           }
         });
       }
@@ -839,8 +839,17 @@ export function validateModels(entries, options = {}) {
     if (!movement || typeof movement !== 'object' || Array.isArray(movement)) {
       errors.push(`${where}: missing movement object`);
     } else {
-      for (const field of ['calibre', 'frequency', 'powerReserveLabel', 'originText']) {
+      for (const field of ['calibre', 'originText']) {
         reqString(`${where}: movement`, movement, field, `movement.${field}`);
+      }
+      // Optional fields: when present they must be valid (a present "TBD"
+      // string fails the numeric checks below); when absent the draft value
+      // was TBD or conflicting and is honestly omitted instead.
+      for (const field of ['frequency', 'powerReserveLabel']) {
+        if (movement[field] !== undefined &&
+            (typeof movement[field] !== 'string' || movement[field].trim() === '' || movement[field].trim() === 'TBD')) {
+          errors.push(`${where}: movement.${field} must be a non-empty string when present, got ${JSON.stringify(movement[field])}`);
+        }
       }
       if (!MODEL_MOVEMENT_TYPES.includes(movement.type)) {
         errors.push(`${where}: movement.type "${movement.type}" is not one of ${MODEL_MOVEMENT_TYPES.join(' | ')}`);
@@ -848,13 +857,17 @@ export function validateModels(entries, options = {}) {
       if (!MODEL_MOVEMENT_ORIGINS.includes(movement.origin)) {
         errors.push(`${where}: movement.origin "${movement.origin}" is not one of ${MODEL_MOVEMENT_ORIGINS.join(' | ')}`);
       }
-      const jewels = Number(movement.jewels);
-      if (!Number.isInteger(jewels) || jewels <= 0) {
-        errors.push(`${where}: movement.jewels must be a positive integer, got ${JSON.stringify(movement.jewels)}`);
+      if (movement.jewels !== undefined) {
+        const jewels = Number(movement.jewels);
+        if (!Number.isInteger(jewels) || jewels <= 0) {
+          errors.push(`${where}: movement.jewels must be a positive integer, got ${JSON.stringify(movement.jewels)}`);
+        }
       }
-      const powerReserveHours = Number(movement.powerReserveHours);
-      if (!Number.isFinite(powerReserveHours) || powerReserveHours <= 0) {
-        errors.push(`${where}: movement.powerReserveHours must be a positive number, got ${JSON.stringify(movement.powerReserveHours)}`);
+      if (movement.powerReserveHours !== undefined) {
+        const powerReserveHours = Number(movement.powerReserveHours);
+        if (!Number.isFinite(powerReserveHours) || powerReserveHours <= 0) {
+          errors.push(`${where}: movement.powerReserveHours must be a positive number, got ${JSON.stringify(movement.powerReserveHours)}`);
+        }
       }
     }
 
@@ -862,16 +875,25 @@ export function validateModels(entries, options = {}) {
     if (!caseObj || typeof caseObj !== 'object' || Array.isArray(caseObj)) {
       errors.push(`${where}: missing case object`);
     } else {
-      for (const field of ['material', 'diameterLabel', 'waterResistanceLabel']) {
+      for (const field of ['material', 'diameterLabel']) {
         reqString(`${where}: case`, caseObj, field, `case.${field}`);
       }
-      const diameterMm = Number(caseObj.diameterMm);
-      if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
-        errors.push(`${where}: case.diameterMm must be a positive number, got ${JSON.stringify(caseObj.diameterMm)}`);
+      if (caseObj.waterResistanceLabel !== undefined &&
+          (typeof caseObj.waterResistanceLabel !== 'string' || caseObj.waterResistanceLabel.trim() === '' || caseObj.waterResistanceLabel.trim() === 'TBD')) {
+        errors.push(`${where}: case.waterResistanceLabel must be a non-empty string when present, got ${JSON.stringify(caseObj.waterResistanceLabel)}`);
       }
-      const waterResistanceM = Number(caseObj.waterResistanceM);
-      if (!Number.isFinite(waterResistanceM) || waterResistanceM < 0) {
-        errors.push(`${where}: case.waterResistanceM must be a non-negative number, got ${JSON.stringify(caseObj.waterResistanceM)}`);
+      // Optional numerics: validated only when present (see movement note).
+      if (caseObj.diameterMm !== undefined) {
+        const diameterMm = Number(caseObj.diameterMm);
+        if (!Number.isFinite(diameterMm) || diameterMm <= 0) {
+          errors.push(`${where}: case.diameterMm must be a positive number, got ${JSON.stringify(caseObj.diameterMm)}`);
+        }
+      }
+      if (caseObj.waterResistanceM !== undefined) {
+        const waterResistanceM = Number(caseObj.waterResistanceM);
+        if (!Number.isFinite(waterResistanceM) || waterResistanceM < 0) {
+          errors.push(`${where}: case.waterResistanceM must be a non-negative number, got ${JSON.stringify(caseObj.waterResistanceM)}`);
+        }
       }
       if (!Array.isArray(caseObj.signatureElements) || caseObj.signatureElements.length === 0 ||
           caseObj.signatureElements.some((el) => typeof el !== 'string' || el.trim() === '')) {
@@ -888,8 +910,14 @@ export function validateModels(entries, options = {}) {
           errors.push(`${at}: must be a {name, reference, yearLabel, note} object`);
           return;
         }
-        for (const field of ['name', 'reference', 'yearLabel', 'note']) {
+        for (const field of ['name', 'note']) {
           reqString(at, variant, field);
+        }
+        for (const field of ['reference', 'yearLabel']) {
+          if (variant[field] !== undefined &&
+              (typeof variant[field] !== 'string' || variant[field].trim() === '' || variant[field].trim() === 'TBD')) {
+            errors.push(`${at}: ${field} must be a non-empty string when present`);
+          }
         }
         noEmDash(at, 'note', variant.note);
       });

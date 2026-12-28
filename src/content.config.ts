@@ -177,27 +177,31 @@ const models = defineCollection({
     movement: z.object({
       calibre: z.string(),
       type: z.enum(['automatic', 'manual', 'quartz']),
-      jewels: z.number().int().positive(),
-      frequency: z.string(),
-      powerReserveHours: z.number().positive(),
-      powerReserveLabel: z.string(),
+      // Optional: omitted when the researched draft marks the value TBD or
+      // sources conflict (never invented; see docs/research/watch-models/).
+      jewels: z.number().int().positive().optional(),
+      frequency: z.string().optional(),
+      powerReserveHours: z.number().positive().optional(),
+      powerReserveLabel: z.string().optional(),
       origin: z.enum(['in-house', 'partly', 'sourced', 'unknown']),
       originText: z.string(),
     }),
     case: z.object({
       material: z.string(),
-      diameterMm: z.number().positive(),
+      // Optional: omitted for shaped cases (length/width in diameterLabel)
+      // and where sources conflict or no value is sourced.
+      diameterMm: z.number().positive().optional(),
       diameterLabel: z.string(),
-      waterResistanceM: z.number().nonnegative(),
-      waterResistanceLabel: z.string(),
+      waterResistanceM: z.number().nonnegative().optional(),
+      waterResistanceLabel: z.string().optional(),
       signatureElements: z.array(z.string()).min(1),
     }),
     variants: z
       .array(
         z.object({
           name: z.string(),
-          reference: z.string(),
-          yearLabel: z.string(),
+          reference: z.string().optional(),
+          yearLabel: z.string().optional(),
           note: z.string(),
         }),
       )
@@ -220,7 +224,7 @@ const models = defineCollection({
         }),
       )
       .min(2),
-    relatedTimepieceSlug: z.string(),
+    relatedTimepieceSlug: z.string().optional(),
   }),
 });
 
