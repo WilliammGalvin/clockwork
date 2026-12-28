@@ -97,6 +97,39 @@ const timepieces = defineCollection({
   }),
 });
 
+// One content file per watch brand (copy doc section 12). Logos are
+// self-hosted in public/assets/brands/; every fact carries a source.
+const brands = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/brands' }),
+  schema: z.object({
+    slug: z.string(),
+    name: z.string(),
+    foundedYear: z.number().int(),
+    foundedLabel: z.string(),
+    location: z.string(),
+    summary: z.string(),
+    knownFor: z.string(),
+    inHouse: z.object({
+      level: z.enum(['yes', 'partly', 'no']),
+      text: z.string(),
+    }),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string().regex(/^https?:\/\//),
+        }),
+      )
+      .min(1),
+    image: z.object({
+      src: z.string(),
+      alt: z.string(),
+      credit: z.string(),
+      sourceUrl: z.string().regex(/^https:\/\//),
+    }),
+  }),
+});
+
 // Timeline entries live in frontmatter only (short entries; one field to
 // validate). Markdown bodies are ignored for this collection.
 const timeline = defineCollection({
@@ -121,4 +154,4 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timepieces, timeline };
+export const collections = { parts, types, timepieces, timeline, brands };

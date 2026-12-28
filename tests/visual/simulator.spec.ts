@@ -195,6 +195,46 @@ test('notable timepieces entry — Cartier Santos', async ({ page }) => {
   await expect(page).toHaveScreenshot('learn-timepieces-cartier-santos.png', VISUAL_OPTS);
 });
 
+async function waitForLogoLoaded(page: import('@playwright/test').Page): Promise<void> {
+  await page.locator('.brand-logo').first().evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+}
+
+test('watch brands index desktop (1440×900)', async ({ page }) => {
+  await page.goto('/brands/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch brands' }),
+  ).toBeVisible();
+  await waitForLogoLoaded(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('brands-index.png', VISUAL_OPTS);
+});
+
+test('watch brand page — Rolex (1440×900)', async ({ page }) => {
+  await page.goto('/brands/rolex/');
+  await expect(page.getByRole('heading', { name: 'Rolex' })).toBeVisible();
+  await waitForLogoLoaded(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('brands-rolex.png', VISUAL_OPTS);
+});
+
+test('watch brands index mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/brands/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch brands' }),
+  ).toBeVisible();
+  await waitForLogoLoaded(page);
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('brands-index-mobile.png', VISUAL_OPTS);
+});
+
 test('notable timepieces mobile (390×844)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/learn/timepieces/');

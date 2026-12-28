@@ -24,7 +24,9 @@ const currentPage =
     ? 'home'
     : pathname.startsWith('/learn/')
       ? 'learn'
-      : pathname.startsWith('/simulator')
+      : pathname.startsWith('/brands/')
+        ? 'brands'
+        : pathname.startsWith('/simulator')
         ? 'simulator'
         : undefined;
 
@@ -486,6 +488,7 @@ const LEARN_MENU_PATHS = [
                 </div>
               </div>
             </li>
+            <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}>Brands</a></li>
             <li><a class="nav-link nav-cta" href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulation</a></li>
           </ul>
         </nav>
@@ -504,7 +507,7 @@ const LEARN_MENU_PATHS = [
           learnMenu.hidden = !open;
         };
         learnButton.addEventListener('click', () => {
-          setOpen(learnMenu.hidden);
+          setOpen(learnMenu.hidden !== false);
         });
         document.addEventListener('click', (event) => {
           if (

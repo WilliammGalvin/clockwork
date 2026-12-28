@@ -1488,4 +1488,203 @@ at the end of its story instead.
   Smithsonian's pages were read as live pages after direct fetches
   were refused, which changed nothing in the wording.
 
+## 12. Watch brands (added 2026-12-27)
+
+Top-level section at `/brands/`, linked from the header nav between
+Learn and Simulation. One content file per brand in
+`src/content/brands/`, collected by the `brands` collection. Facts are
+sourced per brand below; where a claim is the brand's own wording, the
+copy attributes it rather than stating it as settled fact.
+
+**Index (`/brands/`):** Title "Watch brands". Lead: "Twelve watch
+brands, each with its founding, home and claims checked against
+sources." Grid cards link to each brand page.
+
+**Brand page fields:** name, founded year + label, location, summary
+(one or two sentences), known for (one sentence), movements made
+in-house (level: yes, partly or no, plus one sentence), sources (list
+of labelled links), logo image with credit.
+
+**Logo treatment:** self-hosted files in `public/assets/brands/`,
+shown black on a light token tile (`--text` background) inside the dark
+card, grayscale-filtered, fixed height, `object-fit: contain`, so every
+brand reads as one consistent set. Credits recorded per brand below.
+
+### 12.1 Rolex
+- **Founded:** 1905, London, by Hans Wilsdorf (Wilsdorf & Davis). HQ in
+  Geneva since 1919 (registered 1920).
+- **Location:** Geneva, Switzerland.
+- **Known for:** The Oyster, the first waterproof wristwatch (1926), and
+  the Perpetual self-winding rotor (1931), plus precision chronometers.
+- **In-house:** Yes. Integrated manufacture: the majority of watch
+  components are designed and produced in-house; movements are made at
+  Bienne.
+- **Sources:** https://www.rolex.com/en-us/about-rolex/history/1905-1919 ·
+  https://www.rolex.com/en-gb/watchmaking/a-unique-approach/bienne ·
+  https://www.rolex.com/about-rolex
+- **Logo:** Wikimedia Commons `Logo_da_Rolex.png`, public domain.
+
+### 12.2 Omega
+- **Founded:** 1848, La Chaux-de-Fonds, by Louis Brandt. Moved to
+  Biel/Bienne in 1880.
+- **Location:** Biel/Bienne, Switzerland.
+- **Known for:** Precision chronometers and sports timing; the
+  Speedmaster chronograph range.
+- **In-house:** Yes. Own calibres are developed in-house and assembled
+  at Bienne and Villeret, including the Co-Axial escapement developed
+  with George Daniels.
+- **Sources:** https://www.omegawatches.com/chronicle/1848-the-first-workshop ·
+  https://www.omegawatches.com/chronicle/1880-a-new-home
+- **Logo:** Wikimedia Commons `Omega logo.svg`, public domain.
+
+### 12.3 Patek Philippe
+- **Founded:** 1839, Geneva, as Patek, Czapek & Cie by Antoine Norbert
+  de Patek and Francois Czapek; Jean Adrien Philippe joined in 1845.
+- **Location:** Geneva, Switzerland (manufacture at Plan-les-Ouates).
+- **Known for:** Complicated watches (perpetual calendars, minute
+  repeaters) and independence: family-owned since 1932, the brand says
+  it is the oldest independent family-owned Genevan manufacture.
+- **In-house:** Yes. Independent, vertically integrated manufacture:
+  movements and external components created and produced in-house.
+- **Sources:** https://www.patek.com/en/manufacture/a-story-of-independence/the-founders ·
+  https://www.patek.com/en/manufacture/a-story-of-independence/anchored-in-geneva-and-switzerland ·
+  https://www.patek.com/en/collection/movements
+- **Logo:** Official site header mark (inline SVG from patek.com),
+  trademark of Patek Philippe, shown for identification.
+
+### 12.4 Audemars Piguet
+- **Founded:** 1875, Le Brassus, by Jules Louis Audemars and Edward
+  Auguste Piguet.
+- **Location:** Le Brassus, Vallée de Joux, Switzerland.
+- **Known for:** The Royal Oak (1972) and complicated movements; still
+  family-owned, the brand says it is the oldest manufacturer still in
+  the hands of its founding families.
+- **In-house:** Yes. An integrated manufacture today: its first
+  in-house calibre was made in 1999, and movements, cases and dials are
+  now produced in-house.
+- **Sources:** https://www.audemarspiguet.com/en/about/origins ·
+  https://apchronicles.audemarspiguet.com/en/article/lepopee-ap
+- **Logo:** Official site header mark (inline SVG from
+  audemarspiguet.com), trademark of Audemars Piguet, shown for
+  identification.
+
+### 12.5 Cartier
+- **Founded:** 1847, Paris, when Louis-François Cartier took over the
+  Paris workshop of Adolphe Picard.
+- **Location:** Paris, France; watch manufacture in La
+  Chaux-de-Fonds, Switzerland.
+- **Known for:** Shaped watches, above all the Santos (1904) and the
+  Tank (1917).
+- **In-house:** Partly. A manufacture in La Chaux-de-Fonds has developed
+  and produced Cartier movements since 2000/2001 (first in-house
+  automatic calibre, the 1904 MC, in 2010); the wider range also uses
+  sourced movements.
+- **Sources:** https://www.richemont.com/en/home/our-maisons/cartier ·
+  https://www.cartier.com/en-us/movements.html ·
+  https://www.europastar.com/the-watch-files/richemont/1004091906-cartier-jeweller-of-kings-to-luxury-watchmaker.html
+- **Logo:** Wikimedia Commons `Cartier logo.svg`, public domain.
+
+### 12.6 Seiko
+- **Founded:** 1881, Tokyo, when Kintaro Hattori established
+  K. Hattori & Co. in Ginza; the Seikosha factory followed in 1892.
+- **Location:** Tokyo, Japan.
+- **Known for:** Japan's first wristwatch (the Laurel, 1913) and a
+  vertically integrated manufacture that made almost every part
+  in-house, including hairsprings by 1910.
+- **In-house:** Yes. Integrated production from parts design and
+  manufacture to assembly, a model Seiko dates to Seikosha.
+- **Sources:** https://www.seiko.co.jp/en/group/history ·
+  https://museum.seiko.co.jp/en/knowledge/relation_08
+- **Logo:** Official site footer logo (`footer_logo_black.svg` from
+  seiko.co.jp), trademark of Seiko Group, shown for identification.
+
+### 12.7 Citizen
+- **Founded:** 1918, Tokyo, as the Shokosha Watch Research Institute;
+  Citizen Watch Co. was established in 1930.
+- **Location:** Tokyo, Japan.
+- **Known for:** Eco-Drive light-powered watches (the first solar-powered
+  analogue watch in 1976) and satellite-synchronised watches.
+- **In-house:** Yes. Citizen describes itself as a manufacture doing
+  all its manufacturing in-house, from components to final assembly,
+  with movement plants at Miyota (Japan) and La Joux-Perret
+  (Switzerland).
+- **Sources:** https://www.citizen.co.jp/global/aboutus/history.html ·
+  https://www.citizenwatch-global.com/about/history.html
+- **Logo:** Official site primary logo PNG (citizenwatch.com, Demandware
+  library), trademark of Citizen Watch, shown for identification.
+
+### 12.8 Longines
+- **Founded:** 1832, Saint-Imier, when Auguste Agassiz joined a watch
+  trading office there; Ernest Francillon built the Longines factory
+  in 1867.
+- **Location:** Saint-Imier, Switzerland.
+- **Known for:** The winged hourglass trademark (the brand presents it
+  as the oldest registered trademark still in use in watchmaking) and
+  a long history of sports timing.
+- **In-house:** No. Longines stopped manufacturing movements in-house
+  in 1988; its movements are made for it by ETA in the Swatch Group,
+  including calibres exclusive to Longines.
+- **Sources:** https://www.longines.com/en-us/universe/history ·
+  https://www.europastar.com/the-watch-files/swatch-group/1004090021-giving-the-orders-walter-von-kanel-ceo-of.html
+- **Logo:** Wikimedia Commons `Longines wordmark logo.svg`, public domain.
+
+### 12.9 TAG Heuer
+- **Founded:** 1860, Saint-Imier, by Édouard Heuer (aged 20); the
+  company settled in Bienne in 1867.
+- **Location:** Switzerland (founded in Saint-Imier; movement
+  manufacture at Chevenez).
+- **Known for:** Chronographs, from the oscillating pinion patent of
+  1887 to the Carrera and Monaco of the motor-racing era.
+- **In-house:** Partly. The Heuer 02 family of chronograph movements
+  (2017, evolving into the TH20) is made in-house at Chevenez; not
+  every model uses it.
+- **Sources:** https://www.tagheuer.com/int/en/history/history.html ·
+  https://magazine.tagheuer.com/en/2023/03/27/a-new-era-for-an-iconic-calibre-the-heuer-02-movement-evolves
+- **Logo:** Wikimedia Commons `TAG Heuer Logo.svg`, public domain.
+
+### 12.10 Jaeger-LeCoultre
+- **Founded:** 1833, Le Sentier, Vallée de Joux, when Antoine LeCoultre
+  turned the family forge into a watchmaking atelier.
+- **Location:** Le Sentier, Vallée de Joux, Switzerland.
+- **Known for:** The Reverso (1931), complicated and ultra-thin
+  movements, and supplying movements to other great houses (the
+  "Watchmaker of Watchmakers").
+- **In-house:** Yes. One of the few manufactures that creates,
+  develops, decorates and produces all its timepieces within its own
+  workshops; all crafts were brought under one roof in 1866.
+- **Sources:** https://www.jaeger-lecoultre.com/us-en/our-maison/manufacture-since-1833/history-of-jaeger-lecoultre ·
+  https://www.jaeger-lecoultre.com/us-en/our-maison/our-identity/190-years
+- **Logo:** Official site header mark (inline SVG from
+  jaeger-lecoultre.com), trademark of Jaeger-LeCoultre, shown for
+  identification.
+
+### 12.11 Vacheron Constantin
+- **Founded:** 1755, Geneva, when Jean-Marc Vacheron opened his
+  workshop and signed his first apprentice.
+- **Location:** Geneva, Switzerland (manufacture at Plan-les-Ouates).
+- **Known for:** Continuous operation since 1755 (the brand's claim to
+  be the oldest watch manufacture), complications, and the Métiers
+  d'Art decorative crafts.
+- **In-house:** Yes. The manufacture produces its movements,
+  escapements and hairsprings in-house in Geneva; some cases and dials
+  come from group suppliers.
+- **Sources:** https://www.vacheron-constantin.com/ww/en/maison/manufacture.html ·
+  https://www.vacheron-constantin.com/ww/en/maison/timeline.html
+- **Logo:** Official site header mark (inline SVG from
+  vacheron-constantin.com), trademark of Vacheron Constantin, shown
+  for identification.
+
+### 12.12 Breguet
+- **Founded:** 1775, Paris, when Abraham-Louis Breguet opened his
+  workshop on the Île de la Cité.
+- **Location:** Switzerland (manufacture at L'Orient and Le Crêt-du-Locle
+  in the Vallée de Joux and Neuchâtel mountains; founded in Paris).
+- **Known for:** The tourbillon (patented 1801) and the overcoil
+  hairspring (1795), among Abraham-Louis Breguet's inventions.
+- **In-house:** Yes. Its Vallée de Joux manufactures carry out every
+  step from designing movements to crafting cases in-house.
+- **Sources:** https://www.breguet.com/en/breguet-house ·
+  https://www.breguet.com/en/maison/breguet-manufactures
+- **Logo:** Wikimedia Commons `Breguet logo.png`, public domain.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*

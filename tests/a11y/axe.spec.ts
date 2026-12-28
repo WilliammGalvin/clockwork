@@ -148,6 +148,18 @@ test('types hub has no serious/critical axe violations', async ({ page }) => {
   await expectNoSeriousOrCritical(page, '/learn/types/');
 });
 
+test('brands index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/brands/');
+  await expect(page.getByRole('heading', { name: 'Watch brands' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/brands/');
+});
+
+test('Rolex brand page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/brands/rolex/');
+  await expect(page.getByRole('heading', { name: 'Rolex' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/brands/rolex/');
+});
+
 test('atomic clocks type page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/types/atomic-clocks/');
   await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();

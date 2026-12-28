@@ -577,6 +577,93 @@ export function validateTimeline(entries, learnSlugs, partEntries = []) {
   return { errors, ids: allIds };
 }
 
+const BRAND_IN_HOUSE_LEVELS = ['yes', 'partly', 'no'];
+
+/** Watch brand entries (copy doc section 12): sourced facts and logo files. */
+export function validateBrands(entries, { imageDir } = {}) {
+  const errors = [];
+  const seen = new Set();
+  for (const { file, data } of entries) {
+    const where = `brands: ${file}`;
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+      continue;
+    }
+    if (seen.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+    seen.add(data.slug);
+    if (file !== `${data.slug}.md`) {
+      errors.push(`${where}: slug "${data.slug}" must match its filename`);
+    }
+    for (const field of ['name', 'foundedLabel', 'location', 'summary', 'knownFor']) {
+      const value = data[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      } else if (value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash`);
+      }
+    }
+    if (typeof data.summary === 'string' && wordCount(data.summary) > 60) {
+      errors.push(`${where}: summary is ${wordCount(data.summary)} words (max 60)`);
+    }
+    const foundedYear = Number(data.foundedYear);
+    if (!Number.isInteger(foundedYear) || foundedYear < 1400 || foundedYear > 2026) {
+      errors.push(`${where}: foundedYear must be an integer year, got ${JSON.stringify(data.foundedYear)}`);
+    }
+    const inHouse = data.inHouse;
+    if (!inHouse || typeof inHouse !== 'object' || Array.isArray(inHouse)) {
+      errors.push(`${where}: missing inHouse object`);
+    } else {
+      if (!BRAND_IN_HOUSE_LEVELS.includes(inHouse.level)) {
+        errors.push(`${where}: inHouse.level "${inHouse.level}" is not one of ${BRAND_IN_HOUSE_LEVELS.join(' | ')}`);
+      }
+      if (typeof inHouse.text !== 'string' || inHouse.text.trim() === '' || inHouse.text.includes('—')) {
+        errors.push(`${where}: inHouse.text must be a non-empty string with no em dash`);
+      }
+    }
+    if (!Array.isArray(data.sources) || data.sources.length === 0) {
+      errors.push(`${where}: sources must be a non-empty array`);
+    } else {
+      data.sources.forEach((source, idx) => {
+        const at = `${where}: sources[${idx}]`;
+        if (!source || typeof source !== 'object' || Array.isArray(source)) {
+          errors.push(`${at}: must be a {label, url} object`);
+          return;
+        }
+        if (typeof source.label !== 'string' || source.label.trim() === '') {
+          errors.push(`${at}: missing or empty "label"`);
+        }
+        if (typeof source.url !== 'string' || !/^https?:\/\/\S+$/.test(source.url)) {
+          errors.push(`${at}: url is not http(s): "${source.url}"`);
+        }
+      });
+    }
+    const image = data.image;
+    if (!image || typeof image !== 'object' || Array.isArray(image)) {
+      errors.push(`${where}: missing image object`);
+    } else {
+      for (const field of ['src', 'alt', 'credit', 'sourceUrl']) {
+        if (typeof image[field] !== 'string' || image[field].trim() === '') {
+          errors.push(`${where}: image.${field} is missing or empty`);
+        }
+      }
+      if (typeof image.src === 'string' && !image.src.startsWith('/assets/brands/')) {
+        errors.push(`${where}: image.src must point at /assets/brands/: "${image.src}"`);
+      }
+      if (typeof image.sourceUrl === 'string' && image.sourceUrl.trim() !== '' &&
+          !/^https:\/\/\S+$/.test(image.sourceUrl)) {
+        errors.push(`${where}: image.sourceUrl is not https: "${image.sourceUrl}"`);
+      }
+      if (imageDir && typeof image.src === 'string') {
+        const fileName = image.src.split('/').pop();
+        if (fileName && !existsSync(join(imageDir, fileName))) {
+          errors.push(`${where}: image file missing at public/assets/brands/${fileName}`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
 function main() {
   const arg = process.argv.find((a) => a.startsWith('--content-dir='));
   const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
@@ -645,13 +732,29 @@ function main() {
     errors.push(...typeResult.errors);
   }
 
+  const brandsArg = process.argv.find((a) => a.startsWith('--brands-dir='));
+  const brandsDir = brandsArg
+    ? resolve(brandsArg.slice('--brands-dir='.length))
+    : join(ROOT, 'src', 'content', 'brands');
+  let brandEntries = [];
+  try {
+    brandEntries = loadContent(brandsDir);
+  } catch (err) {
+    errors.push(`brands content: ${err.message}`);
+  }
+  if (brandEntries.length > 0) {
+    errors.push(...validateBrands(brandEntries, {
+      imageDir: join(ROOT, 'public', 'assets', 'brands'),
+    }));
+  }
+
   if (errors.length > 0) {
     console.error(`validate-content: ${errors.length} error(s):`);
     for (const e of errors) console.error(`- ${e}`);
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${guidedSteps.length} guided steps`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guidedSteps.length} guided steps`,
   );
 }
 
