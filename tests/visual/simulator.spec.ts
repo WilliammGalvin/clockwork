@@ -7,10 +7,15 @@ import { stableStageGeometry, waitForSimulator } from '../e2e/helpers';
  * Baseline set: example train at default framing, escapement at max
  * zoom, landing desktop, and one Learn part page — all at the spec's
  * named 1440×900 viewport, tolerance maxDiffPixelRatio 0.001 (0.1%).
- * Baselines are Linux-rendered (locally with the same pinned Chromium
- * + SwiftShader args CI uses); updating them is a reviewed PR change
- * via `npx playwright test tests/visual --update-snapshots` plus human
- * review of the PNGs — never an auto-commit from CI.
+ * Baselines are rendered in an Ubuntu 24.04 container with the same
+ * fonts-liberation pin, Node 22 and pinned Chromium + SwiftShader
+ * args CI uses (host fontconfig hinting differs enough to shift body
+ * text by a few px and fail every page in CI at 1–3% of pixels);
+ * updating them is a reviewed PR change via
+ * `podman run --rm -v "$PWD:/work" -w /work ubuntu:24.04 bash -lc '… npx playwright test --project=visual --update-snapshots'`
+ * plus human review of the PNGs — never an auto-commit from CI.
+ * Local runs on non-Ubuntu hosts may therefore differ; CI is the
+ * canonical visual gate.
  *
  * Determinism measures: the visual project emulates
  * prefers-reduced-motion (no typed caption reveal, landing gears at
