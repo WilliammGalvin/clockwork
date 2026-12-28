@@ -40,6 +40,16 @@ const entries = (await getCollection('timepieces')).sort(
 const parts = await getCollection('parts');
 const partNameBySlug = new Map(parts.map((part) => [part.data.slug, part.data.name]));
 
+// Reverse of models.relatedTimepieceSlug: a model entry that names this
+// timepiece links back to its encyclopedia page. Rendered only where the
+// slug resolves to a live timepiece entry (validated on the models side).
+const models = await getCollection('models');
+const modelByTimepieceSlug = new Map(
+  models
+    .filter((model) => model.data.relatedTimepieceSlug)
+    .map((model) => [model.data.relatedTimepieceSlug as string, model.data]),
+);
+
 const renderedEntries = await Promise.all(
   entries.map(async (entry) => ({
     entry,
@@ -74,6 +84,7 @@ const renderedEntries = await Promise.all(
       const relatedPartName = relatedPart
         ? (partNameBySlug.get(relatedPart) ?? relatedPart)
         : undefined;
+      const relatedModel = modelByTimepieceSlug.get(slug);
       return (
         <section class="panel entry" aria-labelledby={slug}>
           <h2 id={slug}>{`${name} (${dateLabel})`}</h2>
@@ -113,6 +124,13 @@ const renderedEntries = await Promise.all(
           {related && (
             <p class="entry-related">
               <a href={related.href}>{related.label}</a>
+            </p>
+          )}
+          {relatedModel && (
+            <p class="entry-related">
+              <a href={`/watches/${relatedModel.brandSlug}/${relatedModel.slug}/`}>
+                {`Read the model entry: ${relatedModel.name}`}
+              </a>
             </p>
           )}
         </section>
