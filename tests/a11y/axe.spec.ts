@@ -154,6 +154,18 @@ test('simulator with the example train loaded has no serious/critical axe violat
   await expectNoSeriousOrCritical(page, '/sandbox?train=example');
 });
 
+test('mobile sandbox warning dialog open has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/parts/pallet-fork/');
+  await page.getByRole('link', { name: 'Open the pallet fork in the sandbox' }).click();
+  const dialog = page.locator('#sim-mobile-warning');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('The sandbox works best on a larger screen');
+  await expectNoSeriousOrCritical(page, '/sandbox mobile warning dialog');
+});
+
 test('embedded working model (mounted) has no serious/critical axe violations', async ({
   page,
 }) => {
