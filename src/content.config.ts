@@ -284,5 +284,4 @@ const guides = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timepieces, timeline, brands, guides };
 export const collections = { parts, types, timepieces, timeline, brands, guides, models };
