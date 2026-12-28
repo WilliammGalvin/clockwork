@@ -344,18 +344,114 @@ const LEARN_MENU_PATHS = [
       .nav-search-button svg {
         flex-shrink: 0;
       }
-      .site-search-panel {
-        /* Full-width row below wordmark/nav inside the flex header. */
-        flex: 1 1 100%;
-        margin-top: 0.75rem;
-        padding: 0.75rem;
-        background: var(--panel-deep);
+      /* Search overlay: a fixed layer over the page (not a header row),
+         so opening it never pushes content down. The wrapper centres the
+         dialog horizontally and anchors it near the top, below the
+         header band; the backdrop dims/blurs the page behind it. */
+      .site-search-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        box-sizing: border-box;
+        padding: clamp(1rem, 10vh, 6rem) 1rem 1rem;
+      }
+      .site-search-overlay[hidden] {
+        display: none;
+      }
+      .site-search-backdrop {
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--bg) 62%, transparent);
+        backdrop-filter: blur(6px) saturate(1.1);
+        -webkit-backdrop-filter: blur(6px) saturate(1.1);
+        opacity: 0;
+        transition: opacity 120ms ease-out;
+      }
+      .site-search-dialog {
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 36rem;
+        max-height: calc(100dvh - 2rem - clamp(1rem, 10vh, 6rem));
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        background: color-mix(in srgb, var(--panel-deep) 92%, transparent);
         border: 1px solid var(--border);
-        border-radius: 0.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.45);
+        opacity: 0;
+        transition: opacity 120ms ease-out;
+      }
+      .site-search-overlay.is-open .site-search-backdrop,
+      .site-search-overlay.is-open .site-search-dialog {
+        opacity: 1;
+      }
+      /* Full motion (enter 240ms from translateY 8px + scale 0.98,
+         centred origin for a centred dialog; exit shorter via
+         .is-closing) only when the user has not asked to reduce it.
+         Reduced-motion users get the opacity cross-fade above only. */
+      @media (prefers-reduced-motion: no-preference) {
+        .site-search-backdrop {
+          transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        .site-search-dialog {
+          transform: translateY(8px) scale(0.98);
+          transition:
+            opacity 240ms cubic-bezier(0.2, 0, 0, 1),
+            transform 240ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        .site-search-overlay.is-open .site-search-dialog {
+          transform: none;
+        }
+        .site-search-overlay.is-closing .site-search-backdrop,
+        .site-search-overlay.is-closing .site-search-dialog {
+          transition-duration: 150ms;
+        }
+      }
+      @media (max-width: 560px) {
+        /* Below the taller stacked (-column) mobile header. */
+        .site-search-overlay {
+          padding: 7rem 0.75rem 0.75rem;
+        }
+        .site-search-dialog {
+          max-height: calc(100dvh - 7.75rem);
+        }
+      }
+      .site-search-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.4rem;
+      }
+      .site-search-close {
+        flex-shrink: 0;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 0.7rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .site-search-close:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      @media (hover: hover) {
+        .site-search-close:hover {
+          color: var(--brass);
+        }
       }
       .site-search-label {
         display: block;
-        margin-bottom: 0.4rem;
         font-family: 'Silkscreen', monospace;
         font-size: 0.85rem;
         color: var(--brass);
@@ -387,6 +483,10 @@ const LEARN_MENU_PATHS = [
         padding: 0;
         display: grid;
         gap: 0.25rem;
+        min-height: 0;
+        max-height: min(50dvh, 24rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
       .site-search-result-link {
         display: flex;
@@ -843,21 +943,33 @@ const LEARN_MENU_PATHS = [
             </li>
           </ul>
         </nav>
-        <div class="site-search-panel" id="site-search-panel" hidden>
-          <label class="site-search-label" for="site-search-input">Search Clockwork</label>
-          <input
-            class="site-search-input"
-            id="site-search-input"
-            type="search"
-            autocomplete="off"
-            role="combobox"
-            aria-expanded="false"
-            aria-haspopup="listbox"
-            aria-controls="site-search-results"
-            aria-activedescendant=""
-          />
-          <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
-          <ul class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></ul>
+        <div
+          class="site-search-overlay site-search-panel"
+          id="site-search-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="site-search-label"
+          hidden
+        >
+          <div class="site-search-backdrop" id="site-search-backdrop" aria-hidden="true"></div>
+          <div class="site-search-dialog">
+            <div class="site-search-head">
+              <label class="site-search-label" id="site-search-label" for="site-search-input">Search Clockwork</label>
+              <button type="button" class="site-search-close" id="site-search-close" aria-label="Close search">Close</button>
+            </div>
+            <input
+              class="site-search-input"
+              id="site-search-input"
+              type="search"
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-haspopup="listbox"
+              aria-controls="site-search-results"
+            />
+            <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+            <ul class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></ul>
+          </div>
         </div>
       </div>
     </header>
