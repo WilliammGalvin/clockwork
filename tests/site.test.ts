@@ -383,12 +383,37 @@ describe('notable timepieces', () => {
     }
   });
 
-  test('every figcaption carries a credit with a licence link', () => {
+  test('every figcaption carries a credit, and its footer carries the licence and source-page links', () => {
     const html = read('learn/timepieces/index.html');
     const captions = html.match(/<figcaption[^>]*>.*?<\/figcaption>/gs) ?? [];
     expect(captions).toHaveLength(8);
     for (const caption of captions) {
-      expect(caption).toMatch(/href="https:\/\/creativecommons\.org\/[^"]+"[^>]*rel="noopener"[^>]*>[^<]+<\/a>/);
+      expect(caption).not.toContain('href=');
+    }
+    const anchorPositions = TIMEPIECE_SLUGS.map((slug) => html.indexOf(`id="${slug}"`));
+    for (const [i, slug] of TIMEPIECE_SLUGS.entries()) {
+      const end = i + 1 < anchorPositions.length ? anchorPositions[i + 1] : html.length;
+      const segment = html.slice(anchorPositions[i], end);
+      expect(segment, slug).toMatch(
+        /href="https:\/\/creativecommons\.org\/[^"]+"[^>]*rel="noopener"[^>]*>[^<]+ licence for this photograph<\/a>/,
+      );
+      expect(segment, slug).toMatch(
+        /href="https:\/\/commons\.wikimedia\.org\/[^"]+"[^>]*rel="noopener"[^>]*>[^<]+<\/a>/,
+      );
+      expect(segment, slug).toContain('Photograph:');
+    }
+  });
+
+  test("every entry's facts line is its last content paragraph (styled as footer meta)", () => {
+    const html = read('learn/timepieces/index.html');
+    const anchorPositions = TIMEPIECE_SLUGS.map((slug) => html.indexOf(`id="${slug}"`));
+    for (const [i, slug] of TIMEPIECE_SLUGS.entries()) {
+      const end = i + 1 < anchorPositions.length ? anchorPositions[i + 1] : html.length;
+      const segment = html.slice(anchorPositions[i], end);
+      const factsAt = segment.indexOf('<strong>Facts:</strong>');
+      expect(factsAt, slug).toBeGreaterThanOrEqual(0);
+      const afterFacts = segment.slice(factsAt);
+      expect(afterFacts, slug).not.toMatch(/<p>/);
     }
   });
 

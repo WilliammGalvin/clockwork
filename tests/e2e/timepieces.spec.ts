@@ -27,7 +27,7 @@ test('landing panel reaches a timepiece and its source', async ({ page }) => {
 
 test('date chip navigates to its entry', async ({ page }) => {
   await page.goto('/learn/timepieces/');
-  await page.getByRole('link', { name: '1965 and 1969' }).click();
+  await page.getByRole('link', { name: 'Omega Speedmaster (1965 and 1969)' }).click();
   await expect(page).toHaveURL(/#omega-speedmaster$/);
   const heading = page.getByRole('heading', { name: /omega speedmaster/i });
   await expect(heading).toBeVisible();
