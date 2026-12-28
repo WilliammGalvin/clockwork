@@ -1700,4 +1700,50 @@ brand reads as one consistent set. Credits recorded per brand below.
   https://www.breguet.com/en/maison/breguet-manufactures
 - **Logo:** Wikimedia Commons `Breguet logo.png`, public domain.
 
+## 13. Watch models (skeleton, added 2026-12-28)
+
+One content file per watch model in `src/content/models/` (flat, or
+nested one folder per brand), collected by the `models` collection.
+Research drafts live in
+`docs/research/watch-models/<brand-slug>/<model-slug>.md` and are
+normalised to these fields before publication. Every fact carries a
+source; where a claim is the maker's own wording, the copy attributes
+it rather than stating it as settled fact, as in section 12. No model
+copy is written yet; this section fixes fields and page headings only.
+
+**Collection fields:** slug, brandSlug (must resolve to a brands entry),
+name, yearIntroduced (number) + dateLabel, categories (dive, gmt,
+chronograph, pilot-field, reversible, dress, integrated-sports, shaped,
+complicated, quartz, electronic), summary (max 60 words), intendedUse,
+whyExists, innovations (list), references (current list;
+notableDiscontinued list of ref + label), status (in-production or
+discontinued) + statusNote, movement (calibre, type: automatic, manual
+or quartz; jewels and powerReserveHours as numbers + powerReserveLabel;
+frequency; origin: in-house, partly or external, plus originText),
+case (material, diameterMm as a number + diameterLabel,
+waterResistanceM as a number + waterResistanceLabel,
+signatureElements list), variants (list of name, reference, yearLabel,
+note), image (src under `/assets/models/`, alt, credit, licence,
+licenceUrl, sourceUrl, optional caption), sources (at least two labelled
+https links with kind: official, press or museum), relatedTimepieceSlug.
+
+**Model page template (headings and labels only):**
+
+- Title: name. Standfirst slot: summary.
+- "Introduced" + dateLabel. "Status" + statusNote.
+- "Categories" label list.
+- Heading "What it is for": intendedUse.
+- Heading "Why it exists": whyExists.
+- Heading "Firsts and innovations": innovations list.
+- Heading "Movement": calibre, type, jewels, frequency,
+  powerReserveLabel, originText rows.
+- Heading "Case": material, diameterLabel, waterResistanceLabel,
+  signatureElements list rows.
+- Heading "References": current references; "Notable discontinued":
+  ref + label list.
+- Heading "Variants": variant name, reference, yearLabel and note rows.
+- Photo with alt, caption when present, and credit + licence line.
+- "Sources" list: label links grouped or listed in source order.
+- Link onward to the related timepiece and brand pages when present.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
