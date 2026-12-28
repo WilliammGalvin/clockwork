@@ -30,6 +30,8 @@ export async function getStaticPaths() {
     list.sort(
       (a, b) =>
         a.data.yearIntroduced - b.data.yearIntroduced || a.data.slug.localeCompare(b.data.slug),
+    );
+  }
   const timepieces = await getCollection('timepieces');
   const timepiecesByBrand = new Map<string, typeof timepieces>();
   for (const timepiece of timepieces) {
