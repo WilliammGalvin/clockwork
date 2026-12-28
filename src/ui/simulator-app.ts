@@ -743,6 +743,8 @@ export interface MountSimulatorAppOpts {
   part?: string;
   /** Isolated mode: placements source. Only 'example' exists. */
   train?: 'example';
+  /** Isolated mode: explicit placements (wins over train when both given). */
+  placements?: { slug: string; x: number; y: number }[];
   speed?: SpeedPresetId;
   /** Isolated mode only: start playing on mount (never under reduced-motion). */
   autoplay?: boolean;
@@ -758,6 +760,7 @@ export interface ResolvedMountConfig {
   search?: string;
   part?: string;
   train?: 'example';
+  placements?: { slug: string; x: number; y: number }[];
   speed?: SpeedPresetId;
   autoplay: boolean;
   sound: boolean;
@@ -789,11 +792,22 @@ export function resolveMountConfig(
     opts.speed && opts.speed.length <= MAX_PARAM_LENGTH && SPEED_IDS.has(opts.speed)
       ? opts.speed
       : undefined;
+  const placements =
+    mode === 'isolated' && opts.placements
+      ? opts.placements.filter(
+          (p) =>
+            p &&
+            PART_BY_SLUG.has(p.slug) &&
+            Number.isFinite(p.x) &&
+            Number.isFinite(p.y),
+        )
+      : undefined;
   return {
     mode,
     search: mode === 'sandbox' ? opts.search : undefined,
     part: mode === 'isolated' ? validSlugParam(opts.part ?? null) : undefined,
     train: opts.train === 'example' ? 'example' : undefined,
+    placements: placements && placements.length > 0 ? placements : undefined,
     speed,
     autoplay: opts.autoplay ?? false,
     sound: opts.sound ?? mode === 'sandbox',
@@ -832,7 +846,13 @@ export function mountSimulatorApp(
           focusSlug: cfg.part,
           train: cfg.train,
         };
-  let session: Session = createSession();
+  // Isolated embeds open on the focus part's home layer at full
+  // opacity (a dial page shows the dial; a train part shows the train).
+  let session: Session = createSession(
+    cfg.mode === 'isolated' && cfg.part
+      ? { activeLayer: PART_BY_SLUG.get(cfg.part)?.homeLayer }
+      : {},
+  );
   let clock: SimClock = createClock();
   let playing = false;
   let preset: SpeedPresetId = boot.speedPreset;
@@ -1825,7 +1845,13 @@ export function mountSimulatorApp(
   if (boot.partSlug) {
     handle.tray?.highlightSlug(boot.partSlug);
   }
-  if (boot.train === 'example') {
+  if (cfg.mode === 'isolated' && cfg.placements) {
+    // Embedded demo: place the host-supplied placements directly (no
+    // example-load transaction, no confirm-replace — fresh plate).
+    for (const p of cfg.placements) {
+      applySimulatorEdit({ kind: 'place', slug: p.slug, x: p.x, y: p.y });
+    }
+  } else if (boot.train === 'example') {
     // Fresh page loads are empty and load directly; the confirm-replace
     // start from bootSimulator covers evaluation against a live plate.
     requestExampleTrain(true);

@@ -253,6 +253,28 @@ test('watch brands index mobile (390×844)', async ({ page }) => {
   await expect(page).toHaveScreenshot('brands-index-mobile.png', VISUAL_OPTS);
 });
 
+test('part page working model embed (1440×900)', async ({ page }) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  // The visual project emulates reduced-motion: the embed loads only
+  // on request and stays paused, giving a deterministic still frame.
+  await embed.locator('[data-sim-embed-load]').click();
+  await embed.locator('canvas[data-sim-canvas]').waitFor({ state: 'visible', timeout: 30_000 });
+  await page.waitForTimeout(600);
+  await expect(embed).toHaveScreenshot('part-page-embed.png', VISUAL_OPTS);
+});
+
+test('gear ratios guide working model embed (1440×900)', async ({ page }) => {
+  await page.goto('/learn/guides/gear-ratios/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await embed.locator('[data-sim-embed-load]').click();
+  await embed.locator('canvas[data-sim-canvas]').waitFor({ state: 'visible', timeout: 30_000 });
+  await page.waitForTimeout(600);
+  await expect(embed).toHaveScreenshot('gear-ratios-embed.png', VISUAL_OPTS);
+});
+
 test('notable timepieces mobile (390×844)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/learn/timepieces/');

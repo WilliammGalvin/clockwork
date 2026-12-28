@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SimEmbed from '../../../components/SimEmbed.astro';
 import { truncateAtWord } from '../../../data/learn';
 
 export async function getStaticPaths() {
@@ -45,6 +46,11 @@ const KIND_LABEL: Record<string, string> = {
   <div class="guide-content">
     <Content />
   </div>
+
+  <section class="panel" aria-labelledby="guide-working-model-heading">
+    <h2 id="guide-working-model-heading">Working model</h2>
+    <SimEmbed />
+  </section>
 
   <section class="panel" aria-labelledby="guide-try-heading">
     <h2 id="guide-try-heading">Try it</h2>

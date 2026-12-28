@@ -148,6 +148,16 @@ test('simulator with the example train loaded has no serious/critical axe violat
   await expectNoSeriousOrCritical(page, '/sandbox?train=example');
 });
 
+test('embedded working model (mounted) has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await expect(embed.locator('canvas[data-sim-canvas]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/ (embed mounted)');
+});
+
 test('types hub has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/types/');
   await expect(page.getByRole('heading', { name: 'Types of timekeeping device' })).toBeVisible();

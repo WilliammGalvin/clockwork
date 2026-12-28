@@ -224,6 +224,15 @@ describe('simulator chunk byte budget (Phase 1)', () => {
   });
 });
 
+describe('embed lazy loading (Phase 4)', () => {
+  test('SimEmbed dynamically imports the simulator chunk, never statically', () => {
+    const source = readFileSync(join(ROOT, 'src/components/SimEmbed.astro'), 'utf8');
+    expect(source).toContain("import('../ui/simulator-app')");
+    expect(source).not.toMatch(/from\s+['"][^'"]*simulator-app['"]/);
+    expect(source).not.toMatch(/^\s*import\s+['"][^'"]*simulator-app['"]/m);
+  });
+});
+
 describe('geometry cache refcount (multiple mounts)', () => {
   test('releasing one holder keeps cached geometry; releasing the last disposes', () => {
     disposeGeometryCache();

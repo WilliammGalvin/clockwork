@@ -8,6 +8,7 @@ import {
   type AudioContextLike,
 } from '../audio';
 import { resolveMountConfig } from '../simulator-app';
+import { EXAMPLE_TRAIN, isolatedDemoPlacements, PART_BY_SLUG } from '../../data/parts';
 
 describe('resolveMountConfig sandbox defaults (Phase 1: zero behaviour change)', () => {
   test('no opts resolves to the full sandbox shell', () => {
@@ -83,6 +84,56 @@ describe('resolveMountConfig isolated defaults', () => {
     });
     expect(cfg.part).toBeUndefined();
     expect(cfg.speed).toBeUndefined();
+  });
+});
+
+describe('isolated placements', () => {
+  test('every Learn slug resolves to placements containing its part', () => {
+    const learnSlugs = [
+      'mainspring-barrel', 'centre-wheel', 'third-wheel', 'fourth-wheel',
+      'going-train', 'escape-wheel', 'pallet-fork', 'balance-wheel',
+      'hairspring', 'bridges-and-cocks', 'mainplate-and-jewels', 'dial', 'hands',
+    ];
+    for (const slug of learnSlugs) {
+      const placements = isolatedDemoPlacements(slug);
+      expect(placements.length).toBeGreaterThanOrEqual(EXAMPLE_TRAIN.length);
+      if (PART_BY_SLUG.has(slug)) {
+        expect(placements.some((p) => p.slug === slug), slug).toBe(true);
+      }
+      for (const p of placements) {
+        expect(PART_BY_SLUG.has(p.slug), p.slug).toBe(true);
+        expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
+      }
+    }
+  });
+
+  test('dress parts sit at their canonical arbors', () => {
+    const centre = EXAMPLE_TRAIN.find((p) => p.slug === 'centre-wheel')!;
+    const balance = EXAMPLE_TRAIN.find((p) => p.slug === 'balance-wheel')!;
+    const dial = isolatedDemoPlacements('dial').find((p) => p.slug === 'dial')!;
+    expect(dial).toMatchObject({ x: centre.x, y: centre.y });
+    const hands = isolatedDemoPlacements('hands').find((p) => p.slug === 'hands')!;
+    expect(hands).toMatchObject({ x: centre.x, y: centre.y });
+    const bridges = isolatedDemoPlacements('bridges-and-cocks').find(
+      (p) => p.slug === 'bridges-and-cocks',
+    )!;
+    expect(bridges).toMatchObject({ x: balance.x, y: balance.y });
+  });
+
+  test('resolveMountConfig keeps only valid isolated placements', () => {
+    const cfg = resolveMountConfig({
+      mode: 'isolated',
+      placements: [
+        { slug: 'centre-wheel', x: 1, y: 2 },
+        { slug: 'bogus-part', x: 0, y: 0 },
+        { slug: 'dial', x: Number.NaN, y: 0 },
+      ],
+    });
+    expect(cfg.placements).toEqual([{ slug: 'centre-wheel', x: 1, y: 2 }]);
+    // Sandbox ignores placements entirely.
+    expect(
+      resolveMountConfig({ placements: [{ slug: 'dial', x: 0, y: 0 }] }).placements,
+    ).toBeUndefined();
   });
 });
 

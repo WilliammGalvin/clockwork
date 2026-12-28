@@ -1,0 +1,180 @@
+---
+import { isolatedDemoPlacements, PART_BY_SLUG } from '../data/parts';
+
+/**
+ * Embedded isolated-part working model (simulator refactor Phase 4):
+ * the sandbox module mounted view-only (example-train placements
+ * framed on `part`, minimal transport, no sound/captions/tray),
+ * lazy-loaded when scrolled near and suspended offscreen. The
+ * placeholder below is the no-JavaScript / pre-load state (copy
+ * doc §17); under reduced motion the model loads only on request
+ * and starts paused.
+ */
+interface Props {
+  /** Focus PartDef slug; omit for a whole-train model (guides, guided overview). */
+  part?: string;
+}
+
+const { part } = Astro.props;
+const focus = part && PART_BY_SLUG.has(part) ? part : undefined;
+const placements = isolatedDemoPlacements(focus ?? 'going-train');
+---
+
+<div
+  class="sim-embed"
+  data-sim-embed
+  data-part={focus ?? ''}
+  data-placements={JSON.stringify(placements)}
+  role="region"
+  aria-label="Working model"
+>
+  <div class="sim-embed-placeholder" data-sim-embed-placeholder>
+    <p>A working model of this part loads here when you scroll to it.</p>
+    <button type="button" data-sim-embed-load>Load the working model</button>
+  </div>
+</div>
+
+<script>
+  const embeds = document.querySelectorAll<HTMLElement>('[data-sim-embed]');
+  const reducedMotion =
+    typeof globalThis.matchMedia === 'function' &&
+    globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  embeds.forEach((el) => {
+    let handle: { destroy(): void; setSuspended(s: boolean): void } | undefined;
+    let loaded = false;
+    let loading = false;
+    const placeholder = el.querySelector('[data-sim-embed-placeholder]');
+
+    const suspendObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!handle) continue;
+                if (entry.isIntersecting) {
+                  handle.setSuspended(false);
+                  el.setAttribute('data-sim-state', 'mounted');
+                } else {
+                  handle.setSuspended(true);
+                  el.setAttribute('data-sim-state', 'suspended');
+                }
+              }
+            },
+            { threshold: 0.05 },
+          )
+        : undefined;
+
+    async function load(): Promise<void> {
+      if (loaded || loading) return;
+      loading = true;
+      try {
+        const mod = await import('../ui/simulator-app');
+        let placements: { slug: string; x: number; y: number }[] | undefined;
+        try {
+          placements = JSON.parse(el.getAttribute('data-placements') ?? '[]');
+        } catch {
+          placements = undefined;
+        }
+        handle = mod.mountSimulatorApp(el, {
+          mode: 'isolated',
+          part: el.getAttribute('data-part') || undefined,
+          placements,
+          autoplay: !reducedMotion,
+          speed: 'study',
+        });
+        loaded = true;
+        el.setAttribute('data-sim-state', 'mounted');
+        placeholder?.remove();
+        suspendObserver?.observe(el);
+      } catch {
+        el.setAttribute('data-sim-state', 'failed');
+      } finally {
+        loading = false;
+      }
+    }
+
+    el.querySelector('[data-sim-embed-load]')?.addEventListener('click', () => {
+      void load();
+    });
+
+    if (!reducedMotion && typeof IntersectionObserver !== 'undefined') {
+      const approach = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            approach.disconnect();
+            void load();
+          }
+        },
+        { rootMargin: '600px' },
+      );
+      approach.observe(el);
+    } else if (!reducedMotion) {
+      void load();
+    }
+
+    addEventListener(
+      'pagehide',
+      () => {
+        handle?.destroy();
+      },
+      { once: true },
+    );
+  });
+</script>
+
+<style>
+  .sim-embed-placeholder {
+    background: var(--panel-deep);
+    border: 1px dashed var(--border);
+    border-radius: 0.375rem;
+    padding: 1.25rem;
+    color: var(--muted);
+  }
+  .sim-embed-placeholder p {
+    margin: 0;
+  }
+  .sim-embed-placeholder button {
+    display: none;
+    min-height: 44px;
+    margin-top: 0.75rem;
+    padding: 0.45rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--brass);
+    border-radius: 0.375rem;
+    color: var(--brass);
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .sim-embed-placeholder button:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sim-embed-placeholder button {
+      display: inline-block;
+    }
+  }
+  /* Runtime shell (created by JS, hence :global): single-column embed
+     layout inside the 44rem read measure — transport row over stage. */
+  :global(.sim-embed .sim-shell) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 26rem;
+  }
+  :global(.sim-embed .sim-playback-mount) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :global(.sim-embed .sim-stage) {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 16rem;
+  }
+  @media (max-width: 899px) {
+    :global(.sim-embed .sim-shell) {
+      height: 20rem;
+    }
+  }
+</style>

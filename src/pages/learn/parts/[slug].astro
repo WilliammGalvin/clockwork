@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import SimEmbed from '../../../components/SimEmbed.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   EXAMPLE_TRAIN_PART_SLUGS,
@@ -68,6 +69,11 @@ const showExampleLink =
       )
     }
   </PartArticle>
+
+  <section class="panel" aria-labelledby="part-working-model-heading">
+    <h2 id="part-working-model-heading">Working model</h2>
+    <SimEmbed part={part.slug} />
+  </section>
 
   <section class="panel" aria-labelledby="part-try-it-heading">
     <h2 id="part-try-it-heading">Try it</h2>

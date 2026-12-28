@@ -62,11 +62,17 @@ describe('simulator narrow-viewport behaviour', () => {
     expect(bundle).toMatch(/(max-width:\s*899px|width<=899px)/);
     // Tray becomes a bottom strip, inspector a collapsed bottom sheet,
     // transport compacts — all inside the narrow media query block.
-    // Several files ship a 899px block (layout, landing, simulator);
-    // the simulator shell's block is the one carrying its classes.
-    const narrowBlock = [...bundle.matchAll(/@media \((max-width:\s*899px|width<=899px)\)/g)]
-      .map((m) => bundle.slice(m.index, m.index + 4000))
-      .find((block) => block.includes('.sim-tray')) ?? '';
+    // Several files ship a 899px block (layout, landing, simulator,
+    // embeds); the simulator shell's block is the one carrying its
+    // classes. Segment by media-query starts so unrelated chunks
+    // concatenated into the bundle cannot steal the match.
+    const mediaStarts = [...bundle.matchAll(/@media \((max-width:\s*899px|width<=899px)\)/g)].map(
+      (m) => m.index,
+    );
+    const narrowBlock =
+      mediaStarts
+        .map((start, i) => bundle.slice(start, mediaStarts[i + 1] ?? start + 20000))
+        .find((block) => block.includes('.sim-tray') && block.includes('.sim-inspector')) ?? '';
     expect(narrowBlock.length).toBeGreaterThan(0);
     expect(narrowBlock).toContain('.sim-tray');
     expect(narrowBlock).toContain('.sim-inspector');
