@@ -685,9 +685,9 @@ export const MODEL_CATEGORIES = [
 
 export const MODEL_MOVEMENT_TYPES = ['automatic', 'manual', 'quartz'];
 
-export const MODEL_MOVEMENT_ORIGINS = ['in-house', 'partly', 'external'];
+export const MODEL_MOVEMENT_ORIGINS = ['in-house', 'partly', 'sourced', 'unknown'];
 
-export const MODEL_STATUSES = ['in-production', 'discontinued'];
+export const MODEL_STATUSES = ['in-production', 'discontinued', 'heritage-only'];
 
 export const MODEL_SOURCE_KINDS = ['official', 'press', 'museum'];
 

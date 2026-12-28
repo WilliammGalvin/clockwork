@@ -172,7 +172,7 @@ const models = defineCollection({
         }),
       ),
     }),
-    status: z.enum(['in-production', 'discontinued']),
+    status: z.enum(['in-production', 'discontinued', 'heritage-only']),
     statusNote: z.string(),
     movement: z.object({
       calibre: z.string(),
@@ -181,7 +181,7 @@ const models = defineCollection({
       frequency: z.string(),
       powerReserveHours: z.number().positive(),
       powerReserveLabel: z.string(),
-      origin: z.enum(['in-house', 'partly', 'external']),
+      origin: z.enum(['in-house', 'partly', 'sourced', 'unknown']),
       originText: z.string(),
     }),
     case: z.object({

@@ -1716,10 +1716,11 @@ name, yearIntroduced (number) + dateLabel, categories (dive, gmt,
 chronograph, pilot-field, reversible, dress, integrated-sports, shaped,
 complicated, quartz, electronic), summary (max 60 words), intendedUse,
 whyExists, innovations (list), references (current list;
-notableDiscontinued list of ref + label), status (in-production or
-discontinued) + statusNote, movement (calibre, type: automatic, manual
-or quartz; jewels and powerReserveHours as numbers + powerReserveLabel;
-frequency; origin: in-house, partly or external, plus originText),
+notableDiscontinued list of ref + label), status (in-production,
+discontinued or heritage-only) + statusNote, movement (calibre, type:
+automatic, manual or quartz; jewels and powerReserveHours as numbers +
+powerReserveLabel; frequency; origin: in-house, partly, sourced or
+unknown, plus originText),
 case (material, diameterMm as a number + diameterLabel,
 waterResistanceM as a number + waterResistanceLabel,
 signatureElements list), variants (list of name, reference, yearLabel,
