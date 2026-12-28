@@ -126,7 +126,7 @@ const groups = LEARN_GROUPS.map((group) => ({
   }
   .continue-panel {
     padding: 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
   }
   .continue-actions {
     display: flex;
@@ -176,6 +176,9 @@ const groups = LEARN_GROUPS.map((group) => ({
     color: var(--muted);
     font-size: 0.95rem;
   }
+  .continue-progress {
+    margin-top: 1rem;
+  }
   .overview-row {
     margin: 0 0 1.5rem;
   }
@@ -209,7 +212,7 @@ const groups = LEARN_GROUPS.map((group) => ({
   .step-link {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.35rem;
     min-height: 44px;
     padding: 0.65rem 0.9rem;
     background: var(--panel-deep);
@@ -234,6 +237,7 @@ const groups = LEARN_GROUPS.map((group) => ({
     font-size: 0.9rem;
   }
   .step-visited {
+    margin-inline-start: 0.5rem;
     color: var(--brass);
     font-weight: 600;
   }
