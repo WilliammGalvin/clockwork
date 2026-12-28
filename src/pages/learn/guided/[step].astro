@@ -110,7 +110,15 @@ const tryItHref = part
   <section class="panel" aria-labelledby="guided-recall-heading">
     <h2 id="guided-recall-heading">Before you move on</h2>
     <details class="recall">
-      <summary>{step.recallQuestion}</summary>
+      <summary>
+        <span class="recall-main">
+          <span class="recall-eyebrow">Flashcard:</span>
+          <span class="recall-question">{step.recallQuestion}</span>
+        </span>
+        <span class="recall-action recall-action--show" aria-hidden="true">Show answer</span>
+        <span class="recall-action recall-action--hide" aria-hidden="true">Hide answer</span>
+        <span class="recall-marker" aria-hidden="true" />
+      </summary>
       <p>{step.recallAnswer}</p>
     </details>
   </section>
@@ -293,22 +301,101 @@ const tryItHref = part
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
+  .recall {
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .recall[open] {
+    border-color: var(--brass);
+    background: color-mix(in srgb, var(--brass) 8%, var(--panel-deep));
+  }
+  @media (hover: hover) {
+    .recall:hover {
+      border-color: var(--brass);
+    }
+  }
   .recall summary {
     display: flex;
     align-items: center;
+    gap: 0.75rem;
     min-height: 44px;
+    padding: 0.85rem 1rem;
+    border-radius: 0.375rem;
     cursor: pointer;
     color: var(--text);
+    list-style: none;
+  }
+  .recall summary::-webkit-details-marker {
+    display: none;
+  }
+  .recall-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .recall-eyebrow {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+  }
+  .recall-question {
     font-weight: 600;
+  }
+  .recall-action {
+    flex: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+    white-space: nowrap;
+  }
+  .recall-action--hide {
+    display: none;
+  }
+  .recall[open] .recall-action--hide {
+    display: inline;
+  }
+  .recall[open] .recall-action--show {
+    display: none;
+  }
+  .recall-marker {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--brass);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .recall-marker {
+      transition: transform 160ms ease;
+    }
+  }
+  .recall[open] .recall-marker {
+    transform: rotate(90deg);
   }
   .recall summary:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
   .recall p {
-    margin-top: 0.5rem;
+    margin: 0;
+    padding: 0 1rem 1rem;
     color: var(--muted);
     line-height: 1.55;
+  }
+  @media (max-width: 600px) {
+    .recall summary {
+      flex-wrap: wrap;
+    }
+    .recall-main {
+      flex-basis: 100%;
+    }
+    .recall-action {
+      margin-left: auto;
+    }
   }
   .try-it {
     display: flex;
