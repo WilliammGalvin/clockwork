@@ -2,11 +2,6 @@
 slug: going-train
 name: Going train
 tier1: Multiplies speed five-thousandfold, barrel to escape.
-tier2:
-  - Each stage trades torque for speed. By the escape wheel there is almost none left.
-tier3: >-
-  Odd loops lock themselves: go round a three-wheel loop and the directions
-  disagree. Even loops with matched ratios can run.
 role: >-
   The going train is the chain from barrel to escape wheel. Each stage
   multiplies by the ratio of a wheel's teeth to the next pinion's leaves,
@@ -20,8 +15,10 @@ connections: >-
 inSimulator: >-
   A wheel meshes a pinion of the same module, at the right distance and
   height. Build the canonical chain, branch it, or close a loop and
-  lock it. Speeds are set backwards from the escapement, so whatever you build,
-  the inspector shows each shaft's implied period.
+  lock it. Close a loop of gears and it locks itself: remove one link
+  in the red loop to free it. Speeds are set backwards from the
+  escapement, so whatever you build, the inspector shows each shaft's
+  implied period.
 history: []
 seeAlso:
   - mainspring-barrel

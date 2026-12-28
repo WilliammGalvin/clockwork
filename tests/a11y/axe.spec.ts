@@ -126,26 +126,36 @@ test('timeline page has no serious/critical axe violations', async ({ page }) =>
 });
 
 test('simulator empty plate has no serious/critical axe violations', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(0);
   // Exact copy-doc §5 empty-selection line proves the shell mounted.
   await expect(page.locator('.sim-inspector')).toContainText(
     'Nothing selected. Select a part to see its numbers, or drag one in from the tray.',
   );
-  await expectNoSeriousOrCritical(page, '/simulator (empty)');
+  await expectNoSeriousOrCritical(page, '/sandbox (empty)');
 });
 
 test('simulator with the example train loaded has no serious/critical axe violations', async ({
   page,
 }) => {
-  await page.goto('/simulator?train=example');
+  await page.goto('/sandbox?train=example');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-captions')).toContainText(
     'Example train loaded. Take it apart and rebuild it.',
   );
-  await expectNoSeriousOrCritical(page, '/simulator?train=example');
+  await expectNoSeriousOrCritical(page, '/sandbox?train=example');
+});
+
+test('embedded working model (mounted) has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await expect(embed.locator('canvas[data-sim-canvas]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/ (embed mounted)');
 });
 
 test('types hub has no serious/critical axe violations', async ({ page }) => {

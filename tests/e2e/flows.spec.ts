@@ -15,9 +15,9 @@ import {
  * pallet fork and balance, so the example build is complete and
  * eligible to beat. The load edit itself fires no milestones 2–5
  * (asserted headlessly in session.test exampleLoadFiresNoMilestones);
- * at UI level the load shows only the example-train caption. The
- * ticking caption then appears via the app's first-beat path when
- * the user presses Play — current behaviour, asserted as-is.
+ * at UI level the load shows only the example-train caption. First
+ * beat shows no narration caption (removed in the Phase 3 tips
+ * pass, copy doc §16) — the transport beat readout is the feedback.
  */
 
 const captions = (page: import('@playwright/test').Page) => page.locator('.sim-captions');
@@ -29,7 +29,7 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
 }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Load the example train' }).click();
-  await expect(page).toHaveURL(/\/simulator\?train=example/);
+  await expect(page).toHaveURL(/\/sandbox\?train=example/);
   await waitForSimulator(page);
 
   // B1 at UI level: the load alone shows only the example-train caption
@@ -42,10 +42,10 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-speed-badge')).toContainText('Study speed · 10× slower');
 
-  // Play at Study (default preset) → first-beat caption (§6.1 #5) via
-  // the app's first-beat path during Play.
+  // Play at Study (default preset): no first-beat narration caption
+  // (Phase 3 removal); the beat readout below carries the feedback.
   await page.locator('.sim-transport-play').click();
-  await expect(captions(page)).toContainText("It is ticking.");
+  await expect(captions(page)).not.toContainText("It is ticking.");
   // While playing, the beat readout shows the raw phase word at the
   // landing instant ("Beat 10 · lock"); the copy-doc §6.4 word forms
   // (locked/unlocking/impulse/drop) are the paused labels asserted below.
@@ -62,10 +62,10 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
   await expect(transportStatus(page)).toHaveText(frozen!);
 });
 
-test('drag barrel → centre wheel magnet-snaps into mesh with the Power is waiting caption', async ({
+test('drag barrel → centre wheel magnet-snaps into mesh with the meshed caption', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   // Barrel onto the plate, centre wheel aimed just off the exact 12 mm
@@ -74,9 +74,10 @@ test('drag barrel → centre wheel magnet-snaps into mesh with the Power is wait
   await trayDragToWorld(page, 'mainspring-barrel', { x: 0, y: 0 });
   await trayDragToWorld(page, 'centre-wheel', { x: 12.1, y: 0 });
 
-  // First powered pair milestone (copy doc §6.1 #3).
+  // Meshed diagnostic caption (retained feedback, not narration):
+  // the milestone "Power is waiting" line was removed in Phase 3.
   await expect(captions(page)).toContainText(
-    'Power is waiting. The fork will let it through, beat by beat.',
+    'Meshed: 84 teeth drive a 12-leaf pinion. The pinion spins faster.',
   );
 
   // The dropped centre wheel is selected, meshed with the barrel and
@@ -88,29 +89,36 @@ test('drag barrel → centre wheel magnet-snaps into mesh with the Power is wait
   await expect(inspector).toContainText('Meshed, waiting for the escapement');
 });
 
-test('cold visit shows a working Dismiss tips button on the queue path (C2-01)', async ({
+test('cold visit has no proactive tips; help and diagnostics carry the guidance', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
-  const dismiss = page.getByRole('button', { name: 'Dismiss tips' });
-  await expect(dismiss).toBeVisible();
-  await expect(page.locator('.sim-onboarding')).toHaveAttribute('aria-live', 'off');
-  // The visible tip text rides the caption slot (C2-01 model a).
-  await expect(captions(page)).toContainText('Drag the mainspring barrel onto the plate.');
-  await dismiss.click();
-  await expect(page.locator('.sim-onboarding')).toBeHidden();
-  await expect(dismiss).toBeHidden();
-  // Dismissing clears the visible onboarding caption, not just the row,
-  // and focus lands on the stage (the shell's programmatic focus target)
-  // instead of being dropped with the removed button.
+  // Phase 3 (copy doc §16): no onboarding banner, no Dismiss button, no
+  // opening caption — building is taught in the guided overview, and
+  // the sandbox itself answers only at the moment of action.
+  await expect(page.getByRole('button', { name: 'Dismiss tips' })).toHaveCount(0);
+  await expect(page.locator('.sim-onboarding')).toHaveCount(0);
   await expect(captions(page)).toHaveText('');
-  await expect(captions(page)).toBeHidden();
-  await expect(page.locator('.sim-stage')).toBeFocused();
+
+  // Placing a part shows no tier-1 narration.
+  await placeViaTrayEnter(page, 'mainspring-barrel');
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
+  await expect(captions(page)).toHaveText('');
+
+  // Play with an incomplete chain still names the first missing link.
+  await page.locator('.sim-transport-play').click();
+  await expect(captions(page)).toContainText('is missing, so the train cannot run.');
+
+  // The user-invoked help overlay lists the keyboard shortcuts.
+  await page.keyboard.press('?');
+  await expect(page.locator('.sim-help')).toContainText('play or pause');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sim-help')).toBeHidden();
 });
 
 test('changing speed preset while paused announces the new speed (C2-03)', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   const live = page.locator('.sim-playback [aria-live="polite"]');
   await page.getByRole('button', { name: 'Real time' }).click();
@@ -141,7 +149,7 @@ test('skip-link lands focus on main with no outline box (C2-04, revised)', async
 test('rim-flick on the balance sets the inspector amplitude readout above zero', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   await trayDragToWorld(page, 'balance-wheel', { x: 0, y: 0 });
@@ -195,13 +203,13 @@ test('learn → types hub → quartz subpage → back, and balance page reaches 
 
   await page.goto('/learn/types/balance-wheel/');
   await page.getByRole('link', { name: 'Load the example train and watch it count' }).click();
-  await expect(page).toHaveURL(/\/simulator\?train=example$/);
+  await expect(page).toHaveURL(/\/sandbox\?train=example$/);
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
 });
 
 test('inspector amplitude decays live after a flick at real time', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   await placeViaTrayEnter(page, 'balance-wheel');
   const inspector = page.locator('.sim-inspector');

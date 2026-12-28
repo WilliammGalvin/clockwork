@@ -24,7 +24,7 @@ import {
   buildGearGeometry,
   buildHandGeometry,
   buildHairspringGeometry,
-  disposeGeometryCache,
+  acquireGeometryCache,
   geometryCacheStats,
 } from './geometry';
 import type { GearOptions } from './geometry';
@@ -44,6 +44,11 @@ export interface RenderSnapshot {
 export interface RendererHandle {
   render(snap: RenderSnapshot): void;
   setCamera(c: { cx: number; cy: number; zoom: number }): void;
+  /**
+   * Gate all drawing (animation loop and render()) while keeping the
+   * latest snapshot, for offscreen embeds. Resuming redraws once.
+   */
+  setSuspended(suspended: boolean): void;
   dispose(): void;
   webglOK: boolean;
 }
@@ -231,6 +236,9 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     },
     setCamera(c) {
       camera = { ...camera, ...c };
+    },
+    setSuspended() {
+      // No GL work exists to gate.
     },
     dispose() {
       lastSnap = null;
@@ -625,15 +633,22 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     resizeObserver.observe(canvas);
   }
 
+  // Shared geometry cache is refcounted across coexisting mounts:
+  // disposed only when the last renderer releases (Phase 1).
+  const releaseGeometryCache = acquireGeometryCache();
+  let suspended = false;
+  let disposed = false;
+
   resize();
   gl.setAnimationLoop(() => {
-    if (lastSnap) drawFrame();
+    if (!suspended && lastSnap) drawFrame();
   });
 
   return {
     webglOK: true,
     render(snap: RenderSnapshot) {
       lastSnap = snap;
+      if (suspended) return;
       sync(snap);
       resize();
       drawFrame();
@@ -642,7 +657,16 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
       camera = { ...camera, cx: c.cx, cy: c.cy, zoom: c.zoom };
       resize();
     },
+    setSuspended(next: boolean) {
+      suspended = next;
+      if (!suspended && !disposed && lastSnap) {
+        resize();
+        drawFrame();
+      }
+    },
     dispose() {
+      if (disposed) return;
+      disposed = true;
       gl.setAnimationLoop(null);
       resizeObserver?.disconnect();
       if (typeof window !== 'undefined') {
@@ -658,14 +682,14 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
       materials.clear();
       scene.traverse((obj) => {
         // Plate/grid geometries are renderer-owned; cached gear geometry is
-        // disposed via disposeGeometryCache below. Line geometries (hairspring)
+        // released via the refcounted cache below. Line geometries (hairspring)
         // belong to parts, so dispose them here.
         const line = obj as THREE.Line;
         if (obj instanceof THREE.Line) line.geometry.dispose();
         const mat = (obj as THREE.Mesh).material as THREE.Material | undefined;
         if (mat && !(mat instanceof THREE.MeshStandardMaterial)) mat.dispose();
       });
-      disposeGeometryCache();
+      releaseGeometryCache();
       target?.dispose();
       target = null;
       quad.geometry.dispose();

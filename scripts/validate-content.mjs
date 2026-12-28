@@ -5,7 +5,7 @@
 //   each file's slug matches its filename.
 // - every history item has date + text + sourceUrl (a URL).
 // - Tier-1 <= 7 words.
-// - no ALL-CAPS app copy: name/tier1/tier2/tier3 fail if >80% of letters
+// - no ALL-CAPS app copy: name/tier1 fail if >80% of letters
 //   are uppercase (calm sentence-case tone rule).
 // - seeAlso entries are known Learn slugs or timeline#<anchor> links whose
 //   anchor is derived from a history item (see historyAnchor).
@@ -49,7 +49,6 @@ const REQUIRED_STRING_FIELDS = [
   'slug',
   'name',
   'tier1',
-  'tier3',
   'role',
   'connections',
   'inSimulator',
@@ -142,10 +141,6 @@ export function validateContent(entries, partSlugs, guidedSteps) {
         errors.push(`${where}: missing or empty "${field}"`);
       }
     }
-    if (!Array.isArray(data.tier2) || data.tier2.length === 0 ||
-        data.tier2.some((l) => typeof l !== 'string' || l.trim() === '')) {
-      errors.push(`${where}: tier2 must be a non-empty array of strings`);
-    }
     if (!Array.isArray(data.history)) {
       errors.push(`${where}: history must be an array`);
     }
@@ -177,8 +172,6 @@ export function validateContent(entries, partSlugs, guidedSteps) {
     const capsFields = [
       ['name', data.name],
       ['tier1', data.tier1],
-      ['tier3', data.tier3],
-      ...(Array.isArray(data.tier2) ? data.tier2.map((l, i2) => [`tier2[${i2}]`, l]) : []),
     ];
     for (const [field, value] of capsFields) {
       if (typeof value === 'string' && upperShare(value) > 0.8) {

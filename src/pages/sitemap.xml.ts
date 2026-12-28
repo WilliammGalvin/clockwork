@@ -39,7 +39,7 @@ const paths = [
   '/watches/',
   ...MODEL_BRAND_SLUGS.map((slug) => `/watches/${slug}/`),
   ...MODEL_PATHS,
-  '/simulator',
+  '/sandbox/',
 ];
 
 const xml = (loc: string) =>

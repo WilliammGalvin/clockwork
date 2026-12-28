@@ -46,7 +46,7 @@ async function waitForCaptionExpired(page: import('@playwright/test').Page): Pro
 }
 
 test('example train at default framing (1440×900)', async ({ page }) => {
-  await page.goto('/simulator?train=example');
+  await page.goto('/sandbox?train=example');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   // Exact copy-doc §6.3 caption proves the load landed before settling.
@@ -71,7 +71,7 @@ test('escapement at max zoom', async ({ page }) => {
   // illegible mush frame, rejected on review of the first candidate.)
   // The cursor sits at the stage centre — the escape wheel's screen
   // position after focusing — so zooming keeps it centred.
-  await page.goto('/simulator?train=example&part=escape-wheel&focus=escape-wheel&speed=study');
+  await page.goto('/sandbox?train=example&part=escape-wheel&focus=escape-wheel&speed=study');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-heading')).toHaveText('Escape wheel 1');
   await waitForCaptionExpired(page);
@@ -251,6 +251,28 @@ test('watch brands index mobile (390×844)', async ({ page }) => {
   await waitForLogoLoaded(page);
   await settlePage(page);
   await expect(page).toHaveScreenshot('brands-index-mobile.png', VISUAL_OPTS);
+});
+
+test('part page working model embed (1440×900)', async ({ page }) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  // The visual project emulates reduced-motion: the embed loads only
+  // on request and stays paused, giving a deterministic still frame.
+  await embed.locator('[data-sim-embed-load]').click();
+  await embed.locator('canvas[data-sim-canvas]').waitFor({ state: 'visible', timeout: 30_000 });
+  await page.waitForTimeout(600);
+  await expect(embed).toHaveScreenshot('part-page-embed.png', VISUAL_OPTS);
+});
+
+test('gear ratios guide working model embed (1440×900)', async ({ page }) => {
+  await page.goto('/learn/guides/gear-ratios/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await embed.locator('[data-sim-embed-load]').click();
+  await embed.locator('canvas[data-sim-canvas]').waitFor({ state: 'visible', timeout: 30_000 });
+  await page.waitForTimeout(600);
+  await expect(embed).toHaveScreenshot('gear-ratios-embed.png', VISUAL_OPTS);
 });
 
 test('notable timepieces mobile (390×844)', async ({ page }) => {

@@ -321,6 +321,27 @@ export function disposeGeometryCache(): void {
   geometryCache.clear();
 }
 
+let geometryCacheHolders = 0;
+
+/**
+ * Hold the shared geometry cache for one renderer's lifetime. The
+ * cache is disposed only when the last holder releases, so destroying
+ * one of two coexisting simulator mounts cannot pull geometry out
+ * from under the other (Phase 1 multi-mount lifecycle fix; previously
+ * any renderer's dispose() disposed the module-global cache).
+ * The returned release function is idempotent.
+ */
+export function acquireGeometryCache(): () => void {
+  geometryCacheHolders += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    geometryCacheHolders = Math.max(0, geometryCacheHolders - 1);
+    if (geometryCacheHolders === 0) disposeGeometryCache();
+  };
+}
+
 export interface ForkStoneLayout {
   escapePitchRadiusMm: number;
   palletArborRatio: number;

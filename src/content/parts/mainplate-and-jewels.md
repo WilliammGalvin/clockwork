@@ -2,9 +2,6 @@
 slug: mainplate-and-jewels
 name: Mainplate and jewels
 tier1: The bed everything pivots in.
-tier2:
-  - Everything pivots in this. The grid helps you place parts.
-tier3: Count the pivots and you count the jewel bearings. The pallet stones and impulse jewel are jewels too, but they are not bearings.
 role: >-
   The mainplate is the movement's foundation: a thick plate with wells and
   jewel bearings for the lower pivots. The gear train sits in it; bridges

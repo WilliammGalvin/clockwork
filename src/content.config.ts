@@ -10,8 +10,6 @@ const parts = defineCollection({
     slug: z.string(),
     name: z.string(),
     tier1: z.string(),
-    tier2: z.array(z.string()).min(1),
-    tier3: z.string(),
     role: z.string(),
     connections: z.string(),
     inSimulator: z.string(),

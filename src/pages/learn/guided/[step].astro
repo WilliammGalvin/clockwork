@@ -2,9 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import SimEmbed from '../../../components/SimEmbed.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   GUIDED_STEPS,
+  OVERVIEW_SANDBOX_PANEL,
   READING_ORDER,
   TRY_IT_TEXT,
   firstSentence,
@@ -47,11 +49,11 @@ const description = truncateAtWord(
   155,
 );
 
-const tryItText = part ? (TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator') : undefined;
+const tryItText = part ? (TRY_IT_TEXT[part.slug] ?? 'Open it in the sandbox') : undefined;
 const tryItHref = part
   ? part.slug === 'going-train'
-    ? '/simulator?train=example'
-    : `/simulator?part=${part.slug}`
+    ? '/sandbox?train=example'
+    : `/sandbox?part=${part.slug}`
   : undefined;
 ---
 
@@ -78,6 +80,13 @@ const tryItHref = part
             Read the going train overview
           </a>
         </p>
+        <section class="panel" aria-labelledby="overview-sandbox-heading">
+          <h2 id="overview-sandbox-heading">{OVERVIEW_SANDBOX_PANEL.heading}</h2>
+          {OVERVIEW_SANDBOX_PANEL.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <p class="overview-sandbox-link">
+            <a href="/sandbox">Open the sandbox</a>
+          </p>
+        </section>
       </>
     ) : (
       entry &&
@@ -100,6 +109,11 @@ const tryItHref = part
       <summary>{step.recallQuestion}</summary>
       <p>{step.recallAnswer}</p>
     </details>
+  </section>
+
+  <section class="panel" aria-labelledby="guided-working-model-heading">
+    <h2 id="guided-working-model-heading">Working model</h2>
+    {part ? <SimEmbed part={part.slug} /> : <SimEmbed />}
   </section>
 
   {
@@ -137,7 +151,7 @@ const tryItHref = part
         ) : (
           isLastStep && (
             <li>
-              <a class="reading-order-link" href="/simulator?train=example">
+              <a class="reading-order-link" href="/sandbox?train=example">
                 Load the example train
               </a>
             </li>
@@ -241,6 +255,19 @@ const tryItHref = part
   .panel p {
     margin: 0;
     color: var(--text);
+  }
+  .panel p + p {
+    margin-top: 0.75rem;
+  }
+  .overview-sandbox-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .overview-sandbox-link a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
   .recall summary {
     display: flex;

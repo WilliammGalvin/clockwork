@@ -93,7 +93,7 @@ each pair of wheels, and press Play. The escapement lets the power
 through one beat at a time, so you can follow it in slow motion or at
 full speed.
 
-**Primary CTA:** Enter the simulator
+**Primary CTA:** Enter the sandbox
 **Secondary CTA:** Load the example train
 **CTA microcopy (under buttons):** The example train starts paused, so
 nothing runs away from you.
@@ -115,15 +115,15 @@ link rows (name, then one sentence). It replaces the former teaser cards.
 **Header nav:** Four items. Home (link). Learn (dropdown button
 opening the guided path, parts reference, timeline, types, notable
 timepieces, standards, then every part by name). Brands (link to
-`/brands/`). Simulation (link to `/simulator`).
+`/brands/`). Sandbox (link to `/sandbox`).
 **Footer:** Built with ❤️ by William Galvin.
 
 **Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
 Learn works anywhere.
 Primary CTA becomes: Start with Learn
 
-**`<noscript>` (landing + simulator):** This page works without JavaScript
-to read, but the simulator needs it to run. The Learn pages are all here
+**`<noscript>` (landing + sandbox):** This page works without JavaScript
+to read, but the sandbox needs it to run. The Learn pages are all here
 if you'd like to read first.
 
 ---
@@ -860,7 +860,7 @@ interrupted the download. Your Learn pages are unaffected." Button:
 **Unknown deep-link part:** caption "Unknown part. Drag a part in from
 the tray."
 **404:** Heading "This page has run down." Body: "There's nothing at
-this address. Use the links below." Links: Home · Learn · Simulator.
+this address. Use the links below." Links: Home · Learn · Sandbox.
 **Empty plate (sim, after onboarding dismissed):** inspector state §5.
 **Paused with nothing placed:** Play press → caption "An empty plate —
 drag the barrel in, or load the example train."
@@ -876,8 +876,11 @@ drag the barrel in, or load the example train."
   (truncate at 155 characters at a word boundary).
 - Timeline: title "Timeline — eleven dates in the history of the movement";
   description §4 intro, first two sentences.
-- Simulator: title "Simulator — build a watch, piece by piece"; `noindex`
-  is **not** set (shareable), description §1 meta reused.
+- Sandbox: title "Sandbox — build a watch, piece by piece"; `noindex`
+  is **not** set (shareable), description §1 meta reused. Canonical
+  route `/sandbox`; `/simulator` remains an alias serving the identical
+  page (canonical link to `/sandbox`) so existing deep links, query
+  string included, keep working.
 - Guided index: title "Guided: a complete watch movement, step by step";
   description: the guided path card body in §2.1.
 - Guided step: title "{Lesson title} | Learn"; description: the step
@@ -1909,5 +1912,106 @@ train in `src/data/parts.ts` and the linked part pages (barrel great
 wheel 84, centre pinion 12 and wheel 80, third pinion 10 and wheel 60,
 fourth pinion 8 and wheel 120, escape pinion 10 and wheel 15). No
 count is taken from an outside example train.
+
+## 15. Sandbox rename (added 2026-12-28, simulator refactor plan Phase 2)
+
+The standalone simulator page is renamed **Sandbox**: it is the free
+play surface (place parts, mesh, run), distinct from the embedded
+working models inside learning pages. Strings changed in code, under
+this amendment (copy first, code second):
+
+- Header nav item: **Sandbox** (was Simulation), link `/sandbox`.
+- Sandbox page: title **Sandbox | Clockwork**, H1 **Sandbox**. Meta
+  description unchanged: "Place the parts, mesh the gears, and watch
+  the escapement tick. Learn how a watch movement works."
+- Landing primary CTA: **Enter the sandbox** (was "Enter the
+  simulator"), link `/sandbox`. Secondary example-train CTA unchanged
+  except link `/sandbox?train=example`.
+- 404 link: **Sandbox**, link `/sandbox`.
+- Search index: entry title **Sandbox**, href `/sandbox`, snippet
+  "Build a watch, piece by piece, in the interactive movement
+  sandbox." Home entry snippet ends "and the sandbox."
+- Sandbox noscript line: "The sandbox needs JavaScript. The Learn
+  pages do not."
+- Route: `/sandbox` is canonical; `/simulator` remains an alias
+  serving the identical page so every existing deep link (including
+  `?train=example`, `?part=`, `?speed=`, `?focus=`) keeps working.
+  The sitemap emits `/sandbox` only.
+
+Unchanged in this phase: app-internal runtime copy in the sandbox
+(captions, help overlay, WebGL fallback and loading lines in §5/§7),
+all part-page "In the simulator" sections and TRY_IT labels (those
+are amended with the tutorial-coverage phase of the same plan, when
+embedded models land on the part pages themselves).
+
+## 16. Sandbox tutorial coverage (added 2026-12-28, simulator refactor plan Phase 3)
+
+The sandbox loses its proactive teaching tips (onboarding beats,
+tier-1 placement captions, milestone narration) once the mechanics
+below are taught in the learning content. At-action diagnostic
+captions (locked loop, missing link, coupling broken, plate full,
+tab hidden) and the `?` help overlay stay in the sandbox: they are
+feedback at the moment of action, not a tutorial. Strings:
+
+**Guided overview panel — "Building in the sandbox":**
+
+- Paragraph 1: "The sandbox opens on an empty plate. Add parts from
+  the tray: drag one onto the plate, or select it and press Enter. A
+  wheel meshes with a pinion when the teeth are the same size and the
+  pitch circles meet at the right distance. The escape wheel, pallet
+  fork and balance couple when both escapement distances are right:
+  each reach ring turns green when its distance is within tolerance.
+  Press Play to run the train. Study speed runs ten times slower
+  than real time, Slow three times slower, and Real time keeps watch
+  pace. Fit view shows the whole plate, and Ctrl+Z undoes the last
+  change."
+- Paragraph 2: "If the train will not run, the sandbox names the
+  first missing link in power order, from barrel to escape pinion,
+  then fork and balance. A loop of gears that asks for two speeds at
+  once locks: remove one link in the red loop to free it. Removing
+  the balance while the fork is engaged leaves the train locked at
+  the pallets. The plate holds 64 parts, and two shafts cannot sit
+  in one place."
+- Paragraph 3: "Green and brighter means a distance is in tolerance.
+  A lit path means power is flowing. Your build lives in this tab:
+  refresh and it clears, and Learn pages open in a new tab so the
+  build survives. Hiding the tab pauses the movement, and it does
+  not resume on its own. Press ? in the sandbox for the keyboard
+  shortcuts: Space plays or pauses, the arrow keys nudge the
+  selected part, Delete sends it back to the tray, F fits the plate,
+  and Esc deselects."
+
+**Panel closing link:** "Open the sandbox" (link `/sandbox`).
+
+**Part page "In the simulator" additions:**
+
+- Going train: "Close a loop of gears and it locks itself: remove
+  one link in the red loop to free it."
+- Balance wheel: "Take the balance away while the fork is engaged
+  and the train locks at the pallets."
+
+**Try-it labels:** "Open the {part} in the sandbox" (was "…in the
+simulator"), including the "Open bridges and cocks…" variant. The
+going-train label is unchanged ("Load the example train and watch it
+count"). Sandbox-bound links are otherwise unchanged in Phase 3;
+embedded models on the part pages arrive in Phase 4.
+
+## 17. Embedded working models (added 2026-12-28, simulator refactor plan Phase 4)
+
+Learning pages gain an embedded, view-only working model of the
+movement (the sandbox module in isolated configuration: example-train
+placements framed on the page's part, minimal transport, no sound, no
+tray/inspector/captions). It lazy-loads when scrolled near, pauses
+offscreen, and never autoplays sound or motion under reduced motion.
+Strings:
+
+- Section heading on part/guided/guide/type pages: **Working model**.
+- Embed region label: **Working model**.
+- Placeholder line (shown before load, and without JavaScript):
+  "A working model of this part loads here when you scroll to it."
+- Load button (reduced-motion or manual load): **Load the working
+  model**.
+- The sandbox-bound Try-it links stay as amended in §16; the embed
+  sits directly above the Try-it panel on part and guided pages.
 
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*

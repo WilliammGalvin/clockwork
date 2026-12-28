@@ -3,11 +3,13 @@
  * latest-wins at equal priority; a higher-priority caption pre-empts,
  * lower-priority pushes are dropped while a higher one shows.
  * Priority: lock/conflict > broken chain > milestone/first-beat >
- * mesh/placement > Tier-1 encounter. Tier-1 lines are suppressed after
- * 3 showings per part; Tier-3 lines never show before the first beat.
+ * mesh/placement > Tier-1 encounter. (The tier1/tier3 queue mechanics
+ * are retained as generic queue behaviour; the sandbox no longer
+ * pushes tutorialising tier-1/milestone narration — mechanics are
+ * taught in the learning content, copy doc §16. What remains here is
+ * at-action diagnostic feedback.)
  * All strings are transcribed from docs/.../2026-12-25-timepiece-copy.md.
  */
-import captionsJson from '../generated/captions.json';
 import { PART_BY_SLUG } from '../data/parts';
 import type { PartDef } from '../data/types';
 import type { Instance } from '../sim/types';
@@ -130,8 +132,7 @@ export class CaptionQueue {
 
   /**
    * Clear (and notify) only when the current caption's key starts with
-   * `keyPrefix` — e.g. onboarding dismisses its own tip without
-   * disturbing a later non-onboarding caption (C1-20 persistence).
+   * `keyPrefix`, leaving other captions undisturbed (C1-20 persistence).
    * Returns true when a caption was cleared.
    */
   dismissKeyed(keyPrefix: string): boolean {
@@ -145,22 +146,6 @@ export class CaptionQueue {
 /* ------------------------------------------------------------------ */
 /* Copy (transcribed from the copy doc; templates carry {slots})       */
 /* ------------------------------------------------------------------ */
-
-const MILESTONE_CAPTIONS: Record<string, string> = {
-  firstPlacement: 'On the plate. Now mesh it with the barrel.',
-  firstMesh: 'Meshed.',
-  firstPoweredPair:
-    'Power is waiting. The fork will let it through, beat by beat.',
-  chainReachesEscape: 'Fork and balance next.',
-  firstBeat: "It is ticking.",
-  sustainedRun: '21,600 beats an hour.',
-  fullDress: 'Dressed. Bridges, dial and hands are on.',
-  conflictResolved: 'Free. Loops have to agree on one speed.',
-};
-
-export function captionForMilestone(name: string): string | undefined {
-  return MILESTONE_CAPTIONS[name];
-}
 
 export const EXAMPLE_LOADED_CAPTION =
   'Example train loaded. Take it apart and rebuild it.';
@@ -202,25 +187,6 @@ export function partDisplayName(slug: string): string {
   return PART_NAMES[slug] ?? slug;
 }
 
-interface TierLines {
-  tier1: string;
-  tier2: string[];
-  tier3: string;
-}
-
-export const CAPTIONS_BY_SLUG: Record<string, TierLines> = captionsJson as Record<
-  string,
-  TierLines
->;
-
-export function tier1Caption(slug: string): string | undefined {
-  return CAPTIONS_BY_SLUG[slug]?.tier1;
-}
-
-export function tier3Caption(slug: string): string | undefined {
-  return CAPTIONS_BY_SLUG[slug]?.tier3;
-}
-
 function teethOf(def: PartDef | undefined, id: string): number {
   if (!def) return 0;
   const inst = id;
@@ -240,12 +206,10 @@ export function captionForEvent(
 ): boolean {
   const byId = new Map(instances.map((i) => [i.id, i]));
   switch (event.kind) {
-    case 'placed': {
-      const tier1 = tier1Caption(event.slug);
-      return tier1
-        ? queue.push({ priority: 'tier1', tier: 'tier1', text: tier1, key: event.slug })
-        : false;
-    }
+    case 'placed':
+      // No tier-1 encounter caption: part roles are taught on the part
+      // pages (copy doc §16), not narrated on placement.
+      return false;
     case 'meshed': {
       const a = byId.get(event.aId);
       const b = byId.get(event.bId);
@@ -259,7 +223,7 @@ export function captionForEvent(
       const text =
         wheelTeeth > 0 && Number.isFinite(pinionLeaves)
           ? meshedCaption(wheelTeeth, pinionLeaves)
-          : MILESTONE_CAPTIONS.firstMesh!;
+          : 'Meshed.';
       return queue.push({ priority: 'mesh', tier: 'tier2', text, key: `meshed:${event.aId}:${event.bId}` });
     }
     case 'locked': {
@@ -296,16 +260,15 @@ export function captionForEvent(
         tier: 'state',
         text: 'Balance removed. Locked at the pallets.',
       });
-    case 'milestone': {
-      const text = captionForMilestone(event.milestone);
-      return text
-        ? queue.push({ priority: 'milestone', tier: 'milestone', text, key: `milestone:${event.milestone}` })
-        : false;
-    }
+    case 'milestone':
+      // Milestone narration removed (copy doc §16): progression is
+      // taught by the guided path. Session milestone tracking is
+      // unchanged; only the captions are gone.
+      return false;
     case 'exampleLoaded':
       return queue.push({
         priority: 'milestone',
-        tier: 'milestone',
+        tier: 'state',
         text: EXAMPLE_LOADED_CAPTION,
       });
     case 'plateFull':
