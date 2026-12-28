@@ -284,3 +284,49 @@ test('notable timepieces mobile (390×844)', async ({ page }) => {
   await settlePage(page);
   await expect(page).toHaveScreenshot('learn-timepieces-mobile.png', VISUAL_OPTS);
 });
+
+test('standards desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/standards/');
+  await expect(
+    page.getByRole('heading', { name: 'Standards and certifications' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-standards.png', VISUAL_OPTS);
+});
+
+test('standards mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/standards/');
+  await expect(
+    page.getByRole('heading', { name: 'Standards and certifications' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-standards-mobile.png', VISUAL_OPTS);
+});
+
+test('watch types desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/watch-types/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch types, by function' }),
+  ).toBeVisible();
+  await page.locator('.entry figure img').first().evaluate((img) => {
+    const image = img as HTMLImageElement;
+    return image.complete && image.naturalWidth > 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve) => {
+          image.addEventListener('load', () => resolve(), { once: true });
+        });
+  });
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-watch-types.png', VISUAL_OPTS);
+});
+
+test('watch types mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/watch-types/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch types, by function' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-watch-types-mobile.png', VISUAL_OPTS);
+});

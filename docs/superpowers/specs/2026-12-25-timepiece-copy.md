@@ -188,6 +188,11 @@ third-level heading.
   hairsprings, each with its source.
 - **Link:** Read the timeline
 
+**Watch types row (added 2026-12-28, §19):**
+- **Title:** Types of watch by function
+- **Body:** What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.
+- **Link:** Types of watch by function
+
 **Types row:**
 - **Title:** Types of timekeeping device
 - **Body:** Sundials to atomic clocks, grouped by the regulator that
@@ -2015,3 +2020,310 @@ Strings:
   sits directly above the Try-it panel on part and guided pages.
 
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
+## 18. Standards and certifications page (pinned 2026-12-28)
+
+Transcribed verbatim as shipped before the overhaul (`src/pages/learn/standards.astro` page text and `STANDARD_ENTRIES`/`STANDARD_GROUPS` in `src/data/learn.ts`). The overhaul (§5.2 of the plan) migrates this text: the dive panel becomes a short normative summary linking to §19, entries gain related links, and the closing panel gains a fifth question. Wording below is the pinned source for that migration.
+
+**Page title:** Standards and certifications: what the markings mean
+**Meta description:** What ISO 6425, ISO 22810, COSC, Swiss Made and the Geneva Seal actually require, what each one judges, and why a dive watch style is not yet a divers' watch.
+
+**Eyebrow:** Learn  
+**H1:** Standards and certifications
+
+**Lead paragraph 1:** A standard is a written specification. A certification is an independent check that one watch or movement met it. A law, such as the Swiss rules for the words Swiss Made, governs a marking by origin. The three are different things, and a marketing label is none of them.
+
+**Lead paragraph 2 (trimmed to one sentence in the overhaul):** Each entry below says what it applies to, what it requires, and carries its source. Where a figure comes from a maker's own production test rather than an independent body, the entry says so.
+
+### Dive panel as shipped (moves to §19; short pointer stays)
+
+**Heading:** What makes a watch a dive watch
+
+A round case, a rotating bezel and a large metres figure do not make a divers' watch. Under ISO 6425:2018, a watch qualifies only if it was designed for diving to at least 100 m, can be read in total darkness, gives the diver a secured way to time the dive, and passes the standard's tests for water pressure, temperature shock, salt spray, shock and magnetism. Every watch in production is pressure tested at 125% of its rated depth.
+
+- **A 200 m figure alone is not enough.** ISO 22810 covers the water resistance marking on ordinary watches. It does not test dive timing, legibility in darkness, salt spray or strap strength.
+- **Look for the marking.** A watch built to ISO 6425 is marked DIVER'S WATCH followed by its depth in metres, or DIVER'S followed by the depth.
+- **Ask what was tested, and by whom.** Some makers state ISO 6425 compliance for a model without independent certification. That is a claim about the design, not a certificate for your watch.
+
+Source: ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
+
+### Entries as shipped
+
+#### iso-6425 (Standard)
+
+- **Name:** ISO 6425:2018, divers' watches
+- **Applies to:** A whole watch sold for diving with breathing apparatus.
+- **Summary:** This is the standard behind the words divers' watch. Water resistance is only one part of it. The watch must also let a diver read elapsed dive time and the time itself in total darkness, and keep working after cold, salt water, knocks and magnetic fields.
+- **Source:** ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
+- **Requirements:**
+  - Designed for diving to at least 100 m.
+  - A secured diving time indicator, protected against accidental rotation or handling. A rotating bezel must show a scale to 60 minutes with clear markings every 5 minutes.
+  - Luminous elements on the elements needed to read the time, and a running indication visible in total darkness.
+  - Every watch is pressure tested in production at 125% of its rated depth. Other checks, such as magnetism, temperature cycling, shock and salt spray, are type tests on the design.
+  - Resistance to magnetism under ISO 764, to thermal shock, to a salt spray test, and to shock under ISO 1413. The strap or bracelet attachment is strength tested.
+  - Marking follows the form DIVER\
+  - S followed by the depth.
+
+#### iso-22810 (Standard)
+
+- **Name:** ISO 22810:2010, water-resistant watches
+- **Applies to:** The water resistance marking on any watch that is not a divers' watch under ISO 6425.
+- **Summary:** ISO 22810 replaced ISO 2281:1990 in 2010. It sets the requirements and test methods for verifying water resistance, and the marking a maker may apply. It leaves production testing to the maker, within their own expertise, and specifies the tests to use if a claim is disputed. So a metres figure on a case is a laboratory pressure figure for a new, stationary watch, not a promise about a depth you can swim to.
+- **Source:** ISO 22810:2010 catalogue page, https://www.iso.org/standard/45334.html
+- **Requirements:**
+  - Pass criterion: no condensation on the inside of the crystal after the specified tests.
+  - Water overpressure test to at least 2 bar held for 10 minutes when no higher figure is marked. A higher marked figure means a higher test pressure.
+  - Further tests cover immersion, thermal shock and air overpressure, with methods for a dispute.
+  - The maker states which activities a given watch is suitable for. The standard itself does not assign uses to figures such as 30 m or 50 m.
+
+#### iso-3159 (Standard)
+
+- **Name:** ISO 3159:2009, wrist chronometers
+- **Applies to:** The definition of the word chronometer for a wristwatch with a spring balance.
+- **Summary:** ISO 3159 defines what a wrist chronometer is, its categories, its test programme and its minimum requirements. On its own it certifies nothing. Certification bodies, COSC in Switzerland, test against it.
+- **Source:** ISO 3159:2009 catalogue page, https://www.iso.org/standard/54804.html
+- **Requirements:**
+  - Rate limits, positions and temperatures for the acceptance test are set by the standard.
+  - The current edition is the second edition, published in 2009. It replaced the 1976 edition.
+
+#### cosc (Certification)
+
+- **Name:** COSC Chronometer Certified
+- **Applies to:** Usually a bare movement, before it is cased up. A finished watch can behave differently.
+- **Summary:** The Contrôle officiel suisse des chronomètres has certified movements against ISO 3159 since 1976. Each certified movement carries a number and a certificate. COSC also offers a newer Excellence level, tested on the finished watch in conditions closer to wear.
+- **Source:** COSC certifications page, https://www.cosc.swiss/cosc-certifications
+- **Requirements:**
+  - Chronometer Certified: average rate between −4 and +6 seconds a day.
+  - Tested in 5 positions and at 3 temperatures: 8°C, 23°C and 38°C, over about two weeks of measurements.
+  - Excellence Chronometer Certified: between −2 and +4 seconds a day on the finished watch, in 6 semi-dynamic positions, with magnetic resistance tested at 200 gauss and the stated power reserve checked.
+
+#### iso-764 (Standard)
+
+- **Name:** ISO 764:2002, magnetic-resistant watches
+- **Applies to:** The whole watch, exposed to a defined magnetic field.
+- **Summary:** ISO 764 sets the minimum requirement for a watch to be called magnetic resistant. It is a modest field by modern standards. Watches that pass a far stronger field usually say so separately, with their own figure.
+- **Source:** ISO 764:2002 catalogue page, https://www.iso.org/standard/23033.html
+- **Requirements:**
+  - Exposed three times to a direct current magnetic field of 4,800 A/m, about 60 gauss.
+  - The rate after exposure must stay within ±30 seconds a day of the rate before it.
+
+#### iso-1413 (Standard)
+
+- **Name:** ISO 1413:2016, shock-resistant wrist watches
+- **Applies to:** The whole watch, struck and dropped under set conditions.
+- **Summary:** ISO 1413:2016 specifies the minimum requirements and the test method for a watch to be called shock resistant. ISO 6425 relies on it for the shock part of a divers' watch test.
+- **Source:** ISO 1413:2016 catalogue page, https://www.iso.org/standard/62753.html
+- **Requirements:**
+  - Set impacts to the case side and to the crystal, delivered by a swinging hammer of set mass and speed.
+  - A free fall test onto a hard horizontal surface.
+  - The watch must keep time within the limits the standard sets after these shocks.
+
+#### swiss-made (Law)
+
+- **Name:** Swiss Made
+- **Applies to:** A claim of origin, judged on the watch as a whole. It is not a precision test.
+- **Summary:** The words Swiss or Switzerland on a watch are governed by a Swiss federal ordinance, first issued in 1971 and tightened with effect from 2017. It sets where development, casing up and final inspection happen, and where the money is spent.
+- **Source:** Swiss federal ordinance SR 232.119 (Fedlex), https://www.fedlex.admin.ch/eli/cc/1971/1908_1915_1915/en
+- **Requirements:**
+  - Technical development of the watch as a whole is carried out in Switzerland.
+  - Its movement is Swiss, it is cased up in Switzerland, and the manufacturer inspects the finished watch in Switzerland.
+  - At least 60% of manufacturing costs are incurred in Switzerland.
+  - A Swiss movement must also be assembled and inspected in Switzerland, meet the 60% cost rule, and have Swiss-made constituent parts worth at least 50% of the value of all its parts, assembly excluded.
+
+#### geneva-seal (Certification)
+
+- **Name:** Poinçon de Genève (Geneva Seal)
+- **Applies to:** A finished watch whose movement was made, assembled and regulated in the canton of Geneva. The hallmark dates to 1886.
+- **Summary:** A voluntary, cantonal certification. It covers where the watch was finished, how the movement is finished, and how the finished watch performs. Precision is tested on the cased watch, not on a bare movement.
+- **Source:** Poinçon de Genève, performance criteria, https://www.poincondegeneve.ch/en/performance
+- **Requirements:**
+  - Assembled, adjusted, cased up and inspected in the canton of Geneva, with strict finishing criteria for every movement component, visible or hidden.
+  - Accuracy: tested for seven days under simulated wearing conditions. Total rate deviation must not exceed one minute over that period, or the maker\
+  - ,
+      
+
+#### metas (Certification)
+
+- **Name:** METAS Master Chronometer
+- **Applies to:** A finished watch and its movement, tested separately and together.
+- **Summary:** Introduced by Omega with the Swiss Federal Institute of Metrology (METAS) in 2015, and used by Omega for most of its mechanical watches. It goes beyond a COSC movement test by testing the cased watch, including resistance to strong magnetic fields.
+- **Source:** Omega, the Master Chronometer certification, https://www.omegawatches.com/en-us/world-of-omega/watchmaking/the-master-chronometer-certification/
+- **Requirements:**
+  - Eight tests over 10 days, covering accuracy, water resistance, power reserve and temperature fluctuation.
+  - Magnetic resistance tested to 15,000 gauss, about 250 times the field in ISO 764.
+  - Accuracy criteria tighter than the COSC movement limits, applied to the watch as worn.
+
+### Groups as shipped
+
+- **In the water:** Two different standards. One is about a pressure figure. The other is about a tool for diving. (iso-22810, iso-6425)
+- **Keeping time:** A standard defines the word chronometer. A certification body checks one movement, or one watch, against it. (iso-3159, cosc, metas)
+- **Knocks and magnets:** Small standards with narrow jobs. Each one says what field or what blow a watch survived, and what still had to hold afterwards. (iso-764, iso-1413)
+- **Where it was made, and how well it was finished:** Origin is a matter of law in Switzerland. Finishing and provenance can also be certified, voluntarily. (swiss-made, geneva-seal)
+
+### Closing panel as shipped
+
+**Heading:** Reading a claim, in four questions (five in the overhaul)
+
+1. **Is it a standard, a certification or a law?** ISO 6425 and ISO 22810 are standards. COSC, the Geneva Seal and METAS are certifications. Swiss Made is a legal marking. Only a certification means an outside body tested this watch or movement.
+2. **What was judged?** A bare movement, a finished watch, or where the watch was made. A movement that gained 4 seconds a day on the test bench can behave differently on a wrist.
+3. **Who ran the test?** ISO 22810 leaves production testing to the maker. ISO 6425 requires every divers' watch to be pressure tested in production, and type tests the design. COSC testing is independent.
+4. **Which edition, and what figure?** Standards are revised. ISO 22810 replaced ISO 2281 in 2010, and ISO 1413 is in its 2016 edition. A metres figure is a laboratory pressure for a new watch, not a depth of water over your wrist.
+5. **Is it a type, or a style?** A round case and a rotating bezel on a watch that is not built to ISO 6425 is a style. Types of watch by function (§19) explains what each type was designed to do.
+
+**CTA row as shipped:** Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+
+**CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/#dive-watches), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+## 19. Types of watch by function (added 2026-12-28)
+
+The new page at `/learn/watch-types/`, organised by what a watch was
+designed to do. This section is distinct from section 10 (types of
+timekeeping device, organised by regulator at `/learn/types/`).
+
+**Page title:** Types of watch by function | Clockwork
+**Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function, each with its source.
+**Eyebrow:** Learn
+**H1:** Watch types, by function
+
+**Lead:** These pages are organised by what a watch was designed to do: dive, show a second time zone, time an interval, be read at a glance in a cockpit or a trench, or flip its case over to protect the glass. For timekeeping devices organised by the regulator that keeps count, from sundials to atomic clocks, see Types of timekeeping device (/learn/types/).
+
+This sentence is mirrored on the types hub: For watches organised by what they do, dive, GMT, chronograph, see Types of watch by function (/learn/watch-types/).
+
+**Learn hub row (Ways to learn, after Timeline, before Types of timekeeping device):**
+- **Title:** Types of watch by function
+- **Body:** What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.
+- **Link:** Types of watch by function
+
+**Learn dropdown entry (after Notable timepieces, before Standards and certifications):**
+- **Label:** Types of watch by function
+- **Sub:** Dive, GMT, chronograph, pilot and field, reversible
+
+**Index-chip order:** Dive watches, GMT and dual-time watches, Chronographs, Pilot and field watches, Reversible watches (the Reverso).
+
+**Closing note:** Every entry above carries its sources. Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.
+
+### 19.1 Dive watches (`dive-watches`)
+
+**Standfirst:** A tool for diving with breathing apparatus: readable in total darkness, with a secured way to time the dive, and tested far beyond a water-resistance figure.
+
+**Defining characteristics:**
+- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See Standards and certifications (/learn/standards/#entry-iso-6425) for the test programme.
+- A secured elapsed-time indicator, usually a rotating bezel with a scale to 60 minutes and clear markings every 5 minutes, protected against accidental rotation or handling.
+- The time, and a running indication, legible in total darkness.
+- Every watch pressure tested in production at 125% of its rated depth. Magnetism (ISO 764), thermal shock, salt spray and shock (ISO 1413) are type tests on the design, and the strap attachment is strength tested.
+- Marked DIVER'S WATCH followed by the rated depth in metres, or DIVER'S followed by the depth.
+
+Water resistance alone does not make a dive watch. ISO 22810 covers the water-resistance marking on ordinary watches, and leaves production testing to the maker.
+
+**Why it was designed:** After the Second World War, self-contained underwater breathing apparatus made timed dives common, and bottom time became a safety question a pocket watch could not answer underwater. Naval combat-diver units specified a wrist instrument that could be read in dark water and could time a dive without being knocked into reading less time than had passed.
+
+**Common examples:**
+- Blancpain Fifty Fathoms (1953). Blancpain presents it as the first modern diver's watch.
+- Rolex Submariner (1953). Rolex presents it as the first divers' watch waterproof to 100 m.
+- Omega Seamaster 300 (1957). Omega records that in 1957 it introduced its Professional line with the Speedmaster, the Seamaster 300 and the Railmaster.
+
+The word "first" carries a qualifier in both 1953 claims, and earlier military frogman watches exist, so neither claim is stated here as fact.
+
+**Facts:** ISO 6425:2018 is the governing standard. A depth figure alone is not enough.
+
+**Sources:** ISO 6425:2018 catalogue page (official, https://www.iso.org/standard/66517.html) · ISO 22810:2010 catalogue page (official, https://www.iso.org/standard/45334.html) · Blancpain, Fifty Fathoms (official, https://landing.blancpain.com/there-is-eternity-in-every-blancpain/fifty-fathoms) · Omega Chronicle, 1957: three legends are born (official, https://www.omegawatches.com/chronicle/1957-three-legends-are-born) · Rolex history 1953 to 1967 (official, https://www.rolex.com/en-us/about-rolex/history/1953-1967)
+
+**Image:** A Submariner reference 14060M from the mid 2000s, without a date window, showing the type. It is not a 1953 original. Photograph: Clyde94, CC BY-SA 4.0. The plan's first candidate (File:Rolex Submariner diving watch.jpg, CC BY 2.0) was rejected on visual check: a stock-site watermark is burned into the frame.
+
+**Related:** ISO 6425:2018, divers' watches (/learn/standards/#entry-iso-6425) · Watch model: Submariner (/watches/rolex/submariner/) · Brand: Rolex (/brands/rolex/)
+
+### 19.2 GMT and dual-time watches (`gmt`)
+
+**Standfirst:** Two time zones at once: the local time on the main hands, and a second zone for home, or for the place you are flying from.
+
+**Defining characteristics:**
+- Simultaneous display of two time zones. Local time rides on the main hands, and a second zone is shown by a 24-hour hand against a 24-hour bezel, by a subdial, or by an aperture.
+- Often a day and night cue for the second zone.
+- A 24-hour hand is common but not required. The defining feature is the second zone, not the shape of the hand.
+- "GMT" is the legacy name, from Greenwich Mean Time. Since 1972 the civil reference has been UTC, and watchmakers have kept the word GMT.
+
+**Why it was designed:** Standardised time zones followed the railways and the telegraph: United States and Canadian railways adopted standard zones in 1883, and the International Meridian Conference of 1884 divided the day into 24 zones from Greenwich. Long-haul aviation then needed one shared reference time for flight plans, and aircrew crossing zones needed home time and local time at a glance.
+
+**Common examples:**
+- Rolex GMT-Master (launched in the mid-1950s). The Fondation de la Haute Horlogerie dates it to 1954, in partnership with Pan Am. Rolex presents 1955 as the year of Pan Am's watch.
+- Heuer Twin-Time (1955), with a 12-hour second hand, according to the FHH encyclopedia.
+- Omega Flightmaster (1969), the first chronograph with a GMT hand, according to the FHH encyclopedia.
+
+**Facts:** GMT-Master launch dated 1954 by the FHH and 1955 by Rolex. Both dates are attributed above.
+
+**Sources:** FHH encyclopedia, multiple time zones and GMT (reference, https://www.hautehorlogerie.org/en/watches-and-culture/watchmaking-knowledge/encyclopedia/multiple-time-zones-and-gmt) · Rolex, GMT-Master II, time zone to time zone (official, https://www.rolex.com/en-us/watches/gmt-master-ii/time-zone-to-time-zone)
+
+**Image:** A later GMT-Master II with a black dial and 24-hour bezel, showing the type. It is not a mid-1950s original. Photograph: Håkan Dahlström, CC BY 2.0.
+
+**Related:** Watch model: GMT-Master II (/watches/rolex/gmt-master-ii/) · Brand: Rolex (/brands/rolex/)
+
+### 19.3 Chronographs (`chronographs`)
+
+**Standfirst:** A watch that can time an interval on demand: start the hand, stop it, and send it back to zero.
+
+**Defining characteristics:**
+- Time of day, plus a mechanism whose hand can be started, stopped and returned to zero on demand to measure an elapsed duration.
+- Usually one or more sub-counters, commonly a 30-minute register and a 12-hour register.
+- Strictly, the FHH notes, this mechanism is a chronoscope. Chronograph is the name watches carry.
+
+**Why it was designed:** Short intervals had to be measured on demand. Astronomy came first, with Louis Moinet's compteur de tierces built for astronomical calculation. Horse-racing timing and then industry and sport followed. "First" has three layers here and they are kept separate: the earliest known instrument (Moinet, 1816, a maker-supported claim), the first marketed chronograph (Nicolas Rieussec's patented racing chronograph, from 1821 and 1822), and the first chronograph wristwatch movement (Longines calibre 13.33Z, 1913, an attributed claim).
+
+**Common examples:**
+- Longines calibre 13.33Z wristwatch (1913), presented as the first chronograph wristwatch movement. Attributed claim.
+- Breitling Navitimer (1952), created for the Aircraft Owners and Pilots Association as a pilot's flight-calculation chronograph. It was for association members only until its public release in late 1955.
+- Omega Speedmaster CK 2915 (1957), a racing chronograph with a tachymeter bezel. Its story is told in Notable timepieces (/learn/timepieces/#omega-speedmaster).
+
+**Facts:** Earliest instrument claimed: 1816. First marketed: 1821 and 1822. First wristwatch movement claimed: 1913.
+
+**Sources:** FHH encyclopedia, chronograph (reference, https://www.hautehorlogerie.org/en/watches-and-culture/watchmaking-knowledge/encyclopedia/chronograph) · FHH encyclopedia, chronograph complications (reference, https://www.hautehorlogerie.org/en/watches-and-culture/watchmaking-knowledge/encyclopedia/chronograph-complications) · Louis Moinet, inventor of the chronograph (official, https://louismoinet.com/ateliers/louis-moinet/inventor-of-the-chronograph/) · Breitling, Navitimer (official, https://breitling.com/us-en/about/icons/navitimer) · Omega, Speedmaster iconic since 1957, the 1957 Broad Arrow (official, https://omegawatches.com/speedmaster-iconic-since-1957/watch/1957-broad-arrow)
+
+**Image:** An Apollo-era Omega Speedmaster Professional, reference 145.012-67, showing the type. It is not Aldrin's own watch. Photograph: Shane Lin, CC BY-SA 2.0.
+
+**Related:** Notable timepiece: Omega Speedmaster (/learn/timepieces/#omega-speedmaster) · Watch model: Speedmaster Professional (/watches/omega/speedmaster-professional/)
+
+### 19.4 Pilot and field watches (`pilot-field`)
+
+**Standfirst:** Built to be read at a glance: in a cockpit, in a trench, or with gloves on. There is no ISO definition. This is a type defined by use.
+
+**Defining characteristics:**
+- Legibility at a glance: a high-contrast dial with large luminous markers or numerals.
+- Robustness, and a secure strap.
+- Readable while wearing gloves.
+- Two specification traditions share that core. The pilot or observer tradition is for navigation: large cases, a triangle marker, and later GMT, chronograph and flyback variants. The field or general-issue tradition is smaller, with hacking seconds for synchronisation, under specifications such as the United States "Watch, Wristlet, Waterproof" (W.W.W.) spec.
+
+**Why it was designed:** In the First World War a pocket watch was impractical in a trench or a cockpit, where hands were on controls or on artillery timing. The wristlet watch answered that, and the Second World War standardised it: the United States Type A-11 navigation specification, and the German Beobachtungsuhr (B-Uhr) observer watches issued to aircrew.
+
+**Common examples:**
+- IWC Special Watch for Pilots, the Mark IX (1936). 1936 is the launch year as IWC presents it.
+- Waltham Type A-11 (1942), a hacking navigation watch.
+- Hamilton military wrist watch (from 1917). Hamilton's Khaki Field line continues it.
+
+**Facts:** No ISO definition exists. The A-11's hacking seconds let several watches be set to the same second.
+
+**Sources:** National WWII Museum, how America's wristwatch industry became a war casualty (museum, https://nationalww2museum.org/war/articles/war-time-how-americas-wristwatch-industry-became-war-casualty) · IWC, an 85-year legacy of pilot watches (official, https://www.iwc.com/us-en/journal/85-year-legacy-pilot-watches) · Hamilton, military heritage (official, https://hamiltonwatch.com/en-us/company/military-heritage)
+
+**Image:** A Waltham Type A-11 Hack Navigational wristwatch, described by the uploader as a 1942 example, a United States military navigational (hack) watch. It does not illustrate the German pilot tradition. Photograph: Waltham International SA, CC BY-SA 3.0.
+
+**Related:** Watch model: Type XX (/watches/breguet/type-xx/)
+
+### 19.5 Reversible watches (the Reverso) (`reversible`)
+
+**Standfirst:** The case slides out of its carrier and flips completely over, dial against the wrist, so the back faces outward and the glass is protected.
+
+**Defining characteristics:**
+- A case that slides from its carrier and turns over completely, the dial against the wrist and the back of the case facing outward.
+- The outward face is often engraved, or carries a second dial.
+- The generic term is a reversible or swivelling case. Reverso is Jaeger-LeCoultre's model name, not a generic type name.
+
+**Why it was designed:** Protection. In 1930, British officers playing polo in India challenged César de Trey to protect a watch glass during matches. Jacques-David LeCoultre partnered de Trey, René-Alfred Chauvot designed the sliding and swivelling case, and a patent was filed on 4 March 1931. The Reverso name was registered in November 1931. The full story is told in Notable timepieces (/learn/timepieces/#jaeger-lecoultre-reverso).
+
+**Common examples:**
+- Jaeger-LeCoultre Reverso (1931).
+- Later Duoface variants (1990s onwards), with a second dial on the reverse.
+
+**Facts:** Patent application filed 4 March 1931. Name registered November 1931.
+
+**Sources:** Jaeger-LeCoultre press, the genesis of Reverso (official, https://press.jaeger-lecoultre.com/the-genesis-of-reverso) · Jaeger-LeCoultre, Reverso history (official, https://www.jaeger-lecoultre.com/us-en/jaeger-lecoultre-reverso-history)
+
+**Image:** A later 2000s Jaeger-LeCoultre Reverso, not a 1931 original, showing the reversible rectangular case. Photograph: Clyde94, CC BY-SA 4.0.
+
+**Related:** Notable timepiece: Jaeger-LeCoultre Reverso (/learn/timepieces/#jaeger-lecoultre-reverso) · Watch model: Reverso (/watches/jaeger-lecoultre/reverso/) · Brand: Jaeger-LeCoultre (/brands/jaeger-lecoultre/)
+

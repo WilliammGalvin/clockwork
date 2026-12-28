@@ -12,6 +12,15 @@ export const TYPES_ORDER = [
   'atomic-clocks',
 ] as const;
 
+/** Reading order of the watch types by function (copy doc section 19). */
+export const WATCH_TYPES_ORDER = [
+  'dive-watches',
+  'gmt',
+  'chronographs',
+  'pilot-field',
+  'reversible',
+] as const;
+
 /** Reading order of the 13 Learn pages (power flow). Mirrors READING_ORDER in scripts/build-captions.mjs. */
 export const READING_ORDER = [
   'mainspring-barrel',
@@ -373,6 +382,8 @@ export interface StandardEntry {
   /** Authoritative source (issuer or official text), as required by the Learn content rules. */
   sourceUrl: string;
   sourceLabel: string;
+  /** Optional cross-links to related entries (watch types, sibling standards, brands). */
+  related?: { label: string; href: string }[];
 }
 
 /**
@@ -401,6 +412,11 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/66517.html',
     sourceLabel: 'ISO 6425:2018 catalogue page',
+    related: [
+      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
+      { label: 'ISO 764:2002, magnetic-resistant watches', href: '#entry-iso-764' },
+      { label: 'ISO 1413:2016, shock-resistant wrist watches', href: '#entry-iso-1413' },
+    ],
   },
   {
     id: 'iso-22810',
@@ -417,6 +433,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/45334.html',
     sourceLabel: 'ISO 22810:2010 catalogue page',
+    related: [
+      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
+    ],
   },
   {
     id: 'iso-3159',
@@ -431,6 +450,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/54804.html',
     sourceLabel: 'ISO 3159:2009 catalogue page',
+    related: [
+      { label: 'COSC Chronometer Certified', href: '#entry-cosc' },
+    ],
   },
   {
     id: 'cosc',
@@ -446,6 +468,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.cosc.swiss/cosc-certifications',
     sourceLabel: 'COSC certifications page',
+    related: [
+      { label: 'ISO 3159:2009, wrist chronometers', href: '#entry-iso-3159' },
+    ],
   },
   {
     id: 'iso-764',
@@ -460,6 +485,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/23033.html',
     sourceLabel: 'ISO 764:2002 catalogue page',
+    related: [
+      { label: "ISO 6425:2018, divers' watches", href: '#entry-iso-6425' },
+    ],
   },
   {
     id: 'iso-1413',
@@ -475,6 +503,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/62753.html',
     sourceLabel: 'ISO 1413:2016 catalogue page',
+    related: [
+      { label: "ISO 6425:2018, divers' watches", href: '#entry-iso-6425' },
+    ],
   },
   {
     id: 'swiss-made',
@@ -491,6 +522,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.fedlex.admin.ch/eli/cc/1971/1908_1915_1915/en',
     sourceLabel: 'Swiss federal ordinance SR 232.119 (Fedlex)',
+    related: [
+      { label: 'Brands', href: '/brands/' },
+    ],
   },
   {
     id: 'geneva-seal',
@@ -521,6 +555,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.omegawatches.com/en-us/world-of-omega/watchmaking/the-master-chronometer-certification/',
     sourceLabel: 'Omega, the Master Chronometer certification',
+    related: [
+      { label: 'Brand: Omega', href: '/brands/omega/' },
+    ],
   },
 ];
 

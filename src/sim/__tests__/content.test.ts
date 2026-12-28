@@ -263,11 +263,13 @@ describe('validate-content script (fixture dirs)', () => {
   };
 
   const runValidatorWithTimepieces = (partsDir: string, tpDir: string) => {
-    // Isolate from the real models collection: its entries cross-check
-    // relatedTimepieceSlug against the real timepieces, which the
+    // Isolate from the real models and watch-types collections: their
+    // entries cross-check against the real timepieces/brands, which the
     // one-entry fixture dir cannot satisfy.
     const modelsDir = join(tpDir, '..', 'models-empty');
     mkdirSync(modelsDir, { recursive: true });
+    const watchTypesDir = join(tpDir, '..', 'watch-types-empty');
+    mkdirSync(watchTypesDir, { recursive: true });
     return spawnSync(
       process.execPath,
       [
@@ -275,6 +277,7 @@ describe('validate-content script (fixture dirs)', () => {
         `--content-dir=${partsDir}`,
         `--timepieces-dir=${tpDir}`,
         `--models-dir=${modelsDir}`,
+        `--watch-types-dir=${watchTypesDir}`,
       ],
       { cwd: ROOT, encoding: 'utf8' },
     );

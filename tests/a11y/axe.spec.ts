@@ -209,3 +209,19 @@ test('atomic clocks type page has no serious/critical axe violations', async ({ 
   await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/types/atomic-clocks/');
 });
+
+test('Standards page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/standards/');
+  await expect(
+    page.getByRole('heading', { name: 'Standards and certifications' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/standards/');
+});
+
+test('Watch types page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/watch-types/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch types, by function' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/watch-types/');
+});

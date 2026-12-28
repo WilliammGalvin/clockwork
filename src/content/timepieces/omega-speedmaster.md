@@ -24,6 +24,9 @@ sources:
   - label: 'NASA: Apollo 11 EVA preparations transcript'
     url: https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.evaprep.html
 relatedPart: hands
+related:
+  label: 'Types of watch by function: chronographs'
+  href: /learn/watch-types/#chronographs
 ---
 
 NASA invited 4 watch brands to submit timepieces for qualification. The chronographs were subjected to challenges intended almost to test them to destruction. Only one watch survived. The Omega Speedmaster was then qualified on 1 March 1965 for all manned space missions and extravehicular activity.
