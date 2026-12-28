@@ -21,12 +21,13 @@ const firstSentence = (text: string): string => {
  * and consumed client-side by public/scripts/site-search.js. No backend.
  */
 export const GET: APIRoute = async () => {
-  const [parts, types, timepieces, timeline, brands] = await Promise.all([
+  const [parts, types, timepieces, timeline, brands, guides] = await Promise.all([
     getCollection('parts'),
     getCollection('types'),
     getCollection('timepieces'),
     getCollection('timeline'),
     getCollection('brands'),
+    getCollection('guides'),
   ]);
 
   const bySlug = new Map(parts.map((e) => [e.data.slug, e.data]));
@@ -42,6 +43,7 @@ export const GET: APIRoute = async () => {
     { title: 'Types of timekeeping device', href: '/learn/types/', group: 'Learn', snippet: 'Sundials to atomic clocks, grouped by the regulator that keeps count.' },
     { title: 'Notable timepieces', href: '/learn/timepieces/', group: 'Learn', snippet: 'Eight timepieces, each with its source.' },
     { title: 'Standards and certifications', href: '/learn/standards/', group: 'Learn', snippet: 'What ISO 6425, ISO 22810, COSC and Swiss Made actually require.' },
+    { title: 'Supporting guides', href: '/learn/guides/', group: 'Learn', snippet: 'Short worked guides that sit beside the part pages. Start with gear ratios.' },
     { title: 'Brands', href: '/brands/', group: 'Page', snippet: 'Watch brands with their founding, home and claims checked against sources.' },
     ...orderedParts.map(
       (part): SearchEntry => ({
@@ -101,6 +103,16 @@ export const GET: APIRoute = async () => {
         snippet: `${entry.data.foundedLabel}, ${entry.data.location}. ${firstSentence(entry.data.summary)}`,
       }),
     ),
+    ...[...guides]
+      .sort((a, b) => a.data.order - b.data.order || a.data.slug.localeCompare(b.data.slug))
+      .map(
+        (entry): SearchEntry => ({
+          title: entry.data.title,
+          href: `/learn/guides/${entry.data.slug}/`,
+          group: 'Supporting guides',
+          snippet: entry.data.summary,
+        }),
+      ),
   ];
 
   return new Response(JSON.stringify(entries), {

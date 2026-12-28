@@ -163,4 +163,27 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timepieces, timeline, brands };
+// One content file per supporting guide (copy doc section 14). Short
+// worked guides that follow one idea across several parts; per-part
+// numbers stay on the part pages and are linked from the guide body.
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
+  schema: z.object({
+    slug: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    order: z.number().int(),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string().regex(/^https:\/\//),
+          kind: z.enum(['primary', 'horology-reference', 'engineering-reference']),
+        }),
+      )
+      .min(2),
+    seeAlso: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { parts, types, timepieces, timeline, brands, guides };

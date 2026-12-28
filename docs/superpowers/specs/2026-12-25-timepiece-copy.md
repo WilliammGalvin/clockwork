@@ -1717,4 +1717,124 @@ brand reads as one consistent set. Credits recorded per brand below.
   https://www.breguet.com/en/maison/breguet-manufactures
 - **Logo:** Wikimedia Commons `Breguet logo.png`, public domain.
 
+## 14. Supporting guides (added 2026-12-28)
+
+Short worked guides that sit alongside the guided path, the parts
+reference, the timeline, the types, the timepieces and the standards.
+They answer one question each, in plain language, with worked numbers.
+A guide is not a part page: part pages stay the home of the per-part
+numbers, and a guide links to them rather than restating a number it
+cannot source itself.
+
+**Routes:** hub at `/learn/guides/`, one page per guide at
+`/learn/guides/<slug>/`. The Learn index carries one row in Ways to
+learn, and the header Learn menu carries one entry. Both read:
+
+- **Title:** Supporting guides
+- **Body:** Short worked guides that sit beside the part pages. Start
+  with gear ratios, how tooth counts turn one slow turn into thousands
+  of beats.
+
+**Hub heading:** Supporting guides
+
+**Hub intro paragraph 1:** The part pages explain each part on its own.
+These guides follow one idea across several parts, with the counting
+shown step by step. Each guide ends with its sources.
+
+**Hub intro paragraph 2:** Read a guide when a number on a part page
+raises a question, or when you want to check a train of your own
+against the arithmetic.
+
+**Hub list:** one card per guide, in `order` sequence. Each card shows
+the guide title above its summary (at most 60 words).
+
+**Guide template:**
+
+- Eyebrow back to `/learn/guides/`.
+- Title, then the summary as the lead paragraph.
+- Body in markdown. Headings are questions a reader would ask, in
+  sentence case. Worked examples sit in tables with tabular numerals.
+  Every factual claim group traces to the sources list at the foot of
+  the page or to a linked part page. No em dashes. No exclamation
+  marks.
+- A Try it panel deep-linking the simulator example train where the
+  guide has a worked chain to check.
+- A Sources panel: one labelled link per source, with its kind.
+- A Where to read next list linking the part pages the guide leans on.
+
+**Guide fields:** slug, title, summary (at most 60 words), order,
+sources (label, url, kind; at least two, all https, at least one
+primary), seeAlso part slugs. The filename must match the slug.
+
+### 14.1 Gear ratios — `gear-ratios`
+
+**Title:** Gear ratios: how tooth counts set the speed of every wheel
+
+**Summary:** A wheel driving a pinion multiplies speed by its teeth
+divided by the pinion leaves. This guide works the canonical train
+from barrel to escape wheel, shows why four stages share the
+multiplication, and how to check a train in the simulator.
+
+**Outline (question-led headings):**
+
+- What does one pair of gears do to the speed? Ratio equals teeth of
+  the wheel divided by leaves of the pinion. Worked example from the
+  barrel great wheel (84 teeth) driving the centre pinion (12 leaves):
+  the centre arbor turns seven times per barrel turn. Same module
+  teeth mesh; centre distance follows from tooth size and counts.
+- Why do watch trains look like 84/12, 80/10, 60/8 and 120/10? The
+  barrel turns once in about seven hours and the escape wheel turns
+  once in five seconds, a factor of 5,040. No single pair spans that,
+  so four stages share it. Table of the canonical stages with periods:
+  barrel 7 hours, centre 1 hour, third 7.5 minutes, fourth 60 seconds,
+  escape 5 seconds. Each row links its part page. A ratio need not be
+  a whole number: 60 divided by 8 is 7.5.
+- What happens to the direction at each mesh? Each external mesh
+  reverses the sense of rotation. Four meshes bring the escape wheel
+  back to the barrel sense. An idler between two gears reverses the
+  output sense again and leaves the ratio size unchanged.
+- What does multiplying the speed cost? Ideal torque divides by the
+  same ratio, because power is torque times speed and is conserved
+  except for friction. By the escape wheel there is almost no torque
+  left, which is enough only to keep the balance going.
+- How do you calculate a whole train? Start from a known arbor (the
+  centre wheel, one turn per hour), multiply stage by stage, then
+  count beats: the escape wheel advances half a tooth per beat, so
+  15 teeth give 30 beats per turn. 720 turns per hour times 30 is
+  21,600 beats per hour. The fourth wheel at 60 turns per hour is the
+  standing check.
+- How do you check a train in the simulator? Load the example train,
+  read each implied period against the canonical one, then swap a
+  wheel for a spare with a different tooth count and watch the
+  periods move.
+- Which shortcuts mislead? A bigger wheel does not give more power:
+  it gives more speed and less torque. More teeth is not always
+  slower: teeth on the driving wheel speed the pinion up, teeth on
+  the driven gear slow it down. Both follow from the same division.
+
+**Sources:**
+
+- A practical course in horology (horology textbook): turns of a
+  pinion from teeth divided by leaves, and counting the beats of a
+  train. https://myretrowatches.co.uk/wp-content/uploads/2025/03/A-practical-course-in-horology-.pdf
+- Décalibre, The gear train (horology course): wheel, pinion and arbor;
+  direction reversal at each mesh; speed gained against torque lost.
+  https://decalibre.com/mouvement/train-engrenages?lang=en
+- Décalibre, Gear ratios and frequency (horology course): calculating
+  turns per hour from the centre wheel; beats per hour from escape
+  wheel turns; the fourth wheel check at 60 turns per hour.
+  https://decalibre.com/labo/rapports-engrenages?lang=en
+- University of California San Diego, MAE 3 gear ratios (engineering
+  reference): power conserved except for losses, so torque and speed
+  trade against each other. https://mae3.eng.ucsd.edu/machine-design/gear-ratios
+- BBC Bitesize, How gears transmit motion (engineering reference):
+  an idler gear changes direction without changing the ratio.
+  https://www.bbc.co.uk/bitesize/topics/znsks82/articles/zqgdywx
+
+**Numbers provenance:** every tooth count above is the canonical
+train in `src/data/parts.ts` and the linked part pages (barrel great
+wheel 84, centre pinion 12 and wheel 80, third pinion 10 and wheel 60,
+fourth pinion 8 and wheel 120, escape pinion 10 and wheel 15). No
+count is taken from an outside example train.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*

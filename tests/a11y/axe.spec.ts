@@ -166,6 +166,20 @@ test('Rolex brand page has no serious/critical axe violations', async ({ page })
   await expectNoSeriousOrCritical(page, '/brands/rolex/');
 });
 
+test('guides hub has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guides/');
+  await expect(page.getByRole('heading', { name: 'Supporting guides' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guides/');
+});
+
+test('gear ratios guide has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guides/gear-ratios/');
+  await expect(
+    page.getByRole('heading', { name: 'Gear ratios: how tooth counts set the speed of every wheel' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guides/gear-ratios/');
+});
+
 test('atomic clocks type page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/types/atomic-clocks/');
   await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();

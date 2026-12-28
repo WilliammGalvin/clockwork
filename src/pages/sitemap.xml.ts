@@ -6,6 +6,11 @@ import { GUIDED_STEPS, READING_ORDER, TYPES_ORDER } from '../data/learn';
 const brandEntries = await getCollection('brands');
 const BRAND_SLUGS = brandEntries.map((entry) => entry.data.slug).sort();
 
+const guideEntries = [...(await getCollection('guides'))].sort(
+  (a, b) => a.data.order - b.data.order || a.data.slug.localeCompare(b.data.slug),
+);
+const GUIDE_SLUGS = guideEntries.map((entry) => entry.data.slug);
+
 const isPlaceholder =
   SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
 const base = isPlaceholder ? '' : `https://${SITE_DOMAIN}`;
@@ -19,6 +24,8 @@ const paths = [
   ...TYPES_ORDER.map((slug) => `/learn/types/${slug}/`),
   '/learn/timepieces/',
   '/learn/standards/',
+  '/learn/guides/',
+  ...GUIDE_SLUGS.map((slug) => `/learn/guides/${slug}/`),
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),
   '/learn/guided/',
   ...GUIDED_STEPS.map((step) => `/learn/guided/${step.slug}/`),

@@ -693,6 +693,92 @@ export function validateBrands(entries, { imageDir } = {}) {
   return errors;
 }
 
+const GUIDE_SOURCE_KINDS = ['primary', 'horology-reference', 'engineering-reference'];
+
+/** Supporting guides (copy doc section 14): worked guides with sources. */
+export function validateGuides(entries, { partSlugs } = {}) {
+  const errors = [];
+  // going-train is a LearnPage with no PartDef, but it has a part page.
+  const knownParts = new Set([...(partSlugs ?? []), 'going-train']);
+  const seen = new Set();
+  const seenOrders = new Set();
+  for (const { file, data, body } of entries) {
+    const where = `guides: ${file}`;
+    if (!data || typeof data !== 'object') {
+      errors.push(`${where}: missing frontmatter data`);
+      continue;
+    }
+    if (typeof data.slug !== 'string' || data.slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+      continue;
+    }
+    if (seen.has(data.slug)) errors.push(`${where}: duplicate slug "${data.slug}"`);
+    seen.add(data.slug);
+    if (file !== `${data.slug}.md`) {
+      errors.push(`${where}: slug "${data.slug}" must match its filename`);
+    }
+    for (const field of ['title', 'summary']) {
+      const value = data[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+      } else if (value.includes('—')) {
+        errors.push(`${where}: ${field} contains an em dash`);
+      } else if (value.includes('!')) {
+        errors.push(`${where}: ${field} contains an exclamation mark`);
+      }
+    }
+    if (typeof data.summary === 'string' && data.summary.trim() !== '' && wordCount(data.summary) > 60) {
+      errors.push(`${where}: summary is ${wordCount(data.summary)} words (max 60)`);
+    }
+    const order = Number(data.order);
+    if (!Number.isInteger(order)) {
+      errors.push(`${where}: order must be an integer, got ${JSON.stringify(data.order)}`);
+    } else if (seenOrders.has(order)) {
+      errors.push(`${where}: duplicate order ${order}`);
+    } else {
+      seenOrders.add(order);
+    }
+    if (!Array.isArray(data.sources) || data.sources.length < 2) {
+      errors.push(`${where}: sources must have at least two sources`);
+    } else {
+      let hasPrimary = false;
+      data.sources.forEach((source, idx) => {
+        const at = `${where}: sources[${idx}]`;
+        if (!source || typeof source !== 'object' || Array.isArray(source)) {
+          errors.push(`${at}: must be a {label, url, kind} object`);
+          return;
+        }
+        if (typeof source.label !== 'string' || source.label.trim() === '') {
+          errors.push(`${at}: missing or empty "label"`);
+        }
+        if (typeof source.url !== 'string' || !/^https:\/\/\S+$/.test(source.url)) {
+          errors.push(`${at}: url is not https: "${source.url}"`);
+        }
+        if (!GUIDE_SOURCE_KINDS.includes(source.kind)) {
+          errors.push(`${at}: kind "${source.kind}" is not one of ${GUIDE_SOURCE_KINDS.join(' | ')}`);
+        } else if (source.kind === 'primary') {
+          hasPrimary = true;
+        }
+      });
+      if (!hasPrimary) errors.push(`${where}: sources must include at least one primary source`);
+    }
+    if (!Array.isArray(data.seeAlso)) {
+      errors.push(`${where}: seeAlso must be an array`);
+    } else {
+      for (const ref of data.seeAlso) {
+        if (typeof ref !== 'string' || !knownParts.has(ref)) {
+          errors.push(`${where}: seeAlso references unknown part slug "${ref}"`);
+        }
+      }
+    }
+    if (typeof body === 'string') {
+      if (body.includes('—')) errors.push(`${where}: body contains an em dash`);
+      if (body.includes('!')) errors.push(`${where}: body contains an exclamation mark`);
+    }
+  }
+  return errors;
+}
+
 function main() {
   const arg = process.argv.find((a) => a.startsWith('--content-dir='));
   const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
@@ -777,13 +863,27 @@ function main() {
     }));
   }
 
+  const guidesArg = process.argv.find((a) => a.startsWith('--guides-dir='));
+  const guidesDir = guidesArg
+    ? resolve(guidesArg.slice('--guides-dir='.length))
+    : join(ROOT, 'src', 'content', 'guides');
+  let guideEntries = [];
+  try {
+    guideEntries = loadContent(guidesDir);
+  } catch (err) {
+    errors.push(`guides content: ${err.message}`);
+  }
+  if (guideEntries.length > 0) {
+    errors.push(...validateGuides(guideEntries, { partSlugs }));
+  }
+
   if (errors.length > 0) {
     console.error(`validate-content: ${errors.length} error(s):`);
     for (const e of errors) console.error(`- ${e}`);
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guidedSteps.length} guided steps`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guideEntries.length} guides, ${guidedSteps.length} guided steps`,
   );
 }
 

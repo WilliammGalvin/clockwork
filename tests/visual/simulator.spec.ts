@@ -133,6 +133,24 @@ test('Learn hub with two-path choice', async ({ page }) => {
   await expect(page).toHaveScreenshot('learn-hub.png', VISUAL_OPTS);
 });
 
+test('guides hub (1440×900)', async ({ page }) => {
+  await page.goto('/learn/guides/');
+  await expect(
+    page.getByRole('heading', { name: 'Supporting guides' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guides-hub.png', VISUAL_OPTS);
+});
+
+test('gear ratios guide (1440×900)', async ({ page }) => {
+  await page.goto('/learn/guides/gear-ratios/');
+  await expect(
+    page.getByRole('heading', { name: 'Gear ratios: how tooth counts set the speed of every wheel' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-guide-gear-ratios.png', VISUAL_OPTS);
+});
+
 test('Guided path index', async ({ page }) => {
   await page.goto('/learn/guided/');
   await expect(
