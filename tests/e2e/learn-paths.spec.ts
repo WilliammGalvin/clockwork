@@ -137,10 +137,21 @@ test('guided overview teaches building in the sandbox', async ({ page }) => {
 test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
   await page.goto('/learn/guided/centre-wheel/');
   const summary = page.locator('.recall summary');
+  // Flashcard treatment (copy doc §3.14): accessible name now opens with
+  // "Flashcard:" before the question; the Show/Hide hint is decorative
+  // (aria-hidden) because native <details> already announces expanded.
+  await expect(summary).toContainText('Flashcard:');
+  await expect(summary).toContainText(
+    'How many times does the centre arbor turn per barrel turn?',
+  );
+  await expect(page.locator('.recall-action--show')).toBeVisible();
+  await expect(page.locator('.recall-action--hide')).toBeHidden();
   await expect(page.locator('.recall p')).toBeHidden();
   await summary.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.recall p')).toContainText('Seven times.');
+  await expect(page.locator('.recall-action--show')).toBeHidden();
+  await expect(page.locator('.recall-action--hide')).toBeVisible();
 });
 
 test('step try-it deep-links into the simulator', async ({ page }) => {

@@ -576,6 +576,12 @@ then reused. Each step ends with one recall prompt and a short answer,
 at most 20 words each. Every fact restates the part page in §3 above
 or a number from its PartDef. No new dates or counts are introduced.
 
+**Flashcard treatment (added 2026-12-28):** Each recall prompt is a
+flashcard. The summary opens with the label "Flashcard:" followed by the
+recall question. A hint at the side reads "Show answer" while closed and
+"Hide answer" while open. The answer stays collapsed until the reader
+opens it, by pointer or keyboard.
+
 **Overview: `overview`**
 - **Title:** Start with the whole movement
 - **Intro:** Power starts in the mainspring barrel and ends at the dial. Each step follows that flow and names one part in turn.

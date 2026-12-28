@@ -150,6 +150,9 @@ describe('learn index and timeline', () => {
   test('guided step page carries step number, recall, try-it and reference link', () => {
     const html = read('learn/guided/centre-wheel/index.html');
     expect(html).toContain('Step 2 of 13 in the guided path');
+    expect(html).toContain('Flashcard:');
+    expect(html).toContain('Show answer');
+    expect(html).toContain('Hide answer');
     expect(html).toContain('How many times does the centre arbor turn per barrel turn?');
     expect(html).toContain('href="/sandbox?part=centre-wheel"');
     expect(html).toContain('href="/learn/parts/centre-wheel/"');
