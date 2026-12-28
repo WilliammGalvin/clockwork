@@ -356,6 +356,72 @@ export function goingTrainKeyNumbers(): string[] {
   ];
 }
 
+export interface KeyNumberRow {
+  label: string;
+  value: string;
+}
+
+/** Leading numeric token of a number-first segment, with optional ratio, degree sign or time unit. */
+const NUMBER_LEADING_VALUE =
+  /^(\d[\d,]*(?:\.\d+)?(?::1)?°?(?:\s+(?:hours?|minutes?|seconds?))?)\s+(.+)$/;
+
+/**
+ * Parse one key-numbers segment into a label/value row, preserving every
+ * number and word exactly. Handles label-first lines ("Wheel 80 teeth"),
+ * colon lines ("Stage ratios (canonical): 7 × …"), and number-first lines
+ * ("1 hour per turn (canonical)" → label "per turn (canonical)", value
+ * "1 hour"). A trailing "≈" on the label moves to the value. Returns null
+ * when the segment carries no number or no label can be separated.
+ */
+export function parseKeyNumberSegment(segment: string): KeyNumberRow | null {
+  const s = segment.trim();
+  if (!s) return null;
+  const colon = s.indexOf(': ');
+  if (colon > 0) {
+    const label = s.slice(0, colon).trim();
+    const value = s.slice(colon + 2).trim();
+    // A colon only separates a label from a key number when the value side
+    // actually carries one; prose lines with a colon stay unparseable.
+    return label && value && /\d/.test(value) ? { label, value } : null;
+  }
+  const digit = s.search(/\d/);
+  if (digit === -1) return null;
+  if (digit === 0) {
+    const match = s.match(NUMBER_LEADING_VALUE);
+    if (!match) return null;
+    return { label: match[2].trim(), value: match[1].trim() };
+  }
+  let label = s.slice(0, digit).trim();
+  let value = s.slice(digit).trim();
+  if (label.endsWith('≈')) {
+    label = label.slice(0, -1).trim();
+    value = `≈${value}`;
+  }
+  return label && value ? { label, value } : null;
+}
+
+/**
+ * Parse generated key-number lines into table rows. Lines are split on
+ * " · " (the non-geared parts pack several numbers into one line); the
+ * final segment of each line drops its sentence-closing period. Returns
+ * null if any segment cannot be parsed, so callers can fall back to the
+ * original list rendering without losing data.
+ */
+export function parseKeyNumberRows(lines: string[]): KeyNumberRow[] | null {
+  const rows: KeyNumberRow[] = [];
+  for (const line of lines) {
+    const segments = line.split(' · ');
+    for (const [index, raw] of segments.entries()) {
+      const segment =
+        index === segments.length - 1 ? raw.trim().replace(/\.$/, '') : raw;
+      const row = parseKeyNumberSegment(segment);
+      if (!row) return null;
+      rows.push(row);
+    }
+  }
+  return rows.length > 0 ? rows : null;
+}
+
 export function slugify(s: string): string {
   return s
     .toLowerCase()

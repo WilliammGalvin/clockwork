@@ -104,6 +104,37 @@ describe('learn part pages', () => {
     expect(html).toContain('12');
   });
 
+  test('key numbers render as a semantic table on part pages', () => {
+    const html = read('learn/parts/centre-wheel/index.html');
+    expect(html).toMatch(
+      /<table class="key-numbers" aria-labelledby="part-key-numbers-heading"/,
+    );
+    expect(html).toMatch(/<th scope="row"[^>]*>Wheel<\/th>/);
+    expect(html).toMatch(/<td[^>]*>80 teeth<\/td>/);
+    expect(html).toMatch(/<th scope="row"[^>]*>Pinion<\/th>/);
+    expect(html).toMatch(/<td[^>]*>12 leaves<\/td>/);
+    expect(html).toMatch(/<th scope="row"[^>]*>per turn \(canonical\)<\/th>/);
+    expect(html).toMatch(/<td[^>]*>1 hour<\/td>/);
+    expect(html).not.toContain('key-numbers-list');
+  });
+
+  test('key numbers split packed non-geared lines into table rows', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toMatch(/<th scope="row"[^>]*>Pallet span<\/th>/);
+    expect(html).toMatch(/<td[^>]*>60° \(2½ teeth\)<\/td>/);
+    expect(html).toMatch(/<td[^>]*>≈52°<\/td>/);
+  });
+
+  test('unparseable key numbers keep the list fallback', () => {
+    const dial = read('learn/parts/dial/index.html');
+    expect(dial).toContain('class="key-numbers-list"');
+    expect(dial).toContain('None. Sits on the Dial and hands layer.');
+    expect(dial).not.toContain('<table class="key-numbers"');
+    const hairspring = read('learn/parts/hairspring/index.html');
+    expect(hairspring).toContain('class="key-numbers-list"');
+    expect(hairspring).toContain('overcoil invented 1795');
+  });
+
   test('prev/next follows reading order', () => {
     const html = read('learn/parts/pallet-fork/index.html');
     expect(html).toContain('href="/learn/parts/escape-wheel/"');
