@@ -120,7 +120,7 @@ test('changing speed preset while paused announces the new speed (C2-03)', async
   await expect(live).toContainText('Slow · 3× slower');
 });
 
-test('skip-link landing shows a visible focus indicator on main (C2-04)', async ({ page }) => {
+test('skip-link lands focus on main with no outline box (C2-04, revised)', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
@@ -128,11 +128,14 @@ test('skip-link landing shows a visible focus indicator on main (C2-04)', async 
   const outline = await page.evaluate(() => {
     const main = document.getElementById('main')!;
     const style = getComputedStyle(main);
-    return { focused: document.activeElement === main, style: style.outlineStyle, width: style.outlineWidth };
+    return { focused: document.activeElement === main, style: style.outlineStyle };
   });
+  // The full-height brass box around all content was removed at the
+  // site owner's request; focus still lands on main and tabs onward.
   expect(outline.focused).toBe(true);
-  expect(outline.style).toBe('solid');
-  expect(outline.width).not.toBe('0px');
+  expect(outline.style).toBe('none');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.hero-ctas--desktop a').first()).toBeFocused();
 });
 
 test('rim-flick on the balance sets the inspector amplitude readout above zero', async ({

@@ -108,6 +108,36 @@ const LEARN_MENU_PATHS = [
         --muted: #b094c4;
         --faint: #a583ba;
       }
+      /* Themed scrollbars to match the night-workbench palette: deep
+         track, muted-brass thumb (brighter on hover). Firefox uses
+         scrollbar-color on the root (inherited by scrollers); WebKit
+         and Chromium use the pseudo-elements, which also cover the
+         internal scrollers (Learn menu, simulator tray/inspector). */
+      html {
+        scrollbar-width: thin;
+        scrollbar-color: #69543b #0d0714;
+        scrollbar-color: color-mix(in srgb, var(--brass) 45%, var(--panel-deep)) var(--panel-deep);
+      }
+      ::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--panel-deep);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #69543b;
+        background: color-mix(in srgb, var(--brass) 45%, var(--panel-deep));
+        border: 3px solid var(--panel-deep);
+        border-radius: 6px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a5854e;
+        background: color-mix(in srgb, var(--brass) 70%, var(--panel-deep));
+      }
+      ::-webkit-scrollbar-corner {
+        background: var(--panel-deep);
+      }
       body {
         margin: 0;
         /* Sticky-footer column: main grows, footer rests at page bottom. */
@@ -156,11 +186,11 @@ const LEARN_MENU_PATHS = [
         background: var(--brass);
         color: var(--panel-deep);
       }
-      /* C2-04: visible landing cue for skip-link focus (was outline:none).
-         Inset outline shifts no layout. */
+      /* No outline on <main> itself: focusing it (skip link landing, or
+         a click into the page) drew a full-height box around all the
+         content. Focus still lands there and tabs on from the top. */
       main:focus {
-        outline: 2px solid var(--brass);
-        outline-offset: -2px;
+        outline: none;
       }
       main {
         box-sizing: border-box;
@@ -329,13 +359,17 @@ const LEARN_MENU_PATHS = [
         align-items: center;
       }
       .nav-learn-link {
-        padding-right: 0.3rem;
+        padding-right: 0.15rem;
       }
       .nav-learn-link::after {
-        right: 0.3rem;
+        right: 0.15rem;
       }
       .nav-dropdown-button {
+        /* Caret sits against the Learn text, not centred in its 44px
+           target, so the split control reads as one item. */
+        justify-content: flex-start;
         padding-left: 0.3rem;
+        padding-right: 0.2rem;
       }
       .nav-dropdown-button::after {
         display: none;
