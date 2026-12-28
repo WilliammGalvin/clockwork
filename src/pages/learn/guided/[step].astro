@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
 import PrevNextArrow from '../../../components/PrevNextArrow.astro';
+import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
@@ -66,8 +67,24 @@ const tryItHref = part
       <li><a href="/learn/guided/">Guided path</a></li>
       <li aria-hidden="true">/</li>
       <li aria-current="page">{step.title}</li>
+      {
+        part && (
+          <li>
+            <span
+              class="course-visited"
+              data-course-visited
+              data-course-current={part.slug}
+              hidden
+            >
+              <span aria-hidden="true">&#10003;</span> Visited
+            </span>
+          </li>
+        )
+      }
     </ol>
   </nav>
+
+  <CourseModeToggle />
 
   {
     isOverview ? (
@@ -174,6 +191,7 @@ const tryItHref = part
   </nav>
 
   <script src="/scripts/guided-progress.js" defer></script>
+  <script src="/scripts/course-mode.js" defer></script>
 </BaseLayout>
 
 <style>
@@ -201,6 +219,17 @@ const tryItHref = part
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  }
+  .course-visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .course-visited[hidden] {
+    display: none;
   }
   .step-kicker {
     margin: 0 0 0.75rem;

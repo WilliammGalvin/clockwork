@@ -97,6 +97,34 @@ test('Guided path index has no serious/critical axe violations', async ({ page }
   await expectNoSeriousOrCritical(page, '/learn/guided/');
 });
 
+test('Guided path index with course mode on has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:visited',
+      JSON.stringify(['mainspring-barrel']),
+    );
+  });
+  await page.goto('/learn/guided/');
+  await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await expectNoSeriousOrCritical(page, '/learn/guided/ (course mode on)');
+});
+
+test('Part page with course mode on has no serious/critical axe violations', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:visited',
+      JSON.stringify(['pallet-fork']),
+    );
+  });
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(page.locator('[data-course-visited]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/ (course mode on)');
+});
+
 test('Guided step page (centre wheel) has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/guided/centre-wheel/');
   await expect(

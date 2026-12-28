@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import { GUIDED_STEPS, LEARN_GROUPS, READING_ORDER, guidedStepForSlug } from '../../../data/learn';
 
 const partBySlug = new Map(
@@ -46,6 +47,8 @@ const groups = LEARN_GROUPS.map((group) => ({
     </p>
     <p class="continue-meta">{partStepCount} steps</p>
     <p class="continue-progress" data-guided-progress hidden></p>
+    <CourseModeToggle />
+    <p class="continue-progress course-progress" data-course-progress hidden></p>
   </section>
 
   <p class="overview-row">
@@ -72,12 +75,16 @@ const groups = LEARN_GROUPS.map((group) => ({
                 class="step-link"
                 href={`/learn/guided/${step.slug}/`}
                 data-guided-row={step.slug}
+                data-course-row={step.slug}
                 data-guided-title={step.title}
               >
                 <span class="step-name">
                   Step {number} of {partStepCount}
                   <span class="step-visited" hidden>
                     &#10003; Visited
+                  </span>
+                  <span class="course-marker" data-course-marker hidden>
+                    &#10003; Course visited
                   </span>
                 </span>
                 <span class="step-title">{step.title}</span>
@@ -95,6 +102,7 @@ const groups = LEARN_GROUPS.map((group) => ({
 </BaseLayout>
 
 <script src="/scripts/guided-progress.js" defer></script>
+<script src="/scripts/course-mode.js" defer></script>
 
 <style>
   .eyebrow {
@@ -248,6 +256,13 @@ const groups = LEARN_GROUPS.map((group) => ({
     margin-inline-start: 0.5rem;
     color: var(--brass);
     font-weight: 600;
+  }
+  .course-marker {
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .course-progress {
+    color: var(--text);
   }
   .step-title {
     font-family: 'Silkscreen', monospace;
