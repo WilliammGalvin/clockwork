@@ -8,5 +8,12 @@ text: "Bulova introduces the Accutron in 1960, the first tuning-fork electronic 
 sourceUrl: "https://au.bulova.com/pages/bulova-accutron-history"
 partSlugs: []
 anchors: []
-image: null
+image:
+  type: "photo"
+  src: "/assets/timeline/1960-bulova-accutron.webp"
+  alt: "Inside a Bulova Accutron wristwatch, with its green circuit board and copper tuning-fork coils"
+  credit: "名古屋太郎"
+  licence: "CC BY-SA 4.0"
+  licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Bulova_accutron_sv_1963.jpg"
 ---

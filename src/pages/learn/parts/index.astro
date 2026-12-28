@@ -37,8 +37,7 @@ const groups = LEARN_GROUPS.map((group) => ({
             {group.parts.map((part) => (
               <li>
                 <a class="part-link" href={`/learn/parts/${part.slug}/`}>
-                  <span class="part-name">{part.name}</span>
-                  <span class="part-tier">{part.tier1}</span>
+                  <span class="part-name">{part.name}</span><span class="part-tier">{part.tier1}</span>
                 </a>
               </li>
             ))}
@@ -115,12 +114,15 @@ const groups = LEARN_GROUPS.map((group) => ({
     list-style: none;
   }
   .part-link {
+    /* Name above description at every width. The spans are written
+       adjacent in the markup: a newline text node between them would
+       become an anonymous flex item and inflate the card. */
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    box-sizing: border-box;
     min-height: 44px;
-    padding: 0.65rem 0.9rem;
+    padding: 0.6rem;
     background: var(--panel-deep);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
@@ -153,10 +155,6 @@ const groups = LEARN_GROUPS.map((group) => ({
     .group h3,
     .watch-movements-heading {
       scroll-margin-top: 10.5rem;
-    }
-    .part-link {
-      flex-direction: column;
-      gap: 0.15rem;
     }
   }
 </style>

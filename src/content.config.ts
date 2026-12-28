@@ -148,6 +148,15 @@ const timeline = defineCollection({
       .union([
         z.object({ type: z.literal('part'), slug: z.string() }),
         z.object({ type: z.literal('diagram'), name: z.string() }),
+        z.object({
+          type: z.literal('photo'),
+          src: z.string(),
+          alt: z.string(),
+          credit: z.string(),
+          licence: z.string(),
+          licenceUrl: z.string().regex(/^https:\/\//),
+          sourceUrl: z.string().regex(/^https:\/\//),
+        }),
       ])
       .nullable()
       .default(null),

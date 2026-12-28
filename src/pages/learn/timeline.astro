@@ -39,101 +39,55 @@ function primaryId(entry: (typeof timeline)[number]): string {
     timeline.map((entry) => {
       const { heading, text, sourceUrl, partSlugs, anchors, image } = entry.data;
       const primary = primaryId(entry);
+      const partNames = partSlugs.map((slug) => bySlug.get(slug)?.name ?? slug);
+      const subheading = partNames.length > 0 ? partNames.join(' · ') : entry.data.kind;
       return (
         <section class="panel entry" aria-labelledby={primary}>
           <p class="entry-date">{entry.data.dateLabel}</p>
-          <p class="entry-kind">{entry.data.kind}</p>
+          <p class="entry-kind">{subheading}</p>
           <h2 id={primary}>{heading}</h2>
           <p class="entry-text">{text}</p>
           {
-            image?.type === 'part' && (
-              <figure class="entry-figure">
-                <img
-                  src={`/assets/learn/${image.slug}.png`}
-                  width="900"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                  alt={`${bySlug.get(image.slug)?.name ?? image.slug} as rendered in this simulator`}
-                />
-                <figcaption>Rendered in this simulator.</figcaption>
-              </figure>
-            )
-          }
-          {
-            image?.type === 'diagram' && (
-              <figure class="entry-figure">
+            image && (
+              <details class="entry-more">
+                <summary>
+                  <span class="entry-more-marker" aria-hidden="true" />
+                  More information
+                </summary>
                 {
-                  image.name === '1656-huygens-pendulum-clock' && (
-                    <svg
-                      class="entry-diagram"
-                      viewBox="0 0 200 170"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <rect x="55" y="10" width="90" height="8" class="diagram-fill-soft" />
-                      <circle cx="100" cy="34" r="10" class="diagram-line" />
-                      <line x1="100" y1="38" x2="116" y2="130" class="diagram-line" />
-                      <circle cx="118" cy="142" r="17" class="diagram-fill" />
-                      <line x1="70" y1="58" x2="82" y2="58" class="diagram-soft" />
-                      <line x1="118" y1="58" x2="130" y2="58" class="diagram-soft" />
-                    </svg>
+                  image.type === 'photo' && (
+                    <figure class="entry-figure">
+                      <img
+                        src={image.src}
+                        width="900"
+                        loading="lazy"
+                        decoding="async"
+                        alt={image.alt}
+                      />
+                      <figcaption>
+                        {image.credit},{' '}
+                        <a href={image.licenceUrl} rel="noopener">{image.licence}</a>
+                        {' · '}
+                        <a href={image.sourceUrl} rel="noopener">Source page</a>
+                      </figcaption>
+                    </figure>
                   )
                 }
                 {
-                  image.name === '1759-harrison-h4' && (
-                    <svg
-                      class="entry-diagram"
-                      viewBox="0 0 200 180"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <rect x="92" y="18" width="16" height="12" class="diagram-fill-soft" />
-                      <circle cx="100" cy="22" r="9" class="diagram-line" />
-                      <circle cx="100" cy="100" r="62" class="diagram-line" />
-                      <circle cx="100" cy="100" r="48" class="diagram-soft" />
-                      <circle cx="100" cy="114" r="20" class="diagram-line" />
-                      <line x1="80" y1="114" x2="120" y2="114" class="diagram-soft" />
-                      <line x1="100" y1="100" x2="126" y2="82" class="diagram-line" />
-                      <line x1="100" y1="100" x2="84" y2="116" class="diagram-line" />
-                    </svg>
+                  image.type === 'part' && (
+                    <figure class="entry-figure">
+                      <img
+                        src={`/assets/learn/${image.slug}.png`}
+                        width="900"
+                        height="900"
+                        loading="lazy"
+                        decoding="async"
+                        alt={bySlug.get(image.slug)?.name ?? image.slug}
+                      />
+                    </figure>
                   )
                 }
-                {
-                  image.name === '1801-breguet-tourbillon' && (
-                    <svg
-                      class="entry-diagram"
-                      viewBox="0 0 200 180"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <circle cx="100" cy="92" r="62" class="diagram-line" />
-                      <path d="M 52 52 A 62 62 0 0 1 140 42" class="diagram-soft" />
-                      <polygon points="140,42 128,40 136,54" class="diagram-fill" />
-                      <circle cx="100" cy="80" r="22" class="diagram-line" />
-                      <line x1="78" y1="80" x2="122" y2="80" class="diagram-soft" />
-                      <line x1="100" y1="58" x2="100" y2="102" class="diagram-soft" />
-                      <circle cx="100" cy="122" r="12" class="diagram-line" />
-                      <line x1="100" y1="110" x2="100" y2="102" class="diagram-soft" />
-                    </svg>
-                  )
-                }
-                <figcaption>
-                  Diagram. Not to scale.
-                  {
-                    image.name === '1656-huygens-pendulum-clock' &&
-                      ' A pendulum rod and bob hang from the clock frame.'
-                  }
-                  {
-                    image.name === '1759-harrison-h4' &&
-                      ' A pocket-watch outline with its balance showing.'
-                  }
-                  {
-                    image.name === '1801-breguet-tourbillon' &&
-                      ' A rotating cage carrying the balance and escape wheel.'
-                  }
-                </figcaption>
-              </figure>
+              </details>
             )
           }
           <p class="entry-refs">
@@ -259,12 +213,46 @@ function primaryId(entry: (typeof timeline)[number]): string {
     margin: 0 0 0.75rem;
     color: var(--text);
   }
+  .entry-more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    cursor: pointer;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.95rem;
+    color: var(--brass);
+    list-style: none;
+  }
+  .entry-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .entry-more summary:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .entry-more-marker {
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--brass);
+    transition: transform 160ms ease;
+  }
+  .entry-more[open] .entry-more-marker {
+    transform: rotate(90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entry-more-marker {
+      transition: none;
+    }
+  }
   .entry-figure {
-    margin: 0 0 0.75rem;
+    margin: 0.5rem 0 0.25rem;
     max-width: 18rem;
   }
-  .entry-figure img,
-  .entry-diagram {
+  .entry-figure img {
     display: block;
     width: 100%;
     height: auto;
@@ -277,24 +265,14 @@ function primaryId(entry: (typeof timeline)[number]): string {
     color: var(--muted);
     font-size: 0.9rem;
   }
-  .diagram-line {
-    stroke: var(--brass);
-    fill: none;
-    stroke-width: 3;
-  }
-  .diagram-soft {
-    stroke: var(--muted);
-    fill: none;
-    stroke-width: 2;
-  }
-  .diagram-fill {
-    fill: var(--brass);
-  }
-  .diagram-fill-soft {
-    fill: var(--muted);
+  .entry-figure figcaption a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .entry-refs {
-    margin: 0;
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
     color: var(--muted);
   }
   .entry-refs a {

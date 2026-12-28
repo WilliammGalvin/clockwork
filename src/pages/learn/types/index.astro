@@ -8,6 +8,25 @@ const bySlug = new Map(entries.map((e) => [e.data.slug, e.data]));
 const types = TYPES_ORDER.map((slug) => bySlug.get(slug)).filter(
   (d): d is NonNullable<typeof d> => Boolean(d),
 );
+
+/** Regulator line icons (inner SVG markup, 48x48 viewBox). Decorative:
+ * the card link text carries the name, so these are aria-hidden. */
+const REGULATOR_ICONS: Record<string, string> = {
+  sundials:
+    '<circle cx="34" cy="14" r="6" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M34 3v4M34 21v4M23 14h4M41 14h4M26 6l3 3M42 6l-3 3M26 22l3-3M42 22l-3-3" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M6 40h36M12 40L28 24v16" style="stroke:var(--muted)" fill="none" stroke-width="2"/>',
+  'water-clocks':
+    '<path d="M18 6h12M24 6v8" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M24 14c3 4 5 6.5 5 9a5 5 0 1 1-10 0c0-2.5 2-5 5-9z" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M12 34h24l-3 8H15z" style="stroke:var(--muted)" fill="none" stroke-width="2"/>',
+  'mechanical-verge':
+    '<path d="M8 12h32" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M8 9v6M40 9v6" style="stroke:var(--muted)" fill="none" stroke-width="2"/><path d="M24 12v18" style="stroke:var(--brass)" fill="none" stroke-width="2"/><circle cx="24" cy="38" r="6" style="stroke:var(--muted)" fill="none" stroke-width="2"/><path d="M24 32v-2M28 34l2-1M20 34l-2-1" style="stroke:var(--muted)" fill="none" stroke-width="2"/>',
+  'pendulum-clocks':
+    '<path d="M10 8h28" style="stroke:var(--muted)" fill="none" stroke-width="2"/><path d="M24 8v22" style="stroke:var(--brass)" fill="none" stroke-width="2"/><circle cx="24" cy="36" r="7" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M10 42a20 20 0 0 0 28 0" style="stroke:var(--muted)" fill="none" stroke-width="2" stroke-dasharray="3 4"/>',
+  'balance-wheel':
+    '<circle cx="24" cy="24" r="15" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M24 9v30M11 17l26 14M37 17L11 31" style="stroke:var(--muted)" fill="none" stroke-width="2"/><path d="M24 24m-3 0a3 3 0 1 1 3-3 5 5 0 1 1-5 5 7 7 0 1 1 7-7" style="stroke:var(--brass)" fill="none" stroke-width="2"/>',
+  'quartz-clocks':
+    '<path d="M24 6l8 9v18l-8 9-8-9V15z" style="stroke:var(--brass)" fill="none" stroke-width="2"/><path d="M24 6v36M16 15l16 18M32 15L16 33" style="stroke:var(--muted)" fill="none" stroke-width="2"/><path d="M18 44h12" style="stroke:var(--muted)" fill="none" stroke-width="2"/>',
+  'atomic-clocks':
+    '<circle cx="24" cy="24" r="4" style="stroke:var(--brass)" fill="none" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="7" style="stroke:var(--muted)" fill="none" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="7" transform="rotate(60 24 24)" style="stroke:var(--muted)" fill="none" stroke-width="2"/><ellipse cx="24" cy="24" rx="17" ry="7" transform="rotate(120 24 24)" style="stroke:var(--muted)" fill="none" stroke-width="2"/>',
+};
 ---
 
 <BaseLayout
@@ -43,8 +62,16 @@ const types = TYPES_ORDER.map((slug) => bySlug.get(slug)).filter(
         types.map((type) => (
           <li>
             <a class="type-link" href={`/learn/types/${type.slug}/`}>
-              <span class="type-name">{type.name}</span>
-              <span class="type-summary">{type.summary}</span>
+              <svg
+                class="type-icon"
+                viewBox="0 0 48 48"
+                width="40"
+                height="40"
+                aria-hidden="true"
+                focusable="false"
+                set:html={REGULATOR_ICONS[type.slug]}
+              />
+              <span class="type-texts"><span class="type-name">{type.name}</span><span class="type-summary">{type.summary}</span></span>
             </a>
           </li>
         ))
@@ -71,7 +98,13 @@ const types = TYPES_ORDER.map((slug) => bySlug.get(slug)).filter(
   .panel { margin-top: 1.5rem; padding: 1.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
   .panel h2 { margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.3; }
   .type-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-  .type-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; min-height: 44px; padding: 0.65rem 0.9rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; text-decoration: none; }
+  /* Icon leads, then name above description. Spans are written adjacent in
+     the markup: a newline text node between them would become an anonymous
+     flex item and inflate the card. Padding is even so the card hugs its
+     content; min-height keeps the 44px target. */
+  .type-link { display: flex; align-items: center; gap: 0.75rem; box-sizing: border-box; min-height: 44px; padding: 0.6rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; text-decoration: none; }
+  .type-icon { flex-shrink: 0; }
+  .type-texts { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
   @media (hover: hover) {
     .type-link:hover { border-color: var(--brass); text-decoration: none; }
   }
@@ -86,6 +119,5 @@ const types = TYPES_ORDER.map((slug) => bySlug.get(slug)).filter(
   .btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   @media (max-width: 899px) {
     .panel { padding: 1rem; }
-    .type-link { flex-direction: column; gap: 0.15rem; }
   }
 </style>

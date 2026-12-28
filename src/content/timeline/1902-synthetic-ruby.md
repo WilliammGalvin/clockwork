@@ -2,7 +2,7 @@
 slug: "1902-synthetic-ruby"
 dateLabel: "1902"
 sortYear: 1902
-heading: "1902"
+heading: "Synthetic ruby"
 kind: "Material"
 text: "Verneuil's flame-fusion process makes synthetic ruby cheap and uniform. Modern jewel bearings are almost all synthetic."
 sourceUrl: "https://en.wikipedia.org/wiki/Jewel_bearing"
