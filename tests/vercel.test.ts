@@ -13,6 +13,14 @@ describe('vercel.json production config (Task 13 Step 1)', () => {
     // Internal hrefs, canonicals and sitemap locs all carry trailing
     // slashes, so the deployed site must serve them without a redirect.
     expect(cfg.trailingSlash).toBe(true);
+    // The simulator's old route 301s to its Sandbox rebrand (the uglify
+    // alias page still serves locally and for non-Vercel previews).
+    expect(cfg.redirects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ source: '/simulator', destination: '/sandbox/', permanent: true }),
+        expect.objectContaining({ source: '/simulator/', destination: '/sandbox/', permanent: true }),
+      ]),
+    );
     const headerValues: Record<string, string> = {};
     for (const entry of cfg.headers ?? []) {
       for (const h of entry.headers ?? []) headerValues[h.key] = h.value;
