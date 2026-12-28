@@ -103,6 +103,71 @@ const GHOST_OPACITY: Record<LayerId, number> = {
 };
 const PLATE_RADIUS_MM = 52;
 
+/**
+ * Stage grid: a faint world-space (mm) square grid inscribed in the
+ * mainplate disc, drawn on the plate top face under every part. The view
+ * is orthographic top-down (1 unit = 1 mm, camera {cx, cy, zoom}), so a
+ * world-space grid pans/zooms with the camera for free and gives scale
+ * cues at any framing — no screen-space overlay, no per-frame rebuild.
+ * Lines are chord-clipped to the disc, hence visible on empty plate and
+ * hidden behind parts. Merged into the plate-rings LineSegments buffer
+ * (vertex colours), so the static draw count is unchanged.
+ */
+export const STAGE_GRID_SPACING_MM = 4;
+/** Every Nth minor line (multiples of this spacing) is a major line. */
+export const STAGE_GRID_MAJOR_SPACING_MM = 20;
+export const STAGE_GRID_RADIUS_MM = PLATE_RADIUS_MM - 0.5;
+/** Grid plane: above the plate top face (-0.2), below the rings (-0.16). */
+export const STAGE_GRID_Z_MM = LAYER_Z_MM.mainplate - 0.185;
+
+/** DESIGN.md brass token (#d9b26a) converted to working (linear) space
+ * by THREE.Color, then scaled down so lines recede at the shared rings
+ * opacity (0.22): the vertex colour *is* the alpha tuning. Raw sRGB
+ * fractions here would gamma-boost and overpower the parts. */
+function brassScaled(scale: number): readonly [number, number, number] {
+  const brass = new THREE.Color(0xd9b26a);
+  return [brass.r * scale, brass.g * scale, brass.b * scale];
+}
+export const STAGE_GRID_MINOR_COLOR = brassScaled(0.1);
+export const STAGE_GRID_MAJOR_COLOR = brassScaled(0.22);
+
+export interface StageGridSegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  major: boolean;
+}
+
+/**
+ * Pure grid layout: vertical + horizontal chords of the disc radiusMm at
+ * spacingMm lattice offsets (integer multiples, through the origin).
+ * Lines whose constant coordinate is beyond the disc (zero-length
+ * tangents) are skipped. Deterministic for identical inputs.
+ */
+export function stageGridSegments(
+  radiusMm: number,
+  spacingMm: number,
+  majorSpacingMm: number,
+): StageGridSegment[] {
+  const segments: StageGridSegment[] = [];
+  const kMax = Math.floor(radiusMm / spacingMm);
+  for (let side = 0; side < 2; side++) {
+    for (let k = -kMax; k <= kMax; k++) {
+      const at = k * spacingMm;
+      const half = Math.sqrt(radiusMm * radiusMm - at * at);
+      if (!(half > 0)) continue;
+      const major = Math.abs(at / majorSpacingMm - Math.round(at / majorSpacingMm)) < 1e-9;
+      segments.push(
+        side === 0
+          ? { x1: at, y1: -half, x2: at, y2: half, major }
+          : { x1: -half, y1: at, x2: half, y2: at, major },
+      );
+    }
+  }
+  return segments;
+}
+
 type MaterialFamily = 'brass' | 'steel' | 'pinion' | 'ruby' | 'plate' | 'dial' | 'bridge';
 
 const FAMILY_STYLE: Record<
@@ -139,7 +204,7 @@ export function gearRenderOptions(
 
 /** Stated per-part draw-call cap for the perf smoke budgets (Task 6). */
 export const MAX_DRAW_CALLS_PER_PART = 5;
-/** Per-frame draws outside placed parts: mainplate disc + plate rings + pixelation quad. */
+/** Per-frame draws outside placed parts: mainplate disc + plate rings/stage-grid lines + pixelation quad. */
 export const STATIC_DRAW_CALLS_PER_FRAME = 3;
 
 /**
@@ -320,10 +385,11 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
     return material;
   };
 
-  // Mainplate disc + machined concentric rings (visual reference only):
-  // one LineSegments draw carrying the rim and decorative turning
-  // rings, replacing the old square GridHelper. Static per-frame draws
-  // stay 3 (plate disc + rings + pixelation quad).
+  // Mainplate disc + machined concentric rings + faint stage grid
+  // (visual reference only): one LineSegments draw carrying the rim,
+  // decorative turning rings, and the world-space stage grid (see
+  // stageGridSegments), all as vertex colours in a single buffer.
+  // Static per-frame draws stay 3 (plate disc + rings/grid + quad).
   const plateGroup = new THREE.Group();
   const plate = new THREE.Mesh(
     new THREE.CylinderGeometry(PLATE_RADIUS_MM, PLATE_RADIUS_MM, 0.5, 72),
@@ -334,25 +400,47 @@ export function createRenderer(canvas: HTMLCanvasElement): RendererHandle {
   plateGroup.add(plate);
   const ringRadiiMm = [50.5, 46, 36, 24, 12];
   const ringSegments = 128;
-  const ringPositions = new Float32Array(ringRadiiMm.length * ringSegments * 2 * 3);
+  const gridSegments = stageGridSegments(
+    STAGE_GRID_RADIUS_MM,
+    STAGE_GRID_SPACING_MM,
+    STAGE_GRID_MAJOR_SPACING_MM,
+  );
+  const segmentCount = ringRadiiMm.length * ringSegments + gridSegments.length;
+  const ringPositions = new Float32Array(segmentCount * 2 * 3);
+  const ringColors = new Float32Array(segmentCount * 2 * 3);
+  const ringColor = new THREE.Color(0x8a7bb8); // linear working space, as before
+  const ringRgb = [ringColor.r, ringColor.g, ringColor.b];
   let rp = 0;
+  const pushVertex = (x: number, y: number, z: number, rgb: readonly number[]) => {
+    ringPositions[rp] = x;
+    ringPositions[rp + 1] = y;
+    ringPositions[rp + 2] = z;
+    ringColors[rp] = rgb[0]!;
+    ringColors[rp + 1] = rgb[1]!;
+    ringColors[rp + 2] = rgb[2]!;
+    rp += 3;
+  };
   for (const radius of ringRadiiMm) {
     for (let s = 0; s < ringSegments; s++) {
       const a1 = (s / ringSegments) * Math.PI * 2;
       const a2 = ((s + 1) / ringSegments) * Math.PI * 2;
-      ringPositions[rp++] = Math.cos(a1) * radius;
-      ringPositions[rp++] = Math.sin(a1) * radius;
-      ringPositions[rp++] = 0;
-      ringPositions[rp++] = Math.cos(a2) * radius;
-      ringPositions[rp++] = Math.sin(a2) * radius;
-      ringPositions[rp++] = 0;
+      pushVertex(Math.cos(a1) * radius, Math.sin(a1) * radius, 0, ringRgb);
+      pushVertex(Math.cos(a2) * radius, Math.sin(a2) * radius, 0, ringRgb);
     }
+  }
+  for (const seg of gridSegments) {
+    const rgb = seg.major ? STAGE_GRID_MAJOR_COLOR : STAGE_GRID_MINOR_COLOR;
+    // Small Z offset below the rings (baked per-vertex) so grid lines
+    // crossing a ring never z-fight at equal depth.
+    pushVertex(seg.x1, seg.y1, STAGE_GRID_Z_MM - (LAYER_Z_MM.mainplate - 0.16), rgb);
+    pushVertex(seg.x2, seg.y2, STAGE_GRID_Z_MM - (LAYER_Z_MM.mainplate - 0.16), rgb);
   }
   const ringGeometry = new THREE.BufferGeometry();
   ringGeometry.setAttribute('position', new THREE.BufferAttribute(ringPositions, 3));
+  ringGeometry.setAttribute('color', new THREE.BufferAttribute(ringColors, 3));
   const rings = new THREE.LineSegments(
     ringGeometry,
-    new THREE.LineBasicMaterial({ color: 0x8a7bb8, transparent: true, opacity: 0.22 }),
+    new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22 }),
   );
   rings.position.z = LAYER_Z_MM.mainplate - 0.16;
   plateGroup.add(rings);
