@@ -2,9 +2,6 @@
 slug: third-wheel
 name: Third wheel and pinion
 tier1: The middle multiplier, steadily faster.
-tier2:
-  - Same trick as the centre wheel, one stage on.
-tier3: Swap me for a spare. The train still runs, but the seconds hand will gain or lose.
 role: >-
   The third wheel does the same job as the centre wheel, one stage further
   on: its pinion is driven by the centre wheel, and its own wheel drives

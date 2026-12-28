@@ -779,8 +779,8 @@ export function resolveMountConfig(
   const mode = opts.mode === 'isolated' ? 'isolated' : 'sandbox';
   const chromeDefaults: Record<SimulatorChromeRegion, boolean> =
     mode === 'isolated'
-      ? { tray: false, layers: false, inspector: false, help: false, onboarding: false, captions: false }
-      : { tray: true, layers: true, inspector: true, help: true, onboarding: true, captions: true };
+      ? { tray: false, layers: false, inspector: false, help: false, captions: false }
+      : { tray: true, layers: true, inspector: true, help: true, captions: true };
   const chrome = { ...chromeDefaults };
   for (const region of Object.keys(chromeDefaults) as SimulatorChromeRegion[]) {
     if (opts.chrome?.[region] !== undefined) chrome[region] = opts.chrome[region] as boolean;
@@ -1612,7 +1612,6 @@ export function mountSimulatorApp(
   handle = mountSimulator(root, {
     session,
     initialPreset: preset,
-    coldVisit: false,
     chrome: cfg.chrome,
     transportVariant: cfg.transport,
     sound: cfg.sound,

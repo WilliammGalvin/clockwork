@@ -2,9 +2,6 @@
 slug: escape-wheel
 name: Escape wheel
 tier1: Half a tooth per beat, fifteen teeth.
-tier2:
-  - Half a tooth a beat. Count the landings and you count the seconds.
-tier3: Fifteen teeth at 21,600 beats an hour is one turn every five seconds. A 20-tooth escape wheel belongs to a faster-beating watch.
 role: >-
   The escape wheel is the last wheel in the train, made of steel with
   fifteen hooked "club" teeth. It does not turn smoothly: it advances half

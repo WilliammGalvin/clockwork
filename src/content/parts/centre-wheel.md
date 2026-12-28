@@ -2,11 +2,6 @@
 slug: centre-wheel
 name: Centre wheel and pinion
 tier1: The hour wheel. Carries the minute hand.
-tier2:
-  - The barrel turns it seven times faster than itself. This is the first multiplication.
-tier3: >-
-  Three of these stages multiply together: 8 × 7.5 × 12 turns the centre
-  wheel's hour into the escape wheel's five seconds.
 role: >-
   The centre wheel is the first compound part: a small pinion in the
   middle, driven by the barrel, and a large wheel on the same shaft,

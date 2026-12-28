@@ -2,11 +2,6 @@
 slug: going-train
 name: Going train
 tier1: Multiplies speed five-thousandfold, barrel to escape.
-tier2:
-  - Each stage trades torque for speed. By the escape wheel there is almost none left.
-tier3: >-
-  Odd loops lock themselves: go round a three-wheel loop and the directions
-  disagree. Even loops with matched ratios can run.
 role: >-
   The going train is the chain from barrel to escape wheel. Each stage
   multiplies by the ratio of a wheel's teeth to the next pinion's leaves,

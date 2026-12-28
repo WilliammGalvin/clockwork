@@ -74,7 +74,7 @@ test('Tab → Enter places at centre, arrows nudge into mesh, Space plays', asyn
   await pressArrow(page, 'ArrowRight', 48);
   await expect(inspector).toContainText('Meshed, waiting for the escapement');
   await expect(captions(page)).toContainText(
-    'Power is waiting. The fork will let it through, beat by beat.',
+    'Meshed: 84 teeth drive a 12-leaf pinion. The pinion spins faster.',
   );
 
   // Space plays (global shortcut; focus is on the stage after placement).

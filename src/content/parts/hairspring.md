@@ -2,9 +2,6 @@
 slug: hairspring
 name: Hairspring
 tier1: A spring that sets the pace.
-tier2:
-  - It winds tighter one way and opens the other.
-tier3: A flat spring breathes off-centre and tugs the staff sideways. The overcoil was invented to stop exactly that.
 role: >-
   The hairspring is a fine flat spiral of spring steel. As the balance
   turns, the coils wind tighter in one direction and open in the other.

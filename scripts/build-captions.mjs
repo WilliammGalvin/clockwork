@@ -1,15 +1,15 @@
-// Build src/generated/captions.json from src/content/parts/*.md.
+// Shared content-tooling helpers for scripts/validate-content.mjs: the
+// small YAML frontmatter parser plus the READING_ORDER mirror of
+// src/data/learn.ts (plain Node ESM cannot import the TS module).
 //
-// The simulator bundles only this captions-only JSON (tier1/2/3 per slug),
-// never the longform Learn prose. This module also owns the small YAML
-// frontmatter parser shared with scripts/validate-content.mjs: the content
-// files use a deliberately small YAML subset (plain/quoted scalars, block
-// scalars, lists, and lists of small maps for history items), so no extra
-// dependency is pulled in for authoring-time tooling.
+// History: this module used to also generate src/generated/captions.json
+// (tier1/2/3 per slug) for the simulator bundle. The 2026-12-28 simulator
+// refactor removed the dormant tier2/tier3 caption pipeline and the
+// tier-1 placement narration, so no JSON is generated any more; the
+// parser and order mirror remain for the validator.
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const READING_ORDER = [
   'mainspring-barrel',
@@ -202,52 +202,3 @@ export function loadContent(contentDir) {
     return { file, data, body };
   });
 }
-
-function argValue(name, fallback) {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : fallback;
-}
-
-export function main() {
-  const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
-  const contentDir = resolve(root, argValue('content-dir', 'src/content/parts'));
-  const outFile = resolve(
-    root,
-    argValue('out', 'src/generated/captions.json'),
-  );
-
-  let entries;
-  try {
-    entries = loadContent(contentDir);
-  } catch (err) {
-    console.error(`build-captions: ${err.message}`);
-    process.exit(1);
-  }
-
-  const bySlug = new Map();
-  for (const { file, data } of entries) {
-    if (typeof data.slug !== 'string' || data.slug === '') {
-      console.error(`build-captions: ${file}: missing slug`);
-      process.exit(1);
-    }
-    bySlug.set(data.slug, data);
-  }
-
-  const ordered = [
-    ...READING_ORDER.filter((s) => bySlug.has(s)),
-    ...[...bySlug.keys()].filter((s) => !READING_ORDER.includes(s)).sort(),
-  ];
-  const captions = {};
-  for (const slug of ordered) {
-    const d = bySlug.get(slug);
-    captions[slug] = { tier1: d.tier1, tier2: d.tier2, tier3: d.tier3 };
-  }
-
-  mkdirSync(dirname(outFile), { recursive: true });
-  writeFileSync(outFile, `${JSON.stringify(captions, null, 2)}\n`);
-  console.log(`build-captions: wrote ${ordered.length} slugs to ${outFile}`);
-}
-
-const invokedDirectly =
-  process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
-if (invokedDirectly) main();

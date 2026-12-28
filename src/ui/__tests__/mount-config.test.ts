@@ -23,7 +23,6 @@ describe('resolveMountConfig sandbox defaults (Phase 1: zero behaviour change)',
       layers: true,
       inspector: true,
       help: true,
-      onboarding: true,
       captions: true,
     });
   });
@@ -47,7 +46,6 @@ describe('resolveMountConfig isolated defaults', () => {
       layers: false,
       inspector: false,
       help: false,
-      onboarding: false,
       captions: false,
     });
     expect(cfg.part).toBe('centre-wheel');

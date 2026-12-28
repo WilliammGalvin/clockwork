@@ -2,10 +2,6 @@
 slug: balance-wheel
 name: Balance wheel
 tier1: Free for most of its swing.
-tier2:
-  - Free for most of each swing. The escapement only visits near the centre.
-tier3: >-
-  Around 290° is healthy. Near 360°, the jewel knocks the fork.
 role: >-
   The balance is a small wheel that swings back and forth, its period set
   by its own inertia against the hairspring's stiffness. Crucially, it is

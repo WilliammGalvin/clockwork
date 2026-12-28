@@ -3,7 +3,7 @@ import { PART_BY_SLUG } from '../../data/parts';
 import { createSession, type Edit } from '../../sim/session';
 import {
   CaptionQueue,
-  captionForMilestone,
+  captionForEvent,
 } from '../captions';
 import {
   playTick,
@@ -21,7 +21,6 @@ import {
 } from '../transport';
 import { formatPeriodS, periodLine } from '../inspector';
 import { LAYER_DEFS, homeLayerForSlug } from '../layers';
-import { COLD_VISIT_LINE, ONBOARDING_BEATS } from '../onboarding';
 
 /* Minimal fake DOM for the tray keyboard test (no jsdom in this repo). */
 class FakeElement {
@@ -164,14 +163,29 @@ describe('CaptionQueue priority (R8 single-slot, latest wins)', () => {
     expect(queue.push({ priority: 'milestone', tier: 'tier3', key: 'centre-wheel', text: 'Three of these stages multiply together.' })).toBe(true);
   });
 
-  test('milestone copy is transcribed from the copy doc', () => {
-    expect(captionForMilestone('firstPlacement')).toBe('On the plate. Now mesh it with the barrel.');
-    expect(captionForMilestone('firstMesh')).toBe('Meshed.');
-    expect(captionForMilestone('firstPoweredPair')).toBe('Power is waiting. The fork will let it through, beat by beat.');
-    expect(captionForMilestone('chainReachesEscape')).toBe('Fork and balance next.');
-    expect(captionForMilestone('firstBeat')).toBe("It is ticking.");
-    expect(captionForMilestone('sustainedRun')).toBe('21,600 beats an hour.');
-    expect(captionForMilestone('fullDress')).toBe('Dressed. Bridges, dial and hands are on.');
+  test('milestone and placed events carry no caption (narration removed, copy doc §16)', () => {
+    const queue = new CaptionQueue();
+    for (const milestone of [
+      'firstPlacement',
+      'firstMesh',
+      'firstPoweredPair',
+      'chainReachesEscape',
+      'firstBeat',
+      'sustainedRun',
+      'fullDress',
+      'conflictResolved',
+    ]) {
+      expect(captionForEvent(queue, { kind: 'milestone', milestone }, [])).toBe(false);
+    }
+    expect(
+      captionForEvent(queue, { kind: 'placed', id: 'x', slug: 'centre-wheel' }, []),
+    ).toBe(false);
+    expect(queue.current()).toBeUndefined();
+    // Diagnostic state captions remain (feedback signals, not narration).
+    expect(
+      captionForEvent(queue, { kind: 'plateFull' }, []),
+    ).toBe(true);
+    expect(queue.current()?.text).toBe('Plate full. Remove a part to make room.');
   });
 });
 
@@ -344,11 +358,4 @@ describe('help auto-pause / restore rule', () => {
   });
 });
 
-describe('onboarding copy', () => {
-  test('3-beat and cold-visit lines are transcribed verbatim', () => {
-    expect(ONBOARDING_BEATS[0]).toBe('Drag the mainspring barrel onto the plate.');
-    expect(ONBOARDING_BEATS[1]).toBe("Settle its pinion into the barrel teeth.");
-    expect(ONBOARDING_BEATS[2]).toBe('Meshed.');
-    expect(COLD_VISIT_LINE).toBe('Drag parts on. Mesh them. Press Play, or load the example train.');
-  });
-});
+

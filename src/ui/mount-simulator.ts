@@ -1,12 +1,14 @@
 /**
  * Simulator UI shell composition (Task 10): tray, layers, transport,
- * inspector, captions, help and onboarding around a stage element that
- * Task 11 fills with the renderer canvas. DOM UI talks to the session
- * only through onEdit; Task 11 calls update(session, events) after each
+ * inspector, captions and help around a stage element that Task 11
+ * fills with the renderer canvas. DOM UI talks to the session only
+ * through onEdit; Task 11 calls update(session, events) after each
  * applyEdit so captions/audio/inspector follow the new graph state.
  * Pitch rings stay prominent here: the overlay (Task 9/11) is the
  * discoverability aid at default framing, so this shell never covers
- * the stage with opaque panels.
+ * the stage with opaque panels. (Proactive onboarding/tier-1/micro-
+ * milestone narration was removed in the 2026-12-28 refactor Phase 3;
+ * mechanics are taught in the learning content, copy doc §16.)
  */
 import type { LayerId } from '../data/types';
 import {
@@ -20,7 +22,6 @@ import {
   CaptionQueue,
   captionForEvent,
   mountCaptionRegion,
-  tier1Caption,
 } from './captions';
 import { mountHelp } from './help';
 import {
@@ -28,7 +29,6 @@ import {
   mountInspector,
 } from './inspector';
 import { homeLayerForSlug, layerLabel, mountLayers } from './layers';
-import { mountOnboarding } from './onboarding';
 import { PLATE_CENTRE, mountTray } from './tray';
 import {
   DEFAULT_SPEED_PRESET,
@@ -51,7 +51,6 @@ export type SimulatorChromeRegion =
   | 'layers'
   | 'inspector'
   | 'help'
-  | 'onboarding'
   | 'captions';
 
 export interface MountSimulatorOpts {
@@ -64,8 +63,6 @@ export interface MountSimulatorOpts {
   /** Ctrl+Z; Task 11 applies session undo and calls update(). */
   onUndo?(): void;
   onLayerChange?(id: LayerId): void;
-  /** Cold visit (returning tab) shows the one-line onboarding. */
-  coldVisit?: boolean;
   initialPreset?: SpeedPresetId;
   /** Per-region chrome inclusion; every region defaults to shown (sandbox shell unchanged). */
   chrome?: Partial<Record<SimulatorChromeRegion, boolean>>;
@@ -160,24 +157,9 @@ export function mountSimulator(
   inspectorMount.setAttribute('aria-label', 'Part inspector');
   if (chromeOn('inspector')) shell.appendChild(inspectorMount);
 
-  const onboardingMount = document.createElement('div');
-  onboardingMount.className = 'sim-onboarding-mount';
-  if (chromeOn('onboarding')) shell.appendChild(onboardingMount);
-
   const helpMount = document.createElement('div');
   helpMount.className = 'sim-help-mount';
   if (chromeOn('help')) shell.appendChild(helpMount);
-
-  const onboarding = chromeOn('onboarding')
-    ? mountOnboarding(onboardingMount, {
-        coldVisit: opts.coldVisit,
-        queue,
-        // Stage is the shell's existing programmatic focus target
-        // (tabindex=-1; see its creation above) — the least surprising
-        // landing spot when the dismiss button is removed under focus.
-        focusTarget: stage,
-      })
-    : undefined;
 
   let layers: ReturnType<typeof mountLayers> | undefined;
   const tray = chromeOn('tray')
@@ -198,10 +180,6 @@ export function mountSimulator(
               key: `home-layer:${home}`,
             });
           }
-        }
-        const tier1 = tier1Caption(e.slug);
-        if (tier1) {
-          queue.push({ priority: 'tier1', tier: 'tier1', text: tier1, key: e.slug });
         }
       }
           opts.onEdit(e);
@@ -318,9 +296,7 @@ export function mountSimulator(
 
   function handleEvents(events: SimEvent[], next: Session) {
     for (const event of events) {
-      if (event.kind === 'placed') onboarding?.notifyPlaced(event.slug);
       if (event.kind === 'meshed') {
-        onboarding?.notifyMeshed();
         if (soundOn) playMeshClick();
       }
       if (event.kind === 'locked' && soundOn) playLockThunk();
@@ -352,12 +328,6 @@ export function mountSimulator(
     notifyFirstBeat() {
       queue.noteFirstBeat();
       if (soundOn) playFirstBeatChime();
-      queue.push({
-        priority: 'milestone',
-        tier: 'milestone',
-        text: "It is ticking.",
-        key: 'milestone:firstBeat',
-      });
     },
     setPlaying(next) {
       playing = next;
@@ -377,7 +347,6 @@ export function mountSimulator(
       layers?.destroy();
       inspector?.destroy();
       transport?.destroy();
-      onboarding?.destroy();
       helpHandle?.destroy();
       captionRegion?.destroy();
       shell.remove();
