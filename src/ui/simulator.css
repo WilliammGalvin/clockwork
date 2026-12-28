@@ -3,7 +3,7 @@
    bar, aligned inspector rows, instrument transport. DOM order,
    accessible names and class hooks are unchanged. */
 .sim-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.sim-shell { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0,1fr) 15.5rem; grid-template-rows: auto auto minmax(0,1fr) auto auto; gap: 0.75rem; color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; height: clamp(30rem, calc(100dvh - 17.5rem), 58rem); }
+.sim-shell { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0,1fr) 15.5rem; grid-template-rows: auto auto minmax(0,1fr) auto; gap: 0.75rem; color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; height: clamp(30rem, calc(100dvh - 17.5rem), 58rem); }
 .sim-shell button, .sim-shell a { color: var(--text); }
 .sim-shell button { min-height: 44px; min-width: 24px; padding: 0.45rem 0.8rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; }
 .sim-shell button:hover { border-color: var(--brass); }
@@ -12,7 +12,7 @@
 
 /* Panels: tray / inspector / transport sit on raised --panel with a
    silent 1px border; the stage is the recessed --panel-deep hero. */
-.sim-tray, .sim-inspector-mount, .sim-transport-mount, .sim-layers-mount, .sim-playback-mount {
+.sim-tray, .sim-inspector-mount, .sim-layers-mount, .sim-playback-mount {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
@@ -45,8 +45,7 @@
 .sim-tray { grid-column: 1; grid-row: 3; overflow-y: auto; }
 .sim-stage { grid-column: 2; grid-row: 3; }
 .sim-inspector-mount { grid-column: 3; grid-row: 3; overflow-y: auto; }
-.sim-transport-mount { grid-column: 1 / -1; grid-row: 4; }
-.sim-onboarding-mount { grid-column: 1 / -1; grid-row: 5; }
+.sim-onboarding-mount { grid-column: 1 / -1; grid-row: 4; }
 
 /* Layers: tabs are the segmented control; Solo is a subordinate ghost
    toggle attached to its layer (same 44px hit area, quieter paint). */
@@ -85,7 +84,7 @@
 
 /* Transport: one filled-brass primary (Play), segmented presets,
    quiet badge + status readout. */
-.sim-transport { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; grid-column: 1 / -1; }
+.sim-transport-action { margin-left: 0.35rem; }
 .sim-shell .sim-transport-play { background: var(--brass); border-color: var(--brass); border-radius: 999px; padding-left: 1.4rem; padding-right: 1.4rem; color: var(--panel-deep); font-weight: 700; }
 .sim-shell .sim-transport-play:hover { background: color-mix(in srgb, var(--brass) 85%, var(--text)); border-color: var(--brass); }
 .sim-speed-badge { color: var(--brass); font-size: 0.9rem; white-space: nowrap; }
@@ -105,18 +104,17 @@
 .sim-help-heading { color: var(--brass); }
 
 @media (max-width: 899px) {
-  .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto minmax(0,1fr) auto auto auto auto; gap: 0.6rem; height: auto; }
+  .sim-shell { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto minmax(0,1fr) auto auto auto; gap: 0.6rem; height: auto; }
   .sim-playback-mount { grid-column: 1; grid-row: 1; }
   .sim-layers-mount { grid-column: 1; grid-row: 2; }
   .sim-stage { grid-column: 1; grid-row: 3; min-height: 16rem; }
   .sim-caption-anchor { grid-column: 1; grid-row: 3; }
-  .sim-transport-mount { grid-column: 1; grid-row: 4; }
-  .sim-tray { grid-column: 1; grid-row: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; overflow: visible; }
+  .sim-tray { grid-column: 1; grid-row: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 0.8rem; overflow: visible; }
   .sim-tray-group { min-width: 0; }
   .sim-tray-item { width: 100%; min-width: 0; }
-  .sim-inspector-mount { grid-column: 1; grid-row: 6; }
-  .sim-onboarding-mount { grid-column: 1; grid-row: 7; }
-  .sim-transport { flex-wrap: wrap; padding: 0.1rem 0; }
+  .sim-inspector-mount { grid-column: 1; grid-row: 5; }
+  .sim-onboarding-mount { grid-column: 1; grid-row: 6; }
+  .sim-playback { flex-wrap: wrap; padding: 0.1rem 0; }
   .sim-shell .sim-speed-preset { flex: 1 1 100%; }
   .sim-shell .sim-speed-preset + .sim-speed-preset { margin-left: 0; margin-top: -1px; }
   .sim-shell .sim-speed-preset--first { border-radius: 0.375rem 0.375rem 0 0; }

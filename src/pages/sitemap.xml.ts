@@ -1,6 +1,10 @@
 import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
 import { SITE_DOMAIN } from '../../site.config';
 import { GUIDED_STEPS, READING_ORDER, TYPES_ORDER } from '../data/learn';
+
+const brandEntries = await getCollection('brands');
+const BRAND_SLUGS = brandEntries.map((entry) => entry.data.slug).sort();
 
 const isPlaceholder =
   SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
@@ -17,6 +21,8 @@ const paths = [
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),
   '/learn/guided/',
   ...GUIDED_STEPS.map((step) => `/learn/guided/${step.slug}/`),
+  '/brands/',
+  ...BRAND_SLUGS.map((slug) => `/brands/${slug}/`),
   '/simulator',
 ];
 

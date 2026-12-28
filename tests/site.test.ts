@@ -391,6 +391,77 @@ describe('notable timepieces', () => {
   });
 });
 
+const BRAND_SLUGS = [
+  'vacheron-constantin',
+  'breguet',
+  'longines',
+  'jaeger-lecoultre',
+  'patek-philippe',
+  'cartier',
+  'omega',
+  'tag-heuer',
+  'audemars-piguet',
+  'seiko',
+  'rolex',
+  'citizen',
+];
+
+describe('watch brands', () => {
+  test('header nav links to Brands from the landing page', () => {
+    const html = read('index.html');
+    expect(html).toContain('href="/brands/"');
+    expect(html).toContain('>Brands</a>');
+  });
+
+  test('index links every brand in founding order with its logo asset', () => {
+    const html = read('brands/index.html');
+    expect(html).toContain('>Watch brands</h1>');
+    let last = -1;
+    for (const slug of BRAND_SLUGS) {
+      const href = `href="/brands/${slug}/"`;
+      const pos = html.indexOf(href);
+      expect(pos, slug).toBeGreaterThan(last);
+      last = pos;
+    }
+    const logoSrcs = html.match(/src="\/assets\/brands\/[^"]+"/g) ?? [];
+    expect(logoSrcs).toHaveLength(12);
+    for (const slug of BRAND_SLUGS) {
+      const file = readdirSync(join(DIST, 'assets/brands')).find((f) =>
+        f.startsWith(slug),
+      );
+      expect(file, slug).toBeDefined();
+      expect(existsSync(join(ROOT, `public/assets/brands/${file}`)), `${slug} logo in public/`).toBe(true);
+    }
+  });
+
+  test('every brand page exists with facts, sources and a credited logo', () => {
+    for (const slug of BRAND_SLUGS) {
+      const html = read(`brands/${slug}/index.html`);
+      expect(html, slug).toContain('Movements made in-house');
+      expect(html, slug).toContain('Known for');
+      expect(html, slug).toMatch(/href="https:\/\/[^"]+"[^>]*rel="noopener"/);
+      expect(html, slug).toContain('Source page');
+      expect(html.includes('—'), slug).toBe(false);
+    }
+  });
+
+  test('Rolex page carries its founding and in-house line; Longines is marked not in-house', () => {
+    const rolex = read('brands/rolex/index.html');
+    expect(rolex).toContain('1905');
+    expect(rolex).toContain('Yes. Integrated manufacture');
+    const longines = read('brands/longines/index.html');
+    expect(longines).toContain('No. Movements are made for Longines by ETA');
+  });
+
+  test('sitemap lists the brands index and every brand page', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/brands/');
+    for (const slug of BRAND_SLUGS) {
+      expect(xml).toContain(`/brands/${slug}/`);
+    }
+  });
+});
+
 describe('sitemap and 404', () => {
   test('404 page exists at dist/404.html', () => {
     const html = read('404.html');

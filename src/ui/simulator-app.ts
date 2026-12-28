@@ -1509,9 +1509,6 @@ export function mountSimulatorApp(
     onPlayPause: (next) => onPlayPause(next),
     onPresetChange: (id) => onPresetChange(id),
     onFit: () => fitView(),
-    onHome: () => {
-      if (typeof location !== 'undefined') location.assign('/');
-    },
     onUndo: () => {
       session = undoSession(session);
       handle?.update(session, []);

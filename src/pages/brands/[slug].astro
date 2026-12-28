@@ -1,0 +1,263 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('brands');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, entries },
+  }));
+}
+
+const { entry, entries } = Astro.props;
+const { data: brand } = entry;
+
+const ordered = [...entries].sort(
+  (a, b) => a.data.foundedYear - b.data.foundedYear || a.data.name.localeCompare(b.data.name),
+);
+const index = ordered.findIndex((e) => e.data.slug === brand.slug);
+const prevBrand = index > 0 ? ordered[index - 1].data : undefined;
+const nextBrand = index >= 0 && index < ordered.length - 1 ? ordered[index + 1].data : undefined;
+
+const inHouseWord =
+  brand.inHouse.level === 'yes' ? 'Yes' : brand.inHouse.level === 'partly' ? 'Partly' : 'No';
+---
+
+<BaseLayout
+  read
+  title={`${brand.name} | Clockwork`}
+  description={brand.summary}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/brands/">Brands</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{brand.name}</li>
+    </ol>
+  </nav>
+
+  <h1>{brand.name}</h1>
+  <p class="lead">{brand.summary}</p>
+
+  <figure class="brand-hero">
+    <div class="brand-logo-tile">
+      <img
+        class="brand-logo"
+        src={brand.image.src}
+        alt={brand.image.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="brand-credit">
+      {brand.image.credit}.{' '}
+      <a href={brand.image.sourceUrl} rel="noopener">Source page</a>
+    </figcaption>
+  </figure>
+
+  <section class="panel" aria-labelledby="brand-facts-heading">
+    <h2 id="brand-facts-heading">Facts</h2>
+    <dl class="fact-rows">
+      <dt>Founded</dt>
+      <dd>{brand.foundedLabel}</dd>
+      <dt>Location</dt>
+      <dd>{brand.location}</dd>
+      <dt>Known for</dt>
+      <dd>{brand.knownFor}</dd>
+      <dt>Movements made in-house</dt>
+      <dd>
+        {inHouseWord}. {brand.inHouse.text}
+      </dd>
+    </dl>
+  </section>
+
+  <section class="panel" aria-labelledby="brand-sources-heading">
+    <h2 id="brand-sources-heading">Sources</h2>
+    <ul class="source-list">
+      {
+        brand.sources.map((source) => (
+          <li>
+            <a href={source.url} rel="noopener">{source.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <nav class="brand-order" aria-label="Brands in founding order">
+    <ul>
+      {
+        prevBrand && (
+          <li>
+            <a class="brand-order-link" href={`/brands/${prevBrand.slug}/`}>
+              Older: {prevBrand.name}
+            </a>
+          </li>
+        )
+      }
+      {
+        nextBrand && (
+          <li>
+            <a class="brand-order-link" href={`/brands/${nextBrand.slug}/`}>
+              Newer: {nextBrand.name}
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 1.25rem;
+    font-size: 1.075rem;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 38rem;
+  }
+  .brand-hero {
+    margin: 0;
+  }
+  .brand-logo-tile {
+    display: grid;
+    place-items: center;
+    height: 9rem;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    background: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .brand-logo {
+    height: 3.5rem;
+    width: auto;
+    max-width: 80%;
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .brand-credit {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .brand-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .fact-rows {
+    display: grid;
+    grid-template-columns: minmax(9rem, auto) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    margin: 0;
+  }
+  .fact-rows dt {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .fact-rows dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .source-list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .source-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-underline-offset: 0.2em;
+  }
+  .brand-order ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .brand-order-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand-order-link:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    text-decoration: none;
+  }
+  .brand-order-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+    .fact-rows {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+    .fact-rows dd {
+      margin-bottom: 0.6rem;
+    }
+  }
+</style>
