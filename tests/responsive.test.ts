@@ -15,7 +15,7 @@ const readDist = (rel: string): string => {
  * Styles ship as external files (inlineStylesheets: 'never') so the
  * production CSP allows them — bundle text must include the CSS. */
 const simulatorBundleText = (): string => {
-  const parts = [readDist('simulator/index.html')];
+  const parts = [readDist('sandbox/index.html')];
   const assetsDir = join(DIST, '_astro');
   for (const name of readdirSync(assetsDir)) {
     if (name.endsWith('.js') || name.endsWith('.css')) parts.push(readFileSync(join(assetsDir, name), 'utf8'));

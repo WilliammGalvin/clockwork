@@ -5,7 +5,7 @@
 A quiet, hands-on way to build a watch movement in the browser: place the
 parts, mesh the gears, and watch the escapement cut time at your own pace.
 The site is fully static — a prerendered landing and Learn pages, plus the
-simulator at `/simulator`. Your build lives in this tab; nothing is
+sandbox at `/sandbox` (also served at `/simulator`). Your build lives in this tab; nothing is
 uploaded anywhere.
 
 ## Run it locally
@@ -24,8 +24,9 @@ site and runs the headless and build-output suites.
 ## How it is built
 
 - **Site:** Astro + TypeScript, prerendered static pages (landing, Learn,
-  timeline, 404) plus one simulator page at `/simulator` that lazily
-  loads the Three.js chunk. No backend, accounts, or analytics.
+  timeline, 404) plus one sandbox page at `/sandbox` (aliased at
+  `/simulator`) that lazily loads the Three.js chunk. No backend,
+  accounts, or analytics.
 - **Simulation core:** pure TypeScript in `src/sim/` (mesh-graph solver
   with exact-rational ratios seeded backwards from the escapement,
   phase-driven escapement kinematics, session edits with undo). It has

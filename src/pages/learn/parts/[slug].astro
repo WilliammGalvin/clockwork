@@ -51,8 +51,8 @@ const description = truncateAtWord(
 const tryItText = TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator';
 const tryItHref =
   part.slug === 'going-train'
-    ? '/simulator?train=example'
-    : `/simulator?part=${part.slug}`;
+    ? '/sandbox?train=example'
+    : `/sandbox?part=${part.slug}`;
 const showExampleLink =
   part.slug !== 'going-train' && EXAMPLE_TRAIN_PART_SLUGS.includes(part.slug);
 ---
@@ -75,7 +75,7 @@ const showExampleLink =
       <a class="try-it-link" href={tryItHref}>{tryItText}</a>
       {
         showExampleLink && (
-          <a class="try-it-link try-it-link--secondary" href={`/simulator?train=example&part=${part.slug}`}>
+          <a class="try-it-link try-it-link--secondary" href={`/sandbox?train=example&part=${part.slug}`}>
             Load the example train
           </a>
         )

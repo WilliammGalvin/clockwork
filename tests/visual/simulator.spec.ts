@@ -46,7 +46,7 @@ async function waitForCaptionExpired(page: import('@playwright/test').Page): Pro
 }
 
 test('example train at default framing (1440×900)', async ({ page }) => {
-  await page.goto('/simulator?train=example');
+  await page.goto('/sandbox?train=example');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   // Exact copy-doc §6.3 caption proves the load landed before settling.
@@ -71,7 +71,7 @@ test('escapement at max zoom', async ({ page }) => {
   // illegible mush frame, rejected on review of the first candidate.)
   // The cursor sits at the stage centre — the escape wheel's screen
   // position after focusing — so zooming keeps it centred.
-  await page.goto('/simulator?train=example&part=escape-wheel&focus=escape-wheel&speed=study');
+  await page.goto('/sandbox?train=example&part=escape-wheel&focus=escape-wheel&speed=study');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-heading')).toHaveText('Escape wheel 1');
   await waitForCaptionExpired(page);

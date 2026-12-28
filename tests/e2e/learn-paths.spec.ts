@@ -126,7 +126,7 @@ test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
 test('step try-it deep-links into the simulator', async ({ page }) => {
   await page.goto('/learn/guided/escape-wheel/');
   await page.getByRole('link', { name: 'Open the escape wheel in the simulator' }).click();
-  await expect(page).toHaveURL(/\/simulator\?part=escape-wheel$/);
+  await expect(page).toHaveURL(/\/sandbox\?part=escape-wheel$/);
 });
 
 test('reference path opens the parts reference page and part pages link back to guided', async ({ page }) => {

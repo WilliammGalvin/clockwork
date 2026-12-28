@@ -24,7 +24,7 @@ Task 12 of `docs/superpowers/plans/2026-12-25-timepiece-simulator-implementation
 - `npm run validate:content` — ok (13 content files, 13 Learn slugs).
 - `npx astro check` — 0 errors, 0 warnings, 18 pre-existing hints.
 - Production build grep — no `data-sim-debug-readout`, `sim-debug-readout`
-  or `Frame p95` in `dist/_astro/*.js` or `dist/simulator/index.html`
+  or `Frame p95` in `dist/_astro/*.js` or `dist/sandbox/index.html`
   (asserted in `tests/responsive.test.ts`).
 
 ## (a) Screenshot checklist — 1440×900, example train, STUDY
@@ -33,7 +33,7 @@ Task 12 of `docs/superpowers/plans/2026-12-25-timepiece-simulator-implementation
   distinguishable at the rims; 2D pitch rings and reach lines are visible
   over the WebGL canvas (exempt from pixelation) at default framing.
 - Escapement max zoom (qa-09, via
-  `/simulator?train=example&part=escape-wheel&focus=escape-wheel&speed=study`
+  `/sandbox?train=example&part=escape-wheel&focus=escape-wheel&speed=study`
   then wheel-zoom): the 15 club teeth are clearly distinguishable and the
   escape pinion/fourth-wheel mesh shows interleaving teeth at the mesh
   point. Note: the example train places no pallet fork or balance, so
@@ -73,7 +73,7 @@ fine touch meshing is not an acceptance criterion).
 ## (d) WebGL-disabled fallback
 
 With `HTMLCanvasElement.getContext` stubbed to return null for `webgl*`
-before load, `/simulator?train=example` shows the static fallback
+before load, `/sandbox?train=example` shows the static fallback
 (qa-07): heading "This simulator needs WebGL.", body copy from copy doc
 §7, and a "Read the Learn pages" link to `/learn/`. No retry loop.
 

@@ -29,7 +29,7 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
 }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Load the example train' }).click();
-  await expect(page).toHaveURL(/\/simulator\?train=example/);
+  await expect(page).toHaveURL(/\/sandbox\?train=example/);
   await waitForSimulator(page);
 
   // B1 at UI level: the load alone shows only the example-train caption
@@ -65,7 +65,7 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
 test('drag barrel → centre wheel magnet-snaps into mesh with the Power is waiting caption', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   // Barrel onto the plate, centre wheel aimed just off the exact 12 mm
@@ -91,7 +91,7 @@ test('drag barrel → centre wheel magnet-snaps into mesh with the Power is wait
 test('cold visit shows a working Dismiss tips button on the queue path (C2-01)', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   const dismiss = page.getByRole('button', { name: 'Dismiss tips' });
   await expect(dismiss).toBeVisible();
@@ -110,7 +110,7 @@ test('cold visit shows a working Dismiss tips button on the queue path (C2-01)',
 });
 
 test('changing speed preset while paused announces the new speed (C2-03)', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   const live = page.locator('.sim-playback [aria-live="polite"]');
   await page.getByRole('button', { name: 'Real time' }).click();
@@ -141,7 +141,7 @@ test('skip-link lands focus on main with no outline box (C2-04, revised)', async
 test('rim-flick on the balance sets the inspector amplitude readout above zero', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   await trayDragToWorld(page, 'balance-wheel', { x: 0, y: 0 });
@@ -195,13 +195,13 @@ test('learn → types hub → quartz subpage → back, and balance page reaches 
 
   await page.goto('/learn/types/balance-wheel/');
   await page.getByRole('link', { name: 'Load the example train and watch it count' }).click();
-  await expect(page).toHaveURL(/\/simulator\?train=example$/);
+  await expect(page).toHaveURL(/\/sandbox\?train=example$/);
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
 });
 
 test('inspector amplitude decays live after a flick at real time', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   await placeViaTrayEnter(page, 'balance-wheel');
   const inspector = page.locator('.sim-inspector');

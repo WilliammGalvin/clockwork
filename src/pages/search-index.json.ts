@@ -34,8 +34,8 @@ export const GET: APIRoute = async () => {
   const orderedParts = READING_ORDER.map((slug) => bySlug.get(slug)).filter(Boolean);
 
   const entries: SearchEntry[] = [
-    { title: 'Home', href: '/', group: 'Page', snippet: 'Horology, explained. Learn more about the watch movement and the simulator.' },
-    { title: 'Simulator', href: '/simulator', group: 'Page', snippet: 'Build a watch, piece by piece, in the interactive movement simulator.' },
+    { title: 'Home', href: '/', group: 'Page', snippet: 'Horology, explained. Learn more about the watch movement and the sandbox.' },
+    { title: 'Sandbox', href: '/sandbox', group: 'Page', snippet: 'Build a watch, piece by piece, in the interactive movement sandbox.' },
     { title: 'Learn', href: '/learn/', group: 'Learn', snippet: 'Ways to learn: guided path, parts reference, timeline, types of timekeeping device, notable timepieces and standards.' },
     { title: 'Parts reference', href: '/learn/parts/', group: 'Learn', snippet: 'Every part of a working movement, grouped by job.' },
     { title: 'Guided path', href: '/learn/guided/', group: 'Learn', snippet: 'Work through a complete movement, one part at a time.' },

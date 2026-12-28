@@ -50,8 +50,8 @@ const description = truncateAtWord(
 const tryItText = part ? (TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator') : undefined;
 const tryItHref = part
   ? part.slug === 'going-train'
-    ? '/simulator?train=example'
-    : `/simulator?part=${part.slug}`
+    ? '/sandbox?train=example'
+    : `/sandbox?part=${part.slug}`
   : undefined;
 ---
 
@@ -137,7 +137,7 @@ const tryItHref = part
         ) : (
           isLastStep && (
             <li>
-              <a class="reading-order-link" href="/simulator?train=example">
+              <a class="reading-order-link" href="/sandbox?train=example">
                 Load the example train
               </a>
             </li>

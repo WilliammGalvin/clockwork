@@ -31,7 +31,7 @@ const paths = [
   ...GUIDED_STEPS.map((step) => `/learn/guided/${step.slug}/`),
   '/brands/',
   ...BRAND_SLUGS.map((slug) => `/brands/${slug}/`),
-  '/simulator',
+  '/sandbox/',
 ];
 
 const xml = (loc: string) =>

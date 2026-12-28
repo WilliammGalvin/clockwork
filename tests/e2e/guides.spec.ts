@@ -26,7 +26,7 @@ test('guide try-it deep-links into the simulator example train', async ({ page }
   await page
     .getByRole('link', { name: 'Load the example train and check its periods' })
     .click();
-  await expect(page).toHaveURL(/\/simulator\?train=example$/);
+  await expect(page).toHaveURL(/\/sandbox\?train=example$/);
 });
 
 test('guide cross-links reach part pages and lists its sources', async ({ page }) => {

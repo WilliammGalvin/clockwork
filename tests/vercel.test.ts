@@ -78,7 +78,7 @@ describe('all internal links relative in dist Learn pages (Task 13 Step 1)', () 
       // internal anchor links must not be absolute http(s) to the site
       // domain (canonical/OG URLs are absolute by design now that a real
       // domain is configured, and live in <link>/<meta>, not <a>)
-      expect(html).not.toMatch(/<a\b[^>]*href="https?:\/\/[^"]*(\/learn\/|\/simulator)/);
+      expect(html).not.toMatch(/<a\b[^>]*href="https?:\/\/[^"]*(\/learn\/|\/sandbox|\/simulator)/);
     }
   });
 });

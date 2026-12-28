@@ -43,7 +43,7 @@ async function pressArrow(page: import('@playwright/test').Page, key: string, ti
 }
 
 test('Tab → Enter places at centre, arrows nudge into mesh, Space plays', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   // Captions region is the design-spec aria-live contract (§6 captions):
@@ -90,7 +90,7 @@ test('Tab → Enter places at centre, arrows nudge into mesh, Space plays', asyn
 });
 
 test('transport buttons show a visible focus ring when reached by keyboard', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   // Tab through the page until the Play transport button holds focus.
@@ -113,7 +113,7 @@ test('transport buttons show a visible focus ring when reached by keyboard', asy
 });
 
 test('tap/click on a tray item places it at plate centre (C1-14)', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   await trayItem(page, 'mainspring-barrel').click();
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
@@ -121,7 +121,7 @@ test('tap/click on a tray item places it at plate centre (C1-14)', async ({ page
 });
 
 test('layer tabs precede tray items in tab order (C1-16)', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   const order = await page.evaluate(() => {
     const layer = document.querySelector('.sim-layer-tab');
@@ -134,7 +134,7 @@ test('layer tabs precede tray items in tab order (C1-16)', async ({ page }) => {
 });
 
 test('caption live region is not inside the role="img" stage (C1-17/C1-20 r1)', async ({ page }) => {
-  await page.goto('/simulator?train=example');
+  await page.goto('/sandbox?train=example');
   await waitForSimulator(page);
   await expect(page.locator('.sim-captions')).toContainText('Example train');
   const structural = await page.evaluate(() => {
@@ -154,7 +154,7 @@ test('caption live region is not inside the role="img" stage (C1-17/C1-20 r1)', 
 });
 
 test('help traps Tab and restores focus to the trigger (C1-15)', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   const openHelp = page.locator('.sim-transport-action', { hasText: 'Open help' });
   await openHelp.click();
