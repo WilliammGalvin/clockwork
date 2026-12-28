@@ -432,11 +432,26 @@ const LEARN_MENU_PATHS = [
         line-height: 1.35;
         text-decoration: none;
       }
+      /* Small brass diamond marker before each part, echoing the
+         pixel-set headings; it brightens when the row is hovered. */
+      .learn-menu-part-link::before {
+        content: '';
+        flex-shrink: 0;
+        width: 0.42rem;
+        height: 0.42rem;
+        margin-right: 0.6rem;
+        background: var(--brass);
+        transform: rotate(45deg);
+        transition: transform 120ms ease-out;
+      }
       @media (hover: hover) {
         .learn-menu-part-link:hover {
           background: var(--panel-deep);
           color: var(--brass);
           text-decoration: none;
+        }
+        .learn-menu-part-link:hover::before {
+          transform: rotate(45deg) scale(1.25);
         }
       }
       .learn-menu a:focus-visible {
