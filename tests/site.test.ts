@@ -41,6 +41,8 @@ describe('landing page', () => {
     expect(html).not.toContain('Or start with the textbook');
     expect(html).not.toContain('Seven hundred years');
     expect(html).toContain('Meet the brands');
+    expect(html).toContain('property="og:image" content="https://clockwork.williamgalvin.me/og.png"');
+    expect(existsSync(join(DIST, 'og.png')), 'og.png in dist/').toBe(true);
     expect(html).toContain('Built with ❤️ by William Galvin');
   });
 });
