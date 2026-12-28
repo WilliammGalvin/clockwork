@@ -322,6 +322,24 @@ const LEARN_MENU_PATHS = [
         border: 0;
         cursor: pointer;
       }
+      /* Split Learn control: link navigates, caret button toggles the
+         menu. The pair reads as one item; the caret carries no rule. */
+      .nav-learn-split {
+        display: inline-flex;
+        align-items: center;
+      }
+      .nav-learn-link {
+        padding-right: 0.3rem;
+      }
+      .nav-learn-link::after {
+        right: 0.3rem;
+      }
+      .nav-dropdown-button {
+        padding-left: 0.3rem;
+      }
+      .nav-dropdown-button::after {
+        display: none;
+      }
       /* The global brass ring targets links; the dropdown is a button. */
       .nav-dropdown-button:focus-visible {
         outline: 2px solid var(--brass);
@@ -507,25 +525,35 @@ const LEARN_MENU_PATHS = [
         .learn-menu .learn-menu-groups {
           grid-template-columns: 1fr 1fr;
         }
-        /* Slimmer again so all four items fit one line at 320px with
-           44px targets; at the 899px sizing the row overflowed. */
-        /* Direct child only: a plain descendant selector also matches the
-         Learn menu's own lists and overrides their layout. */
-      .site-header nav > ul {
-          gap: 0.04rem;
+        /* Slimmer again so all four items (with the split Learn caret
+           button) fit one line at 320px with 44px targets; at the
+           899px sizing the row overflowed. Direct child only: a plain
+           descendant selector also matches the Learn menu's own lists
+           and overrides their layout. */
+        .site-header nav > ul {
+          gap: 0;
         }
         .nav-link {
           padding: 0 0.28rem;
-          font-size: 0.7rem;
+          font-size: 0.66rem;
           letter-spacing: 0;
         }
         .nav-link::after {
           right: 0.28rem;
           left: 0.28rem;
         }
+        .nav-learn-link {
+          padding-right: 0.18rem;
+        }
+        .nav-learn-link::after {
+          right: 0.18rem;
+        }
+        .nav-dropdown-button {
+          padding-left: 0.15rem;
+        }
         .nav-cta {
-          margin-left: 0.2rem;
-          padding: 0 0.5rem;
+          margin-left: 0.15rem;
+          padding: 0 0.42rem;
         }
       }
     </style>
@@ -539,15 +567,24 @@ const LEARN_MENU_PATHS = [
           <ul>
             <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>Home</a></li>
             <li class="nav-item--dropdown">
-              <button
-                type="button"
-                class="nav-link nav-dropdown-button"
-                aria-expanded="false"
-                aria-controls="learn-menu"
-                aria-current={currentPage === 'learn' ? 'page' : undefined}
-              >
-                Learn <span class="nav-caret" aria-hidden="true"></span>
-              </button>
+              <!-- Split control: the Learn link navigates to the hub;
+                   the caret button only toggles the menu. -->
+              <span class="nav-learn-split">
+                <a
+                  class="nav-link nav-learn-link"
+                  href="/learn/"
+                  aria-current={currentPage === 'learn' ? 'page' : undefined}
+                >Learn</a>
+                <button
+                  type="button"
+                  class="nav-link nav-dropdown-button"
+                  aria-label="Toggle Learn menu"
+                  aria-expanded="false"
+                  aria-controls="learn-menu"
+                >
+                  <span class="nav-caret" aria-hidden="true"></span>
+                </button>
+              </span>
               <div class="learn-menu" id="learn-menu" hidden>
                 <p class="learn-menu-heading">Start learning</p>
                 <ul class="learn-menu-paths">

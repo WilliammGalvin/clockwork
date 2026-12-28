@@ -15,8 +15,8 @@ sources:
   - label: "Citizen about and manufacture"
     url: "https://www.citizenwatch-global.com/about/history.html"
 image:
-  src: "/assets/brands/citizen.png"
+  src: "/assets/brands/citizen.svg"
   alt: "Citizen logo"
-  credit: "Logo (c) Citizen Watch, via citizenwatch.com"
-  sourceUrl: "https://www.citizenwatch.com/"
+  credit: "Logo (c) Citizen Watch, via citizen.co.jp"
+  sourceUrl: "https://www.citizen.co.jp/global/"
 ---
