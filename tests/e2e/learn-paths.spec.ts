@@ -114,6 +114,26 @@ test('hub lists every way to learn and each card reaches its page', async ({ pag
   ).toBeVisible();
 });
 
+test('guided overview teaches building in the sandbox', async ({ page }) => {
+  await page.goto('/learn/guided/overview/');
+  const panel = page.getByRole('region', { name: 'Building in the sandbox' });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('first missing link in power order');
+  await expect(panel).toContainText('remove one link in the red loop to free it');
+  await expect(panel).toContainText('Your build lives in this tab');
+  await expect(panel.getByRole('link', { name: 'Open the sandbox' })).toHaveAttribute(
+    'href',
+    '/sandbox',
+  );
+
+  await page.goto('/learn/parts/going-train/');
+  await expect(page.locator('#main')).toContainText(
+    'remove one link in the red loop to free it',
+  );
+  await page.goto('/learn/parts/balance-wheel/');
+  await expect(page.locator('#main')).toContainText('train locks at the pallets');
+});
+
 test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
   await page.goto('/learn/guided/centre-wheel/');
   const summary = page.locator('.recall summary');
@@ -125,8 +145,8 @@ test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
 
 test('step try-it deep-links into the simulator', async ({ page }) => {
   await page.goto('/learn/guided/escape-wheel/');
-  await page.getByRole('link', { name: 'Open the escape wheel in the simulator' }).click();
-  await expect(page).toHaveURL(/\/simulator\?part=escape-wheel$/);
+  await page.getByRole('link', { name: 'Open the escape wheel in the sandbox' }).click();
+  await expect(page).toHaveURL(/\/sandbox\?part=escape-wheel$/);
 });
 
 test('reference path opens the parts reference page and part pages link back to guided', async ({ page }) => {
@@ -141,4 +161,25 @@ test('reference path opens the parts reference page and part pages link back to 
   ).toBeVisible();
   await page.getByRole('link', { name: 'Step 7 in the guided path' }).click();
   await expect(page).toHaveURL(/\/learn\/guided\/pallet-fork\/$/);
+});
+
+test('watch types reachable from hub card and dropdown, standards index navigates', async ({ page }) => {
+  await page.goto('/learn');
+  await page.getByRole('link', { name: /Types of watch by function/ }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/$/);
+  await expect(page.getByRole('heading', { name: 'Watch types, by function' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Dive watches' }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/#dive-watches$/);
+
+  await page.goto('/learn/standards/');
+  await page.getByRole('link', { name: 'In the water' }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/#group-in-the-water$/);
+  await page.getByRole('link', { name: /What makes a watch a dive watch, and why it was designed/ }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/#dive-watches$/);
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /Learn/ }).click();
+  await page.getByRole('link', { name: /Types of watch by function/ }).first().click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/$/);
 });

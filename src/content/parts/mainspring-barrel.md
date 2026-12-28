@@ -2,9 +2,6 @@
 slug: mainspring-barrel
 name: Mainspring barrel
 tier1: Stores the power. Slowest turn here.
-tier2:
-  - One turn every 7 hours. The slowest turn here.
-tier3: Fully wound, a real barrel gives roughly five to six turns before it rests. This simulator does not model running down.
 role: >-
   Inside the barrel is a long ribbon of spring steel, wound tight. As it
   slowly unwinds, it pushes the barrel around, one turn in about seven

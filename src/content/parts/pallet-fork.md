@@ -2,9 +2,6 @@
 slug: pallet-fork
 name: Pallet fork
 tier1: Barely ten degrees. Cuts power into beats.
-tier2:
-  - Ten degrees of swing, doing all the counting.
-tier3: The tick is the tooth landing after the drop.
 role: >-
   The pallet fork (or lever) is a small rocking lever with two ruby stones
   at one end and a forked slot at the other. The stones take turns

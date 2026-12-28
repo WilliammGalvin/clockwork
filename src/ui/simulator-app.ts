@@ -54,8 +54,13 @@ import {
   frameTimeP95Ms,
   hasDebugFlag,
 } from './debug-readout';
+import { disposeAudio } from './audio';
 import { layerLabel } from './layers';
-import { mountSimulator, type SimulatorHandle } from './mount-simulator';
+import {
+  mountSimulator,
+  type SimulatorChromeRegion,
+  type SimulatorHandle,
+} from './mount-simulator';
 import {
   DEFAULT_SPEED_PRESET,
   formatPhaseStatus,
@@ -725,17 +730,129 @@ interface TrayDragState {
   active: boolean;
 }
 
+export type SimulatorHostEvent =
+  | { type: 'part-selected'; slug: string }
+  | { type: 'first-beat' }
+  | { type: 'webgl-failed' };
+
+export interface MountSimulatorAppOpts {
+  /** Sandbox deep links; sandbox mode only (default: location.search). */
+  search?: string;
+  mode?: 'sandbox' | 'isolated';
+  /** Isolated mode: PartDef slug to frame (camera + selection). */
+  part?: string;
+  /** Isolated mode: placements source. Only 'example' exists. */
+  train?: 'example';
+  /** Isolated mode: explicit placements (wins over train when both given). */
+  placements?: { slug: string; x: number; y: number }[];
+  speed?: SpeedPresetId;
+  /** Isolated mode only: start playing on mount (never under reduced-motion). */
+  autoplay?: boolean;
+  /** Default: sandbox true (after first gesture), isolated false. */
+  sound?: boolean;
+  chrome?: Partial<Record<SimulatorChromeRegion, boolean>>;
+  transport?: 'full' | 'minimal' | 'none';
+  onEvent?: (e: SimulatorHostEvent) => void;
+}
+
+export interface ResolvedMountConfig {
+  mode: 'sandbox' | 'isolated';
+  search?: string;
+  part?: string;
+  train?: 'example';
+  placements?: { slug: string; x: number; y: number }[];
+  speed?: SpeedPresetId;
+  autoplay: boolean;
+  sound: boolean;
+  transport: 'full' | 'minimal' | 'none';
+  chrome: Record<SimulatorChromeRegion, boolean>;
+  scopeKeys: boolean;
+  editable: boolean;
+}
+
+/**
+ * Resolve public mount options to a complete config (pure; headless
+ * tests pin the sandbox defaults to today's full shell and the
+ * isolated defaults to the embed presentation). Invalid part/speed
+ * values are dropped, mirroring parseBootParams allowlisting.
+ */
+export function resolveMountConfig(
+  opts: MountSimulatorAppOpts = {},
+): ResolvedMountConfig {
+  const mode = opts.mode === 'isolated' ? 'isolated' : 'sandbox';
+  const chromeDefaults: Record<SimulatorChromeRegion, boolean> =
+    mode === 'isolated'
+      ? { tray: false, layers: false, inspector: false, help: false, captions: false }
+      : { tray: true, layers: true, inspector: true, help: true, captions: true };
+  const chrome = { ...chromeDefaults };
+  for (const region of Object.keys(chromeDefaults) as SimulatorChromeRegion[]) {
+    if (opts.chrome?.[region] !== undefined) chrome[region] = opts.chrome[region] as boolean;
+  }
+  const speed =
+    opts.speed && opts.speed.length <= MAX_PARAM_LENGTH && SPEED_IDS.has(opts.speed)
+      ? opts.speed
+      : undefined;
+  const placements =
+    mode === 'isolated' && opts.placements
+      ? opts.placements.filter(
+          (p) =>
+            p &&
+            PART_BY_SLUG.has(p.slug) &&
+            Number.isFinite(p.x) &&
+            Number.isFinite(p.y),
+        )
+      : undefined;
+  return {
+    mode,
+    search: mode === 'sandbox' ? opts.search : undefined,
+    part: mode === 'isolated' ? validSlugParam(opts.part ?? null) : undefined,
+    train: opts.train === 'example' ? 'example' : undefined,
+    placements: placements && placements.length > 0 ? placements : undefined,
+    speed,
+    autoplay: opts.autoplay ?? false,
+    sound: opts.sound ?? mode === 'sandbox',
+    transport: opts.transport ?? (mode === 'isolated' ? 'minimal' : 'full'),
+    chrome,
+    scopeKeys: mode === 'isolated',
+    editable: mode === 'sandbox',
+  };
+}
+
 export interface SimulatorAppHandle {
   destroy(): void;
+  setPlaying(playing: boolean): void;
+  /** Gate rAF + renderer drawing + clock advance (offscreen embeds). State (incl. playing) is preserved. */
+  setSuspended(suspended: boolean): void;
+  /** Select + centre the camera on the first placed instance of a slug. */
+  focusPart(slug: string): void;
 }
 
 export function mountSimulatorApp(
   root: HTMLElement,
-  opts: { search?: string } = {},
+  opts: MountSimulatorAppOpts = {},
 ): SimulatorAppHandle {
-  const search = opts.search ?? (typeof location !== 'undefined' ? location.search : '');
-  const boot = bootSimulator(search);
-  let session: Session = createSession();
+  const cfg = resolveMountConfig(opts);
+  const search =
+    cfg.mode === 'sandbox'
+      ? (cfg.search ?? (typeof location !== 'undefined' ? location.search : ''))
+      : '';
+  const boot: BootResult =
+    cfg.mode === 'sandbox'
+      ? bootSimulator(search)
+      : {
+          start: cfg.train ? 'example' : 'part-focused',
+          speedPreset: cfg.speed ?? DEFAULT_SPEED_PRESET,
+          partSlug: cfg.part,
+          focusSlug: cfg.part,
+          train: cfg.train,
+        };
+  // Isolated embeds open on the focus part's home layer at full
+  // opacity (a dial page shows the dial; a train part shows the train).
+  let session: Session = createSession(
+    cfg.mode === 'isolated' && cfg.part
+      ? { activeLayer: PART_BY_SLUG.get(cfg.part)?.homeLayer }
+      : {},
+  );
   let clock: SimClock = createClock();
   let playing = false;
   let preset: SpeedPresetId = boot.speedPreset;
@@ -750,6 +867,7 @@ export function mountSimulatorApp(
   let firstBeatNotified = false;
   let bootExampleApplied = false;
   let disposed = false;
+  let suspended = false;
   const disposers: (() => void)[] = [];
 
   const bootAppliedEdit = (e: Edit): void => {
@@ -864,6 +982,10 @@ export function mountSimulatorApp(
     if (session.selectedId === id) return;
     session = { ...session, selectedId: id };
     handle?.update(session, []);
+    if (id) {
+      const inst = session.instances.find((i) => i.id === id);
+      if (inst) opts.onEvent?.({ type: 'part-selected', slug: inst.slug });
+    }
     renderFrame();
   }
 
@@ -927,6 +1049,7 @@ export function mountSimulatorApp(
   }
 
   function renderFrame(): void {
+    if (suspended) return;
     if (!handle || !renderer || renderer.webglOK === false) return;
     const { w, h } = stageSize();
     const liveAmp = computeLiveAmplitude(session, clock, flickAmpDeg, flickAtSimS);
@@ -1081,6 +1204,7 @@ export function mountSimulatorApp(
   }
 
   function showWebglFallback(): void {
+    opts.onEvent?.({ type: 'webgl-failed' });
     hideLoading();
     const box = document.createElement('div');
     box.className = 'sim-webgl-fallback';
@@ -1279,6 +1403,9 @@ export function mountSimulatorApp(
       return;
     }
     selectInstance(hit.id);
+    // Isolated embeds are view-only for placed parts: selection and
+    // camera (pan/zoom/dblclick) work, dragging/flicking does not.
+    if (!cfg.editable) return;
     const grabOffset = Math.hypot(world.x - hit.x, world.y - hit.y);
     const isRimCandidate =
       hit.slug === 'balance-wheel' && grabOffset >= FLICK_RIM_FRACTION * BALANCE_RIM_RADIUS_MM;
@@ -1379,6 +1506,8 @@ export function mountSimulatorApp(
     const target = event.target as HTMLElement | null;
     const tag = target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable) return;
+    // Isolated embeds never edit placements from the keyboard.
+    if (!cfg.editable) return;
     if (event.key === 'Escape') {
       if (drag) {
         cancelDrag();
@@ -1503,7 +1632,10 @@ export function mountSimulatorApp(
   handle = mountSimulator(root, {
     session,
     initialPreset: preset,
-    coldVisit: false,
+    chrome: cfg.chrome,
+    transportVariant: cfg.transport,
+    sound: cfg.sound,
+    scopeKeysToRoot: cfg.scopeKeys,
     onEdit: (e) => applySimulatorEdit(e),
     onSelect: (id) => selectInstance(id),
     onPlayPause: (next) => onPlayPause(next),
@@ -1574,16 +1706,18 @@ export function mountSimulatorApp(
       showWebglFallback();
     }
 
+    const onStagePointerCancel = () => cancelDrag();
     stage.addEventListener('pointerdown', onStagePointerDown);
     stage.addEventListener('pointermove', onStagePointerMove);
     stage.addEventListener('pointerup', onStagePointerUp);
-    stage.addEventListener('pointercancel', () => cancelDrag());
+    stage.addEventListener('pointercancel', onStagePointerCancel);
     stage.addEventListener('wheel', onStageWheel, { passive: false });
     stage.addEventListener('dblclick', onStageDoubleClick);
     disposers.push(() => {
       stage.removeEventListener('pointerdown', onStagePointerDown);
       stage.removeEventListener('pointermove', onStagePointerMove);
       stage.removeEventListener('pointerup', onStagePointerUp);
+      stage.removeEventListener('pointercancel', onStagePointerCancel);
       stage.removeEventListener('wheel', onStageWheel);
       stage.removeEventListener('dblclick', onStageDoubleClick);
     });
@@ -1598,7 +1732,7 @@ export function mountSimulatorApp(
     const parsed = parseBootParams(typeof location !== 'undefined' ? location.search : '');
     if (parsed.train === 'example') requestExampleTrain(false);
     if (parsed.part) {
-      handle?.tray.highlightSlug(parsed.part);
+      handle?.tray?.highlightSlug(parsed.part);
       const placed = firstInstanceOfSlug(session.instances, parsed.part);
       if (placed) selectInstance(placed.id);
     }
@@ -1615,7 +1749,9 @@ export function mountSimulatorApp(
   globalThis.addEventListener('pointermove', onWindowPointerMove as EventListener);
   globalThis.addEventListener('pointerup', onWindowPointerUp as EventListener);
   document.addEventListener('visibilitychange', onVisibilityChange);
-  globalThis.addEventListener('popstate', onPopState);
+  // Deep-link popstate re-evaluation is a sandbox-page behaviour;
+  // isolated embeds ignore the host page URL entirely.
+  if (cfg.mode === 'sandbox') globalThis.addEventListener('popstate', onPopState);
   globalThis.addEventListener('keydown', onKeyDown as EventListener);
   disposers.push(() => {
     root.removeEventListener('pointerdown', onTrayPointerDown);
@@ -1634,6 +1770,10 @@ export function mountSimulatorApp(
     rafId = requestAnimationFrame(frame);
     const dt = lastTs === undefined ? 0 : Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
+    // Suspended (offscreen embed): keep the rAF scheduled but do no
+    // clock, render, or debug work; lastTs resets above so resuming
+    // never produces a catch-up jump.
+    if (suspended) return;
     if (debugEl) {
       if (dt > 0) {
         debugFrameSamplesMs.push(dt * 1000);
@@ -1661,6 +1801,7 @@ export function mountSimulatorApp(
           if (!firstBeatNotified) {
             firstBeatNotified = true;
             handle?.notifyFirstBeat();
+            opts.onEvent?.({ type: 'first-beat' });
           }
         }
       }
@@ -1673,7 +1814,9 @@ export function mountSimulatorApp(
       hideLoading();
     }
   };
-  rafId = requestAnimationFrame(frame);
+  // On WebGL probe failure the fallback box replaces the stage; the
+  // loop and resize observer would only early-return forever.
+  if (webglOK) rafId = requestAnimationFrame(frame);
 
   const resizeObserver =
     typeof ResizeObserver !== 'undefined'
@@ -1689,7 +1832,7 @@ export function mountSimulatorApp(
           renderFrame();
         })
       : undefined;
-  resizeObserver?.observe(stage);
+  if (webglOK) resizeObserver?.observe(stage);
 
   // Deep-link application against the (initially empty) plate.
   if (boot.unknownPart) {
@@ -1700,9 +1843,15 @@ export function mountSimulatorApp(
     });
   }
   if (boot.partSlug) {
-    handle.tray.highlightSlug(boot.partSlug);
+    handle.tray?.highlightSlug(boot.partSlug);
   }
-  if (boot.train === 'example') {
+  if (cfg.mode === 'isolated' && cfg.placements) {
+    // Embedded demo: place the host-supplied placements directly (no
+    // example-load transaction, no confirm-replace — fresh plate).
+    for (const p of cfg.placements) {
+      applySimulatorEdit({ kind: 'place', slug: p.slug, x: p.x, y: p.y });
+    }
+  } else if (boot.train === 'example') {
     // Fresh page loads are empty and load directly; the confirm-replace
     // start from bootSimulator covers evaluation against a live plate.
     requestExampleTrain(true);
@@ -1718,19 +1867,54 @@ export function mountSimulatorApp(
       setCamera({ ...camera, cx: placed.x, cy: placed.y });
     }
   }
+  // Isolated embeds may start playing on mount (host pages are
+  // reading contexts: never under reduced-motion, never in sandbox).
+  if (cfg.mode === 'isolated' && cfg.autoplay && session.instances.length > 0) {
+    const reduced =
+      typeof globalThis.matchMedia === 'function' &&
+      globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      onPlayPause(true);
+      handle.setPlaying(true);
+    }
+  }
   renderFrame();
   hideLoading();
 
   return {
     destroy() {
+      if (disposed) return;
       disposed = true;
       debugEl?.remove();
       cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       for (const dispose of disposers) dispose();
+      disposers.length = 0;
       hideConfirmReplace();
       renderer?.dispose();
       handle?.destroy();
+      if (cfg.sound) disposeAudio();
+    },
+    setPlaying(next: boolean) {
+      if (disposed) return;
+      onPlayPause(next);
+      handle?.setPlaying(next);
+    },
+    setSuspended(next: boolean) {
+      if (disposed || suspended === next) return;
+      suspended = next;
+      renderer?.setSuspended(next);
+      if (!next) {
+        lastTs = undefined;
+        renderFrame();
+      }
+    },
+    focusPart(slug: string) {
+      if (disposed) return;
+      const target = firstInstanceOfSlug(session.instances, slug);
+      if (!target) return;
+      selectInstance(target.id);
+      setCamera({ ...camera, cx: target.x, cy: target.y });
     },
   };
 }

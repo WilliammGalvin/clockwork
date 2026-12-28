@@ -21,8 +21,20 @@ async function navigateSameTab(page: import('@playwright/test').Page, url: strin
   await page.waitForTimeout(200);
 }
 
+test('legacy /simulator alias boots the sandbox with the full param contract', async ({ page }) => {
+  await page.goto('/simulator?train=example&part=escape-wheel&focus=escape-wheel&speed=study');
+  await waitForSimulator(page);
+  await expect(page.getByRole('heading', { name: 'Sandbox' })).toBeVisible();
+  await expect(trayItem(page, 'escape-wheel')).toHaveClass(/sim-tray-item--highlighted/);
+  await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/sandbox\/$/,
+  );
+});
+
 test('?part=pallet-fork on an empty plate highlights the tray item', async ({ page }) => {
-  await page.goto('/simulator?part=pallet-fork');
+  await page.goto('/sandbox?part=pallet-fork');
   await waitForSimulator(page);
   await expect(trayItem(page, 'pallet-fork')).toHaveClass(/sim-tray-item--highlighted/);
   await expect(trayItem(page, 'pallet-fork')).toHaveAttribute('aria-current', 'true');
@@ -31,7 +43,7 @@ test('?part=pallet-fork on an empty plate highlights the tray item', async ({ pa
 test('?part= on a non-empty plate highlights without clearing; ?train=example asks Replace / Keep mine', async ({
   page,
 }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
 
   // A one-part user build (keyboard tray path places at plate centre).
@@ -39,12 +51,12 @@ test('?part= on a non-empty plate highlights without clearing; ?train=example as
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
 
   // ?part= on the non-empty plate: highlight only, build survives.
-  await navigateSameTab(page, '/simulator?part=pallet-fork');
+  await navigateSameTab(page, '/sandbox?part=pallet-fork');
   await expect(trayItem(page, 'pallet-fork')).toHaveClass(/sim-tray-item--highlighted/);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
 
   // ?train=example on the non-empty plate: confirmation bar, no load yet.
-  await navigateSameTab(page, '/simulator?train=example');
+  await navigateSameTab(page, '/sandbox?train=example');
   const bar = page.locator('.sim-confirm-replace');
   await expect(bar).toContainText('Replace current build with example train?');
   await expect(bar.getByRole('button', { name: 'Replace' })).toBeVisible();
@@ -57,7 +69,7 @@ test('?part= on a non-empty plate highlights without clearing; ?train=example as
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(1);
 
   // Ask again and Replace: the example train loads (7 parts incl. fork/balance).
-  await navigateSameTab(page, '/simulator?train=example');
+  await navigateSameTab(page, '/sandbox?train=example');
   await expect(bar).toBeVisible();
   await bar.getByRole('button', { name: 'Replace' }).click();
   await expect(bar).toBeHidden();
@@ -67,17 +79,17 @@ test('?part= on a non-empty plate highlights without clearing; ?train=example as
   );
 });
 
-test('Learn part page Try-it CTA lands in the simulator with the part highlighted', async ({
+test('Learn part page Try-it CTA lands in the sandbox with the part highlighted', async ({
   page,
 }) => {
   await page.goto('/learn/parts/pallet-fork/');
-  await page.getByRole('link', { name: 'Open the pallet fork in the simulator' }).click();
-  await expect(page).toHaveURL(/\/simulator\?part=pallet-fork/);
+  await page.getByRole('link', { name: 'Open the pallet fork in the sandbox' }).click();
+  await expect(page).toHaveURL(/\/sandbox\?part=pallet-fork/);
   await waitForSimulator(page);
   await expect(trayItem(page, 'pallet-fork')).toHaveClass(/sim-tray-item--highlighted/);
 });
 
-test('404 page shows the run-down copy and working Home / Learn / Simulator links', async ({
+test('404 page shows the run-down copy and working Home / Learn / Sandbox links', async ({
   page,
 }) => {
   const response = await page.goto('/this-page-has-run-down');
@@ -91,14 +103,14 @@ test('404 page shows the run-down copy and working Home / Learn / Simulator link
   const main = page.locator('#main');
   const home = main.getByRole('link', { name: 'Home' });
   const learn = main.getByRole('link', { name: 'Learn' });
-  const simulator = main.getByRole('link', { name: 'Simulator' });
+  const simulator = main.getByRole('link', { name: 'Sandbox' });
   await expect(home).toHaveAttribute('href', '/');
   await expect(learn).toHaveAttribute('href', '/learn/');
   await expect(main.getByRole('link', { name: 'Timeline' })).toHaveAttribute(
     'href',
     '/learn/timeline/',
   );
-  await expect(simulator).toHaveAttribute('href', '/simulator');
+  await expect(simulator).toHaveAttribute('href', '/sandbox');
 
   await simulator.click();
   await waitForSimulator(page);

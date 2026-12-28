@@ -10,8 +10,6 @@ const parts = defineCollection({
     slug: z.string(),
     name: z.string(),
     tier1: z.string(),
-    tier2: z.array(z.string()).min(1),
-    tier3: z.string(),
     role: z.string(),
     connections: z.string(),
     inSimulator: z.string(),
@@ -91,7 +89,7 @@ const timepieces = defineCollection({
     related: zod
       .object({
         label: zod.string(),
-        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+$/),
+        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/|learn\/watch-types\/)#[a-z0-9-]+$/),
       })
       .optional(),
   }),
@@ -130,6 +128,104 @@ const brands = defineCollection({
   }),
 });
 
+// One content file per watch model (copy doc section 13). Fields mirror
+// the research drafts in docs/research/watch-models/; brandSlug is
+// cross-checked against the brands collection by the content validator,
+// not here. Images are self-hosted under public/assets/models/.
+const models = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/models' }),
+  schema: z.object({
+    slug: z.string(),
+    brandSlug: z.string(),
+    name: z.string(),
+    yearIntroduced: z.number().int(),
+    dateLabel: z.string(),
+    categories: z
+      .array(
+        z.enum([
+          'dive',
+          'gmt',
+          'chronograph',
+          'pilot-field',
+          'reversible',
+          'dress',
+          'integrated-sports',
+          'shaped',
+          'complicated',
+          'quartz',
+          'electronic',
+        ]),
+      )
+      .min(1),
+    summary: z.string(),
+    intendedUse: z.string(),
+    whyExists: z.string(),
+    innovations: z.array(z.string()).min(1),
+    references: z.object({
+      current: z.array(z.string()),
+      notableDiscontinued: z.array(
+        z.object({
+          ref: z.string(),
+          label: z.string(),
+        }),
+      ),
+    }),
+    status: z.enum(['in-production', 'discontinued', 'heritage-only']),
+    statusNote: z.string(),
+    movement: z.object({
+      calibre: z.string(),
+      type: z.enum(['automatic', 'manual', 'quartz']),
+      // Optional: omitted when the researched draft marks the value TBD or
+      // sources conflict (never invented; see docs/research/watch-models/).
+      jewels: z.number().int().positive().optional(),
+      frequency: z.string().optional(),
+      powerReserveHours: z.number().positive().optional(),
+      powerReserveLabel: z.string().optional(),
+      origin: z.enum(['in-house', 'partly', 'sourced', 'unknown']),
+      originText: z.string(),
+    }),
+    case: z.object({
+      material: z.string(),
+      // Optional: omitted for shaped cases (length/width in diameterLabel)
+      // and where sources conflict or no value is sourced.
+      diameterMm: z.number().positive().optional(),
+      diameterLabel: z.string(),
+      waterResistanceM: z.number().nonnegative().optional(),
+      waterResistanceLabel: z.string().optional(),
+      signatureElements: z.array(z.string()).min(1),
+    }),
+    variants: z
+      .array(
+        z.object({
+          name: z.string(),
+          reference: z.string().optional(),
+          yearLabel: z.string().optional(),
+          note: z.string(),
+        }),
+      )
+      .min(1),
+    image: z.object({
+      src: z.string().regex(/^\/assets\/models\//),
+      alt: z.string(),
+      credit: z.string(),
+      licence: z.string(),
+      licenceUrl: z.string().regex(/^https:\/\//),
+      sourceUrl: z.string().regex(/^https:\/\//),
+      caption: z.string().optional(),
+    }),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string().regex(/^https:\/\//),
+          kind: z.enum(['official', 'press', 'museum']),
+        }),
+      )
+      .min(2),
+    relatedTimepieceSlug: z.string().optional(),
+  }),
+});
+
 // Timeline entries live in frontmatter only (short entries; one field to
 // validate). Markdown bodies are ignored for this collection.
 const timeline = defineCollection({
@@ -163,4 +259,66 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timepieces, timeline, brands };
+// One content file per supporting guide (copy doc section 14). Short
+// worked guides that follow one idea across several parts; per-part
+// numbers stay on the part pages and are linked from the guide body.
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
+  schema: z.object({
+    slug: z.string(),
+    title: z.string(),
+    summary: z.string(),
+    order: z.number().int(),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string().regex(/^https:\/\//),
+          kind: z.enum(['primary', 'horology-reference', 'engineering-reference']),
+        }),
+      )
+      .min(2),
+    seeAlso: z.array(z.string()).default([]),
+  }),
+});
+
+// One content file per watch type by function (copy doc section 19).
+// Mirrors timepieces; related href targets are cross-checked by the
+// content validator, not here.
+const watchTypes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/watch-types' }),
+  schema: zod.object({
+    slug: zod.string(),
+    name: zod.string(),
+    category: zod.enum(['dive', 'gmt', 'chronograph', 'pilot-field', 'reversible']),
+    standfirst: zod.string(),
+    image: zod.object({
+      src: zod.string(),
+      alt: zod.string(),
+      credit: zod.string(),
+      licence: zod.string(),
+      licenceUrl: zod.string().regex(/^https:\/\//),
+      sourceUrl: zod.string().regex(/^https:\/\//),
+      caption: zod.string().optional(),
+    }),
+    sources: zod
+      .array(
+        zod.object({
+          label: zod.string(),
+          url: zod.string().regex(/^https:\/\//),
+          kind: zod.enum(['official', 'museum', 'reference']),
+        }),
+      )
+      .min(2),
+    related: zod
+      .array(
+        zod.object({
+          label: zod.string(),
+          href: zod.string(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { parts, types, timepieces, timeline, brands, guides, models, watchTypes };

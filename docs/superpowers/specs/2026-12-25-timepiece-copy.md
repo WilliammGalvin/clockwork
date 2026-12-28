@@ -10,6 +10,26 @@ Hero rebranded the same day: the landing leads with "Horology" and its
 definition (the study of timekeeping devices), then timepieces, their
 parts and history, and the interactive simulator. No text sits under
 the hero buttons; the paused-train note is removed.
+Amendment (2026-12-28, internal linking): cross-links added only in
+established patterns, reusing existing strings as link text unless
+noted here. (a) §11 timepiece entries gain a brand link reading
+"Brand: {brand name}" (brand name reused from §12) where the maker is
+a §12 brand; Harrison H4 has none. (b) §11 entries for Harrison H4 and
+Seiko Quartz Astron gain `related` timeline links reusing the §4
+headings ("Timeline entry: {heading}"); the Breguet tourbillon entry
+keeps its existing 1795 link, which its body explains. (c) §4 timeline
+entry-refs gain the §11 timepiece name as a link for the 1759, 1801
+and 1969 entries. (d) §12 brand pages gain a "Notable timepieces"
+panel (heading reused from §11) listing that brand's §11 entries by
+name and date label, linking to their §11 anchors; brands with no
+entry show no panel. (e) §3 part pages append §11 timepiece names to
+"See also" where the timepiece's existing `relatedPart` names the
+part. (f) §10: pendulum-clocks `seeAlso` corrected to the 1656
+timeline entry (was the 1675 hairspring anchor); quartz-clocks gains
+the 1969 timeline entry; atomic-clocks gains quartz-clocks (its body
+already states radio clocks keep time by quartz between syncs). (g)
+The §4 page eyebrow becomes a "Learn" link to `/learn/`, matching the
+§11 page. No other copy changes.
 Status: Audited (find-skills: ux-writing + antislop-copywriting via
 `npx skills use`, not installed) — all 15 BLOCKING items from
 `2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified
@@ -73,7 +93,7 @@ each pair of wheels, and press Play. The escapement lets the power
 through one beat at a time, so you can follow it in slow motion or at
 full speed.
 
-**Primary CTA:** Enter the simulator
+**Primary CTA:** Enter the sandbox
 **Secondary CTA:** Load the example train
 **CTA microcopy (under buttons):** The example train starts paused, so
 nothing runs away from you.
@@ -95,15 +115,15 @@ link rows (name, then one sentence). It replaces the former teaser cards.
 **Header nav:** Four items. Home (link). Learn (dropdown button
 opening the guided path, parts reference, timeline, types, notable
 timepieces, standards, then every part by name). Brands (link to
-`/brands/`). Simulation (link to `/simulator`).
+`/brands/`). Sandbox (link to `/sandbox`).
 **Footer:** Built with ❤️ by William Galvin.
 
 **Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
 Learn works anywhere.
 Primary CTA becomes: Start with Learn
 
-**`<noscript>` (landing + simulator):** This page works without JavaScript
-to read, but the simulator needs it to run. The Learn pages are all here
+**`<noscript>` (landing + sandbox):** This page works without JavaScript
+to read, but the sandbox needs it to run. The Learn pages are all here
 if you'd like to read first.
 
 ---
@@ -167,6 +187,11 @@ third-level heading.
 - **Body:** Dated entries from the verge escapement to silicon
   hairsprings, each with its source.
 - **Link:** Read the timeline
+
+**Watch types row (added 2026-12-28, §19):**
+- **Title:** Types of watch by function
+- **Body:** What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.
+- **Link:** Types of watch by function
 
 **Types row:**
 - **Title:** Types of timekeeping device
@@ -840,7 +865,7 @@ interrupted the download. Your Learn pages are unaffected." Button:
 **Unknown deep-link part:** caption "Unknown part. Drag a part in from
 the tray."
 **404:** Heading "This page has run down." Body: "There's nothing at
-this address. Use the links below." Links: Home · Learn · Simulator.
+this address. Use the links below." Links: Home · Learn · Sandbox.
 **Empty plate (sim, after onboarding dismissed):** inspector state §5.
 **Paused with nothing placed:** Play press → caption "An empty plate —
 drag the barrel in, or load the example train."
@@ -856,8 +881,11 @@ drag the barrel in, or load the example train."
   (truncate at 155 characters at a word boundary).
 - Timeline: title "Timeline — eleven dates in the history of the movement";
   description §4 intro, first two sentences.
-- Simulator: title "Simulator — build a watch, piece by piece"; `noindex`
-  is **not** set (shareable), description §1 meta reused.
+- Sandbox: title "Sandbox — build a watch, piece by piece"; `noindex`
+  is **not** set (shareable), description §1 meta reused. Canonical
+  route `/sandbox`; `/simulator` remains an alias serving the identical
+  page (canonical link to `/sandbox`) so existing deep links, query
+  string included, keep working.
 - Guided index: title "Guided: a complete watch movement, step by step";
   description: the guided path card body in §2.1.
 - Guided step: title "{Lesson title} | Learn"; description: the step
@@ -1717,4 +1745,585 @@ brand reads as one consistent set. Credits recorded per brand below.
   https://www.breguet.com/en/maison/breguet-manufactures
 - **Logo:** Wikimedia Commons `Breguet logo.png`, public domain.
 
+## 13. Watch models (skeleton, added 2026-12-28)
+
+One content file per watch model in `src/content/models/` (flat, or
+nested one folder per brand), collected by the `models` collection.
+Research drafts live in
+`docs/research/watch-models/<brand-slug>/<model-slug>.md` and are
+normalised to these fields before publication. Every fact carries a
+source; where a claim is the maker's own wording, the copy attributes
+it rather than stating it as settled fact, as in section 12. No model
+copy is written yet; this section fixes fields and page headings only.
+
+**Learn hub row (added at encyclopedia integration):** in Ways to
+learn, after Supporting guides: **Watch models** — Famous models from
+the twelve brands, with movements, cases and sources. (Link:
+`/watches/`) Timeline entries for the same event as a timepiece with a
+model entry also link the model by its name field in the entry refs.
+
+**Collection fields:** slug, brandSlug (must resolve to a brands entry),
+name, yearIntroduced (number) + dateLabel, categories (dive, gmt,
+chronograph, pilot-field, reversible, dress, integrated-sports, shaped,
+complicated, quartz, electronic), summary (max 60 words), intendedUse,
+whyExists, innovations (list), references (current list;
+notableDiscontinued list of ref + label), status (in-production,
+discontinued or heritage-only) + statusNote, movement (calibre, type:
+automatic, manual or quartz; jewels and powerReserveHours as numbers +
+powerReserveLabel; frequency; origin: in-house, partly, sourced or
+unknown, plus originText),
+case (material, diameterMm as a number + diameterLabel,
+waterResistanceM as a number + waterResistanceLabel,
+signatureElements list), variants (list of name, reference, yearLabel,
+note), image (src under `/assets/models/`, alt, credit, licence,
+licenceUrl, sourceUrl, optional caption), sources (at least two labelled
+https links with kind: official, press or museum), relatedTimepieceSlug.
+
+**Model page template (headings and labels only):**
+
+- Title: name. Standfirst slot: summary.
+- "Introduced" + dateLabel. "Status" + statusNote.
+- "Categories" label list.
+- Heading "What it is for": intendedUse.
+- Heading "Why it exists": whyExists.
+- Heading "Firsts and innovations": innovations list.
+- Heading "Movement": calibre, type, jewels, frequency,
+  powerReserveLabel, originText rows.
+- Heading "Case": material, diameterLabel, waterResistanceLabel,
+  signatureElements list rows.
+- Heading "References": current references; "Notable discontinued":
+  ref + label list.
+- Heading "Variants": variant name, reference, yearLabel and note rows.
+- Photo with alt, caption when present, and credit + licence line.
+- "Sources" list: label links grouped or listed in source order.
+- Link onward to the related timepiece and brand pages when present.
+
+## 14. Supporting guides (added 2026-12-28)
+
+Short worked guides that sit alongside the guided path, the parts
+reference, the timeline, the types, the timepieces and the standards.
+They answer one question each, in plain language, with worked numbers.
+A guide is not a part page: part pages stay the home of the per-part
+numbers, and a guide links to them rather than restating a number it
+cannot source itself.
+
+**Routes:** hub at `/learn/guides/`, one page per guide at
+`/learn/guides/<slug>/`. The Learn index carries one row in Ways to
+learn, and the header Learn menu carries one entry. Both read:
+
+- **Title:** Supporting guides
+- **Body:** Short worked guides that sit beside the part pages. Start
+  with gear ratios, how tooth counts turn one slow turn into thousands
+  of beats.
+
+**Hub heading:** Supporting guides
+
+**Hub intro paragraph 1:** The part pages explain each part on its own.
+These guides follow one idea across several parts, with the counting
+shown step by step. Each guide ends with its sources.
+
+**Hub intro paragraph 2:** Read a guide when a number on a part page
+raises a question, or when you want to check a train of your own
+against the arithmetic.
+
+**Hub list:** one card per guide, in `order` sequence. Each card shows
+the guide title above its summary (at most 60 words).
+
+**Guide template:**
+
+- Eyebrow back to `/learn/guides/`.
+- Title, then the summary as the lead paragraph.
+- Body in markdown. Headings are questions a reader would ask, in
+  sentence case. Worked examples sit in tables with tabular numerals.
+  Every factual claim group traces to the sources list at the foot of
+  the page or to a linked part page. No em dashes. No exclamation
+  marks.
+- A Try it panel deep-linking the simulator example train where the
+  guide has a worked chain to check.
+- A Sources panel: one labelled link per source, with its kind.
+- A Where to read next list linking the part pages the guide leans on.
+
+**Guide fields:** slug, title, summary (at most 60 words), order,
+sources (label, url, kind; at least two, all https, at least one
+primary), seeAlso part slugs. The filename must match the slug.
+
+### 14.1 Gear ratios — `gear-ratios`
+
+**Title:** Gear ratios: how tooth counts set the speed of every wheel
+
+**Summary:** A wheel driving a pinion multiplies speed by its teeth
+divided by the pinion leaves. This guide works the canonical train
+from barrel to escape wheel, shows why four stages share the
+multiplication, and how to check a train in the simulator.
+
+**Outline (question-led headings):**
+
+- What does one pair of gears do to the speed? Ratio equals teeth of
+  the wheel divided by leaves of the pinion. Worked example from the
+  barrel great wheel (84 teeth) driving the centre pinion (12 leaves):
+  the centre arbor turns seven times per barrel turn. Same module
+  teeth mesh; centre distance follows from tooth size and counts.
+- Why do watch trains look like 84/12, 80/10, 60/8 and 120/10? The
+  barrel turns once in about seven hours and the escape wheel turns
+  once in five seconds, a factor of 5,040. No single pair spans that,
+  so four stages share it. Table of the canonical stages with periods:
+  barrel 7 hours, centre 1 hour, third 7.5 minutes, fourth 60 seconds,
+  escape 5 seconds. Each row links its part page. A ratio need not be
+  a whole number: 60 divided by 8 is 7.5.
+- What happens to the direction at each mesh? Each external mesh
+  reverses the sense of rotation. Four meshes bring the escape wheel
+  back to the barrel sense. An idler between two gears reverses the
+  output sense again and leaves the ratio size unchanged.
+- What does multiplying the speed cost? Ideal torque divides by the
+  same ratio, because power is torque times speed and is conserved
+  except for friction. By the escape wheel there is almost no torque
+  left, which is enough only to keep the balance going.
+- How do you calculate a whole train? Start from a known arbor (the
+  centre wheel, one turn per hour), multiply stage by stage, then
+  count beats: the escape wheel advances half a tooth per beat, so
+  15 teeth give 30 beats per turn. 720 turns per hour times 30 is
+  21,600 beats per hour. The fourth wheel at 60 turns per hour is the
+  standing check.
+- How do you check a train in the simulator? Load the example train,
+  read each implied period against the canonical one, then swap a
+  wheel for a spare with a different tooth count and watch the
+  periods move.
+- Which shortcuts mislead? A bigger wheel does not give more power:
+  it gives more speed and less torque. More teeth is not always
+  slower: teeth on the driving wheel speed the pinion up, teeth on
+  the driven gear slow it down. Both follow from the same division.
+
+**Sources:**
+
+- A practical course in horology (horology textbook): turns of a
+  pinion from teeth divided by leaves, and counting the beats of a
+  train. https://myretrowatches.co.uk/wp-content/uploads/2025/03/A-practical-course-in-horology-.pdf
+- Décalibre, The gear train (horology course): wheel, pinion and arbor;
+  direction reversal at each mesh; speed gained against torque lost.
+  https://decalibre.com/mouvement/train-engrenages?lang=en
+- Décalibre, Gear ratios and frequency (horology course): calculating
+  turns per hour from the centre wheel; beats per hour from escape
+  wheel turns; the fourth wheel check at 60 turns per hour.
+  https://decalibre.com/labo/rapports-engrenages?lang=en
+- University of California San Diego, MAE 3 gear ratios (engineering
+  reference): power conserved except for losses, so torque and speed
+  trade against each other. https://mae3.eng.ucsd.edu/machine-design/gear-ratios
+- BBC Bitesize, How gears transmit motion (engineering reference):
+  an idler gear changes direction without changing the ratio.
+  https://www.bbc.co.uk/bitesize/topics/znsks82/articles/zqgdywx
+
+**Numbers provenance:** every tooth count above is the canonical
+train in `src/data/parts.ts` and the linked part pages (barrel great
+wheel 84, centre pinion 12 and wheel 80, third pinion 10 and wheel 60,
+fourth pinion 8 and wheel 120, escape pinion 10 and wheel 15). No
+count is taken from an outside example train.
+
+## 15. Sandbox rename (added 2026-12-28, simulator refactor plan Phase 2)
+
+The standalone simulator page is renamed **Sandbox**: it is the free
+play surface (place parts, mesh, run), distinct from the embedded
+working models inside learning pages. Strings changed in code, under
+this amendment (copy first, code second):
+
+- Header nav item: **Sandbox** (was Simulation), link `/sandbox`.
+- Sandbox page: title **Sandbox | Clockwork**, H1 **Sandbox**. Meta
+  description unchanged: "Place the parts, mesh the gears, and watch
+  the escapement tick. Learn how a watch movement works."
+- Landing primary CTA: **Enter the sandbox** (was "Enter the
+  simulator"), link `/sandbox`. Secondary example-train CTA unchanged
+  except link `/sandbox?train=example`.
+- 404 link: **Sandbox**, link `/sandbox`.
+- Search index: entry title **Sandbox**, href `/sandbox`, snippet
+  "Build a watch, piece by piece, in the interactive movement
+  sandbox." Home entry snippet ends "and the sandbox."
+- Sandbox noscript line: "The sandbox needs JavaScript. The Learn
+  pages do not."
+- Route: `/sandbox` is canonical; `/simulator` remains an alias
+  serving the identical page so every existing deep link (including
+  `?train=example`, `?part=`, `?speed=`, `?focus=`) keeps working.
+  The sitemap emits `/sandbox` only.
+
+Unchanged in this phase: app-internal runtime copy in the sandbox
+(captions, help overlay, WebGL fallback and loading lines in §5/§7),
+all part-page "In the simulator" sections and TRY_IT labels (those
+are amended with the tutorial-coverage phase of the same plan, when
+embedded models land on the part pages themselves).
+
+## 16. Sandbox tutorial coverage (added 2026-12-28, simulator refactor plan Phase 3)
+
+The sandbox loses its proactive teaching tips (onboarding beats,
+tier-1 placement captions, milestone narration) once the mechanics
+below are taught in the learning content. At-action diagnostic
+captions (locked loop, missing link, coupling broken, plate full,
+tab hidden) and the `?` help overlay stay in the sandbox: they are
+feedback at the moment of action, not a tutorial. Strings:
+
+**Guided overview panel — "Building in the sandbox":**
+
+- Paragraph 1: "The sandbox opens on an empty plate. Add parts from
+  the tray: drag one onto the plate, or select it and press Enter. A
+  wheel meshes with a pinion when the teeth are the same size and the
+  pitch circles meet at the right distance. The escape wheel, pallet
+  fork and balance couple when both escapement distances are right:
+  each reach ring turns green when its distance is within tolerance.
+  Press Play to run the train. Study speed runs ten times slower
+  than real time, Slow three times slower, and Real time keeps watch
+  pace. Fit view shows the whole plate, and Ctrl+Z undoes the last
+  change."
+- Paragraph 2: "If the train will not run, the sandbox names the
+  first missing link in power order, from barrel to escape pinion,
+  then fork and balance. A loop of gears that asks for two speeds at
+  once locks: remove one link in the red loop to free it. Removing
+  the balance while the fork is engaged leaves the train locked at
+  the pallets. The plate holds 64 parts, and two shafts cannot sit
+  in one place."
+- Paragraph 3: "Green and brighter means a distance is in tolerance.
+  A lit path means power is flowing. Your build lives in this tab:
+  refresh and it clears, and Learn pages open in a new tab so the
+  build survives. Hiding the tab pauses the movement, and it does
+  not resume on its own. Press ? in the sandbox for the keyboard
+  shortcuts: Space plays or pauses, the arrow keys nudge the
+  selected part, Delete sends it back to the tray, F fits the plate,
+  and Esc deselects."
+
+**Panel closing link:** "Open the sandbox" (link `/sandbox`).
+
+**Part page "In the simulator" additions:**
+
+- Going train: "Close a loop of gears and it locks itself: remove
+  one link in the red loop to free it."
+- Balance wheel: "Take the balance away while the fork is engaged
+  and the train locks at the pallets."
+
+**Try-it labels:** "Open the {part} in the sandbox" (was "…in the
+simulator"), including the "Open bridges and cocks…" variant. The
+going-train label is unchanged ("Load the example train and watch it
+count"). Sandbox-bound links are otherwise unchanged in Phase 3;
+embedded models on the part pages arrive in Phase 4.
+
+## 17. Embedded working models (added 2026-12-28, simulator refactor plan Phase 4)
+
+Learning pages gain an embedded, view-only working model of the
+movement (the sandbox module in isolated configuration: example-train
+placements framed on the page's part, minimal transport, no sound, no
+tray/inspector/captions). It lazy-loads when scrolled near, pauses
+offscreen, and never autoplays sound or motion under reduced motion.
+Strings:
+
+- Section heading on part/guided/guide/type pages: **Working model**.
+- Embed region label: **Working model**.
+- Placeholder line (shown before load, and without JavaScript):
+  "A working model of this part loads here when you scroll to it."
+- Load button (reduced-motion or manual load): **Load the working
+  model**.
+- The sandbox-bound Try-it links stay as amended in §16; the embed
+  sits directly above the Try-it panel on part and guided pages.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
+## 18. Standards and certifications page (pinned 2026-12-28)
+
+Transcribed verbatim as shipped before the overhaul (`src/pages/learn/standards.astro` page text and `STANDARD_ENTRIES`/`STANDARD_GROUPS` in `src/data/learn.ts`). The overhaul (§5.2 of the plan) migrates this text: the dive panel becomes a short normative summary linking to §19, entries gain related links, and the closing panel gains a fifth question. Wording below is the pinned source for that migration.
+
+**Page title:** Standards and certifications: what the markings mean
+**Meta description:** What ISO 6425, ISO 22810, COSC, Swiss Made and the Geneva Seal actually require, what each one judges, and why a dive watch style is not yet a divers' watch.
+
+**Eyebrow:** Learn  
+**H1:** Standards and certifications
+
+**Lead paragraph 1:** A standard is a written specification. A certification is an independent check that one watch or movement met it. A law, such as the Swiss rules for the words Swiss Made, governs a marking by origin. The three are different things, and a marketing label is none of them.
+
+**Lead paragraph 2 (trimmed to one sentence in the overhaul):** Each entry below says what it applies to, what it requires, and carries its source. Where a figure comes from a maker's own production test rather than an independent body, the entry says so.
+
+### Dive panel as shipped (moves to §19; short pointer stays)
+
+**Heading:** What makes a watch a dive watch
+
+A round case, a rotating bezel and a large metres figure do not make a divers' watch. Under ISO 6425:2018, a watch qualifies only if it was designed for diving to at least 100 m, can be read in total darkness, gives the diver a secured way to time the dive, and passes the standard's tests for water pressure, temperature shock, salt spray, shock and magnetism. Every watch in production is pressure tested at 125% of its rated depth.
+
+- **A 200 m figure alone is not enough.** ISO 22810 covers the water resistance marking on ordinary watches. It does not test dive timing, legibility in darkness, salt spray or strap strength.
+- **Look for the marking.** A watch built to ISO 6425 is marked DIVER'S WATCH followed by its depth in metres, or DIVER'S followed by the depth.
+- **Ask what was tested, and by whom.** Some makers state ISO 6425 compliance for a model without independent certification. That is a claim about the design, not a certificate for your watch.
+
+Source: ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
+
+### Entries as shipped
+
+#### iso-6425 (Standard)
+
+- **Name:** ISO 6425:2018, divers' watches
+- **Applies to:** A whole watch sold for diving with breathing apparatus.
+- **Summary:** This is the standard behind the words divers' watch. Water resistance is only one part of it. The watch must also let a diver read elapsed dive time and the time itself in total darkness, and keep working after cold, salt water, knocks and magnetic fields.
+- **Source:** ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
+- **Requirements:**
+  - Designed for diving to at least 100 m.
+  - A secured diving time indicator, protected against accidental rotation or handling. A rotating bezel must show a scale to 60 minutes with clear markings every 5 minutes.
+  - Luminous elements on the elements needed to read the time, and a running indication visible in total darkness.
+  - Every watch is pressure tested in production at 125% of its rated depth. Other checks, such as magnetism, temperature cycling, shock and salt spray, are type tests on the design.
+  - Resistance to magnetism under ISO 764, to thermal shock, to a salt spray test, and to shock under ISO 1413. The strap or bracelet attachment is strength tested.
+  - Marking follows the form DIVER\
+  - S followed by the depth.
+
+#### iso-22810 (Standard)
+
+- **Name:** ISO 22810:2010, water-resistant watches
+- **Applies to:** The water resistance marking on any watch that is not a divers' watch under ISO 6425.
+- **Summary:** ISO 22810 replaced ISO 2281:1990 in 2010. It sets the requirements and test methods for verifying water resistance, and the marking a maker may apply. It leaves production testing to the maker, within their own expertise, and specifies the tests to use if a claim is disputed. So a metres figure on a case is a laboratory pressure figure for a new, stationary watch, not a promise about a depth you can swim to.
+- **Source:** ISO 22810:2010 catalogue page, https://www.iso.org/standard/45334.html
+- **Requirements:**
+  - Pass criterion: no condensation on the inside of the crystal after the specified tests.
+  - Water overpressure test to at least 2 bar held for 10 minutes when no higher figure is marked. A higher marked figure means a higher test pressure.
+  - Further tests cover immersion, thermal shock and air overpressure, with methods for a dispute.
+  - The maker states which activities a given watch is suitable for. The standard itself does not assign uses to figures such as 30 m or 50 m.
+
+#### iso-3159 (Standard)
+
+- **Name:** ISO 3159:2009, wrist chronometers
+- **Applies to:** The definition of the word chronometer for a wristwatch with a spring balance.
+- **Summary:** ISO 3159 defines what a wrist chronometer is, its categories, its test programme and its minimum requirements. On its own it certifies nothing. Certification bodies, COSC in Switzerland, test against it.
+- **Source:** ISO 3159:2009 catalogue page, https://www.iso.org/standard/54804.html
+- **Requirements:**
+  - Rate limits, positions and temperatures for the acceptance test are set by the standard.
+  - The current edition is the second edition, published in 2009. It replaced the 1976 edition.
+
+#### cosc (Certification)
+
+- **Name:** COSC Chronometer Certified
+- **Applies to:** Usually a bare movement, before it is cased up. A finished watch can behave differently.
+- **Summary:** The Contrôle officiel suisse des chronomètres has certified movements against ISO 3159 since 1976. Each certified movement carries a number and a certificate. COSC also offers a newer Excellence level, tested on the finished watch in conditions closer to wear.
+- **Source:** COSC certifications page, https://www.cosc.swiss/cosc-certifications
+- **Requirements:**
+  - Chronometer Certified: average rate between −4 and +6 seconds a day.
+  - Tested in 5 positions and at 3 temperatures: 8°C, 23°C and 38°C, over about two weeks of measurements.
+  - Excellence Chronometer Certified: between −2 and +4 seconds a day on the finished watch, in 6 semi-dynamic positions, with magnetic resistance tested at 200 gauss and the stated power reserve checked.
+
+#### iso-764 (Standard)
+
+- **Name:** ISO 764:2002, magnetic-resistant watches
+- **Applies to:** The whole watch, exposed to a defined magnetic field.
+- **Summary:** ISO 764 sets the minimum requirement for a watch to be called magnetic resistant. It is a modest field by modern standards. Watches that pass a far stronger field usually say so separately, with their own figure.
+- **Source:** ISO 764:2002 catalogue page, https://www.iso.org/standard/23033.html
+- **Requirements:**
+  - Exposed three times to a direct current magnetic field of 4,800 A/m, about 60 gauss.
+  - The rate after exposure must stay within ±30 seconds a day of the rate before it.
+
+#### iso-1413 (Standard)
+
+- **Name:** ISO 1413:2016, shock-resistant wrist watches
+- **Applies to:** The whole watch, struck and dropped under set conditions.
+- **Summary:** ISO 1413:2016 specifies the minimum requirements and the test method for a watch to be called shock resistant. ISO 6425 relies on it for the shock part of a divers' watch test.
+- **Source:** ISO 1413:2016 catalogue page, https://www.iso.org/standard/62753.html
+- **Requirements:**
+  - Set impacts to the case side and to the crystal, delivered by a swinging hammer of set mass and speed.
+  - A free fall test onto a hard horizontal surface.
+  - The watch must keep time within the limits the standard sets after these shocks.
+
+#### swiss-made (Law)
+
+- **Name:** Swiss Made
+- **Applies to:** A claim of origin, judged on the watch as a whole. It is not a precision test.
+- **Summary:** The words Swiss or Switzerland on a watch are governed by a Swiss federal ordinance, first issued in 1971 and tightened with effect from 2017. It sets where development, casing up and final inspection happen, and where the money is spent.
+- **Source:** Swiss federal ordinance SR 232.119 (Fedlex), https://www.fedlex.admin.ch/eli/cc/1971/1908_1915_1915/en
+- **Requirements:**
+  - Technical development of the watch as a whole is carried out in Switzerland.
+  - Its movement is Swiss, it is cased up in Switzerland, and the manufacturer inspects the finished watch in Switzerland.
+  - At least 60% of manufacturing costs are incurred in Switzerland.
+  - A Swiss movement must also be assembled and inspected in Switzerland, meet the 60% cost rule, and have Swiss-made constituent parts worth at least 50% of the value of all its parts, assembly excluded.
+
+#### geneva-seal (Certification)
+
+- **Name:** Poinçon de Genève (Geneva Seal)
+- **Applies to:** A finished watch whose movement was made, assembled and regulated in the canton of Geneva. The hallmark dates to 1886.
+- **Summary:** A voluntary, cantonal certification. It covers where the watch was finished, how the movement is finished, and how the finished watch performs. Precision is tested on the cased watch, not on a bare movement.
+- **Source:** Poinçon de Genève, performance criteria, https://www.poincondegeneve.ch/en/performance
+- **Requirements:**
+  - Assembled, adjusted, cased up and inspected in the canton of Geneva, with strict finishing criteria for every movement component, visible or hidden.
+  - Accuracy: tested for seven days under simulated wearing conditions. Total rate deviation must not exceed one minute over that period, or the maker\
+  - ,
+      
+
+#### metas (Certification)
+
+- **Name:** METAS Master Chronometer
+- **Applies to:** A finished watch and its movement, tested separately and together.
+- **Summary:** Introduced by Omega with the Swiss Federal Institute of Metrology (METAS) in 2015, and used by Omega for most of its mechanical watches. It goes beyond a COSC movement test by testing the cased watch, including resistance to strong magnetic fields.
+- **Source:** Omega, the Master Chronometer certification, https://www.omegawatches.com/en-us/world-of-omega/watchmaking/the-master-chronometer-certification/
+- **Requirements:**
+  - Eight tests over 10 days, covering accuracy, water resistance, power reserve and temperature fluctuation.
+  - Magnetic resistance tested to 15,000 gauss, about 250 times the field in ISO 764.
+  - Accuracy criteria tighter than the COSC movement limits, applied to the watch as worn.
+
+### Groups as shipped
+
+- **In the water:** Two different standards. One is about a pressure figure. The other is about a tool for diving. (iso-22810, iso-6425)
+- **Keeping time:** A standard defines the word chronometer. A certification body checks one movement, or one watch, against it. (iso-3159, cosc, metas)
+- **Knocks and magnets:** Small standards with narrow jobs. Each one says what field or what blow a watch survived, and what still had to hold afterwards. (iso-764, iso-1413)
+- **Where it was made, and how well it was finished:** Origin is a matter of law in Switzerland. Finishing and provenance can also be certified, voluntarily. (swiss-made, geneva-seal)
+
+### Closing panel as shipped
+
+**Heading:** Reading a claim, in four questions (five in the overhaul)
+
+1. **Is it a standard, a certification or a law?** ISO 6425 and ISO 22810 are standards. COSC, the Geneva Seal and METAS are certifications. Swiss Made is a legal marking. Only a certification means an outside body tested this watch or movement.
+2. **What was judged?** A bare movement, a finished watch, or where the watch was made. A movement that gained 4 seconds a day on the test bench can behave differently on a wrist.
+3. **Who ran the test?** ISO 22810 leaves production testing to the maker. ISO 6425 requires every divers' watch to be pressure tested in production, and type tests the design. COSC testing is independent.
+4. **Which edition, and what figure?** Standards are revised. ISO 22810 replaced ISO 2281 in 2010, and ISO 1413 is in its 2016 edition. A metres figure is a laboratory pressure for a new watch, not a depth of water over your wrist.
+5. **Is it a type, or a style?** A round case and a rotating bezel on a watch that is not built to ISO 6425 is a style. Types of watch by function (§19) explains what each type was designed to do.
+
+**CTA row as shipped:** Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+
+**CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/#dive-watches), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+## 19. Types of watch by function (added 2026-12-28)
+
+The new page at `/learn/watch-types/`, organised by what a watch was
+designed to do. This section is distinct from section 10 (types of
+timekeeping device, organised by regulator at `/learn/types/`).
+
+**Page title:** Types of watch by function | Clockwork
+**Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function, each with its source.
+**Eyebrow:** Learn
+**H1:** Watch types, by function
+
+**Lead:** These pages are organised by what a watch was designed to do: dive, show a second time zone, time an interval, be read at a glance in a cockpit or a trench, or flip its case over to protect the glass. For timekeeping devices organised by the regulator that keeps count, from sundials to atomic clocks, see Types of timekeeping device (/learn/types/).
+
+This sentence is mirrored on the types hub: For watches organised by what they do, dive, GMT, chronograph, see Types of watch by function (/learn/watch-types/).
+
+**Learn hub row (Ways to learn, after Timeline, before Types of timekeeping device):**
+- **Title:** Types of watch by function
+- **Body:** What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.
+- **Link:** Types of watch by function
+
+**Learn dropdown entry (after Notable timepieces, before Standards and certifications):**
+- **Label:** Types of watch by function
+- **Sub:** Dive, GMT, chronograph, pilot and field, reversible
+
+**Index-chip order:** Dive watches, GMT and dual-time watches, Chronographs, Pilot and field watches, Reversible watches (the Reverso).
+
+**Closing note:** Every entry above carries its sources. Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.
+
+### 19.1 Dive watches (`dive-watches`)
+
+**Standfirst:** A tool for diving with breathing apparatus: readable in total darkness, with a secured way to time the dive, and tested far beyond a water-resistance figure.
+
+**Defining characteristics:**
+- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See Standards and certifications (/learn/standards/#entry-iso-6425) for the test programme.
+- A secured elapsed-time indicator, usually a rotating bezel with a scale to 60 minutes and clear markings every 5 minutes, protected against accidental rotation or handling.
+- The time, and a running indication, legible in total darkness.
+- Every watch pressure tested in production at 125% of its rated depth. Magnetism (ISO 764), thermal shock, salt spray and shock (ISO 1413) are type tests on the design, and the strap attachment is strength tested.
+- Marked DIVER'S WATCH followed by the rated depth in metres, or DIVER'S followed by the depth.
+
+Water resistance alone does not make a dive watch. ISO 22810 covers the water-resistance marking on ordinary watches, and leaves production testing to the maker.
+
+**Why it was designed:** After the Second World War, self-contained underwater breathing apparatus made timed dives common, and bottom time became a safety question a pocket watch could not answer underwater. Naval combat-diver units specified a wrist instrument that could be read in dark water and could time a dive without being knocked into reading less time than had passed.
+
+**Common examples:**
+- Blancpain Fifty Fathoms (1953). Blancpain presents it as the first modern diver's watch.
+- Rolex Submariner (1953). Rolex presents it as the first divers' watch waterproof to 100 m.
+- Omega Seamaster 300 (1957). Omega records that in 1957 it introduced its Professional line with the Speedmaster, the Seamaster 300 and the Railmaster.
+
+The word "first" carries a qualifier in both 1953 claims, and earlier military frogman watches exist, so neither claim is stated here as fact.
+
+**Facts:** ISO 6425:2018 is the governing standard. A depth figure alone is not enough.
+
+**Sources:** ISO 6425:2018 catalogue page (official, https://www.iso.org/standard/66517.html) · ISO 22810:2010 catalogue page (official, https://www.iso.org/standard/45334.html) · Blancpain, Fifty Fathoms (official, https://landing.blancpain.com/there-is-eternity-in-every-blancpain/fifty-fathoms) · Omega Chronicle, 1957: three legends are born (official, https://www.omegawatches.com/chronicle/1957-three-legends-are-born) · Rolex history 1953 to 1967 (official, https://www.rolex.com/en-us/about-rolex/history/1953-1967)
+
+**Image:** A Submariner reference 14060M from the mid 2000s, without a date window, showing the type. It is not a 1953 original. Photograph: Clyde94, CC BY-SA 4.0. The plan's first candidate (File:Rolex Submariner diving watch.jpg, CC BY 2.0) was rejected on visual check: a stock-site watermark is burned into the frame.
+
+**Related:** ISO 6425:2018, divers' watches (/learn/standards/#entry-iso-6425) · Watch model: Submariner (/watches/rolex/submariner/) · Brand: Rolex (/brands/rolex/)
+
+### 19.2 GMT and dual-time watches (`gmt`)
+
+**Standfirst:** Two time zones at once: the local time on the main hands, and a second zone for home, or for the place you are flying from.
+
+**Defining characteristics:**
+- Simultaneous display of two time zones. Local time rides on the main hands, and a second zone is shown by a 24-hour hand against a 24-hour bezel, by a subdial, or by an aperture.
+- Often a day and night cue for the second zone.
+- A 24-hour hand is common but not required. The defining feature is the second zone, not the shape of the hand.
+- "GMT" is the legacy name, from Greenwich Mean Time. Since 1972 the civil reference has been UTC, and watchmakers have kept the word GMT.
+
+**Why it was designed:** Standardised time zones followed the railways and the telegraph: United States and Canadian railways adopted standard zones in 1883, and the International Meridian Conference of 1884 divided the day into 24 zones from Greenwich. Long-haul aviation then needed one shared reference time for flight plans, and aircrew crossing zones needed home time and local time at a glance.
+
+**Common examples:**
+- Rolex GMT-Master (launched in the mid-1950s). The Fondation de la Haute Horlogerie dates it to 1954, in partnership with Pan Am. Rolex presents 1955 as the year of Pan Am's watch.
+- Heuer Twin-Time (1955), with a 12-hour second hand, according to the FHH encyclopedia.
+- Omega Flightmaster (1969), the first chronograph with a GMT hand, according to the FHH encyclopedia.
+
+**Facts:** GMT-Master launch dated 1954 by the FHH and 1955 by Rolex. Both dates are attributed above.
+
+**Sources:** FHH encyclopedia, multiple time zones and GMT (reference, https://www.hautehorlogerie.org/en/watches-and-culture/watchmaking-knowledge/encyclopedia/multiple-time-zones-and-gmt) · Rolex, GMT-Master II, time zone to time zone (official, https://www.rolex.com/en-us/watches/gmt-master-ii/time-zone-to-time-zone)
+
+**Image:** A later GMT-Master II with a black dial and 24-hour bezel, showing the type. It is not a mid-1950s original. Photograph: Håkan Dahlström, CC BY 2.0.
+
+**Related:** Watch model: GMT-Master II (/watches/rolex/gmt-master-ii/) · Brand: Rolex (/brands/rolex/)
+
+### 19.3 Chronographs (`chronographs`)
+
+**Standfirst:** A watch that can time an interval on demand: start the hand, stop it, and send it back to zero.
+
+**Defining characteristics:**
+- Time of day, plus a mechanism whose hand can be started, stopped and returned to zero on demand to measure an elapsed duration.
+- Usually one or more sub-counters, commonly a 30-minute register and a 12-hour register.
+- Strictly, the FHH notes, this mechanism is a chronoscope. Chronograph is the name watches carry.
+
+**Why it was designed:** Short intervals had to be measured on demand. Astronomy came first, with Louis Moinet's compteur de tierces built for astronomical calculation. Horse-racing timing and then industry and sport followed. "First" has three layers here and they are kept separate: the earliest known instrument (Moinet, 1816, a maker-supported claim), the first marketed chronograph (Nicolas Rieussec's patented racing chronograph, from 1821 and 1822), and the first chronograph wristwatch movement (Longines calibre 13.33Z, 1913, an attributed claim).
+
+**Common examples:**
+- Longines calibre 13.33Z wristwatch (1913), presented as the first chronograph wristwatch movement. Attributed claim.
+- Breitling Navitimer (1952), created for the Aircraft Owners and Pilots Association as a pilot's flight-calculation chronograph. It was for association members only until its public release in late 1955.
+- Omega Speedmaster CK 2915 (1957), a racing chronograph with a tachymeter bezel. Its story is told in Notable timepieces (/learn/timepieces/#omega-speedmaster).
+
+**Facts:** Earliest instrument claimed: 1816. First marketed: 1821 and 1822. First wristwatch movement claimed: 1913.
+
+**Sources:** FHH encyclopedia, chronograph (reference, https://www.hautehorlogerie.org/en/watches-and-culture/watchmaking-knowledge/encyclopedia/chronograph) · FHH encyclopedia, chronograph complications (reference, https://www.hautehorlogerie.org/en/watches-and-culture/watchmaking-knowledge/encyclopedia/chronograph-complications) · Louis Moinet, inventor of the chronograph (official, https://louismoinet.com/ateliers/louis-moinet/inventor-of-the-chronograph/) · Breitling, Navitimer (official, https://breitling.com/us-en/about/icons/navitimer) · Omega, Speedmaster iconic since 1957, the 1957 Broad Arrow (official, https://omegawatches.com/speedmaster-iconic-since-1957/watch/1957-broad-arrow)
+
+**Image:** An Apollo-era Omega Speedmaster Professional, reference 145.012-67, showing the type. It is not Aldrin's own watch. Photograph: Shane Lin, CC BY-SA 2.0.
+
+**Related:** Notable timepiece: Omega Speedmaster (/learn/timepieces/#omega-speedmaster) · Watch model: Speedmaster Professional (/watches/omega/speedmaster-professional/)
+
+### 19.4 Pilot and field watches (`pilot-field`)
+
+**Standfirst:** Built to be read at a glance: in a cockpit, in a trench, or with gloves on. There is no ISO definition. This is a type defined by use.
+
+**Defining characteristics:**
+- Legibility at a glance: a high-contrast dial with large luminous markers or numerals.
+- Robustness, and a secure strap.
+- Readable while wearing gloves.
+- Two specification traditions share that core. The pilot or observer tradition is for navigation: large cases, a triangle marker, and later GMT, chronograph and flyback variants. The field or general-issue tradition is smaller, with hacking seconds for synchronisation, under specifications such as the United States "Watch, Wristlet, Waterproof" (W.W.W.) spec.
+
+**Why it was designed:** In the First World War a pocket watch was impractical in a trench or a cockpit, where hands were on controls or on artillery timing. The wristlet watch answered that, and the Second World War standardised it: the United States Type A-11 navigation specification, and the German Beobachtungsuhr (B-Uhr) observer watches issued to aircrew.
+
+**Common examples:**
+- IWC Special Watch for Pilots, the Mark IX (1936). 1936 is the launch year as IWC presents it.
+- Waltham Type A-11 (1942), a hacking navigation watch.
+- Hamilton military wrist watch (from 1917). Hamilton's Khaki Field line continues it.
+
+**Facts:** No ISO definition exists. The A-11's hacking seconds let several watches be set to the same second.
+
+**Sources:** National WWII Museum, how America's wristwatch industry became a war casualty (museum, https://nationalww2museum.org/war/articles/war-time-how-americas-wristwatch-industry-became-war-casualty) · IWC, an 85-year legacy of pilot watches (official, https://www.iwc.com/us-en/journal/85-year-legacy-pilot-watches) · Hamilton, military heritage (official, https://hamiltonwatch.com/en-us/company/military-heritage)
+
+**Image:** A Waltham Type A-11 Hack Navigational wristwatch, described by the uploader as a 1942 example, a United States military navigational (hack) watch. It does not illustrate the German pilot tradition. Photograph: Waltham International SA, CC BY-SA 3.0.
+
+**Related:** Watch model: Type XX (/watches/breguet/type-xx/)
+
+### 19.5 Reversible watches (the Reverso) (`reversible`)
+
+**Standfirst:** The case slides out of its carrier and flips completely over, dial against the wrist, so the back faces outward and the glass is protected.
+
+**Defining characteristics:**
+- A case that slides from its carrier and turns over completely, the dial against the wrist and the back of the case facing outward.
+- The outward face is often engraved, or carries a second dial.
+- The generic term is a reversible or swivelling case. Reverso is Jaeger-LeCoultre's model name, not a generic type name.
+
+**Why it was designed:** Protection. In 1930, British officers playing polo in India challenged César de Trey to protect a watch glass during matches. Jacques-David LeCoultre partnered de Trey, René-Alfred Chauvot designed the sliding and swivelling case, and a patent was filed on 4 March 1931. The Reverso name was registered in November 1931. The full story is told in Notable timepieces (/learn/timepieces/#jaeger-lecoultre-reverso).
+
+**Common examples:**
+- Jaeger-LeCoultre Reverso (1931).
+- Later Duoface variants (1990s onwards), with a second dial on the reverse.
+
+**Facts:** Patent application filed 4 March 1931. Name registered November 1931.
+
+**Sources:** Jaeger-LeCoultre press, the genesis of Reverso (official, https://press.jaeger-lecoultre.com/the-genesis-of-reverso) · Jaeger-LeCoultre, Reverso history (official, https://www.jaeger-lecoultre.com/us-en/jaeger-lecoultre-reverso-history)
+
+**Image:** A later 2000s Jaeger-LeCoultre Reverso, not a 1931 original, showing the reversible rectangular case. Photograph: Clyde94, CC BY-SA 4.0.
+
+**Related:** Notable timepiece: Jaeger-LeCoultre Reverso (/learn/timepieces/#jaeger-lecoultre-reverso) · Watch model: Reverso (/watches/jaeger-lecoultre/reverso/) · Brand: Jaeger-LeCoultre (/brands/jaeger-lecoultre/)
+

@@ -12,6 +12,15 @@ export const TYPES_ORDER = [
   'atomic-clocks',
 ] as const;
 
+/** Reading order of the watch types by function (copy doc section 19). */
+export const WATCH_TYPES_ORDER = [
+  'dive-watches',
+  'gmt',
+  'chronographs',
+  'pilot-field',
+  'reversible',
+] as const;
+
 /** Reading order of the 13 Learn pages (power flow). Mirrors READING_ORDER in scripts/build-captions.mjs. */
 export const READING_ORDER = [
   'mainspring-barrel',
@@ -71,19 +80,19 @@ export const LEARN_GROUPS: LearnGroup[] = [
 
 /** "Try it" link texts, transcribed from copy doc §3 (one per part). */
 export const TRY_IT_TEXT: Record<string, string> = {
-  'mainspring-barrel': 'Open the mainspring barrel in the simulator',
-  'centre-wheel': 'Open the centre wheel in the simulator',
-  'third-wheel': 'Open the third wheel in the simulator',
-  'fourth-wheel': 'Open the fourth wheel in the simulator',
+  'mainspring-barrel': 'Open the mainspring barrel in the sandbox',
+  'centre-wheel': 'Open the centre wheel in the sandbox',
+  'third-wheel': 'Open the third wheel in the sandbox',
+  'fourth-wheel': 'Open the fourth wheel in the sandbox',
   'going-train': 'Load the example train and watch it count',
-  'escape-wheel': 'Open the escape wheel in the simulator',
-  'pallet-fork': 'Open the pallet fork in the simulator',
-  'balance-wheel': 'Open the balance wheel in the simulator',
-  hairspring: 'Open the hairspring in the simulator',
-  'bridges-and-cocks': 'Open bridges and cocks in the simulator',
-  'mainplate-and-jewels': 'Open the mainplate in the simulator',
-  dial: 'Open the dial in the simulator',
-  hands: 'Open the hands in the simulator',
+  'escape-wheel': 'Open the escape wheel in the sandbox',
+  'pallet-fork': 'Open the pallet fork in the sandbox',
+  'balance-wheel': 'Open the balance wheel in the sandbox',
+  hairspring: 'Open the hairspring in the sandbox',
+  'bridges-and-cocks': 'Open bridges and cocks in the sandbox',
+  'mainplate-and-jewels': 'Open the mainplate in the sandbox',
+  dial: 'Open the dial in the sandbox',
+  hands: 'Open the hands in the sandbox',
 };
 
 export interface GuidedStep {
@@ -97,6 +106,22 @@ export interface GuidedStep {
   recallQuestion: string;
   recallAnswer: string;
 }
+
+/**
+ * Guided overview sandbox panel, transcribed from copy doc §16
+ * (2026-12-28): teaches building in the sandbox — placing, meshing,
+ * coupling, playing, the runtime diagnostics, the colour legend,
+ * session ephemerality and the keyboard shortcuts — so the operate
+ * surface needs no proactive teaching tips of its own.
+ */
+export const OVERVIEW_SANDBOX_PANEL = {
+  heading: 'Building in the sandbox',
+  paragraphs: [
+    'The sandbox opens on an empty plate. Add parts from the tray: drag one onto the plate, or select it and press Enter. A wheel meshes with a pinion when the teeth are the same size and the pitch circles meet at the right distance. The escape wheel, pallet fork and balance couple when both escapement distances are right: each reach ring turns green when its distance is within tolerance. Press Play to run the train. Study speed runs ten times slower than real time, Slow three times slower, and Real time keeps watch pace. Fit view shows the whole plate, and Ctrl+Z undoes the last change.',
+    'If the train will not run, the sandbox names the first missing link in power order, from barrel to escape pinion, then fork and balance. A loop of gears that asks for two speeds at once locks: remove one link in the red loop to free it. Removing the balance while the fork is engaged leaves the train locked at the pallets. The plate holds 64 parts, and two shafts cannot sit in one place.',
+    'Green and brighter means a distance is in tolerance. A lit path means power is flowing. Your build lives in this tab: refresh and it clears, and Learn pages open in a new tab so the build survives. Hiding the tab pauses the movement, and it does not resume on its own. Press ? in the sandbox for the keyboard shortcuts: Space plays or pauses, the arrow keys nudge the selected part, Delete sends it back to the tray, F fits the plate, and Esc deselects.',
+  ],
+} as const;
 
 /**
  * Guided curriculum steps, transcribed from copy doc §3.14: an overview
@@ -357,6 +382,8 @@ export interface StandardEntry {
   /** Authoritative source (issuer or official text), as required by the Learn content rules. */
   sourceUrl: string;
   sourceLabel: string;
+  /** Optional cross-links to related entries (watch types, sibling standards, brands). */
+  related?: { label: string; href: string }[];
 }
 
 /**
@@ -385,6 +412,11 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/66517.html',
     sourceLabel: 'ISO 6425:2018 catalogue page',
+    related: [
+      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
+      { label: 'ISO 764:2002, magnetic-resistant watches', href: '#entry-iso-764' },
+      { label: 'ISO 1413:2016, shock-resistant wrist watches', href: '#entry-iso-1413' },
+    ],
   },
   {
     id: 'iso-22810',
@@ -401,6 +433,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/45334.html',
     sourceLabel: 'ISO 22810:2010 catalogue page',
+    related: [
+      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
+    ],
   },
   {
     id: 'iso-3159',
@@ -415,6 +450,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/54804.html',
     sourceLabel: 'ISO 3159:2009 catalogue page',
+    related: [
+      { label: 'COSC Chronometer Certified', href: '#entry-cosc' },
+    ],
   },
   {
     id: 'cosc',
@@ -430,6 +468,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.cosc.swiss/cosc-certifications',
     sourceLabel: 'COSC certifications page',
+    related: [
+      { label: 'ISO 3159:2009, wrist chronometers', href: '#entry-iso-3159' },
+    ],
   },
   {
     id: 'iso-764',
@@ -444,6 +485,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/23033.html',
     sourceLabel: 'ISO 764:2002 catalogue page',
+    related: [
+      { label: "ISO 6425:2018, divers' watches", href: '#entry-iso-6425' },
+    ],
   },
   {
     id: 'iso-1413',
@@ -459,6 +503,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.iso.org/standard/62753.html',
     sourceLabel: 'ISO 1413:2016 catalogue page',
+    related: [
+      { label: "ISO 6425:2018, divers' watches", href: '#entry-iso-6425' },
+    ],
   },
   {
     id: 'swiss-made',
@@ -475,6 +522,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.fedlex.admin.ch/eli/cc/1971/1908_1915_1915/en',
     sourceLabel: 'Swiss federal ordinance SR 232.119 (Fedlex)',
+    related: [
+      { label: 'Brands', href: '/brands/' },
+    ],
   },
   {
     id: 'geneva-seal',
@@ -505,6 +555,9 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     ],
     sourceUrl: 'https://www.omegawatches.com/en-us/world-of-omega/watchmaking/the-master-chronometer-certification/',
     sourceLabel: 'Omega, the Master Chronometer certification',
+    related: [
+      { label: 'Brand: Omega', href: '/brands/omega/' },
+    ],
   },
 ];
 

@@ -2,9 +2,6 @@
 slug: bridges-and-cocks
 name: Bridges and cocks
 tier1: Upper frame. Holds pivots in jewels.
-tier2:
-  - It holds pivots. Here, removing it does not stop the train. In a real watch it would.
-tier3: Every jewel sits over a pivot in a real movement. Here it can be placed wrong.
 role: >-
   Bridges are plates that span the movement, each bearing a polished jewel
   hole over a pivot end. They are what the arbors actually spin in. The

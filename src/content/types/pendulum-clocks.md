@@ -47,5 +47,5 @@ imageCredit: "Image: Longcase clock with calendar. Credit: The Metropolitan Muse
 imageLicenceUrl: https://creativecommons.org/publicdomain/zero/1.0/
 imageSourceUrl: https://commons.wikimedia.org/wiki/File:Longcase_clock_with_calendar_MET_DP346432.jpg
 seeAlso:
-  - timeline#1675-balance-wheel
+  - timeline#1656-huygens-pendulum-clock
 ---

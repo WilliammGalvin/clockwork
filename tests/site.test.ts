@@ -30,8 +30,8 @@ const LEARN_SLUGS = [
 describe('landing page', () => {
   test('contains both CTA hrefs', () => {
     const html = read('index.html');
-    expect(html).toContain('href="/simulator"');
-    expect(html).toContain('href="/simulator?train=example"');
+    expect(html).toContain('href="/sandbox"');
+    expect(html).toContain('href="/sandbox?train=example"');
     expect(html).toContain('>Horology</h1>');
     expect(html).toContain(
       'Horology is the study of timekeeping devices. This site explains',
@@ -51,8 +51,8 @@ describe('learn part pages', () => {
   test('pallet-fork page exists with Try it deep link', () => {
     const html = read('learn/parts/pallet-fork/index.html');
     expect(html).toContain('Try it');
-    expect(html).toContain('href="/simulator?part=pallet-fork"');
-    expect(html).toContain('href="/simulator?train=example&amp;part=pallet-fork"');
+    expect(html).toContain('href="/sandbox?part=pallet-fork"');
+    expect(html).toContain('href="/sandbox?train=example&amp;part=pallet-fork"');
   });
 
   test('hairspring page contains 1795', () => {
@@ -64,9 +64,9 @@ describe('learn part pages', () => {
     for (const slug of LEARN_SLUGS) {
       const html = read(`learn/parts/${slug}/index.html`);
       if (slug === 'going-train') {
-        expect(html).toContain('href="/simulator?train=example"');
+        expect(html).toContain('href="/sandbox?train=example"');
       } else {
-        expect(html).toContain(`href="/simulator?part=${slug}"`);
+        expect(html).toContain(`href="/sandbox?part=${slug}"`);
       }
     }
   });
@@ -151,7 +151,7 @@ describe('learn index and timeline', () => {
     const html = read('learn/guided/centre-wheel/index.html');
     expect(html).toContain('Step 2 of 13 in the guided path');
     expect(html).toContain('How many times does the centre arbor turn per barrel turn?');
-    expect(html).toContain('href="/simulator?part=centre-wheel"');
+    expect(html).toContain('href="/sandbox?part=centre-wheel"');
     expect(html).toContain('href="/learn/parts/centre-wheel/"');
     expect(html).toContain('Next: Continue to the third wheel');
   });
@@ -287,7 +287,7 @@ describe('learn index and timeline', () => {
     const entries = JSON.parse(readFileSync(indexPath, 'utf8')) as Array<{ title: string; href: string; group: string; snippet: string }>;
     expect(entries.length).toBeGreaterThanOrEqual(50);
     const hrefs = new Set(entries.map((e) => e.href));
-    for (const href of ['/', '/simulator', '/learn/', '/learn/parts/hairspring/', '/learn/timeline/', '/learn/guided/hairspring/', '/learn/types/', '/learn/timepieces/', '/learn/standards/', '/brands/']) {
+    for (const href of ['/', '/sandbox', '/learn/', '/learn/parts/hairspring/', '/learn/timeline/', '/learn/guided/hairspring/', '/learn/types/', '/learn/timepieces/', '/learn/standards/', '/brands/']) {
       expect(hrefs.has(href), `search index carries ${href}`).toBe(true);
     }
     // A "hairspring" query over title+group+snippet surfaces the hairspring page.
@@ -340,7 +340,7 @@ describe('learn type pages', () => {
 
   test('balance-wheel type page links the example train; atomic page carries the caesium figure', () => {
     const balance = read('learn/types/balance-wheel/index.html');
-    expect(balance).toContain('href="/simulator?train=example"');
+    expect(balance).toContain('href="/sandbox?train=example"');
     expect(balance).toContain('href="/learn/parts/balance-wheel/"');
     const atomic = read('learn/types/atomic-clocks/index.html');
     expect(atomic).toContain('9 192 631 770');
@@ -539,6 +539,70 @@ describe('watch brands', () => {
   });
 });
 
+describe('watch model encyclopedia', () => {
+  test('index groups models by brand and links the model page', () => {
+    const html = read('watches/index.html');
+    expect(html).toContain('>Watch models</h1>');
+    expect(html).toContain('href="/watches/omega/"');
+    expect(html).toContain('href="/watches/omega/speedmaster-professional/"');
+    expect(html).toContain('Omega Speedmaster Professional');
+    expect(html).toContain('Chronograph');
+  });
+
+  test('brand-with-models page lists its models and links brand facts', () => {
+    const html = read('watches/omega/index.html');
+    expect(html).toContain('Omega models');
+    expect(html).toContain('href="/watches/omega/speedmaster-professional/"');
+    expect(html).toContain('href="/brands/omega/"');
+    expect(html).toContain('src="/assets/brands/omega.png"');
+  });
+
+  test('model detail renders facts, movement, case, variants, image credit and sources', () => {
+    const html = read('watches/omega/speedmaster-professional/index.html');
+    expect(html).toContain('Omega Speedmaster Professional');
+    for (const label of [
+      'Facts',
+      'Introduced',
+      'Intended use',
+      'Current references',
+      'Why it exists',
+      'Innovations',
+      'Movement',
+      'Calibre',
+      '3861',
+      'Case',
+      'Variants',
+      'Sources',
+      'Where to read next',
+    ]) {
+      expect(html, label).toContain(label);
+    }
+    expect(html).toContain('src="/assets/models/omega/speedmaster-professional.webp"');
+    expect(
+      existsSync(join(DIST, 'assets/models/omega/speedmaster-professional.webp')),
+      'model image in dist/',
+    ).toBe(true);
+    expect(
+      existsSync(join(ROOT, 'public/assets/models/omega/speedmaster-professional.webp')),
+      'model image in public/',
+    ).toBe(true);
+    // Image credit and licence are linked; the related timepiece resolves.
+    expect(html).toContain('href="https://creativecommons.org/licenses/by-sa/2.0"');
+    expect(html).toContain('CC BY-SA 2.0');
+    expect(html).toContain('href="/learn/timepieces/#omega-speedmaster"');
+    expect(html).toContain('href="/brands/omega/"');
+    expect(html).not.toContain('TBD');
+    expect(html.includes('—')).toBe(false);
+  });
+
+  test('sitemap lists the watches index, brand and model pages', () => {
+    const xml = read('sitemap.xml');
+    expect(xml).toContain('/watches/');
+    expect(xml).toContain('/watches/omega/');
+    expect(xml).toContain('/watches/omega/speedmaster-professional/');
+  });
+});
+
 describe('sitemap and 404', () => {
   test('404 page exists at dist/404.html', () => {
     const html = read('404.html');
@@ -552,7 +616,7 @@ describe('sitemap and 404', () => {
     expect(xml).toContain('/learn/timeline');
     expect(xml).toContain('/learn/types/');
     expect(xml).toContain('/learn/types/atomic-clocks');
-    expect(xml).toContain('/simulator');
+    expect(xml).toContain('/sandbox/');
     for (const slug of LEARN_SLUGS) {
       expect(xml).toContain(`/learn/parts/${slug}`);
     }

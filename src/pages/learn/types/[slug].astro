@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SimEmbed from '../../../components/SimEmbed.astro';
 import { TYPES_ORDER, firstSentence, truncateAtWord } from '../../../data/learn';
 
 export async function getStaticPaths() {
@@ -135,10 +136,19 @@ if (hasImage) {
 
   {
     type.slug === 'balance-wheel' && (
+      <section class="panel" aria-labelledby="type-working-model-heading">
+        <h2 id="type-working-model-heading">Working model</h2>
+        <SimEmbed part="balance-wheel" />
+      </section>
+    )
+  }
+
+  {
+    type.slug === 'balance-wheel' && (
       <section class="panel" aria-labelledby="type-try-heading">
         <h2 id="type-try-heading">Try it</h2>
         <p class="try-it">
-          <a class="try-it-link" href="/simulator?train=example">Load the example train and watch it count</a>
+          <a class="try-it-link" href="/sandbox?train=example">Load the example train and watch it count</a>
           <a class="try-it-link try-it-link--secondary" href="/learn/parts/balance-wheel/">Read about the balance wheel</a>
         </p>
       </section>

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import SimEmbed from '../../../components/SimEmbed.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   EXAMPLE_TRAIN_PART_SLUGS,
@@ -29,6 +30,10 @@ const bySlug = new Map(
   (await getCollection('parts')).map((e) => [e.data.slug, e.data]),
 );
 
+const relatedTimepieces = (await getCollection('timepieces'))
+  .filter((e) => e.data.relatedPart === part.slug)
+  .sort((a, b) => a.data.year - b.data.year || a.data.slug.localeCompare(b.data.slug));
+
 const def = PART_BY_SLUG.get(part.slug);
 const keyNumbers = def ? keyNumbersFor(def) : goingTrainKeyNumbers();
 
@@ -48,11 +53,11 @@ const description = truncateAtWord(
   155,
 );
 
-const tryItText = TRY_IT_TEXT[part.slug] ?? 'Open it in the simulator';
+const tryItText = TRY_IT_TEXT[part.slug] ?? 'Open it in the sandbox';
 const tryItHref =
   part.slug === 'going-train'
-    ? '/simulator?train=example'
-    : `/simulator?part=${part.slug}`;
+    ? '/sandbox?train=example'
+    : `/sandbox?part=${part.slug}`;
 const showExampleLink =
   part.slug !== 'going-train' && EXAMPLE_TRAIN_PART_SLUGS.includes(part.slug);
 ---
@@ -69,13 +74,18 @@ const showExampleLink =
     }
   </PartArticle>
 
+  <section class="panel" aria-labelledby="part-working-model-heading">
+    <h2 id="part-working-model-heading">Working model</h2>
+    <SimEmbed part={part.slug} />
+  </section>
+
   <section class="panel" aria-labelledby="part-try-it-heading">
     <h2 id="part-try-it-heading">Try it</h2>
     <p class="try-it">
       <a class="try-it-link" href={tryItHref}>{tryItText}</a>
       {
         showExampleLink && (
-          <a class="try-it-link try-it-link--secondary" href={`/simulator?train=example&part=${part.slug}`}>
+          <a class="try-it-link try-it-link--secondary" href={`/sandbox?train=example&part=${part.slug}`}>
             Load the example train
           </a>
         )
@@ -86,7 +96,7 @@ const showExampleLink =
   <section class="panel" aria-labelledby="part-see-also-heading">
     <h2 id="part-see-also-heading">See also</h2>
     {
-      part.seeAlso.length > 0 ? (
+      part.seeAlso.length > 0 || relatedTimepieces.length > 0 ? (
         <ul class="see-also-list">
           {part.seeAlso.map((ref) => {
             if (ref.startsWith('timeline#')) {
@@ -109,6 +119,13 @@ const showExampleLink =
               </li>
             );
           })}
+          {relatedTimepieces.map((timepiece) => (
+            <li>
+              <a class="see-also-link" href={`/learn/timepieces/#${timepiece.data.slug}`}>
+                {timepiece.data.name}
+              </a>
+            </li>
+          ))}
         </ul>
       ) : (
         <p>Nothing here yet.</p>

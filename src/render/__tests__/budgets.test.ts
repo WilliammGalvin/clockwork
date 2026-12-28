@@ -8,10 +8,12 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { PART_DEFS, PART_BY_SLUG } from '../../data/parts';
 import type { ElementDef } from '../../data/types';
 import {
+  acquireGeometryCache,
   buildGearGeometry,
   disposeGeometryCache,
   gearGeometryKey,
@@ -196,5 +198,56 @@ describe('overlay is a single 2D layer', () => {
       if (/createElement\(['"]canvas['"]\)/.test(text)) offenders.push(file);
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('simulator chunk byte budget (Phase 1)', () => {
+  // Baseline measured on the pre-refactor base (1bd9147): the single
+  // simulator-app chunk is 647 KB raw / ~171 KB gzip. The budgets below
+  // leave headroom only for module-boundary plumbing, so a future
+  // feature must argue its bytes here rather than drift.
+  test('built simulator chunk stays within raw and gzip budgets', () => {
+    const astroDir = join(ROOT, 'dist', '_astro');
+    const chunks = readdirSync(astroDir).filter(
+      (f) => f.startsWith('simulator-app') && f.endsWith('.js'),
+    );
+    expect(chunks.length).toBeGreaterThan(0);
+    let raw = 0;
+    let gz = 0;
+    for (const chunk of chunks) {
+      const buf = readFileSync(join(astroDir, chunk));
+      raw += buf.length;
+      gz += gzipSync(buf).length;
+    }
+    expect(raw).toBeLessThanOrEqual(720 * 1024);
+    expect(gz).toBeLessThanOrEqual(200 * 1024);
+  });
+});
+
+describe('embed lazy loading (Phase 4)', () => {
+  test('SimEmbed dynamically imports the simulator chunk, never statically', () => {
+    const source = readFileSync(join(ROOT, 'src/components/SimEmbed.astro'), 'utf8');
+    expect(source).toContain("import('../ui/simulator-app')");
+    expect(source).not.toMatch(/from\s+['"][^'"]*simulator-app['"]/);
+    expect(source).not.toMatch(/^\s*import\s+['"][^'"]*simulator-app['"]/m);
+  });
+});
+
+describe('geometry cache refcount (multiple mounts)', () => {
+  test('releasing one holder keeps cached geometry; releasing the last disposes', () => {
+    disposeGeometryCache();
+    const el = PART_BY_SLUG.get('centre-wheel')?.wheel;
+    expect(el).toBeDefined();
+    buildGearGeometry(el as ElementDef);
+    expect(geometryCacheStats().distinct).toBeGreaterThan(0);
+    const releaseA = acquireGeometryCache();
+    const releaseB = acquireGeometryCache();
+    const before = geometryCacheStats().distinct;
+    releaseA();
+    expect(geometryCacheStats().distinct).toBe(before);
+    releaseA(); // idempotent
+    expect(geometryCacheStats().distinct).toBe(before);
+    releaseB();
+    expect(geometryCacheStats().distinct).toBe(0);
   });
 });

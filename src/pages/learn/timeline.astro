@@ -1,9 +1,24 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TIMELINE_TIMEPIECE_SLUG } from '../../data/timepiece-brands';
 
 const partEntries = await getCollection('parts');
 const bySlug = new Map(partEntries.map((e) => [e.data.slug, e.data]));
+
+const timepieceEntries = await getCollection('timepieces');
+const timepieceNameBySlug = new Map(
+  timepieceEntries.map((e) => [e.data.slug, e.data.name]),
+);
+
+// Reverse of models.relatedTimepieceSlug: a timeline entry for the same
+// event as a timepiece with a model entry links to that model too.
+const modelEntries = await getCollection('models');
+const modelByTimepieceSlug = new Map(
+  modelEntries
+    .filter((m) => m.data.relatedTimepieceSlug)
+    .map((m) => [m.data.relatedTimepieceSlug as string, m.data]),
+);
 
 // Entries live in src/content/timeline (see src/content.config.ts).
 // Legacy ids are stored per entry in `anchors`; entries without legacy
@@ -23,7 +38,7 @@ function primaryId(entry: (typeof timeline)[number]): string {
   title="Timeline: dates in the history of the movement"
   description="From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch. Each date is explained in a few lines, linked to the part it belongs to where it has one, and given its source. Where historians argue, the page says so."
 >
-  <p class="eyebrow">Timeline</p>
+  <p class="eyebrow"><a class="eyebrow-link" href="/learn/">Learn</a></p>
   <h1>Dates in the history of the movement</h1>
   <p class="lead">
     From the verge escapement of the late 13th century to silicon hairsprings
@@ -41,6 +56,13 @@ function primaryId(entry: (typeof timeline)[number]): string {
       const primary = primaryId(entry);
       const partNames = partSlugs.map((slug) => bySlug.get(slug)?.name ?? slug);
       const subheading = partNames.length > 0 ? partNames.join(' · ') : entry.data.kind;
+      const timepieceSlug = TIMELINE_TIMEPIECE_SLUG[entry.data.slug];
+      const timepieceName = timepieceSlug
+        ? timepieceNameBySlug.get(timepieceSlug)
+        : undefined;
+      const relatedModel = timepieceSlug
+        ? modelByTimepieceSlug.get(timepieceSlug)
+        : undefined;
       return (
         <section class="panel entry" aria-labelledby={primary}>
           <p class="entry-date">{entry.data.dateLabel}</p>
@@ -101,7 +123,21 @@ function primaryId(entry: (typeof timeline)[number]): string {
                 </>
               );
             })}
-            {partSlugs.length > 0 && ' · '}
+            {timepieceSlug && timepieceName && (
+              <>
+                {partSlugs.length > 0 && ' · '}
+                <a href={`/learn/timepieces/#${timepieceSlug}`}>{timepieceName}</a>
+              </>
+            )}
+            {relatedModel && (
+              <>
+                {(partSlugs.length > 0 || (timepieceSlug && timepieceName)) && ' · '}
+                <a href={`/watches/${relatedModel.brandSlug}/${relatedModel.slug}/`}>
+                  {relatedModel.name}
+                </a>
+              </>
+            )}
+            {(partSlugs.length > 0 || (timepieceSlug && timepieceName) || relatedModel) && ' · '}
             <a href={sourceUrl} rel="noopener" aria-label={`Source for ${heading}`}>
               Source
             </a>
@@ -129,6 +165,23 @@ function primaryId(entry: (typeof timeline)[number]): string {
     font-size: 0.95rem;
     line-height: 1.4;
     color: var(--brass);
+  }
+  .eyebrow-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .eyebrow-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .eyebrow-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
   h1 {
     margin: 0 0 1rem;

@@ -45,5 +45,6 @@ imageAlt: >-
 imageCredit: "Image: Miyota 6S21 quartz movement. Credit: Francis Flinch, CC0."
 imageLicenceUrl: https://creativecommons.org/publicdomain/zero/1.0/
 imageSourceUrl: https://commons.wikimedia.org/wiki/File:Miyota_caliber_6S21_quartz_chronograph_movement.jpg
-seeAlso: []
+seeAlso:
+  - timeline#1969-seiko-quartz-astron
 ---

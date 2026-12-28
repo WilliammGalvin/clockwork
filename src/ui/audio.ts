@@ -29,6 +29,7 @@ export interface AudioContextLike {
   currentTime: number;
   destination: unknown;
   resume(): Promise<void> | void;
+  close?(): Promise<void> | void;
   createOscillator(): OscillatorLike;
   createGain(): GainLike;
 }
@@ -61,6 +62,19 @@ function ensureContext(): AudioContextLike | undefined {
 export function unlockAudio(): void {
   gestureUnlocked = true;
   if (context) void context.resume();
+}
+
+/**
+ * Close the shared context and clear the gesture flag, so no new sound
+ * is created until the next Play gesture. Called when the last
+ * sound-enabled simulator mount is destroyed (Phase 1 lifecycle fix:
+ * previously the context leaked for the page's lifetime).
+ */
+export function disposeAudio(): void {
+  const ctx = context;
+  context = undefined;
+  gestureUnlocked = false;
+  if (ctx) void ctx.close?.();
 }
 
 export function setMuted(value: boolean): void {

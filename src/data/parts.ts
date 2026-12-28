@@ -199,3 +199,45 @@ export const EXAMPLE_TRAIN: { slug: string; x: number; y: number }[] = ((): {
   });
   return placements;
 })();
+
+export interface DemoPlacement {
+  slug: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * Placements for an embedded isolated-part demo (simulator refactor
+ * Phase 4): the canonical example train — a genuinely running build
+ * through the real solver/motion — plus, for parts the example train
+ * does not contain, that part at its canonical position (dial and
+ * hands on the centre arbor they ride on, bridges and hairspring at
+ * the balance they cap/anchor to, mainplate furniture at the plate
+ * origin). Geared and escapement parts are already in the train.
+ */
+export function isolatedDemoPlacements(slug: string): DemoPlacement[] {
+  const base = EXAMPLE_TRAIN.map((p) => ({ ...p }));
+  const at = (s: string): DemoPlacement => base.find((p) => p.slug === s)!;
+  switch (slug) {
+    case 'dial': {
+      const c = at('centre-wheel');
+      return [...base, { slug: 'dial', x: c.x, y: c.y }];
+    }
+    case 'hands': {
+      const c = at('centre-wheel');
+      return [...base, { slug: 'hands', x: c.x, y: c.y }];
+    }
+    case 'bridges-and-cocks': {
+      const b = at('balance-wheel');
+      return [...base, { slug: 'bridges-and-cocks', x: b.x, y: b.y }];
+    }
+    case 'hairspring': {
+      const b = at('balance-wheel');
+      return [...base, { slug: 'hairspring', x: b.x, y: b.y }];
+    }
+    case 'mainplate-and-jewels':
+      return [...base, { slug: 'mainplate-and-jewels', x: 0, y: 0 }];
+    default:
+      return base;
+  }
+}

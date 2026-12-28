@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const entries = await getCollection('guides');
+const guides = [...entries].sort(
+  (a, b) => a.data.order - b.data.order || a.data.slug.localeCompare(b.data.slug),
+);
+---
+
+<BaseLayout
+  read
+  title="Supporting guides | Clockwork"
+  description="Short worked guides that follow one idea across several parts, with the counting shown step by step. Each guide ends with its sources."
+>
+  <p class="eyebrow"><a class="eyebrow-link" href="/learn/">Learn</a></p>
+  <h1>Supporting guides</h1>
+  <p class="lead">
+    The part pages explain each part on its own. These guides follow one
+    idea across several parts, with the counting shown step by step. Each
+    guide ends with its sources.
+  </p>
+  <p>
+    Read a guide when a number on a part page raises a question, or when you
+    want to check a train of your own against the arithmetic.
+  </p>
+
+  <section class="panel" aria-labelledby="guides-heading">
+    <h2 id="guides-heading">The guides</h2>
+    <ul class="guide-list">
+      {
+        guides.map((guide) => (
+          <li>
+            <a class="guide-link" href={`/learn/guides/${guide.data.slug}/`}>
+              <span class="guide-name">{guide.data.title}</span><span class="guide-summary">{guide.data.summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <p class="cta-row">
+    <a class="btn" href="/learn/guided/">Work through a complete movement</a>
+    <a class="btn" href="/learn/parts/">Look up an individual part</a>
+  </p>
+</BaseLayout>
+
+<style>
+  .eyebrow { margin: 0 0 0.5rem; font-family: 'Silkscreen', monospace; font-size: 0.95rem; line-height: 1.4; }
+  .eyebrow-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--brass); text-decoration: none; }
+  @media (hover: hover) {
+    .eyebrow-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.25; overflow-wrap: break-word; }
+  .lead { margin: 0 0 1rem; font-size: 1.075rem; color: var(--text); }
+  p { color: var(--text); }
+  .panel { margin-top: 1.5rem; padding: 1.25rem; background: var(--panel); border: 1px solid var(--border); border-radius: 0.375rem; }
+  .panel h2 { margin: 0 0 0.5rem; font-size: 1.3rem; line-height: 1.3; }
+  .guide-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .guide-link { display: flex; flex-direction: column; gap: 0.15rem; box-sizing: border-box; min-height: 44px; padding: 0.6rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; text-decoration: none; }
+  @media (hover: hover) {
+    .guide-link:hover { border-color: var(--brass); text-decoration: none; }
+  }
+  .guide-link:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .guide-name { font-family: 'Silkscreen', monospace; font-size: 1rem; line-height: 1.4; color: var(--brass); }
+  .guide-summary { font-size: 0.95rem; color: var(--muted); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; }
+  .btn { font-family: 'Silkscreen', monospace; display: inline-flex; align-items: center; min-height: 44px; padding: 0.45rem 1rem; background: var(--panel); border: 1px solid var(--brass); border-radius: 0.375rem; color: var(--brass); font-weight: 400; text-decoration: none; }
+  @media (hover: hover) {
+    .btn:hover { background: var(--brass); color: var(--panel-deep); text-decoration: none; }
+  }
+  .btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  @media (max-width: 899px) {
+    .panel { padding: 1rem; }
+  }
+</style>

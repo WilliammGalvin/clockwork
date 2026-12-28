@@ -181,7 +181,8 @@ One shell, three named widths — all explicit tokens/rules, never one-offs:
   to the same 72rem.
 - **Read 44rem** (`main.read` via the BaseLayout `read` prop): Learn index,
   part pages, timeline, 404. Legibility measure inside the shell.
-- **Simulator 80rem** (`:global(#main)` in `simulator.astro`): the working
+- **Sandbox 80rem** (`:global(#main)` in `SandboxPage.astro`, served at
+  `/sandbox/` with `/simulator/` as a canonicalising alias): the working
   width for tray + stage + inspector. Explicit exception, not a hack.
 
 Container behaviour: `margin: 0 auto`, padding 3rem/1.25rem desktop
@@ -222,11 +223,11 @@ skip-link is 0.25rem. Everything else is square-edged; hairline 1px
 
 Sticky full-width band (`--panel`, bottom 1px border), 72rem inner box:
 Silkscreen wordmark left (`Clockwork` → `/`, `--text`, brass on hover).
-Nav has five items — Home, Learn, Brands, Simulation, Search — as threaded
+Nav has five items — Home, Learn, Brands, Sandbox, Search — as threaded
 text links, not boxes: each `.nav-link` is a 44px-minimum `--muted` text
 link that turns brass on hover, with a short brass rule under the label on
 hover/current (never colour alone); the current section gets brass text
-+ rule. No nav item is filled or boxed: `Simulation` (hook class
++ rule. No nav item is filled or boxed: `Sandbox` (hook class
 `.nav-cta`) follows exactly the same pattern as the others, muted at rest
 and brass with the short underline when hovered or current, so it does not
 dominate the header. Nav colour/background and underline transitions run
@@ -296,6 +297,18 @@ behaviour are unchanged. Canvas colours live in the renderer and are
 outside this token pass; overlay cues keep redundant shape/text signals
 (mesh ticks, lit power-path links when running).
 
+Embedded working models (`SimEmbed`, 2026-12-28 refactor): the same
+module in isolated configuration inside learning pages — a fourth,
+narrower context inside the 44rem read measure. Placeholder-first: a
+`--panel-deep` dashed panel ("A working model of this part loads here
+when you scroll to it.") until the lazy chunk mounts on approach;
+single-column shell (transport row over stage), `height: 26rem` at
+desktop and content height at ≤899px (stage `min-height: 18rem`);
+minimal transport (Play/Pause, presets, Fit view), no tray, layers,
+inspector, help, captions or sound; keyboard shortcuts scoped to the
+embed subtree; suspended while offscreen. The sandbox remains the
+80rem Operate surface; embeds never widen the read measure.
+
 ### Focus, targets, motion (cross-cutting rules)
 
 - **Focus:** every interactive element shows a 2px solid `--brass`
@@ -310,7 +323,7 @@ outside this token pass; overlay cues keep redundant shape/text signals
 ## Per-Mode Notes
 
 - **Persuade — landing (`/`):** one dominant filled-brass CTA per viewport
-  ("Enter the simulator" desktop, "Start with Learn" mobile) beside the
+  ("Enter the sandbox" desktop, "Start with Learn" mobile) beside the
   example-train secondary, full-bleed `--panel-deep` hero band inside the
   72rem shell with decorative wheel glyph, then a "Learn more" panel with
   four explore rows (parts, timeline, timepieces, brands).
@@ -333,7 +346,7 @@ outside this token pass; overlay cues keep redundant shape/text signals
 - **Do** keep brass (`#d9b26a`) as the sole accent and the filled-CTA colour.
 - **Do** verify every text pair ≥4.5:1 on its actual surface (panel included, not just page bg) and record the ratio.
 - **Do** keep targets ≥44px and focus a 2px brass `:focus-visible` outline on every interactive element.
-- **Do** respect the three widths: 72rem shell, 44rem `read`, 80rem simulator.
+- **Do** respect the three widths: 72rem shell, 44rem `read`, 80rem sandbox.
 - **Do** disable the hero wheel animation under `prefers-reduced-motion`.
 
 ### Don't:

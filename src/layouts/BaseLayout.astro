@@ -11,13 +11,19 @@ interface Props {
    * full 72rem shell width.
    */
   read?: boolean;
+  /**
+   * Canonical path override for alias routes that serve another page's
+   * content (currently `/simulator` aliasing the sandbox): the
+   * canonical/OG URL points here instead of the served pathname.
+   */
+  canonicalPath?: string;
 }
 
-const { title, description, read } = Astro.props;
+const { title, description, read, canonicalPath } = Astro.props;
 const isPlaceholderDomain = SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
 const canonical = isPlaceholderDomain
   ? undefined
-  : `https://${SITE_DOMAIN}${Astro.url.pathname}`;
+  : `https://${SITE_DOMAIN}${canonicalPath ?? Astro.url.pathname}`;
 /** Search/social snippets trim around 160 characters; trim whole words. */
 const metaDescription =
   description.length > 160
@@ -31,9 +37,9 @@ const currentPage =
       ? 'learn'
       : pathname.startsWith('/brands/')
         ? 'brands'
-        : pathname.startsWith('/simulator')
-        ? 'simulator'
-        : undefined;
+        : pathname.startsWith('/sandbox') || pathname.startsWith('/simulator')
+          ? 'sandbox'
+          : undefined;
 
 /** Short nav labels derived from part slugs (sentence case, no data fork). */
 const shortPartLabel = (slug: string) =>
@@ -48,11 +54,13 @@ const LEARN_MENU_PATHS = [
   { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source' },
   { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks' },
   { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source' },
+  { href: '/learn/watch-types/', label: 'Types of watch by function', sub: 'Dive, GMT, chronograph, pilot and field, reversible' },
   {
     href: '/learn/standards/',
     label: 'Standards and certifications',
     sub: 'ISO 6425, ISO 22810, COSC and Swiss Made',
   },
+  { href: '/learn/guides/', label: 'Supporting guides', sub: 'Start with gear ratios' },
 ] as const;
 ---
 
@@ -268,7 +276,7 @@ const LEARN_MENU_PATHS = [
       }
       /* Text links rather than boxed buttons: muted at rest, brass on
          hover/current, with a short brass rule that settles under the
-         label instead of a full border. Every item, Simulation included,
+         label instead of a full border. Every item, Sandbox included,
          follows this pattern; no item carries a filled pill. */
       .nav-link {
         position: relative;
@@ -324,7 +332,7 @@ const LEARN_MENU_PATHS = [
       .nav-link[aria-current='page'] {
         color: var(--brass);
       }
-      /* .nav-cta kept as a hook class on the Simulation link only; it now
+      /* .nav-cta kept as a hook class on the Sandbox link only; it now
          shares the plain .nav-link styling (muted at rest, brass rule when
          hovered or current) so no nav item dominates the header. */
       .nav-search-button {
@@ -619,7 +627,7 @@ const LEARN_MENU_PATHS = [
           gap: 0.5rem;
         }
         /* Tighter links on narrow screens so the nav row fits one line
-           (Home/Learn/Brands/Simulation) instead of wrapping tall. */
+           (Home/Learn/Brands/Sandbox) instead of wrapping tall. */
         /* Direct child only: a plain descendant selector also matches the
          Learn menu's own lists and overrides their layout. */
       .site-header nav > ul {
@@ -757,7 +765,7 @@ const LEARN_MENU_PATHS = [
               </div>
             </li>
             <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}>Brands</a></li>
-            <li><a class="nav-link nav-cta" href="/simulator" aria-current={currentPage === 'simulator' ? 'page' : undefined}>Simulation</a></li>
+            <li><a class="nav-link nav-cta" href="/sandbox" aria-current={currentPage === 'sandbox' ? 'page' : undefined}>Sandbox</a></li>
             <li class="nav-item--search">
               <button
                 type="button"

@@ -126,26 +126,36 @@ test('timeline page has no serious/critical axe violations', async ({ page }) =>
 });
 
 test('simulator empty plate has no serious/critical axe violations', async ({ page }) => {
-  await page.goto('/simulator');
+  await page.goto('/sandbox');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(0);
   // Exact copy-doc §5 empty-selection line proves the shell mounted.
   await expect(page.locator('.sim-inspector')).toContainText(
     'Nothing selected. Select a part to see its numbers, or drag one in from the tray.',
   );
-  await expectNoSeriousOrCritical(page, '/simulator (empty)');
+  await expectNoSeriousOrCritical(page, '/sandbox (empty)');
 });
 
 test('simulator with the example train loaded has no serious/critical axe violations', async ({
   page,
 }) => {
-  await page.goto('/simulator?train=example');
+  await page.goto('/sandbox?train=example');
   await waitForSimulator(page);
   await expect(page.locator('.sim-inspector-list-item')).toHaveCount(7);
   await expect(page.locator('.sim-captions')).toContainText(
     'Example train loaded. Take it apart and rebuild it.',
   );
-  await expectNoSeriousOrCritical(page, '/simulator?train=example');
+  await expectNoSeriousOrCritical(page, '/sandbox?train=example');
+});
+
+test('embedded working model (mounted) has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/learn/parts/pallet-fork/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await expect(embed.locator('canvas[data-sim-canvas]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/ (embed mounted)');
 });
 
 test('types hub has no serious/critical axe violations', async ({ page }) => {
@@ -166,8 +176,52 @@ test('Rolex brand page has no serious/critical axe violations', async ({ page })
   await expectNoSeriousOrCritical(page, '/brands/rolex/');
 });
 
+test('guides hub has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guides/');
+  await expect(page.getByRole('heading', { name: 'Supporting guides' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guides/');
+});
+
+test('gear ratios guide has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/guides/gear-ratios/');
+  await expect(
+    page.getByRole('heading', { name: 'Gear ratios: how tooth counts set the speed of every wheel' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guides/gear-ratios/');
+});
+
+test('watch models index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/watches/');
+  await expect(page.getByRole('heading', { name: 'Watch models' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/watches/');
+});
+
+test('watch model detail page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/watches/omega/speedmaster-professional/');
+  await expect(
+    page.getByRole('heading', { name: 'Omega Speedmaster Professional' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/watches/omega/speedmaster-professional/');
+});;
+
 test('atomic clocks type page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/types/atomic-clocks/');
   await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/types/atomic-clocks/');
+});
+
+test('Standards page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/standards/');
+  await expect(
+    page.getByRole('heading', { name: 'Standards and certifications' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/standards/');
+});
+
+test('Watch types page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/watch-types/');
+  await expect(
+    page.getByRole('heading', { name: 'Watch types, by function' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/watch-types/');
 });

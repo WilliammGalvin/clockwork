@@ -11,17 +11,28 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import captions from '../../generated/captions.json';
 import { PART_BY_SLUG, PART_DEFS } from '../../data/parts';
+import { READING_ORDER } from '../../data/learn';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const CONTENT_DIR = join(ROOT, 'src', 'content', 'parts');
 const VALIDATOR = join(ROOT, 'scripts', 'validate-content.mjs');
 
-type Caption = { tier1: string; tier2: string[]; tier3: string };
-const CAPTIONS = captions as Record<string, Caption>;
-
 const LEARN_SLUGS = [...PART_DEFS.map((d) => d.slug), 'going-train'];
+
+/**
+ * Tier-1 lead line per slug, read straight from the part frontmatter —
+ * the single source the Learn pages render (the generated captions.json
+ * pipeline was removed with the dormant tier2/tier3 lines in the
+ * 2026-12-28 simulator refactor).
+ */
+const TIER1_BY_SLUG: Record<string, string> = {};
+for (const file of readdirSync(CONTENT_DIR).filter((f) => f.endsWith('.md'))) {
+  const text = readFileSync(join(CONTENT_DIR, file), 'utf8');
+  const slug = /^slug:\s*(.+)$/m.exec(text)?.[1].trim();
+  const tier1 = /^tier1:\s*(.+)$/m.exec(text)?.[1].trim();
+  if (slug && tier1) TIER1_BY_SLUG[slug] = tier1;
+}
 
 const wordCount = (s: string): number =>
   (s.match(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g) ?? []).length;
@@ -32,50 +43,43 @@ const upperShare = (s: string): number => {
   return letters.replace(/[^A-Z]/g, '').length / letters.length;
 };
 
-describe('generated captions.json', () => {
-  test('has exactly the 13 Learn slugs (12 PartDefs + going-train)', () => {
-    expect(Object.keys(CAPTIONS).sort()).toEqual([...LEARN_SLUGS].sort());
-    expect(CAPTIONS['going-train']).toBeDefined();
+describe('part frontmatter tier-1 leads', () => {
+  test('has exactly the 13 Learn slugs (12 PartDefs + going-train), in reading order', () => {
+    expect(Object.keys(TIER1_BY_SLUG).sort()).toEqual([...LEARN_SLUGS].sort());
+    // Drift guard (post-merge audit 2026-12-27): every READING_ORDER slug
+    // has a tier-1 lead, so Learn navigation and part leads cannot drift.
+    for (const slug of READING_ORDER) {
+      expect(TIER1_BY_SLUG[slug], slug).toBeDefined();
+    }
     expect(PART_BY_SLUG.has('going-train')).toBe(false);
   });
 
-  test('every slug has tier1/tier2/tier3 strings in the right shape', () => {
+  test('every slug has a non-empty tier1 string', () => {
     for (const slug of LEARN_SLUGS) {
-      const c = CAPTIONS[slug];
-      expect(c, slug).toBeDefined();
-      expect(typeof c.tier1, slug).toBe('string');
-      expect(Array.isArray(c.tier2), slug).toBe(true);
-      expect(c.tier2.length, slug).toBeGreaterThan(0);
-      for (const line of c.tier2) expect(typeof line, slug).toBe('string');
-      expect(typeof c.tier3, slug).toBe('string');
-      expect(c.tier3.length, slug).toBeGreaterThan(0);
+      const tier1 = TIER1_BY_SLUG[slug];
+      expect(typeof tier1, slug).toBe('string');
+      expect(tier1.length, slug).toBeGreaterThan(0);
     }
   });
 
   test('Tier-1 lines are at most 7 words and never ALL-CAPS', () => {
     for (const slug of LEARN_SLUGS) {
-      const c = CAPTIONS[slug];
-      expect(wordCount(c.tier1), `${slug}: ${c.tier1}`).toBeLessThanOrEqual(7);
-      expect(upperShare(c.tier1), `${slug}: ${c.tier1}`).toBeLessThanOrEqual(0.8);
-      for (const line of [...c.tier2, c.tier3]) {
-        expect(upperShare(line), `${slug}: ${line}`).toBeLessThanOrEqual(0.8);
-      }
+      const tier1 = TIER1_BY_SLUG[slug] as string;
+      expect(wordCount(tier1), `${slug}: ${tier1}`).toBeLessThanOrEqual(7);
+      expect(upperShare(tier1), `${slug}: ${tier1}`).toBeLessThanOrEqual(0.8);
     }
   });
 
   test('Tier-1 lines transcribed from the copy doc (spot checks)', () => {
-    expect(CAPTIONS['mainspring-barrel']?.tier1).toBe(
+    expect(TIER1_BY_SLUG['mainspring-barrel']).toBe(
       'Stores the power. Slowest turn here.',
     );
-    expect(CAPTIONS['pallet-fork']?.tier1).toBe(
+    expect(TIER1_BY_SLUG['pallet-fork']).toBe(
       'Barely ten degrees. Cuts power into beats.',
     );
-    expect(CAPTIONS['going-train']?.tier1).toBe(
+    expect(TIER1_BY_SLUG['going-train']).toBe(
       'Multiplies speed five-thousandfold, barrel to escape.',
     );
-    expect(CAPTIONS['hands']?.tier2).toEqual([
-      'On the arbor, driven. Anywhere else, decoration.',
-    ]);
   });
 });
 
@@ -141,9 +145,6 @@ describe('validate-content script (fixture dirs)', () => {
         'slug: bogus-part',
         'name: Bogus part',
         'tier1: A pretend part here.',
-        'tier2:',
-        '  - A pretend second line.',
-        'tier3: A pretend third line.',
         'role: Pretend.',
         'connections: Pretend.',
         'inSimulator: Pretend.',
@@ -261,12 +262,26 @@ describe('validate-content script (fixture dirs)', () => {
     return dest;
   };
 
-  const runValidatorWithTimepieces = (partsDir: string, tpDir: string) =>
-    spawnSync(
+  const runValidatorWithTimepieces = (partsDir: string, tpDir: string) => {
+    // Isolate from the real models and watch-types collections: their
+    // entries cross-check against the real timepieces/brands, which the
+    // one-entry fixture dir cannot satisfy.
+    const modelsDir = join(tpDir, '..', 'models-empty');
+    mkdirSync(modelsDir, { recursive: true });
+    const watchTypesDir = join(tpDir, '..', 'watch-types-empty');
+    mkdirSync(watchTypesDir, { recursive: true });
+    return spawnSync(
       process.execPath,
-      [VALIDATOR, `--content-dir=${partsDir}`, `--timepieces-dir=${tpDir}`],
+      [
+        VALIDATOR,
+        `--content-dir=${partsDir}`,
+        `--timepieces-dir=${tpDir}`,
+        `--models-dir=${modelsDir}`,
+        `--watch-types-dir=${watchTypesDir}`,
+      ],
       { cwd: ROOT, encoding: 'utf8' },
     );
+  };
 
   test('a valid timepiece entry passes', () => {
     const dest = fixtureDir();

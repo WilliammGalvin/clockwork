@@ -2,10 +2,6 @@
 slug: balance-wheel
 name: Balance wheel
 tier1: Free for most of its swing.
-tier2:
-  - Free for most of each swing. The escapement only visits near the centre.
-tier3: >-
-  Around 290° is healthy. Near 360°, the jewel knocks the fork.
 role: >-
   The balance is a small wheel that swings back and forth, its period set
   by its own inertia against the hairspring's stiffness. Crucially, it is
@@ -18,8 +14,9 @@ connections: >-
 inSimulator: >-
   Flick the rim (drag it in a small circle) or use the inspector's Flick
   button. Coupled and running, it settles near 290° of amplitude; on its
-  own, it swings and slowly comes to rest. The escapement does not drive its
-  rate. It only tops it up.
+  own, it swings and slowly comes to rest. Take the balance away while
+  the fork is engaged and the train locks at the pallets. The escapement
+  does not drive its rate. It only tops it up.
 history:
   - date: "1675"
     text: >-

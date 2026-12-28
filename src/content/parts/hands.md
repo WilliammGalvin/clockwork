@@ -2,9 +2,6 @@
 slug: hands
 name: Hands
 tier1: Driven when they sit on their arbor.
-tier2:
-  - On the arbor, driven. Anywhere else, decoration.
-tier3: Wrong ratios still run. The hands show the wrong time.
 role: >-
   Hands are pushed onto tapered arbors: the minute hand on the
   centre-wheel arbor, the seconds hand on the fourth-wheel arbor. Where a
