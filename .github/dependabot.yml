@@ -12,6 +12,11 @@ updates:
         update-types:
           - minor
           - patch
+    # astro check hard-errors on TypeScript 7; allow it again once
+    # Astro's language tools support TS 7.x (see PR #8).
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
