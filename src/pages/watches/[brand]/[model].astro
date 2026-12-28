@@ -409,6 +409,7 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
     margin: 0 0 0.75rem;
     font-size: 1.3rem;
     line-height: 1.3;
+    scroll-margin-top: 6rem;
   }
   .panel h3 {
     margin: 1rem 0 0.5rem;
@@ -535,6 +536,9 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
   @media (max-width: 899px) {
     .panel {
       padding: 1rem;
+    }
+    .panel h2 {
+      scroll-margin-top: 10.5rem;
     }
     .fact-rows {
       grid-template-columns: 1fr;
