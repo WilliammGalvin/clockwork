@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 ---
 
 <BaseLayout
@@ -18,47 +19,47 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <ul class="part-list">
       <li>
         <a class="part-link" href="/learn/guided/">
-          <span class="part-name">Work through a complete movement</span><span class="part-tier">Follow power from the barrel to the hands, one part at a time, and try each part in the simulator.</span>
+          <span class="part-name"><Icon name="compass" size={16} />Work through a complete movement</span><span class="part-tier">Follow power from the barrel to the hands, one part at a time, and try each part in the simulator.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/parts/">
-          <span class="part-name">Look up an individual part</span><span class="part-tier">Find one part page with its role, connections, key numbers and history, grouped by job.</span>
+          <span class="part-name"><Icon name="gear" size={16} />Look up an individual part</span><span class="part-tier">Find one part page with its role, connections, key numbers and history, grouped by job.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/timeline/">
-          <span class="part-name">Read the timeline</span><span class="part-tier">Dated entries from the verge escapement to silicon hairsprings, each with its source.</span>
+          <span class="part-name"><Icon name="clock" size={16} />Read the timeline</span><span class="part-tier">Dated entries from the verge escapement to silicon hairsprings, each with its source.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/watch-types/">
-          <span class="part-name">Types of watch by function</span><span class="part-tier">What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.</span>
+          <span class="part-name"><Icon name="gauge" size={16} />Types of watch by function</span><span class="part-tier">What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/types/">
-          <span class="part-name">Types of timekeeping device</span><span class="part-tier">Sundials to atomic clocks, grouped by the regulator that keeps count.</span>
+          <span class="part-name"><Icon name="grid" size={16} />Types of timekeeping device</span><span class="part-tier">Sundials to atomic clocks, grouped by the regulator that keeps count.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/timepieces/">
-          <span class="part-name">Notable timepieces</span><span class="part-tier">Eight timepieces, each with its source.</span>
+          <span class="part-name"><Icon name="watch" size={16} />Notable timepieces</span><span class="part-tier">Eight timepieces, each with its source.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/standards/">
-          <span class="part-name">Standards and certifications</span><span class="part-tier">What ISO 6425, ISO 22810, COSC and Swiss Made actually require.</span>
+          <span class="part-name"><Icon name="seal" size={16} />Standards and certifications</span><span class="part-tier">What ISO 6425, ISO 22810, COSC and Swiss Made actually require.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/learn/guides/">
-          <span class="part-name">Supporting guides</span><span class="part-tier">Short worked guides that sit beside the part pages. Start with gear ratios, how tooth counts turn one slow turn into thousands of beats.</span>
+          <span class="part-name"><Icon name="book" size={16} />Supporting guides</span><span class="part-tier">Short worked guides that sit beside the part pages. Start with gear ratios, how tooth counts turn one slow turn into thousands of beats.</span>
         </a>
       </li>
       <li>
         <a class="part-link" href="/watches/">
-          <span class="part-name">Watch models</span><span class="part-tier">Famous models from the twelve brands, with movements, cases and sources.</span>
+          <span class="part-name"><Icon name="tag" size={16} />Watch models</span><span class="part-tier">Famous models from the twelve brands, with movements, cases and sources.</span>
         </a>
       </li>
     </ul>
@@ -121,6 +122,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     outline-offset: 2px;
   }
   .part-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-family: 'Silkscreen', monospace;
     font-size: 1rem;
     line-height: 1.4;

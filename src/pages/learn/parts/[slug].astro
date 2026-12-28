@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
+import Icon from '../../../components/Icon.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   EXAMPLE_TRAIN_PART_SLUGS,
@@ -82,11 +83,11 @@ const showExampleLink =
   <section class="panel" aria-labelledby="part-try-it-heading">
     <h2 id="part-try-it-heading">Try it</h2>
     <p class="try-it">
-      <a class="try-it-link" href={tryItHref}>{tryItText}</a>
+      <a class="try-it-link" href={tryItHref}><Icon name="play" size={16} />{tryItText}</a>
       {
         showExampleLink && (
           <a class="try-it-link try-it-link--secondary" href={`/sandbox?train=example&part=${part.slug}`}>
-            Load the example train
+            <Icon name="play" size={16} />Load the example train
           </a>
         )
       }
@@ -138,13 +139,13 @@ const showExampleLink =
       {prevPart && prevSlug && (
         <li>
           <a class="reading-order-link" href={`/learn/parts/${prevSlug}/`}>
-            Previous: {prevPart.name}
+            <Icon name="arrow-left" size={16} />Previous: {prevPart.name}
           </a>
         </li>
       )}
       {nextPart && nextSlug && (
         <li>
-          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}</a>
+          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}><Icon name="arrow-right" size={16} />Next: {nextPart.name}</a>
         </li>
       )}
     </ul>
@@ -207,6 +208,7 @@ const showExampleLink =
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--brass);
@@ -277,6 +279,7 @@ const showExampleLink =
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--panel);

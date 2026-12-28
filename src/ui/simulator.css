@@ -90,6 +90,10 @@
 /* Transport: one filled-brass primary (Play), segmented presets,
    quiet badge + status readout. */
 .sim-transport-action { margin-left: 0.35rem; }
+/* Decorative transport glyphs (ui/icons.ts): inline-flex so the glyph
+   sits optically centred with its text label at every button height. */
+.sim-transport-play, .sim-transport-mute, .sim-transport-action { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sim-transport-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
 .sim-shell .sim-transport-play { background: var(--brass); border-color: var(--brass); border-radius: 999px; padding-left: 1.4rem; padding-right: 1.4rem; color: var(--panel-deep); font-weight: 700; }
 @media (hover: hover) {
   .sim-shell .sim-transport-play:hover { background: color-mix(in srgb, var(--brass) 85%, var(--text)); border-color: var(--brass); }

@@ -1,6 +1,7 @@
 ---
 import { SITE_DOMAIN } from '../../site.config';
 import { LEARN_GROUPS } from '../data/learn';
+import Icon, { type IconName } from '../components/Icon.astro';
 
 interface Props {
   title: string;
@@ -48,20 +49,21 @@ const shortPartLabel = (slug: string) =>
     .map((word, i) => (i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
     .join(' ');
 
-const LEARN_MENU_PATHS = [
-  { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement' },
-  { href: '/learn/parts/', label: 'Parts reference', sub: 'Look up an individual part' },
-  { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source' },
-  { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks' },
-  { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source' },
-  { href: '/learn/watch-types/', label: 'Types of watch by function', sub: 'Dive, GMT, chronograph, pilot and field, reversible' },
+const LEARN_MENU_PATHS: { href: string; label: string; sub: string; icon: IconName }[] = [
+  { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement', icon: 'compass' },
+  { href: '/learn/parts/', label: 'Parts reference', sub: 'Look up an individual part', icon: 'gear' },
+  { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source', icon: 'clock' },
+  { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks', icon: 'grid' },
+  { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source', icon: 'watch' },
+  { href: '/learn/watch-types/', label: 'Types of watch by function', sub: 'Dive, GMT, chronograph, pilot and field, reversible', icon: 'gauge' },
   {
     href: '/learn/standards/',
     label: 'Standards and certifications',
     sub: 'ISO 6425, ISO 22810, COSC and Swiss Made',
+    icon: 'seal',
   },
-  { href: '/learn/guides/', label: 'Supporting guides', sub: 'Start with gear ratios' },
-] as const;
+  { href: '/learn/guides/', label: 'Supporting guides', sub: 'Start with gear ratios', icon: 'book' },
+];
 ---
 
 <!doctype html>
@@ -283,6 +285,7 @@ const LEARN_MENU_PATHS = [
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        gap: 0.4rem;
         min-height: 44px;
         min-width: 44px;
         padding: 0 0.7rem;
@@ -544,8 +547,32 @@ const LEARN_MENU_PATHS = [
         }
       }
       .learn-menu-path-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
         font-weight: 600;
         line-height: 1.35;
+      }
+      /* Decorative wayfinding glyph in the brass diamond's place for the
+         learning-path rows; inherits the link colour (brass on hover). */
+      .learn-menu-path-label .icon {
+        color: var(--brass);
+      }
+      /* Section-eyebrow marker (global: .eyebrow is re-declared per page,
+         so this one rule marks every eyebrow with the same small brass
+         diamond the Learn menu uses — no per-page markup). */
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+      .eyebrow::before {
+        content: '';
+        flex-shrink: 0;
+        width: 0.42rem;
+        height: 0.42rem;
+        background: var(--brass);
+        transform: rotate(45deg);
       }
       .learn-menu-path-sub {
         color: var(--muted);
@@ -699,6 +726,15 @@ const LEARN_MENU_PATHS = [
         .nav-search-label {
           display: none;
         }
+        /* Nav glyphs drop out at the narrowest widths so the four text
+           links keep their one-line fit at 320px (measured: the row is
+           text-only there, exactly as before this change). The Search
+           glyph stays — it is the only cue on the icon-only toggle. */
+        /* Specificity beats Icon.astro's scoped `.icon` display rule
+           (this style block is is:global, so selectors are literal). */
+        .nav-link .icon.nav-icon {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -709,7 +745,7 @@ const LEARN_MENU_PATHS = [
         <a class="wordmark" href="/">Clockwork</a>
         <nav aria-label="Site">
           <ul>
-            <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>Home</a></li>
+            <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}><Icon name="home" size={17} class="nav-icon" />Home</a></li>
             <li class="nav-item--dropdown">
               <!-- Split control: the Learn link navigates to the hub;
                    the caret button only toggles the menu. -->
@@ -718,7 +754,7 @@ const LEARN_MENU_PATHS = [
                   class="nav-link nav-learn-link"
                   href="/learn/"
                   aria-current={currentPage === 'learn' ? 'page' : undefined}
-                >Learn</a>
+                ><Icon name="book" size={17} class="nav-icon" />Learn</a>
                 <button
                   type="button"
                   class="nav-link nav-dropdown-button"
@@ -736,7 +772,7 @@ const LEARN_MENU_PATHS = [
                     LEARN_MENU_PATHS.map((path) => (
                       <li>
                         <a class="learn-menu-path-link" href={path.href}>
-                          <span class="learn-menu-path-label">{path.label}</span>
+                          <span class="learn-menu-path-label"><Icon name={path.icon} size={16} />{path.label}</span>
                           <span class="learn-menu-path-sub">{path.sub}</span>
                         </a>
                       </li>
@@ -764,8 +800,8 @@ const LEARN_MENU_PATHS = [
                 </div>
               </div>
             </li>
-            <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}>Brands</a></li>
-            <li><a class="nav-link nav-cta" href="/sandbox" aria-current={currentPage === 'sandbox' ? 'page' : undefined}>Sandbox</a></li>
+            <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}><Icon name="tag" size={17} class="nav-icon" />Brands</a></li>
+            <li><a class="nav-link nav-cta" href="/sandbox" aria-current={currentPage === 'sandbox' ? 'page' : undefined}><Icon name="flask" size={17} class="nav-icon" />Sandbox</a></li>
             <li class="nav-item--search">
               <button
                 type="button"
@@ -775,7 +811,7 @@ const LEARN_MENU_PATHS = [
                 aria-expanded="false"
                 aria-controls="site-search-panel"
               >
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <Icon name="search" size={18} />
                 <span class="nav-search-label">Search</span>
               </button>
             </li>
