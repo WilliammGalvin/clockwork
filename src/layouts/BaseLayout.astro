@@ -44,7 +44,7 @@ const shortPartLabel = (slug: string) =>
 
 const LEARN_MENU_PATHS = [
   { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement' },
-  { href: '/learn/', label: 'Parts reference', sub: 'Look up an individual part' },
+  { href: '/learn/parts/', label: 'Parts reference', sub: 'Look up an individual part' },
   { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source' },
   { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks' },
   { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source' },
@@ -357,6 +357,25 @@ const LEARN_MENU_PATHS = [
       .nav-learn-split {
         display: inline-flex;
         align-items: center;
+        border-radius: 0.375rem;
+        transition: background-color 120ms ease;
+      }
+      /* One shared hover wash and focus ring for the pair, so the link
+         and its caret read as a single control rather than two boxes. */
+      @media (hover: hover) {
+        .nav-learn-split:hover {
+          background: color-mix(in srgb, var(--brass) 9%, transparent);
+        }
+        .nav-learn-split .nav-link:hover {
+          background: transparent;
+        }
+      }
+      .nav-learn-split:focus-within {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      .nav-learn-split .nav-link:focus-visible {
+        outline: none;
       }
       .nav-learn-link {
         padding-right: 0.15rem;
@@ -368,7 +387,7 @@ const LEARN_MENU_PATHS = [
         /* Caret sits against the Learn text, not centred in its 44px
            target, so the split control reads as one item. */
         justify-content: flex-start;
-        padding-left: 0.3rem;
+        padding-left: 0.18rem;
         padding-right: 0.2rem;
       }
       .nav-dropdown-button::after {

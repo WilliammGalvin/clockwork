@@ -13,6 +13,7 @@ const base = isPlaceholder ? '' : `https://${SITE_DOMAIN}`;
 const paths = [
   '/',
   '/learn/',
+  '/learn/parts/',
   '/learn/timeline/',
   '/learn/types/',
   ...TYPES_ORDER.map((slug) => `/learn/types/${slug}/`),
