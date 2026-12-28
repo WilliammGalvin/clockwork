@@ -2304,6 +2304,48 @@ The word "first" carries a qualifier in both 1953 claims, and earlier military f
 
 **Related:** Watch model: Type XX (/watches/breguet/type-xx/)
 
+## 20. Mobile sandbox warning (added 2026-12-28)
+
+Before the sandbox becomes interactive on a small screen, a warning
+dialog says the sandbox works best on a larger screen and offers a
+remembered way past it. The warning is progressive enhancement: it is
+a native dialog opened only by script, the page markup and deep links
+work without it, and Escape closes it without saving anything.
+
+**Trigger rule:** the warning shows at load only when both parts hold:
+(1) the viewport is narrow, at most 899px wide (the site's mobile
+breakpoint; no user-agent sniffing, so a narrow desktop window also
+counts), and (2) the arrival is internal, meaning a same-origin
+referrer that is not the sandbox page itself, or the same tab session
+already saw the warning (so a reload re-asks). A direct mobile visit
+by typed URL in a fresh tab shows no warning. Desktop-width visits
+never show it.
+
+**Storage:** localStorage key `clockwork:sandbox-mobile-warning`.
+Continuing with "Remember my choice" ticked stores `ignored` there
+and the warning never shows again. Continuing unticked stores
+nothing, so the next internal arrival asks again. Going back, or
+pressing Escape, stores nothing either.
+
+**Heading:** The sandbox works best on a larger screen
+
+**Body:** The sandbox needs room for the plate, the part tray and the
+controls. On a phone it can feel cramped, and dragging parts is
+fiddly. A desktop or laptop gives you a much larger build area, with
+room to see the whole movement.
+
+**Checkbox label (ticked by default):** Remember my choice
+
+**Checkbox helper:** If you leave this ticked, we will not show this
+warning again on this device.
+
+**Continue button, ticked:** Continue and remember my choice
+
+**Continue button, unticked:** Continue to the sandbox
+
+**Back button:** Back to previous page (returns to the referring
+same-origin page, or to /learn/ when there is none)
+
 ### 19.5 Reversible watches (the Reverso) (`reversible`)
 
 **Standfirst:** The case slides out of its carrier and flips completely over, dial against the wrist, so the back faces outward and the glass is protected.
