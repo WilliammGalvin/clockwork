@@ -29,6 +29,10 @@ const bySlug = new Map(
   (await getCollection('parts')).map((e) => [e.data.slug, e.data]),
 );
 
+const relatedTimepieces = (await getCollection('timepieces'))
+  .filter((e) => e.data.relatedPart === part.slug)
+  .sort((a, b) => a.data.year - b.data.year || a.data.slug.localeCompare(b.data.slug));
+
 const def = PART_BY_SLUG.get(part.slug);
 const keyNumbers = def ? keyNumbersFor(def) : goingTrainKeyNumbers();
 
@@ -86,7 +90,7 @@ const showExampleLink =
   <section class="panel" aria-labelledby="part-see-also-heading">
     <h2 id="part-see-also-heading">See also</h2>
     {
-      part.seeAlso.length > 0 ? (
+      part.seeAlso.length > 0 || relatedTimepieces.length > 0 ? (
         <ul class="see-also-list">
           {part.seeAlso.map((ref) => {
             if (ref.startsWith('timeline#')) {
@@ -109,6 +113,13 @@ const showExampleLink =
               </li>
             );
           })}
+          {relatedTimepieces.map((timepiece) => (
+            <li>
+              <a class="see-also-link" href={`/learn/timepieces/#${timepiece.data.slug}`}>
+                {timepiece.data.name}
+              </a>
+            </li>
+          ))}
         </ul>
       ) : (
         <p>Nothing here yet.</p>

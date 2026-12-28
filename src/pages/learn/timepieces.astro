@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TIMEPIECE_BRAND_SLUG } from '../../data/timepiece-brands';
 
 // Page copy transcribed verbatim from copy doc §11.
 const PAGE_TITLE = 'Notable timepieces: watches with stories';
@@ -49,6 +50,8 @@ const modelByTimepieceSlug = new Map(
     .filter((model) => model.data.relatedTimepieceSlug)
     .map((model) => [model.data.relatedTimepieceSlug as string, model.data]),
 );
+const brands = await getCollection('brands');
+const brandNameBySlug = new Map(brands.map((brand) => [brand.data.slug, brand.data.name]));
 
 const renderedEntries = await Promise.all(
   entries.map(async (entry) => ({
@@ -87,6 +90,8 @@ const renderedEntries = await Promise.all(
         ? (partNameBySlug.get(relatedPart) ?? relatedPart)
         : undefined;
       const relatedModel = modelByTimepieceSlug.get(slug);
+      const brandSlug = TIMEPIECE_BRAND_SLUG[slug];
+      const brandName = brandSlug ? brandNameBySlug.get(brandSlug) : undefined;
       return (
         <section class="panel entry" aria-labelledby={slug}>
           <p class="entry-date">{dateLabel}</p>
@@ -140,6 +145,11 @@ const renderedEntries = await Promise.all(
                 <a href={`/watches/${relatedModel.brandSlug}/${relatedModel.slug}/`}>
                   {`Read the model entry: ${relatedModel.name}`}
                 </a>
+              </p>
+            )}
+            {brandSlug && brandName && (
+              <p class="entry-related">
+                <a href={`/brands/${brandSlug}/`}>{`Brand: ${brandName}`}</a>
               </p>
             )}
           </div>

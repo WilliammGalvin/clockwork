@@ -23,6 +23,9 @@ sources:
   - label: 'Royal Museums Greenwich: Longitude found'
     url: https://www.rmg.co.uk/stories/time/harrisons-clocks-longitude-problem
 relatedPart: balance-wheel
+related:
+  label: "Timeline entry: Harrison's H4 and the longitude problem"
+  href: /learn/timeline/#1759-harrison-h4
 ---
 
 John Harrison completed H4 in 1759. It initially looked like a large pocket watch, but the instrument inside was quite different, with a large balance beating more quickly than a typical watch's and making a rapid ticking. H4 ticks 5 times a second.
