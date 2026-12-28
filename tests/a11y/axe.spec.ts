@@ -105,6 +105,12 @@ test('Guided step page (centre wheel) has no serious/critical axe violations', a
   await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/');
 });
 
+test('Part introduction (centre wheel) has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/intro/centre-wheel/');
+  await expect(page.getByRole('heading', { name: 'Centre wheel and pinion' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/intro/centre-wheel/');
+});
+
 test('Guided overview has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/guided/overview/');
   await expect(
