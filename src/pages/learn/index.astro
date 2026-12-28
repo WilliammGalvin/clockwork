@@ -68,10 +68,13 @@ const groups = LEARN_GROUPS.map((group) => ({
   </section>
 
   <div id="reference">
+    <section aria-labelledby="watch-movements-heading">
+      <h2 class="watch-movements-heading" id="watch-movements-heading">Watch movements</h2>
+      <p class="group-intro">Every part of a working movement, grouped by job.</p>
   {
     groups.map((group) => (
       <section class="panel group" aria-labelledby={`group-${slugify(group.heading)}`}>
-        <h2 id={`group-${slugify(group.heading)}`}>{group.heading}</h2>
+        <h3 id={`group-${slugify(group.heading)}`}>{group.heading}</h3>
         <p class="group-intro">{group.intro}</p>
         <ul class="part-list">
           {group.parts.map((part) => (
@@ -86,6 +89,7 @@ const groups = LEARN_GROUPS.map((group) => ({
       </section>
     ))
   }
+    </section>
   </div>
 
 </BaseLayout>
@@ -123,6 +127,21 @@ const groups = LEARN_GROUPS.map((group) => ({
     margin: 0 0 0.5rem;
     font-size: 1.3rem;
     line-height: 1.3;
+    scroll-margin-top: 6rem;
+  }
+  .watch-movements-heading {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    scroll-margin-top: 6rem;
+  }
+  .group h3 {
+    margin: 0 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.15rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--brass);
     scroll-margin-top: 6rem;
   }
   .group-intro {
@@ -170,7 +189,9 @@ const groups = LEARN_GROUPS.map((group) => ({
     .panel {
       padding: 1rem;
     }
-    .panel h2 {
+    .panel h2,
+    .group h3,
+    .watch-movements-heading {
       scroll-margin-top: 10.5rem;
     }
     .part-link {

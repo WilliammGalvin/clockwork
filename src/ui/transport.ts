@@ -66,18 +66,14 @@ export interface TransportHandle {
 }
 
 export function mountTransport(
-  root: HTMLElement,
+  playbackMount: HTMLElement,
   opts: TransportState & {
-    /** Separate mount for the playback bar (play, presets, mute, status).
-     * Defaults to `root`, stacked above the action bar. */
-    playbackMount?: HTMLElement;
     onPlayPause?(playing: boolean): void;
     onPresetChange?(preset: SpeedPresetId): void;
     onToggleMute?(muted: boolean): void;
     onFit?(): void;
     onHelp?(): void;
     onLoadExample?(): void;
-    onHome?(): void;
   },
 ): TransportHandle {
   let playing = opts.playing;
@@ -85,8 +81,6 @@ export function mountTransport(
   let presetChosen = opts.preset !== undefined;
   const disposers: (() => void)[] = [];
 
-  const bar = document.createElement('div');
-  bar.className = 'sim-transport';
   const playbackBar = document.createElement('div');
   playbackBar.className = 'sim-playback';
 
@@ -197,19 +191,16 @@ export function mountTransport(
     const onClick = () => fn?.();
     btn.addEventListener('click', onClick);
     disposers.push(() => btn.removeEventListener('click', onClick));
-    bar.appendChild(btn);
+    playbackBar.appendChild(btn);
     return btn;
   };
   action('Fit view', 'Fit view', opts.onFit);
   action('Open help', 'Open help', opts.onHelp);
   action('Load example train', 'Load example train', opts.onLoadExample);
-  action('Go home', 'Go home', opts.onHome);
 
   playbackBar.appendChild(status);
   playbackBar.appendChild(live);
-  const playbackRoot = opts.playbackMount ?? root;
-  playbackRoot.appendChild(playbackBar);
-  root.appendChild(bar);
+  playbackMount.appendChild(playbackBar);
 
   // Space toggles play/pause except when a control already owns Space.
   const onKeyDown = (event: KeyboardEvent) => {
@@ -242,8 +233,7 @@ export function mountTransport(
     state: () => ({ playing, preset, statusText: opts.statusText }),
     destroy() {
       for (const dispose of disposers) dispose();
-      root.textContent = '';
-      if (playbackRoot !== root) playbackRoot.textContent = '';
+      playbackMount.textContent = '';
     },
   };
 }

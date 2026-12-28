@@ -137,7 +137,10 @@ description. The guided path is for a first visit. The reference path is
 the grouped part pages below, kept exactly as they are for lookup.
 History, device types, notable timepieces and standards sit alongside
 as equal choices, so no route is only reachable by scrolling past the
-parts list.
+parts list. Below the ways menu, one section headed "Watch movements"
+encapsulates the reference groups (intro: "Every part of a working
+movement, grouped by job."), with each job group as a third-level
+heading.
 
 **Guided path row:**
 - **Title:** Work through a complete movement
@@ -688,7 +691,8 @@ their layer: "On the Bridges layer".
 **Real time** (badges show the same name with its multiplier: "Study
 speed · 10× slower", "Slow · 3× slower", "Real time") ·
 Turn sound off / Turn sound on (one button, label = next action) · Fit
-view · Open help · Load example train · Go home.
+view · Open help · Load example train. (No Go home button: the wordmark
+and Home nav link serve that.)
 
 **Inspector:** heading = instance name ("Centre wheel 2"); rows: "Wheel
 80 teeth · pinion 12 leaves", "Meshes with: Barrel 1, Third wheel 1",

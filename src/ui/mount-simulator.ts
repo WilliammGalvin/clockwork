@@ -53,7 +53,6 @@ export interface MountSimulatorOpts {
   onPlayPause?(playing: boolean): void;
   onPresetChange?(preset: SpeedPresetId): void;
   onFit?(): void;
-  onHome?(): void;
   /** Ctrl+Z; Task 11 applies session undo and calls update(). */
   onUndo?(): void;
   onLayerChange?(id: LayerId): void;
@@ -140,10 +139,6 @@ export function mountSimulator(
   inspectorMount.setAttribute('aria-label', 'Part inspector');
   shell.appendChild(inspectorMount);
 
-  const transportMount = document.createElement('div');
-  transportMount.className = 'sim-transport-mount';
-  shell.appendChild(transportMount);
-
   const onboardingMount = document.createElement('div');
   onboardingMount.className = 'sim-onboarding-mount';
   shell.appendChild(onboardingMount);
@@ -215,8 +210,7 @@ export function mountSimulator(
     },
   });
 
-  const transport = mountTransport(transportMount, {
-    playbackMount,
+  const transport = mountTransport(playbackMount, {
     playing,
     preset,
     onPlayPause: (next) => {
@@ -240,7 +234,6 @@ export function mountSimulator(
     onFit: () => opts.onFit?.(),
     onHelp: () => helpHandle.open(),
     onLoadExample: () => opts.onEdit({ kind: 'loadExample' }),
-    onHome: () => opts.onHome?.(),
   });
 
   helpHandle = mountHelp(helpMount, {
