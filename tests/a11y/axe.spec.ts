@@ -180,6 +180,20 @@ test('gear ratios guide has no serious/critical axe violations', async ({ page }
   await expectNoSeriousOrCritical(page, '/learn/guides/gear-ratios/');
 });
 
+test('watch models index has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/watches/');
+  await expect(page.getByRole('heading', { name: 'Watch models' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/watches/');
+});
+
+test('watch model detail page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/watches/omega/speedmaster-professional/');
+  await expect(
+    page.getByRole('heading', { name: 'Omega Speedmaster Professional' }),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/watches/omega/speedmaster-professional/');
+});;
+
 test('atomic clocks type page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/types/atomic-clocks/');
   await expect(page.getByRole('heading', { name: 'Atomic clocks' })).toBeVisible();

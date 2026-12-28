@@ -1,0 +1,275 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  dive: 'Dive',
+  gmt: 'GMT',
+  chronograph: 'Chronograph',
+  'pilot-field': 'Pilot and field',
+  reversible: 'Reversible',
+  dress: 'Dress',
+  'integrated-sports': 'Integrated sports',
+  shaped: 'Shaped',
+  complicated: 'Complicated',
+  quartz: 'Quartz',
+  electronic: 'Electronic',
+};
+
+export async function getStaticPaths() {
+  const brands = await getCollection('brands');
+  const models = await getCollection('models');
+  const brandBySlug = new Map(brands.map((b) => [b.data.slug, b.data]));
+  const byBrand = new Map<string, typeof models>();
+  for (const entry of models) {
+    const list = byBrand.get(entry.data.brandSlug) ?? [];
+    list.push(entry);
+    byBrand.set(entry.data.brandSlug, list);
+  }
+  // One page per brand that has models (same grouping as /watches/).
+  return [...byBrand.entries()].map(([brandSlug, list]) => ({
+    params: { brand: brandSlug },
+    props: {
+      brand: brandBySlug.get(brandSlug),
+      models: [...list].sort(
+        (a, b) =>
+          a.data.yearIntroduced - b.data.yearIntroduced ||
+          a.data.slug.localeCompare(b.data.slug),
+      ),
+    },
+  }));
+}
+
+const { brand, models } = Astro.props;
+const brandName = brand?.name ?? Astro.params.brand;
+const { brand: brandParam } = Astro.params;
+---
+
+<BaseLayout
+  read
+  title={`${brandName} models | Clockwork`}
+  description={`Watch models by ${brandName} in the encyclopedia, each with its movement, case and sources.`}
+>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/watches/">Watches</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{brandName}</li>
+    </ol>
+  </nav>
+
+  <h1>{brandName} models</h1>
+  <p class="lead">
+    Watch models by {brandName} in the encyclopedia, in the order they were
+    introduced. Pick a model to read its page.
+  </p>
+
+  {
+    brand && (
+      <figure class="brand-hero">
+        <div class="brand-logo-tile">
+          <img
+            class="brand-logo"
+            src={brand.image.src}
+            alt={brand.image.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="brand-credit">
+          {brand.image.credit}.{' '}
+          <a href={brand.image.sourceUrl} rel="noopener">Source page</a>
+        </figcaption>
+      </figure>
+    )
+  }
+
+  <ul class="model-list">
+    {
+      models.map((entry) => {
+        const model = entry.data;
+        return (
+          <li>
+            <a class="model-card" href={`/watches/${model.brandSlug}/${model.slug}/`}>
+              <span class="model-name">{model.name}</span>
+              <span class="model-meta">
+                {model.dateLabel} · {CATEGORY_LABELS[model.categories[0]] ?? model.categories[0]}
+              </span>
+              <span class="model-summary">{model.summary}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  <section class="panel" aria-labelledby="brand-facts-link-heading">
+    <h2 id="brand-facts-link-heading">About {brandName}</h2>
+    <p>
+      <a class="panel-link" href={`/brands/${brandParam}/`}>Read about {brandName}</a>
+    </p>
+    <p>
+      <a class="panel-link" href="/watches/">All watch models by brand</a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 1.25rem;
+    font-size: 1.075rem;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 38rem;
+  }
+  .brand-hero {
+    margin: 0 0 1.25rem;
+  }
+  .brand-logo-tile {
+    display: grid;
+    place-items: center;
+    height: 9rem;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    background: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .brand-logo {
+    height: 3.5rem;
+    width: auto;
+    max-width: 80%;
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.05);
+  }
+  .brand-credit {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .brand-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .model-list {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .model-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 44px;
+    padding: 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .model-card:hover {
+      border-color: var(--brass);
+      text-decoration: none;
+    }
+  }
+  .model-card:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .model-name {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--brass);
+    overflow-wrap: break-word;
+  }
+  .model-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .model-summary {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+    scroll-margin-top: 6rem;
+  }
+  .panel p {
+    margin: 0;
+  }
+  .panel-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-underline-offset: 0.2em;
+  }
+  .panel-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+    .panel h2 {
+      scroll-margin-top: 10.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .model-card,
+    .panel-link {
+      transition: none;
+    }
+  }
+</style>

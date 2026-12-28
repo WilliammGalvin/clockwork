@@ -2,15 +2,42 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
+const CATEGORY_LABELS: Record<string, string> = {
+  dive: 'Dive',
+  gmt: 'GMT',
+  chronograph: 'Chronograph',
+  'pilot-field': 'Pilot and field',
+  reversible: 'Reversible',
+  dress: 'Dress',
+  'integrated-sports': 'Integrated sports',
+  shaped: 'Shaped',
+  complicated: 'Complicated',
+  quartz: 'Quartz',
+  electronic: 'Electronic',
+};
+
 export async function getStaticPaths() {
   const entries = await getCollection('brands');
+  const models = await getCollection('models');
+  const modelsByBrand = new Map<string, typeof models>();
+  for (const model of models) {
+    const list = modelsByBrand.get(model.data.brandSlug) ?? [];
+    list.push(model);
+    modelsByBrand.set(model.data.brandSlug, list);
+  }
+  for (const list of modelsByBrand.values()) {
+    list.sort(
+      (a, b) =>
+        a.data.yearIntroduced - b.data.yearIntroduced || a.data.slug.localeCompare(b.data.slug),
+    );
+  }
   return entries.map((entry) => ({
     params: { slug: entry.data.slug },
-    props: { entry, entries },
+    props: { entry, entries, brandModels: modelsByBrand.get(entry.data.slug) ?? [] },
   }));
 }
 
-const { entry, entries } = Astro.props;
+const { entry, entries, brandModels } = Astro.props;
 const { data: brand } = entry;
 
 const ordered = [...entries].sort(
@@ -71,6 +98,40 @@ const inHouseWord =
       </dd>
     </dl>
   </section>
+
+  {
+    brandModels.length > 0 && (
+      <section class="panel" aria-labelledby="brand-models-heading">
+        <h2 id="brand-models-heading">Notable models</h2>
+        <ul class="model-grid">
+          {brandModels.map((modelEntry) => {
+            const model = modelEntry.data;
+            return (
+              <li>
+                <a class="model-card" href={`/watches/${model.brandSlug}/${model.slug}/`}>
+                  <span class="model-image-tile">
+                    <img
+                      class="model-image"
+                      src={model.image.src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="model-name">{model.name}</span>
+                  <span class="model-meta">
+                    {model.dateLabel} ·{' '}
+                    {CATEGORY_LABELS[model.categories[0]] ?? model.categories[0]}
+                  </span>
+                  <span class="model-summary">{model.summary}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
 
   <section class="panel" aria-labelledby="brand-sources-heading">
     <h2 id="brand-sources-heading">Sources</h2>
@@ -206,6 +267,70 @@ const inHouseWord =
     font-size: 0.95rem;
     line-height: 1.45;
   }
+  .model-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .model-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 44px;
+    padding: 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .model-card:hover {
+      border-color: var(--brass);
+      text-decoration: none;
+    }
+  }
+  .model-card:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .model-image-tile {
+    display: grid;
+    place-items: center;
+    height: 9rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    background: var(--panel-deep);
+    border-radius: 0.375rem;
+  }
+  .model-image {
+    width: 100%;
+    height: 9rem;
+    object-fit: contain;
+  }
+  .model-name {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--brass);
+    overflow-wrap: break-word;
+  }
+  .model-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .model-summary {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
   .source-list {
     display: grid;
     gap: 0.25rem;
@@ -249,6 +374,11 @@ const inHouseWord =
   .brand-order-link:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
+  }
+  @media (max-width: 480px) {
+    .model-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   @media (max-width: 899px) {
     .panel {

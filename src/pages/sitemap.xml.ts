@@ -10,6 +10,11 @@ const guideEntries = [...(await getCollection('guides'))].sort(
   (a, b) => a.data.order - b.data.order || a.data.slug.localeCompare(b.data.slug),
 );
 const GUIDE_SLUGS = guideEntries.map((entry) => entry.data.slug);
+const modelEntries = await getCollection('models');
+const MODEL_BRAND_SLUGS = [...new Set(modelEntries.map((entry) => entry.data.brandSlug))].sort();
+const MODEL_PATHS = modelEntries
+  .map((entry) => `/watches/${entry.data.brandSlug}/${entry.data.slug}/`)
+  .sort();
 
 const isPlaceholder =
   SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
@@ -31,6 +36,9 @@ const paths = [
   ...GUIDED_STEPS.map((step) => `/learn/guided/${step.slug}/`),
   '/brands/',
   ...BRAND_SLUGS.map((slug) => `/brands/${slug}/`),
+  '/watches/',
+  ...MODEL_BRAND_SLUGS.map((slug) => `/watches/${slug}/`),
+  ...MODEL_PATHS,
   '/simulator',
 ];
 

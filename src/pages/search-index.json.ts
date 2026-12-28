@@ -21,14 +21,16 @@ const firstSentence = (text: string): string => {
  * and consumed client-side by public/scripts/site-search.js. No backend.
  */
 export const GET: APIRoute = async () => {
-  const [parts, types, timepieces, timeline, brands, guides] = await Promise.all([
+  const [parts, types, timepieces, timeline, brands, guides, models] = await Promise.all([
     getCollection('parts'),
     getCollection('types'),
     getCollection('timepieces'),
     getCollection('timeline'),
     getCollection('brands'),
     getCollection('guides'),
+    getCollection('models'),
   ]);
+  const brandNameBySlug = new Map(brands.map((e) => [e.data.slug, e.data.name]));
 
   const bySlug = new Map(parts.map((e) => [e.data.slug, e.data]));
   const orderedParts = READING_ORDER.map((slug) => bySlug.get(slug)).filter(Boolean);
@@ -111,6 +113,16 @@ export const GET: APIRoute = async () => {
           href: `/learn/guides/${entry.data.slug}/`,
           group: 'Supporting guides',
           snippet: entry.data.summary,
+        }),
+      ),
+    ...[...models]
+      .sort((a, b) => a.data.name.localeCompare(b.data.name))
+      .map(
+        (entry): SearchEntry => ({
+          title: entry.data.name,
+          href: `/watches/${entry.data.brandSlug}/${entry.data.slug}/`,
+          group: 'Watch models',
+          snippet: `${brandNameBySlug.get(entry.data.brandSlug) ?? entry.data.brandSlug}, ${entry.data.dateLabel}. ${firstSentence(entry.data.summary)}`,
         }),
       ),
   ];

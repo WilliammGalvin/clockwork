@@ -130,6 +130,104 @@ const brands = defineCollection({
   }),
 });
 
+// One content file per watch model (copy doc section 13). Fields mirror
+// the research drafts in docs/research/watch-models/; brandSlug is
+// cross-checked against the brands collection by the content validator,
+// not here. Images are self-hosted under public/assets/models/.
+const models = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/models' }),
+  schema: z.object({
+    slug: z.string(),
+    brandSlug: z.string(),
+    name: z.string(),
+    yearIntroduced: z.number().int(),
+    dateLabel: z.string(),
+    categories: z
+      .array(
+        z.enum([
+          'dive',
+          'gmt',
+          'chronograph',
+          'pilot-field',
+          'reversible',
+          'dress',
+          'integrated-sports',
+          'shaped',
+          'complicated',
+          'quartz',
+          'electronic',
+        ]),
+      )
+      .min(1),
+    summary: z.string(),
+    intendedUse: z.string(),
+    whyExists: z.string(),
+    innovations: z.array(z.string()).min(1),
+    references: z.object({
+      current: z.array(z.string()),
+      notableDiscontinued: z.array(
+        z.object({
+          ref: z.string(),
+          label: z.string(),
+        }),
+      ),
+    }),
+    status: z.enum(['in-production', 'discontinued', 'heritage-only']),
+    statusNote: z.string(),
+    movement: z.object({
+      calibre: z.string(),
+      type: z.enum(['automatic', 'manual', 'quartz']),
+      // Optional: omitted when the researched draft marks the value TBD or
+      // sources conflict (never invented; see docs/research/watch-models/).
+      jewels: z.number().int().positive().optional(),
+      frequency: z.string().optional(),
+      powerReserveHours: z.number().positive().optional(),
+      powerReserveLabel: z.string().optional(),
+      origin: z.enum(['in-house', 'partly', 'sourced', 'unknown']),
+      originText: z.string(),
+    }),
+    case: z.object({
+      material: z.string(),
+      // Optional: omitted for shaped cases (length/width in diameterLabel)
+      // and where sources conflict or no value is sourced.
+      diameterMm: z.number().positive().optional(),
+      diameterLabel: z.string(),
+      waterResistanceM: z.number().nonnegative().optional(),
+      waterResistanceLabel: z.string().optional(),
+      signatureElements: z.array(z.string()).min(1),
+    }),
+    variants: z
+      .array(
+        z.object({
+          name: z.string(),
+          reference: z.string().optional(),
+          yearLabel: z.string().optional(),
+          note: z.string(),
+        }),
+      )
+      .min(1),
+    image: z.object({
+      src: z.string().regex(/^\/assets\/models\//),
+      alt: z.string(),
+      credit: z.string(),
+      licence: z.string(),
+      licenceUrl: z.string().regex(/^https:\/\//),
+      sourceUrl: z.string().regex(/^https:\/\//),
+      caption: z.string().optional(),
+    }),
+    sources: z
+      .array(
+        z.object({
+          label: z.string(),
+          url: z.string().regex(/^https:\/\//),
+          kind: z.enum(['official', 'press', 'museum']),
+        }),
+      )
+      .min(2),
+    relatedTimepieceSlug: z.string().optional(),
+  }),
+});
+
 // Timeline entries live in frontmatter only (short entries; one field to
 // validate). Markdown bodies are ignored for this collection.
 const timeline = defineCollection({
@@ -187,3 +285,4 @@ const guides = defineCollection({
 });
 
 export const collections = { parts, types, timepieces, timeline, brands, guides };
+export const collections = { parts, types, timepieces, timeline, brands, guides, models };
