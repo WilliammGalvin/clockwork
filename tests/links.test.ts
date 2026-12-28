@@ -143,7 +143,12 @@ describe('internal link integrity (dist)', () => {
         }
       }
     }
-    const orphans = [...htmlByRoute.keys()].filter((route) => !seen.has(route));
+    // /simulator/ is a canonical alias of /sandbox/ kept for old deep
+    // links: intentionally not linked internally, not in the sitemap.
+    const aliasRoutes = new Set(['/simulator/']);
+    const orphans = [...htmlByRoute.keys()].filter(
+      (route) => !seen.has(route) && !aliasRoutes.has(route),
+    );
     expect(orphans).toEqual([]);
   });
 });
