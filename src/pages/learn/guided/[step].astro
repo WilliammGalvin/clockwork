@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
@@ -139,7 +140,7 @@ const tryItHref = part
         prevStep && (
           <li>
             <a class="reading-order-link" href={`/learn/guided/${prevStep.slug}/`}>
-              Previous: {prevStep.title}
+              <PrevNextArrow direction="prev" />Previous: {prevStep.title}
             </a>
           </li>
         )
@@ -148,14 +149,14 @@ const tryItHref = part
         nextStep ? (
           <li>
             <a class="reading-order-link" href={`/learn/guided/${nextStep.slug}/`}>
-              Next: {nextStep.title}
+              Next: {nextStep.title}<PrevNextArrow direction="next" />
             </a>
           </li>
         ) : (
           isLastStep && (
             <li>
               <a class="reading-order-link" href="/sandbox?train=example">
-                Load the example train
+                Load the example train<PrevNextArrow direction="next" />
               </a>
             </li>
           )

@@ -1,0 +1,44 @@
+---
+/**
+ * Decorative direction cue for sequence navigation (Previous/Older/Earlier
+ * lead with ‹prev›, Next/Newer/Later trail with ‹next›). The label words
+ * carry the meaning for assistive technology, so the arrow is aria-hidden
+ * and the link's accessible name is unchanged ("Previous: Pallet fork").
+ */
+interface Props {
+  direction: 'prev' | 'next';
+}
+const { direction } = Astro.props;
+const d = direction === 'prev' ? 'M14 8H3M7 4L3 8l4 4' : 'M2 8h11M9 4l4 4-4 4';
+---
+
+<svg
+  class:list={['arrow', direction === 'prev' ? 'arrow-prev' : 'arrow-next']}
+  aria-hidden="true"
+  focusable="false"
+  width="16"
+  height="16"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"><path d={d}></path></svg
+>
+
+<style>
+  .arrow {
+    flex: none;
+    color: var(--brass);
+  }
+  .arrow-prev {
+    margin-inline-end: 0.45rem;
+  }
+  .arrow-next {
+    margin-inline-start: 0.45rem;
+  }
+  /* Directional icon: mirror under RTL (site is LTR-only; cheap insurance). */
+  :global([dir='rtl']) .arrow {
+    transform: scaleX(-1);
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 
 const CATEGORY_LABELS: Record<string, string> = {
   dive: 'Dive',
@@ -314,7 +315,7 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
             prevModel && (
               <li>
                 <a class="model-order-link" href={`/watches/${model.brandSlug}/${prevModel.slug}/`}>
-                  Earlier: {prevModel.name}
+                  <PrevNextArrow direction="prev" />Earlier: {prevModel.name}
                 </a>
               </li>
             )
@@ -323,7 +324,7 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
             nextModel && (
               <li>
                 <a class="model-order-link" href={`/watches/${model.brandSlug}/${nextModel.slug}/`}>
-                  Later: {nextModel.name}
+                  Later: {nextModel.name}<PrevNextArrow direction="next" />
                 </a>
               </li>
             )
