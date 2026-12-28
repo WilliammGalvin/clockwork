@@ -662,6 +662,8 @@ or a number from its PartDef. No new dates or counts are introduced.
 
 **Course home at `/learn/guided/` (redesigned 2026-12-28):** Steps grouped by job under an "All steps" heading. Primary action reads "Start with the barrel" before any visit in the tab, then "Continue with {step title}". Panel count line: "{count} steps". Progress line: "{visited} of {count} steps visited". Visited rows are marked "Visited". Reset action: "Reset progress". The power flow strip is removed; orientation comes from the step list and the "Step N of 13" kicker on each step page. Progress is session scoped (sessionStorage visited ticks), per the 2026-12-27 two-paths plan Decision 4.
 
+**Course mode (added 2026-12-28):** An opt-in persistent visited marking, separate from the session progress above. Toggle label: "Course mode". Helper text: "Your progress stays in this browser." The toggle appears in the guided index panel and on part and guided step pages. It is off by default, and while it is off no course visited marking shows anywhere, even when stored data exists. While it is on, opening a part page or a guided step page records that part as visited in localStorage under `clockwork:course-mode:visited`, with the on/off setting under `clockwork:course-mode:enabled`. A visited part page shows a brass check with the text "Visited" (never colour alone). The guided index panel then shows "{visited} of {count} visited" and marks each visited row "Course visited". Turning course mode off hides all of this marking without deleting the stored data, so turning it back on shows the same progress again.
+
 ---
 
 ## 4. Timeline page
