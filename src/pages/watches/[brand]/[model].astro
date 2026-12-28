@@ -1,0 +1,510 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  dive: 'Dive',
+  gmt: 'GMT',
+  chronograph: 'Chronograph',
+  'pilot-field': 'Pilot and field',
+  reversible: 'Reversible',
+  dress: 'Dress',
+  'integrated-sports': 'Integrated sports',
+  shaped: 'Shaped',
+  complicated: 'Complicated',
+  quartz: 'Quartz',
+  electronic: 'Electronic',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  'in-production': 'In production',
+  discontinued: 'Discontinued',
+  'heritage-only': 'Heritage only',
+};
+
+const MOVEMENT_TYPE_LABELS: Record<string, string> = {
+  automatic: 'Automatic',
+  manual: 'Manual winding',
+  quartz: 'Quartz',
+};
+
+const ORIGIN_LABELS: Record<string, string> = {
+  'in-house': 'In-house',
+  partly: 'Partly',
+  sourced: 'Sourced',
+  unknown: 'Unknown',
+};
+
+// Derivative dimensions, where recorded (docs/qa models image record).
+// Entries without a recorded size render without width/height attributes
+// rather than with guessed ones.
+const IMAGE_DIMENSIONS: Record<string, { width: number; height: number }> = {
+  'omega/speedmaster-professional': { width: 896, height: 1200 },
+};
+
+export async function getStaticPaths() {
+  const brands = await getCollection('brands');
+  const models = await getCollection('models');
+  const timepieces = await getCollection('timepieces');
+  const brandBySlug = new Map(brands.map((b) => [b.data.slug, b.data]));
+  const timepieceBySlug = new Map(timepieces.map((t) => [t.data.slug, t.data]));
+
+  const siblingsByBrand = new Map<string, typeof models>();
+  for (const entry of models) {
+    const list = siblingsByBrand.get(entry.data.brandSlug) ?? [];
+    list.push(entry);
+    siblingsByBrand.set(entry.data.brandSlug, list);
+  }
+  for (const list of siblingsByBrand.values()) {
+    list.sort(
+      (a, b) =>
+        a.data.yearIntroduced - b.data.yearIntroduced ||
+        a.data.slug.localeCompare(b.data.slug),
+    );
+  }
+
+  return models.map((entry) => {
+    const siblings = siblingsByBrand.get(entry.data.brandSlug) ?? [];
+    const index = siblings.findIndex((s) => s.data.slug === entry.data.slug);
+    const relatedSlug = entry.data.relatedTimepieceSlug;
+    return {
+      params: { brand: entry.data.brandSlug, model: entry.data.slug },
+      props: {
+        entry,
+        brand: brandBySlug.get(entry.data.brandSlug),
+        siblings: siblings.map((s) => s.data),
+        prevModel: index > 0 ? siblings[index - 1].data : undefined,
+        nextModel:
+          index >= 0 && index < siblings.length - 1 ? siblings[index + 1].data : undefined,
+        relatedTimepiece:
+          relatedSlug && relatedSlug !== 'TBD'
+            ? timepieceBySlug.get(relatedSlug)
+            : undefined,
+      },
+    };
+  });
+}
+
+const { entry, brand, prevModel, nextModel, relatedTimepiece } = Astro.props;
+const model = entry.data;
+const brandName = brand?.name ?? model.brandSlug;
+const dimensions = IMAGE_DIMENSIONS[`${model.brandSlug}/${model.slug}`];
+const hasBody = typeof entry.body === 'string' && entry.body.trim() !== '';
+const Content = hasBody ? (await render(entry)).Content : undefined;
+const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
+---
+
+<BaseLayout read title={`${model.name} | Clockwork`} description={model.summary}>
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/watches/">Watches</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href={`/watches/${model.brandSlug}/`}>{brandName}</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{model.name}</li>
+    </ol>
+  </nav>
+
+  <h1>{model.name}</h1>
+  <p class="lead">{model.summary}</p>
+
+  <figure class="model-hero">
+    <img
+      class="model-image"
+      src={model.image.src}
+      alt={model.image.alt}
+      width={dimensions?.width}
+      height={dimensions?.height}
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption class="model-credit">
+      {model.image.caption ? `${model.image.caption} ` : ''}
+      {model.image.credit},{' '}
+      <a href={model.image.licenceUrl} rel="noopener">{model.image.licence}</a>.{' '}
+      <a href={model.image.sourceUrl} rel="noopener">Source page</a>
+    </figcaption>
+  </figure>
+
+  <section class="panel" aria-labelledby="model-facts-heading">
+    <h2 id="model-facts-heading">Facts</h2>
+    <dl class="fact-rows">
+      <dt>Introduced</dt>
+      <dd>{model.dateLabel}</dd>
+      <dt>Brand</dt>
+      <dd><a class="fact-link" href={`/brands/${model.brandSlug}/`}>{brandName}</a></dd>
+      <dt>Categories</dt>
+      <dd>{model.categories.map(categoryLabel).join(', ')}</dd>
+      <dt>Status</dt>
+      <dd>{STATUS_LABELS[model.status] ?? model.status}. {model.statusNote}</dd>
+      <dt>Intended use</dt>
+      <dd>{model.intendedUse}</dd>
+      <dt>Current references</dt>
+      <dd>{model.references.current.length > 0 ? model.references.current.join(', ') : 'None listed'}</dd>
+      {
+        model.references.notableDiscontinued.length > 0 && (
+          <>
+            <dt>Notable discontinued references</dt>
+            <dd>
+              <ul class="plain-list">
+                {
+                  model.references.notableDiscontinued.map((item) => (
+                    <li><strong>{item.ref}</strong>. {item.label}</li>
+                  ))
+                }
+              </ul>
+            </dd>
+          </>
+        )
+      }
+    </dl>
+  </section>
+
+  <section class="panel" aria-labelledby="model-why-heading">
+    <h2 id="model-why-heading">Why it exists</h2>
+    <p class="panel-text">{model.whyExists}</p>
+    <h3>Innovations</h3>
+    <ul class="plain-list innovation-list">
+      {model.innovations.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="model-movement-heading">
+    <h2 id="model-movement-heading">Movement</h2>
+    <dl class="fact-rows">
+      <dt>Calibre</dt>
+      <dd>{model.movement.calibre}</dd>
+      <dt>Type</dt>
+      <dd>{MOVEMENT_TYPE_LABELS[model.movement.type] ?? model.movement.type}</dd>
+      <dt>Jewels</dt>
+      <dd>{model.movement.jewels}</dd>
+      <dt>Frequency</dt>
+      <dd>{model.movement.frequency}</dd>
+      <dt>Power reserve</dt>
+      <dd>{model.movement.powerReserveLabel}</dd>
+      <dt>Origin</dt>
+      <dd>{ORIGIN_LABELS[model.movement.origin] ?? model.movement.origin}. {model.movement.originText}</dd>
+    </dl>
+  </section>
+
+  <section class="panel" aria-labelledby="model-case-heading">
+    <h2 id="model-case-heading">Case</h2>
+    <dl class="fact-rows">
+      <dt>Material</dt>
+      <dd>{model.case.material}</dd>
+      <dt>Diameter</dt>
+      <dd>{model.case.diameterLabel}</dd>
+      <dt>Water resistance</dt>
+      <dd>{model.case.waterResistanceLabel}</dd>
+      <dt>Signature elements</dt>
+      <dd>
+        <ul class="plain-list">
+          {model.case.signatureElements.map((item) => <li>{item}</li>)}
+        </ul>
+      </dd>
+    </dl>
+  </section>
+
+  <section class="panel" aria-labelledby="model-variants-heading">
+    <h2 id="model-variants-heading">Variants</h2>
+    <ul class="variant-list">
+      {
+        model.variants.map((variant) => (
+          <li>
+            <strong>{variant.name}</strong> ({variant.reference}, {variant.yearLabel}).{' '}
+            {variant.note}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    Content && (
+      <section class="panel" aria-labelledby="model-notes-heading">
+        <h2 id="model-notes-heading">Notes</h2>
+        <div class="entry-content">
+          <Content />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="panel" aria-labelledby="model-sources-heading">
+    <h2 id="model-sources-heading">Sources</h2>
+    <ul class="source-list">
+      {
+        model.sources.map((source) => (
+          <li>
+            <a href={source.url} rel="noopener">{source.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="model-next-heading">
+    <h2 id="model-next-heading">Where to read next</h2>
+    <ul class="source-list">
+      <li><a href={`/brands/${model.brandSlug}/`}>Read about {brandName}</a></li>
+      <li><a href={`/watches/${model.brandSlug}/`}>All models by {brandName}</a></li>
+      {
+        relatedTimepiece && (
+          <li>
+            <a href={`/learn/timepieces/#${relatedTimepiece.slug}`}>
+              Notable timepieces: {relatedTimepiece.name}
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </section>
+
+  {
+    (prevModel || nextModel) && (
+      <nav class="model-order" aria-label={`${brandName} models in introduction order`}>
+        <ul>
+          {
+            prevModel && (
+              <li>
+                <a class="model-order-link" href={`/watches/${model.brandSlug}/${prevModel.slug}/`}>
+                  Earlier: {prevModel.name}
+                </a>
+              </li>
+            )
+          }
+          {
+            nextModel && (
+              <li>
+                <a class="model-order-link" href={`/watches/${model.brandSlug}/${nextModel.slug}/`}>
+                  Later: {nextModel.name}
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-decoration: none;
+  }
+  .breadcrumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+  }
+  .lead {
+    margin: 0 0 1.25rem;
+    font-size: 1.075rem;
+    color: var(--text);
+    line-height: 1.55;
+    max-width: 38rem;
+  }
+  .model-hero {
+    margin: 0;
+  }
+  .model-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 30rem;
+    object-fit: contain;
+    margin-inline: auto;
+    box-sizing: border-box;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+  .model-credit {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .model-credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.3rem;
+    line-height: 1.3;
+  }
+  .panel h3 {
+    margin: 1rem 0 0.5rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--brass);
+    font-weight: 400;
+  }
+  .panel-text {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .fact-rows {
+    display: grid;
+    grid-template-columns: minmax(9rem, auto) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    margin: 0;
+  }
+  .fact-rows dt {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .fact-rows dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .fact-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-underline-offset: 0.2em;
+  }
+  .plain-list {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--text);
+  }
+  .plain-list strong {
+    color: var(--text);
+  }
+  .innovation-list {
+    color: var(--muted);
+  }
+  .variant-list {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .variant-list strong {
+    color: var(--text);
+  }
+  .entry-content {
+    color: var(--text);
+  }
+  .entry-content :global(p) {
+    margin: 0 0 1rem;
+  }
+  .entry-content :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .source-list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .source-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+    text-underline-offset: 0.2em;
+  }
+  .source-list a:focus-visible,
+  .fact-link:focus-visible,
+  .model-credit a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .model-order ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .model-order-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .model-order-link:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+      text-decoration: none;
+    }
+  }
+  .model-order-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+    .fact-rows {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+    .fact-rows dd {
+      margin-bottom: 0.6rem;
+    }
+    .model-image {
+      max-height: 24rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .model-order-link,
+    .source-list a {
+      transition: none;
+    }
+  }
+</style>
