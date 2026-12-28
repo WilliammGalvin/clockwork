@@ -31,7 +31,7 @@ jobs:
       - name: Test suite with coverage gates
         run: npm test -- --coverage
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage
@@ -40,7 +40,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Upload built site
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist
@@ -69,7 +69,7 @@ jobs:
         run: npm run test:e2e
       - name: Upload E2E failure artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-test-results
           path: test-results
@@ -103,7 +103,7 @@ jobs:
         run: npm run test:visual
       - name: Upload visual diff artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-visual-results
           path: test-results
@@ -136,7 +136,7 @@ jobs:
         run: npx playwright test tests/e2e/keyboard.spec.ts --project=e2e
       - name: Upload a11y failure artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-a11y-results
           path: test-results
