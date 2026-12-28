@@ -635,6 +635,8 @@ or a number from its PartDef. No new dates or counts are introduced.
 - **Recall question:** What decides each hand rate?
 - **Recall answer:** Where the hand sits. The minute hand turns once an hour, the seconds hand once a minute.
 
+**Course home at `/learn/guided/` (redesigned 2026-12-28):** Steps grouped by job under an "All steps" heading. Primary action reads "Start with the barrel" before any visit in the tab, then "Continue with {step title}". Panel count line: "{count} steps". Progress line: "{visited} of {count} steps visited". Visited rows are marked "Visited". Reset action: "Reset progress". The power flow strip is removed; orientation comes from the step list and the "Step N of 13" kicker on each step page. Progress is session scoped (sessionStorage visited ticks), per the 2026-12-27 two-paths plan Decision 4.
+
 ---
 
 ## 4. Timeline page
