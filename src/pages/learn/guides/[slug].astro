@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import { truncateAtWord } from '../../../data/learn';
 
 export async function getStaticPaths() {
@@ -96,14 +97,14 @@ const KIND_LABEL: Record<string, string> = {
       {prevGuide && (
         <li>
           <a class="guide-order-link" href={`/learn/guides/${prevGuide.data.slug}/`}>
-            Previous: {prevGuide.data.title}
+            <PrevNextArrow direction="prev" />Previous: {prevGuide.data.title}
           </a>
         </li>
       )}
       {nextGuide && (
         <li>
           <a class="guide-order-link" href={`/learn/guides/${nextGuide.data.slug}/`}>
-            Next: {nextGuide.data.title}
+            Next: {nextGuide.data.title}<PrevNextArrow direction="next" />
           </a>
         </li>
       )}

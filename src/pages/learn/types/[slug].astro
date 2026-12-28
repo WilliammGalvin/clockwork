@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import { TYPES_ORDER, firstSentence, truncateAtWord } from '../../../data/learn';
 
 export async function getStaticPaths() {
@@ -193,12 +194,12 @@ if (hasImage) {
     <ul>
       {prevType && (
         <li>
-          <a class="type-order-link" href={`/learn/types/${prevType.slug}/`}>Previous: {prevType.name}</a>
+          <a class="type-order-link" href={`/learn/types/${prevType.slug}/`}><PrevNextArrow direction="prev" />Previous: {prevType.name}</a>
         </li>
       )}
       {nextType && (
         <li>
-          <a class="type-order-link" href={`/learn/types/${nextType.slug}/`}>Next: {nextType.name}</a>
+          <a class="type-order-link" href={`/learn/types/${nextType.slug}/`}>Next: {nextType.name}<PrevNextArrow direction="next" /></a>
         </li>
       )}
     </ul>

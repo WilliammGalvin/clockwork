@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
@@ -138,13 +139,13 @@ const showExampleLink =
       {prevPart && prevSlug && (
         <li>
           <a class="reading-order-link" href={`/learn/parts/${prevSlug}/`}>
-            Previous: {prevPart.name}
+            <PrevNextArrow direction="prev" />Previous: {prevPart.name}
           </a>
         </li>
       )}
       {nextPart && nextSlug && (
         <li>
-          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}</a>
+          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}<PrevNextArrow direction="next" /></a>
         </li>
       )}
     </ul>
