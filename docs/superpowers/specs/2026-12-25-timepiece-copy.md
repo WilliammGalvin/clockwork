@@ -1908,6 +1908,8 @@ feedback at the moment of action, not a tutorial. Strings:
   selected part, Delete sends it back to the tray, F fits the plate,
   and Esc deselects."
 
+**Panel closing link:** "Open the sandbox" (link `/sandbox`).
+
 **Part page "In the simulator" additions:**
 
 - Going train: "Close a loop of gears and it locks itself: remove
