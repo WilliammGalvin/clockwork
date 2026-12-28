@@ -1,6 +1,12 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import { GUIDED_STEPS, LEARN_GROUPS, READING_ORDER, guidedStepForSlug } from '../../../data/learn';
+
+const partBySlug = new Map(
+  (await getCollection('parts')).map((e) => [e.data.slug, e.data.name]),
+);
 
 const partStepCount = READING_ORDER.length;
 const overview = GUIDED_STEPS[0];
@@ -41,6 +47,8 @@ const groups = LEARN_GROUPS.map((group) => ({
     </p>
     <p class="continue-meta">{partStepCount} steps</p>
     <p class="continue-progress" data-guided-progress hidden></p>
+    <CourseModeToggle />
+    <p class="continue-progress course-progress" data-course-progress hidden></p>
   </section>
 
   <p class="overview-row">
@@ -67,6 +75,7 @@ const groups = LEARN_GROUPS.map((group) => ({
                 class="step-link"
                 href={`/learn/guided/${step.slug}/`}
                 data-guided-row={step.slug}
+                data-course-row={step.slug}
                 data-guided-title={step.title}
               >
                 <span class="step-name">
@@ -74,9 +83,15 @@ const groups = LEARN_GROUPS.map((group) => ({
                   <span class="step-visited" hidden>
                     &#10003; Visited
                   </span>
+                  <span class="course-marker" data-course-marker hidden>
+                    &#10003; Course visited
+                  </span>
                 </span>
                 <span class="step-title">{step.title}</span>
                 <span class="step-intro">{step.intro}</span>
+              </a>
+              <a class="intro-link" href={`/learn/intro/${step.slug}/`}>
+                Introduction to the {partBySlug.get(step.slug) ?? step.slug}
               </a>
             </li>
           ))}
@@ -87,6 +102,7 @@ const groups = LEARN_GROUPS.map((group) => ({
 </BaseLayout>
 
 <script src="/scripts/guided-progress.js" defer></script>
+<script src="/scripts/course-mode.js" defer></script>
 
 <style>
   .eyebrow {
@@ -126,7 +142,7 @@ const groups = LEARN_GROUPS.map((group) => ({
   }
   .continue-panel {
     padding: 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
   }
   .continue-actions {
     display: flex;
@@ -176,6 +192,9 @@ const groups = LEARN_GROUPS.map((group) => ({
     color: var(--muted);
     font-size: 0.95rem;
   }
+  .continue-progress {
+    margin-top: 1rem;
+  }
   .overview-row {
     margin: 0 0 1.5rem;
   }
@@ -209,7 +228,7 @@ const groups = LEARN_GROUPS.map((group) => ({
   .step-link {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.35rem;
     min-height: 44px;
     padding: 0.65rem 0.9rem;
     background: var(--panel-deep);
@@ -234,8 +253,16 @@ const groups = LEARN_GROUPS.map((group) => ({
     font-size: 0.9rem;
   }
   .step-visited {
+    margin-inline-start: 0.5rem;
     color: var(--brass);
     font-weight: 600;
+  }
+  .course-marker {
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .course-progress {
+    color: var(--text);
   }
   .step-title {
     font-family: 'Silkscreen', monospace;
@@ -247,6 +274,26 @@ const groups = LEARN_GROUPS.map((group) => ({
     color: var(--muted);
     font-size: 0.95rem;
     line-height: 1.45;
+  }
+  .intro-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.25rem;
+    padding: 0 0.9rem;
+    color: var(--brass);
+    font-size: 0.95rem;
+    overflow-wrap: break-word;
+  }
+  @media (hover: hover) {
+    .intro-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .intro-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
   @media (max-width: 899px) {
     .continue-panel {

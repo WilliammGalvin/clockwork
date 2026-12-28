@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 ---
 
 <BaseLayout
@@ -40,12 +41,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         their parts, and their history here. Best on desktop for the simulator.
       </p>
       <p class="hero-ctas hero-ctas--desktop">
-        <a class="btn-primary" href="/sandbox">Enter the sandbox</a>
-        <a class="btn-secondary" href="/sandbox?train=example">Load the example train</a>
+        <a class="btn-primary" href="/sandbox/"><Icon name="flask" size={18} />Enter the sandbox</a>
+        <a class="btn-secondary" href="/sandbox/?train=example"><Icon name="play" size={18} />Load the example train</a>
       </p>
       <p class="hero-ctas hero-ctas--mobile">
-        <a class="btn-primary" href="/learn/">Start with Learn</a>
-        <a class="btn-secondary" href="/sandbox?train=example">Load the example train</a>
+        <a class="btn-primary" href="/learn/"><Icon name="book" size={18} />Start with Learn</a>
+        <a class="btn-secondary" href="/sandbox/?train=example"><Icon name="play" size={18} />Load the example train</a>
       </p>
     </div>
   </section>
@@ -56,25 +57,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <ul class="explore-list">
         <li>
           <a class="explore-link" href="/learn/parts/">
-            <span class="explore-name">Browse the parts</span>
+            <span class="explore-name"><Icon name="gear" size={16} />Browse the parts</span>
             <span class="explore-desc">Every part has its own short page: what it does, what it connects to, and where it came from.</span>
           </a>
         </li>
         <li>
           <a class="explore-link" href="/learn/timeline/">
-            <span class="explore-name">Read the timeline</span>
+            <span class="explore-name"><Icon name="clock" size={16} />Read the timeline</span>
             <span class="explore-desc">From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch, each with its source.</span>
           </a>
         </li>
         <li>
           <a class="explore-link" href="/learn/timepieces/">
-            <span class="explore-name">Meet the timepieces</span>
+            <span class="explore-name"><Icon name="watch" size={16} />Meet the timepieces</span>
             <span class="explore-desc">From a longitude timekeeper in 1759 to the first quartz wristwatch in 1969, eight watches and their stories, each with its source.</span>
           </a>
         </li>
         <li>
           <a class="explore-link" href="/brands/">
-            <span class="explore-name">Meet the brands</span>
+            <span class="explore-name"><Icon name="tag" size={16} />Meet the brands</span>
             <span class="explore-desc">Twelve watch brands with their logos, each with its founding, home and claims checked against sources.</span>
           </a>
         </li>
@@ -126,7 +127,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: var(--brass);
     opacity: 0.4;
     pointer-events: none;
+  }
+  /* Rotation lives on the inner <g> so a mask on the <svg> (mobile)
+     stays fixed in space while the gear turns beneath it. The <g>
+     bounding box is the symmetric teeth square, so its centre is the
+     wheel centre and the motion matches the previous whole-svg spin. */
+  .wheel g {
     animation: turn 48s linear infinite;
+    transform-origin: center;
+    transform-box: fill-box;
   }
   @keyframes turn {
     to {
@@ -168,6 +177,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.5rem 1.1rem;
     border-radius: 0.375rem;
@@ -248,6 +258,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     outline-offset: 2px;
   }
   .explore-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-family: 'Silkscreen', monospace;
     font-size: 1rem;
     line-height: 1.4;
@@ -276,12 +289,36 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       padding: 2.25rem 1.25rem;
       margin-bottom: 2rem;
     }
+    /* Bold mobile treatment: a large wheel centred on the hero's
+       right edge beside the heading (hero is overflow:hidden), so
+       its ring and teeth enter through the top edge and rotate
+       through the clear strip above the eyebrow. The mask is centred
+       just above that strip and fades to transparent before the arc,
+       spokes or teeth reach the eyebrow, heading or sub-copy, so
+       copy sits on plain panel-deep. Slowed to 72s: at 320px the 48s
+       desktop period would move the teeth noticeably faster. */
     .wheel {
-      width: 72px;
-      height: 72px;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      opacity: 0.3;
+      width: 320px;
+      height: 320px;
+      top: -60px;
+      right: -160px;
+      bottom: auto;
+      opacity: 0.55;
+      -webkit-mask-image: radial-gradient(
+        circle 170px at 41% 12%,
+        #000 0,
+        #000 24%,
+        transparent 52%
+      );
+      mask-image: radial-gradient(
+        circle 170px at 41% 12%,
+        #000 0,
+        #000 24%,
+        transparent 52%
+      );
+    }
+    .wheel g {
+      animation-duration: 72s;
     }
     .explore-link {
       flex-direction: column;
@@ -299,7 +336,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .wheel {
+    .wheel,
+    .wheel g {
       animation: none;
     }
   }

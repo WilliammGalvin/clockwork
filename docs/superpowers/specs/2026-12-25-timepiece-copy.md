@@ -576,6 +576,12 @@ then reused. Each step ends with one recall prompt and a short answer,
 at most 20 words each. Every fact restates the part page in §3 above
 or a number from its PartDef. No new dates or counts are introduced.
 
+**Flashcard treatment (added 2026-12-28):** Each recall prompt is a
+flashcard. The summary opens with the label "Flashcard:" followed by the
+recall question. A hint at the side reads "Show answer" while closed and
+"Hide answer" while open. The answer stays collapsed until the reader
+opens it, by pointer or keyboard.
+
 **Overview: `overview`**
 - **Title:** Start with the whole movement
 - **Intro:** Power starts in the mainspring barrel and ends at the dial. Each step follows that flow and names one part in turn.
@@ -661,6 +667,8 @@ or a number from its PartDef. No new dates or counts are introduced.
 - **Recall answer:** Where the hand sits. The minute hand turns once an hour, the seconds hand once a minute.
 
 **Course home at `/learn/guided/` (redesigned 2026-12-28):** Steps grouped by job under an "All steps" heading. Primary action reads "Start with the barrel" before any visit in the tab, then "Continue with {step title}". Panel count line: "{count} steps". Progress line: "{visited} of {count} steps visited". Visited rows are marked "Visited". Reset action: "Reset progress". The power flow strip is removed; orientation comes from the step list and the "Step N of 13" kicker on each step page. Progress is session scoped (sessionStorage visited ticks), per the 2026-12-27 two-paths plan Decision 4.
+
+**Course mode (added 2026-12-28):** An opt-in persistent visited marking, separate from the session progress above. Toggle label: "Course mode". Helper text: "Your progress stays in this browser." The toggle appears in the guided index panel and on part and guided step pages. It is off by default, and while it is off no course visited marking shows anywhere, even when stored data exists. While it is on, opening a part page or a guided step page records that part as visited in localStorage under `clockwork:course-mode:visited`, with the on/off setting under `clockwork:course-mode:enabled`. A visited part page shows a brass check with the text "Visited" (never colour alone). The guided index panel then shows "{visited} of {count} visited" and marks each visited row "Course visited". Turning course mode off hides all of this marking without deleting the stored data, so turning it back on shows the same progress again.
 
 ---
 
@@ -2304,6 +2312,48 @@ The word "first" carries a qualifier in both 1953 claims, and earlier military f
 
 **Related:** Watch model: Type XX (/watches/breguet/type-xx/)
 
+## 20. Mobile sandbox warning (added 2026-12-28)
+
+Before the sandbox becomes interactive on a small screen, a warning
+dialog says the sandbox works best on a larger screen and offers a
+remembered way past it. The warning is progressive enhancement: it is
+a native dialog opened only by script, the page markup and deep links
+work without it, and Escape closes it without saving anything.
+
+**Trigger rule:** the warning shows at load only when both parts hold:
+(1) the viewport is narrow, at most 899px wide (the site's mobile
+breakpoint; no user-agent sniffing, so a narrow desktop window also
+counts), and (2) the arrival is internal, meaning a same-origin
+referrer that is not the sandbox page itself, or the same tab session
+already saw the warning (so a reload re-asks). A direct mobile visit
+by typed URL in a fresh tab shows no warning. Desktop-width visits
+never show it.
+
+**Storage:** localStorage key `clockwork:sandbox-mobile-warning`.
+Continuing with "Remember my choice" ticked stores `ignored` there
+and the warning never shows again. Continuing unticked stores
+nothing, so the next internal arrival asks again. Going back, or
+pressing Escape, stores nothing either.
+
+**Heading:** The sandbox works best on a larger screen
+
+**Body:** The sandbox needs room for the plate, the part tray and the
+controls. On a phone it can feel cramped, and dragging parts is
+fiddly. A desktop or laptop gives you a much larger build area, with
+room to see the whole movement.
+
+**Checkbox label (ticked by default):** Remember my choice
+
+**Checkbox helper:** If you leave this ticked, we will not show this
+warning again on this device.
+
+**Continue button, ticked:** Continue and remember my choice
+
+**Continue button, unticked:** Continue to the sandbox
+
+**Back button:** Back to previous page (returns to the referring
+same-origin page, or to /learn/ when there is none)
+
 ### 19.5 Reversible watches (the Reverso) (`reversible`)
 
 **Standfirst:** The case slides out of its carrier and flips completely over, dial against the wrist, so the back faces outward and the glass is protected.
@@ -2326,4 +2376,104 @@ The word "first" carries a qualifier in both 1953 claims, and earlier military f
 **Image:** A later 2000s Jaeger-LeCoultre Reverso, not a 1931 original, showing the reversible rectangular case. Photograph: Clyde94, CC BY-SA 4.0.
 
 **Related:** Notable timepiece: Jaeger-LeCoultre Reverso (/learn/timepieces/#jaeger-lecoultre-reverso) · Watch model: Reverso (/watches/jaeger-lecoultre/reverso/) · Brand: Jaeger-LeCoultre (/brands/jaeger-lecoultre/)
+
+## 20. Part introduction pages (added 2026-12-28)
+
+Route: `/learn/intro/<slug>/`, one page per slug in `READING_ORDER` (all 13 parts, including `going-train`). This sits beside `/learn/guided/<slug>/` (the guided steps) and does not collide with the part reference pages at `/learn/parts/<slug>/`, which stay the full reference. An introduction is read before the guided step for that part.
+
+Each introduction carries two fields, pinned below. `overview` is one plain paragraph that restates only what the part content file (`src/content/parts/<slug>.md`) and the guided step already source. No new factual claim is added. `whyBeforeGuided` is one framing sentence that says why the introduction helps before the guided step, without adding facts. Sentence case, British English, no em dashes.
+
+Page furniture, pinned for every introduction:
+
+- Eyebrow: `Introduction · Step N of 13` (Silkscreen renders it caps-like; the text itself stays sentence case).
+- H1: the part name, as on its reference page.
+- Lead: the part `tier1` line.
+- Sections, in order: `overview` under the heading `What it is`; `whyBeforeGuided` under the heading `Why read this first`; then `Where it sits`, derived from `READING_ORDER` neighbours, with links to the previous and next introductions where they exist.
+- Primary action: a filled brass link to the guided step, labelled `Continue to step N: {guided title}`.
+- Secondary action: a boxed link to the full reference page, labelled `Read the {part name} reference`.
+- Breadcrumb: `Learn / Guided path / {part name} introduction`.
+
+Discoverability, pinned:
+
+- Guided step pages carry one restrained line above the article: `New to this part? Read its introduction`, linking to `/learn/intro/<slug>/`.
+- Guided index cards carry a second, separate link under each step card: `Introduction to the {part name}`.
+- Part reference pages carry, beside the guided step link: `Read the introduction to this part`.
+
+### 20.1 Mainspring barrel (`mainspring-barrel`)
+
+**Overview:** Inside the barrel is a long ribbon of spring steel, wound tight. As it slowly unwinds, it pushes the barrel around, about one turn in seven hours in this movement. The teeth on the outside of the barrel drive the small pinion of the centre wheel. Nothing drives the barrel in return.
+
+**Why read this first:** The guided step starts by placing the barrel and meshing its great wheel with the centre pinion, so it helps to know first that the barrel only pushes and never gets pushed in return.
+
+### 20.2 Centre wheel (`centre-wheel`)
+
+**Overview:** The centre wheel is the first compound part. Its small pinion is driven by the barrel, and its large wheel sits on the same shaft, riveted together so they turn as one. Because the barrel has 84 teeth and the pinion has 12 leaves, the centre arbor turns seven times for each barrel turn. The minute hand sits on this shaft in a finished watch.
+
+**Why read this first:** The guided step relies on the idea that a pinion and a wheel on one shaft turn together, and that pattern repeats at every later stage of the train.
+
+### 20.3 Third wheel (`third-wheel`)
+
+**Overview:** The third wheel does the same job as the centre wheel, one stage further on. Its pinion is driven by the centre wheel, and its own wheel drives the pinion of the fourth wheel. Nothing touches the dial from this shaft.
+
+**Why read this first:** The guided step is short if the centre wheel stage is already clear, because the third wheel only repeats that job one stage further on.
+
+### 20.4 Fourth wheel (`fourth-wheel`)
+
+**Overview:** The fourth wheel turns exactly once a minute and carries the seconds hand in most movements. Its pinion is driven by the third wheel, and its large wheel drives the pinion of the escape wheel. This is the last multiplication before the escapement.
+
+**Why read this first:** The guided step turns on the one-minute rate, so it helps to meet the wheel first as the last multiplication before the escapement takes over.
+
+### 20.5 Going train (`going-train`)
+
+**Overview:** The going train is the chain from barrel to escape wheel. Each stage multiplies speed by the ratio of a wheel and the next pinion, and the stages multiply together. A wristwatch needs a factor of roughly five thousand between the barrel and the escape wheel, and no single pair of gears can span that, so the work is shared across the stages.
+
+**Why read this first:** The guided step for the going train is the one place that steps back and looks at the whole chain, so the four stages help to be named before their combined effect is worked through.
+
+### 20.6 Escape wheel (`escape-wheel`)
+
+**Overview:** The escape wheel is the last wheel in the train. It has fifteen hooked teeth and does not turn smoothly. It advances half a tooth per beat, rests locked against a pallet stone, then slips free. Its pinion is driven by the fourth wheel, and its teeth engage only the pallet fork.
+
+**Why read this first:** The guided escapement steps assume it is already known that this wheel steps rather than turns smoothly, and locks between beats.
+
+### 20.7 Pallet fork (`pallet-fork`)
+
+**Overview:** The pallet fork is a small rocking lever with two ruby stones at one end and a forked slot at the other. The stones take turns catching and releasing the escape wheel teeth, and the slot receives a jewel on the balance staff. Banking pins limit its swing to about ten degrees in total.
+
+**Why read this first:** The guided step follows the fork between the escape wheel and the balance, so it helps to know first that one stone holds the wheel while the other waits.
+
+### 20.8 Balance wheel (`balance-wheel`)
+
+**Overview:** The balance is a small wheel that swings back and forth, its period set by its own inertia against the hairspring stiffness. It is detached, so the escapement touches it only near the centre of each swing, for about a tenth of the time. The rest of the swing is free.
+
+**Why read this first:** The guided step assumes the fork only touches the balance near the centre of each swing, and that free part of the swing is why the rate stays steady.
+
+### 20.9 Hairspring (`hairspring`)
+
+**Overview:** The hairspring is a fine flat spiral of spring steel. As the balance turns, its coils wind tighter in one direction and open in the other, which watchmakers call breathing. Its stiffness against the balance inertia is what fixes the beat rate. Its inner end is pinned to the balance staff and its outer end to a stud on the balance cock.
+
+**Why read this first:** The guided step adds the hairspring to a balance that already swings, so it helps to know first that the spring is what sets the pace of that swing.
+
+### 20.10 Bridges and cocks (`bridges-and-cocks`)
+
+**Overview:** Bridges are plates that span the movement, each bearing a polished jewel hole over a pivot end. The arbors spin in those jewels. The balance cock is the bridge over the balance, carrying its top jewel and the hairspring stud. Nothing gears with a bridge.
+
+**Why read this first:** The guided step looks at the frame from above, so it helps to know first that the bridges hold pivot ends in place and drive nothing themselves.
+
+### 20.11 Mainplate and jewels (`mainplate-and-jewels`)
+
+**Overview:** The mainplate is the foundation of the movement, a thick plate with wells and jewel bearings for the lower pivots. The gear train sits in it, bridges cap it from above, and every arbor lower pivot runs in its jewels. The plate itself never moves.
+
+**Why read this first:** The guided step stands back at the foundation, so it helps to know first that every lower pivot runs in the mainplate while the plate itself never moves.
+
+### 20.12 Dial (`dial`)
+
+**Overview:** The dial hides the movement and presents the result, with twelve hours around its edge and the hands turning above it. It sits above the gear train, and it drives nothing. Almost everything in a watch exists to move the hands at the right rates.
+
+**Why read this first:** The guided step reads the result on the dial, so it helps to know first that the dial shows the arithmetic of the train and contributes no power to it.
+
+### 20.13 Hands (`hands`)
+
+**Overview:** Hands are pushed onto tapered arbors. The minute hand sits on the centre wheel arbor and turns once an hour, and the seconds hand sits on the fourth wheel arbor and turns once a minute. Where a hand sits decides its rate.
+
+**Why read this first:** The guided step puts each hand on its arbor, so it helps to know first that the rate comes from the arbor, not from the hand itself.
 

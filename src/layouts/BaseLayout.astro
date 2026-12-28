@@ -1,6 +1,7 @@
 ---
 import { SITE_DOMAIN } from '../../site.config';
 import { LEARN_GROUPS } from '../data/learn';
+import Icon, { type IconName } from '../components/Icon.astro';
 
 interface Props {
   title: string;
@@ -48,20 +49,21 @@ const shortPartLabel = (slug: string) =>
     .map((word, i) => (i === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
     .join(' ');
 
-const LEARN_MENU_PATHS = [
-  { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement' },
-  { href: '/learn/parts/', label: 'Parts reference', sub: 'Look up an individual part' },
-  { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source' },
-  { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks' },
-  { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source' },
-  { href: '/learn/watch-types/', label: 'Types of watch by function', sub: 'Dive, GMT, chronograph, pilot and field, reversible' },
+const LEARN_MENU_PATHS: { href: string; label: string; sub: string; icon: IconName }[] = [
+  { href: '/learn/guided/', label: 'Guided path', sub: 'Work through a complete movement', icon: 'compass' },
+  { href: '/learn/parts/', label: 'Parts reference', sub: 'Look up an individual part', icon: 'gear' },
+  { href: '/learn/timeline/', label: 'Timeline', sub: 'Dated entries, each with its source', icon: 'clock' },
+  { href: '/learn/types/', label: 'Types of timekeeping device', sub: 'Sundials to atomic clocks', icon: 'grid' },
+  { href: '/learn/timepieces/', label: 'Notable timepieces', sub: 'Eight timepieces, each with its source', icon: 'watch' },
+  { href: '/learn/watch-types/', label: 'Types of watch by function', sub: 'Dive, GMT, chronograph, pilot and field, reversible', icon: 'gauge' },
   {
     href: '/learn/standards/',
     label: 'Standards and certifications',
     sub: 'ISO 6425, ISO 22810, COSC and Swiss Made',
+    icon: 'seal',
   },
-  { href: '/learn/guides/', label: 'Supporting guides', sub: 'Start with gear ratios' },
-] as const;
+  { href: '/learn/guides/', label: 'Supporting guides', sub: 'Start with gear ratios', icon: 'book' },
+];
 ---
 
 <!doctype html>
@@ -283,6 +285,7 @@ const LEARN_MENU_PATHS = [
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        gap: 0.4rem;
         min-height: 44px;
         min-width: 44px;
         padding: 0 0.7rem;
@@ -344,18 +347,114 @@ const LEARN_MENU_PATHS = [
       .nav-search-button svg {
         flex-shrink: 0;
       }
-      .site-search-panel {
-        /* Full-width row below wordmark/nav inside the flex header. */
-        flex: 1 1 100%;
-        margin-top: 0.75rem;
-        padding: 0.75rem;
-        background: var(--panel-deep);
+      /* Search overlay: a fixed layer over the page (not a header row),
+         so opening it never pushes content down. The wrapper centres the
+         dialog horizontally and anchors it near the top, below the
+         header band; the backdrop dims/blurs the page behind it. */
+      .site-search-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        box-sizing: border-box;
+        padding: clamp(1rem, 10vh, 6rem) 1rem 1rem;
+      }
+      .site-search-overlay[hidden] {
+        display: none;
+      }
+      .site-search-backdrop {
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--bg) 62%, transparent);
+        backdrop-filter: blur(6px) saturate(1.1);
+        -webkit-backdrop-filter: blur(6px) saturate(1.1);
+        opacity: 0;
+        transition: opacity 120ms ease-out;
+      }
+      .site-search-dialog {
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 36rem;
+        max-height: calc(100dvh - 2rem - clamp(1rem, 10vh, 6rem));
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        background: color-mix(in srgb, var(--panel-deep) 92%, transparent);
         border: 1px solid var(--border);
-        border-radius: 0.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.45);
+        opacity: 0;
+        transition: opacity 120ms ease-out;
+      }
+      .site-search-overlay.is-open .site-search-backdrop,
+      .site-search-overlay.is-open .site-search-dialog {
+        opacity: 1;
+      }
+      /* Full motion (enter 240ms from translateY 8px + scale 0.98,
+         centred origin for a centred dialog; exit shorter via
+         .is-closing) only when the user has not asked to reduce it.
+         Reduced-motion users get the opacity cross-fade above only. */
+      @media (prefers-reduced-motion: no-preference) {
+        .site-search-backdrop {
+          transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        .site-search-dialog {
+          transform: translateY(8px) scale(0.98);
+          transition:
+            opacity 240ms cubic-bezier(0.2, 0, 0, 1),
+            transform 240ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        .site-search-overlay.is-open .site-search-dialog {
+          transform: none;
+        }
+        .site-search-overlay.is-closing .site-search-backdrop,
+        .site-search-overlay.is-closing .site-search-dialog {
+          transition-duration: 150ms;
+        }
+      }
+      @media (max-width: 560px) {
+        /* Below the taller stacked (-column) mobile header. */
+        .site-search-overlay {
+          padding: 7rem 0.75rem 0.75rem;
+        }
+        .site-search-dialog {
+          max-height: calc(100dvh - 7.75rem);
+        }
+      }
+      .site-search-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.4rem;
+      }
+      .site-search-close {
+        flex-shrink: 0;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 0.7rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      .site-search-close:focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      @media (hover: hover) {
+        .site-search-close:hover {
+          color: var(--brass);
+        }
       }
       .site-search-label {
         display: block;
-        margin-bottom: 0.4rem;
         font-family: 'Silkscreen', monospace;
         font-size: 0.85rem;
         color: var(--brass);
@@ -387,6 +486,10 @@ const LEARN_MENU_PATHS = [
         padding: 0;
         display: grid;
         gap: 0.25rem;
+        min-height: 0;
+        max-height: min(50dvh, 24rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
       .site-search-result-link {
         display: flex;
@@ -544,8 +647,32 @@ const LEARN_MENU_PATHS = [
         }
       }
       .learn-menu-path-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
         font-weight: 600;
         line-height: 1.35;
+      }
+      /* Decorative wayfinding glyph in the brass diamond's place for the
+         learning-path rows; inherits the link colour (brass on hover). */
+      .learn-menu-path-label .icon {
+        color: var(--brass);
+      }
+      /* Section-eyebrow marker (global: .eyebrow is re-declared per page,
+         so this one rule marks every eyebrow with the same small brass
+         diamond the Learn menu uses — no per-page markup). */
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+      .eyebrow::before {
+        content: '';
+        flex-shrink: 0;
+        width: 0.42rem;
+        height: 0.42rem;
+        background: var(--brass);
+        transform: rotate(45deg);
       }
       .learn-menu-path-sub {
         color: var(--muted);
@@ -617,14 +744,23 @@ const LEARN_MENU_PATHS = [
       @media (max-width: 899px) {
         main {
           padding: 1.5rem 1rem;
-          scroll-margin-top: 10.5rem;
+          /* Header below is ~110px (0.5rem pad + 44px wordmark row +
+             0.35rem gap + 44px nav row + 0.5rem pad + border). */
+          scroll-margin-top: 7.75rem;
         }
         .site-header-inner {
-          padding-right: 1rem;
-          padding-left: 1rem;
+          padding: 0.5rem 1rem;
           flex-direction: column;
           align-items: flex-start;
-          gap: 0.5rem;
+          gap: 0.35rem;
+        }
+        .wordmark {
+          font-size: 1.3rem;
+        }
+        /* Nav row spans the header width so its items can spread on
+           the roomier narrow widths instead of huddling left. */
+        .site-header nav {
+          align-self: stretch;
         }
         /* Tighter links on narrow screens so the nav row fits one line
            (Home/Learn/Brands/Sandbox) instead of wrapping tall. */
@@ -632,16 +768,22 @@ const LEARN_MENU_PATHS = [
          Learn menu's own lists and overrides their layout. */
       .site-header nav > ul {
           flex-wrap: nowrap;
-          gap: 0.1rem;
+          justify-content: space-between;
+          gap: 0.25rem;
+        }
+        /* Never squish a label to fit: at 320px the row must fit at
+           full size (verified by measurement), not shrink text. */
+        .site-header nav > ul > li {
+          flex-shrink: 0;
         }
         .nav-link {
-          padding: 0 0.45rem;
-          font-size: 0.8rem;
-          letter-spacing: 0.02em;
+          padding: 0 0.55rem;
+          font-size: 0.875rem;
+          letter-spacing: 0.03em;
         }
         .nav-link::after {
-          right: 0.45rem;
-          left: 0.45rem;
+          right: 0.55rem;
+          left: 0.55rem;
         }
         .nav-item--dropdown {
           position: static;
@@ -654,50 +796,106 @@ const LEARN_MENU_PATHS = [
         }
         .nav-search-button {
           position: absolute;
-          top: 0.6rem;
+          top: 0.5rem;
           right: 1rem;
         }
         .learn-menu {
-          left: 1rem;
-          right: 1rem;
+          left: 0.75rem;
+          right: 0.75rem;
           width: auto;
           top: calc(100% + 0.5rem);
+          /* Bottom edge stays in the visual viewport below the
+             ~110px stacked header; dvh tracks mobile browser chrome. */
+          max-height: calc(100dvh - 8rem);
+          padding: 0.85rem;
+          -webkit-overflow-scrolling: touch;
         }
       }
       @media (max-width: 560px) {
-        .learn-menu .learn-menu-groups {
-          grid-template-columns: 1fr 1fr;
-        }
         /* Slimmer again so all four items (with the split Learn caret
            button) fit one line at 320px with 44px targets; at the
-           899px sizing the row overflowed. Direct child only: a plain
-           descendant selector also matches the Learn menu's own lists
-           and overrides their layout. */
+           899px sizing the row overflowed. Fit comes from tighter
+           inline padding and narrower header margins, not from
+           shrinking the type to the 0.75rem floor, as the old
+           0.66rem rule did.
+           Direct child only: a plain descendant selector also matches
+           the Learn menu's own lists and overrides their layout. */
+        .site-header-inner {
+          padding-right: 0.75rem;
+          padding-left: 0.75rem;
+        }
         .site-header nav > ul {
           gap: 0;
         }
         .nav-link {
-          padding: 0 0.28rem;
-          font-size: 0.66rem;
+          padding: 0 0.26rem;
+          font-size: 0.75rem;
           letter-spacing: 0;
         }
         .nav-link::after {
-          right: 0.28rem;
-          left: 0.28rem;
+          right: 0.26rem;
+          left: 0.26rem;
         }
         .nav-learn-link {
-          padding-right: 0.18rem;
+          padding-right: 0.1rem;
         }
         .nav-learn-link::after {
-          right: 0.18rem;
+          right: 0.1rem;
         }
         .nav-dropdown-button {
-          padding: 0 0.15rem;
+          padding: 0 0.12rem;
+        }
+        .nav-search-button {
+          right: 0.75rem;
+        }
+        .learn-menu {
+          left: 0.75rem;
+          right: 0.75rem;
+        }
+        /* Two-column groups with a tighter row gap so less of the
+           panel is spent on space between group rows. */
+        .learn-menu .learn-menu-groups {
+          grid-template-columns: 1fr 1fr;
+          gap: 1.25rem 0.75rem;
+        }
+        .learn-menu .learn-menu-paths {
+          gap: 0.4rem 0.5rem;
         }
         /* Icon only at the narrowest widths so the one-line nav still
            fits; the button keeps its aria-label and 44px target. */
         .nav-search-label {
           display: none;
+        }
+        /* Nav glyphs drop out at the narrowest widths so the four text
+           links keep their one-line fit at 320px (measured: the row is
+           text-only there, exactly as before this change). The Search
+           glyph stays — it is the only cue on the icon-only toggle. */
+        /* Specificity beats Icon.astro's scoped `.icon` display rule
+           (this style block is is:global, so selectors are literal). */
+        .nav-link .icon.nav-icon {
+          display: none;
+        }
+      }
+      /* Between 361px and 560px the row has room for the 899px type
+         size again; only the 320px floor needs the slimmer rule. */
+      @media (min-width: 361px) and (max-width: 560px) {
+        .nav-link {
+          padding: 0 0.45rem;
+          font-size: 0.85rem;
+          letter-spacing: 0.03em;
+        }
+        .nav-link::after {
+          right: 0.45rem;
+          left: 0.45rem;
+        }
+        .nav-learn-link {
+          padding-right: 0.12rem;
+        }
+        .nav-learn-link::after {
+          right: 0.12rem;
+        }
+        .nav-dropdown-button {
+          padding: 0 0.15rem;
         }
       }
     </style>
@@ -709,7 +907,7 @@ const LEARN_MENU_PATHS = [
         <a class="wordmark" href="/">Clockwork</a>
         <nav aria-label="Site">
           <ul>
-            <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}>Home</a></li>
+            <li><a class="nav-link" href="/" aria-current={currentPage === 'home' ? 'page' : undefined}><Icon name="home" size={17} class="nav-icon" />Home</a></li>
             <li class="nav-item--dropdown">
               <!-- Split control: the Learn link navigates to the hub;
                    the caret button only toggles the menu. -->
@@ -718,7 +916,7 @@ const LEARN_MENU_PATHS = [
                   class="nav-link nav-learn-link"
                   href="/learn/"
                   aria-current={currentPage === 'learn' ? 'page' : undefined}
-                >Learn</a>
+                ><Icon name="book" size={17} class="nav-icon" />Learn</a>
                 <button
                   type="button"
                   class="nav-link nav-dropdown-button"
@@ -736,7 +934,7 @@ const LEARN_MENU_PATHS = [
                     LEARN_MENU_PATHS.map((path) => (
                       <li>
                         <a class="learn-menu-path-link" href={path.href}>
-                          <span class="learn-menu-path-label">{path.label}</span>
+                          <span class="learn-menu-path-label"><Icon name={path.icon} size={16} />{path.label}</span>
                           <span class="learn-menu-path-sub">{path.sub}</span>
                         </a>
                       </li>
@@ -764,8 +962,8 @@ const LEARN_MENU_PATHS = [
                 </div>
               </div>
             </li>
-            <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}>Brands</a></li>
-            <li><a class="nav-link nav-cta" href="/sandbox" aria-current={currentPage === 'sandbox' ? 'page' : undefined}>Sandbox</a></li>
+            <li><a class="nav-link" href="/brands/" aria-current={currentPage === 'brands' ? 'page' : undefined}><Icon name="tag" size={17} class="nav-icon" />Brands</a></li>
+            <li><a class="nav-link nav-cta" href="/sandbox" aria-current={currentPage === 'sandbox' ? 'page' : undefined}><Icon name="flask" size={17} class="nav-icon" />Sandbox</a></li>
             <li class="nav-item--search">
               <button
                 type="button"
@@ -775,27 +973,39 @@ const LEARN_MENU_PATHS = [
                 aria-expanded="false"
                 aria-controls="site-search-panel"
               >
-                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <Icon name="search" size={18} />
                 <span class="nav-search-label">Search</span>
               </button>
             </li>
           </ul>
         </nav>
-        <div class="site-search-panel" id="site-search-panel" hidden>
-          <label class="site-search-label" for="site-search-input">Search Clockwork</label>
-          <input
-            class="site-search-input"
-            id="site-search-input"
-            type="search"
-            autocomplete="off"
-            role="combobox"
-            aria-expanded="false"
-            aria-haspopup="listbox"
-            aria-controls="site-search-results"
-            aria-activedescendant=""
-          />
-          <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
-          <ul class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></ul>
+        <div
+          class="site-search-overlay site-search-panel"
+          id="site-search-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="site-search-label"
+          hidden
+        >
+          <div class="site-search-backdrop" id="site-search-backdrop" aria-hidden="true"></div>
+          <div class="site-search-dialog">
+            <div class="site-search-head">
+              <label class="site-search-label" id="site-search-label" for="site-search-input">Search Clockwork</label>
+              <button type="button" class="site-search-close" id="site-search-close" aria-label="Close search">Close</button>
+            </div>
+            <input
+              class="site-search-input"
+              id="site-search-input"
+              type="search"
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-haspopup="listbox"
+              aria-controls="site-search-results"
+            />
+            <p class="site-search-status" id="site-search-status" aria-live="polite"></p>
+            <ul class="site-search-results" id="site-search-results" role="listbox" aria-label="Search results"></ul>
+          </div>
         </div>
       </div>
     </header>

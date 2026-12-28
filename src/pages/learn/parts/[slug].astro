@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
+import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
+import Icon from '../../../components/Icon.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   EXAMPLE_TRAIN_PART_SLUGS,
@@ -63,12 +66,30 @@ const showExampleLink =
 ---
 
 <BaseLayout read title={title} description={description}>
-  <p class="eyebrow"><a class="eyebrow-link" href="/learn/parts/">Parts reference</a></p>
+  <p class="eyebrow">
+    <a class="eyebrow-link" href="/learn/parts/">Parts reference</a>
+    <span
+      class="course-visited"
+      data-course-visited
+      data-course-current={part.slug}
+      hidden
+    >
+      <span aria-hidden="true">&#10003;</span> Visited
+    </span>
+  </p>
+  <CourseModeToggle />
   <PartArticle entry={entry} def={def} keyNumbers={keyNumbers}>
     {
       guidedStep && (
         <p class="guided-link">
           <a href={`/learn/guided/${part.slug}/`}>Step {guidedStep} in the guided path</a>
+        </p>
+      )
+    }
+    {
+      index >= 0 && (
+        <p class="guided-link">
+          <a href={`/learn/intro/${part.slug}/`}>Read the introduction to this part</a>
         </p>
       )
     }
@@ -82,11 +103,11 @@ const showExampleLink =
   <section class="panel" aria-labelledby="part-try-it-heading">
     <h2 id="part-try-it-heading">Try it</h2>
     <p class="try-it">
-      <a class="try-it-link" href={tryItHref}>{tryItText}</a>
+      <a class="try-it-link" href={tryItHref}><Icon name="play" size={16} />{tryItText}</a>
       {
         showExampleLink && (
           <a class="try-it-link try-it-link--secondary" href={`/sandbox?train=example&part=${part.slug}`}>
-            Load the example train
+            <Icon name="play" size={16} />Load the example train
           </a>
         )
       }
@@ -138,18 +159,20 @@ const showExampleLink =
       {prevPart && prevSlug && (
         <li>
           <a class="reading-order-link" href={`/learn/parts/${prevSlug}/`}>
-            Previous: {prevPart.name}
+            <PrevNextArrow direction="prev" />Previous: {prevPart.name}
           </a>
         </li>
       )}
       {nextPart && nextSlug && (
         <li>
-          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}</a>
+          <a class="reading-order-link" href={`/learn/parts/${nextSlug}/`}>Next: {nextPart.name}<PrevNextArrow direction="next" /></a>
         </li>
       )}
     </ul>
   </nav>
 </BaseLayout>
+
+<script src="/scripts/course-mode.js" defer></script>
 
 <style>
   .eyebrow {
@@ -170,6 +193,18 @@ const showExampleLink =
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  }
+  .course-visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    margin-left: 0.75rem;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .course-visited[hidden] {
+    display: none;
   }
   .guided-link {
     margin: 0 0 0.25rem;
@@ -207,6 +242,7 @@ const showExampleLink =
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--brass);
@@ -277,6 +313,7 @@ const showExampleLink =
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--panel);

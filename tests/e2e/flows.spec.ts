@@ -29,7 +29,7 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
 }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Load the example train' }).click();
-  await expect(page).toHaveURL(/\/sandbox\?train=example/);
+  await expect(page).toHaveURL(/\/sandbox\/\?train=example/);
   await waitForSimulator(page);
 
   // B1 at UI level: the load alone shows only the example-train caption

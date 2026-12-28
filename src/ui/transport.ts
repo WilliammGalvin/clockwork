@@ -6,6 +6,7 @@
  * copy doc §5; phase status lines from copy doc §6.4.
  */
 import { isMuted, setMuted, unlockAudio } from './audio';
+import { uiIcon } from './icons';
 
 export type SpeedPresetId = 'study' | 'slow' | 'real';
 
@@ -94,6 +95,13 @@ export function mountTransport(
   const playBtn = document.createElement('button');
   playBtn.type = 'button';
   playBtn.className = 'sim-transport-play';
+  // Decorative glyph + text label spans: refresh() rewrites only the
+  // label text (and swaps the glyph), never the whole button, so the
+  // accessible name stays the visible text via aria-label below.
+  const playIcon = document.createElement('span');
+  playIcon.className = 'sim-transport-icon';
+  const playLabel = document.createElement('span');
+  playBtn.append(playIcon, playLabel);
   const badge = document.createElement('span');
   badge.className = 'sim-speed-badge';
   const status = document.createElement('span');
@@ -112,11 +120,17 @@ export function mountTransport(
   const muteBtn = document.createElement('button');
   muteBtn.type = 'button';
   muteBtn.className = 'sim-transport-mute';
+  const muteIcon = document.createElement('span');
+  muteIcon.className = 'sim-transport-icon';
+  muteIcon.replaceChildren(uiIcon('speaker'));
+  const muteLabel = document.createElement('span');
+  muteBtn.append(muteIcon, muteLabel);
 
   const presetBtns = new Map<SpeedPresetId, HTMLElement>();
 
   function refresh() {
-    playBtn.textContent = playing ? 'Pause' : 'Play';
+    playLabel.textContent = playing ? 'Pause' : 'Play';
+    playIcon.replaceChildren(uiIcon(playing ? 'pause' : 'play'));
     playBtn.setAttribute(
       'aria-label',
       playing ? 'Pause the simulation' : 'Play the simulation',
@@ -124,7 +138,7 @@ export function mountTransport(
     playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
     badge.textContent = badgeForPreset(preset);
     if (!minimal) {
-      muteBtn.textContent = isMuted() ? 'Turn sound on' : 'Turn sound off';
+      muteLabel.textContent = isMuted() ? 'Turn sound on' : 'Turn sound off';
       muteBtn.setAttribute('aria-pressed', isMuted() ? 'true' : 'false');
     }
     for (const [id, el] of presetBtns) {
@@ -199,7 +213,13 @@ export function mountTransport(
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sim-transport-action';
-    btn.textContent = label;
+    const iconName = label === 'Fit view' ? 'fit' : label === 'Open help' ? 'help' : 'layers';
+    const icon = document.createElement('span');
+    icon.className = 'sim-transport-icon';
+    icon.replaceChildren(uiIcon(iconName));
+    const text = document.createElement('span');
+    text.textContent = label;
+    btn.append(icon, text);
     btn.setAttribute('aria-label', ariaLabel);
     const onClick = () => fn?.();
     btn.addEventListener('click', onClick);

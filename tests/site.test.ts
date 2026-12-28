@@ -30,8 +30,8 @@ const LEARN_SLUGS = [
 describe('landing page', () => {
   test('contains both CTA hrefs', () => {
     const html = read('index.html');
-    expect(html).toContain('href="/sandbox"');
-    expect(html).toContain('href="/sandbox?train=example"');
+    expect(html).toContain('href="/sandbox/"');
+    expect(html).toContain('href="/sandbox/?train=example"');
     expect(html).toContain('>Horology</h1>');
     expect(html).toContain(
       'Horology is the study of timekeeping devices. This site explains',
@@ -104,6 +104,37 @@ describe('learn part pages', () => {
     expect(html).toContain('12');
   });
 
+  test('key numbers render as a semantic table on part pages', () => {
+    const html = read('learn/parts/centre-wheel/index.html');
+    expect(html).toMatch(
+      /<table class="key-numbers" aria-labelledby="part-key-numbers-heading"/,
+    );
+    expect(html).toMatch(/<th scope="row"[^>]*>Wheel<\/th>/);
+    expect(html).toMatch(/<td[^>]*>80 teeth<\/td>/);
+    expect(html).toMatch(/<th scope="row"[^>]*>Pinion<\/th>/);
+    expect(html).toMatch(/<td[^>]*>12 leaves<\/td>/);
+    expect(html).toMatch(/<th scope="row"[^>]*>per turn \(canonical\)<\/th>/);
+    expect(html).toMatch(/<td[^>]*>1 hour<\/td>/);
+    expect(html).not.toContain('key-numbers-list');
+  });
+
+  test('key numbers split packed non-geared lines into table rows', () => {
+    const html = read('learn/parts/pallet-fork/index.html');
+    expect(html).toMatch(/<th scope="row"[^>]*>Pallet span<\/th>/);
+    expect(html).toMatch(/<td[^>]*>60° \(2½ teeth\)<\/td>/);
+    expect(html).toMatch(/<td[^>]*>≈52°<\/td>/);
+  });
+
+  test('unparseable key numbers keep the list fallback', () => {
+    const dial = read('learn/parts/dial/index.html');
+    expect(dial).toContain('class="key-numbers-list"');
+    expect(dial).toContain('None. Sits on the Dial and hands layer.');
+    expect(dial).not.toContain('<table class="key-numbers"');
+    const hairspring = read('learn/parts/hairspring/index.html');
+    expect(hairspring).toContain('class="key-numbers-list"');
+    expect(hairspring).toContain('overcoil invented 1795');
+  });
+
   test('prev/next follows reading order', () => {
     const html = read('learn/parts/pallet-fork/index.html');
     expect(html).toContain('href="/learn/parts/escape-wheel/"');
@@ -150,6 +181,9 @@ describe('learn index and timeline', () => {
   test('guided step page carries step number, recall, try-it and reference link', () => {
     const html = read('learn/guided/centre-wheel/index.html');
     expect(html).toContain('Step 2 of 13 in the guided path');
+    expect(html).toContain('Flashcard:');
+    expect(html).toContain('Show answer');
+    expect(html).toContain('Hide answer');
     expect(html).toContain('How many times does the centre arbor turn per barrel turn?');
     expect(html).toContain('href="/sandbox?part=centre-wheel"');
     expect(html).toContain('href="/learn/parts/centre-wheel/"');

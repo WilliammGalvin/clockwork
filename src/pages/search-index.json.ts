@@ -21,8 +21,9 @@ const firstSentence = (text: string): string => {
  * and consumed client-side by public/scripts/site-search.js. No backend.
  */
 export const GET: APIRoute = async () => {
-  const [parts, types, timepieces, timeline, brands, guides, models, watchTypes] = await Promise.all([
+  const [parts, intros, types, timepieces, timeline, brands, guides, models, watchTypes] = await Promise.all([
     getCollection('parts'),
+    getCollection('intros'),
     getCollection('types'),
     getCollection('timepieces'),
     getCollection('timeline'),
@@ -57,6 +58,14 @@ export const GET: APIRoute = async () => {
         href: `/learn/parts/${part!.slug}/`,
         group: 'Parts reference',
         snippet: [part!.tier1, part!.role].filter(Boolean).join(' '),
+      }),
+    ),
+    ...READING_ORDER.map(
+      (slug): SearchEntry => ({
+        title: `Introduction to the ${bySlug.get(slug)?.name ?? slug}`,
+        href: `/learn/intro/${slug}/`,
+        group: 'Part introductions',
+        snippet: intros.find((e) => e.data.slug === slug)?.data.overview ?? '',
       }),
     ),
     ...GUIDED_STEPS.map(

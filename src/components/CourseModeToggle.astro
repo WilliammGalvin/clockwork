@@ -1,0 +1,67 @@
+---
+// Course mode toggle. A native checkbox is used rather than a
+// switch-pattern button: this is a persistent on/off setting, and the
+// native control gives keyboard toggle (Space), checked state, and the
+// accessible name from its label for free, with no ARIA to maintain.
+// Behaviour lives in public/scripts/course-mode.js (CSP forbids inline
+// scripts). The wrapper starts hidden and the script reveals it, so
+// with no JavaScript the control is absent rather than inert.
+---
+
+<div class="course-mode" data-course-mode-root hidden>
+  <label class="course-mode-label">
+    <input
+      type="checkbox"
+      class="course-mode-input"
+      data-course-toggle
+      aria-describedby="course-mode-hint"
+    />
+    <span>Course mode</span>
+  </label>
+  <p id="course-mode-hint" class="course-mode-hint">
+    Your progress stays in this browser.
+  </p>
+  <span class="course-mode-sr" role="status" data-course-status></span>
+</div>
+
+<style>
+  .course-mode {
+    margin-top: 0.75rem;
+  }
+  .course-mode[hidden] {
+    display: none;
+  }
+  .course-mode-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .course-mode-input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--brass);
+    cursor: pointer;
+  }
+  .course-mode-input:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .course-mode-hint {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .course-mode-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

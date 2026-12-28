@@ -67,6 +67,21 @@ test('landing page has no serious/critical axe violations', async ({ page }) => 
   await expectNoSeriousOrCritical(page, '/');
 });
 
+test('landing page with search overlay open has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Horology' })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  // Combobox role: the dialog shares this accessible name.
+  const input = page.getByRole('combobox', { name: 'Search Clockwork' });
+  await expect(input).toBeFocused();
+  await input.fill('hairspring');
+  await expect(page.getByRole('option', { name: /Hairspring/ }).first()).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /Search Clockwork/ })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/ (search open)');
+});
+
 test('Learn index has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn');
   await expect(page.getByRole('heading', { name: 'Learn', exact: true })).toBeVisible();
@@ -97,12 +112,46 @@ test('Guided path index has no serious/critical axe violations', async ({ page }
   await expectNoSeriousOrCritical(page, '/learn/guided/');
 });
 
+test('Guided path index with course mode on has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:visited',
+      JSON.stringify(['mainspring-barrel']),
+    );
+  });
+  await page.goto('/learn/guided/');
+  await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await expectNoSeriousOrCritical(page, '/learn/guided/ (course mode on)');
+});
+
+test('Part page with course mode on has no serious/critical axe violations', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:visited',
+      JSON.stringify(['pallet-fork']),
+    );
+  });
+  await page.goto('/learn/parts/pallet-fork/');
+  await expect(page.locator('[data-course-visited]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/parts/pallet-fork/ (course mode on)');
+});
+
 test('Guided step page (centre wheel) has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/guided/centre-wheel/');
   await expect(
     page.getByRole('heading', { name: 'Meet the centre wheel' }),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/');
+});
+
+test('Part introduction (centre wheel) has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/intro/centre-wheel/');
+  await expect(page.getByRole('heading', { name: 'Centre wheel and pinion' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/intro/centre-wheel/');
 });
 
 test('Guided overview has no serious/critical axe violations', async ({ page }) => {
@@ -146,6 +195,18 @@ test('simulator with the example train loaded has no serious/critical axe violat
     'Example train loaded. Take it apart and rebuild it.',
   );
   await expectNoSeriousOrCritical(page, '/sandbox?train=example');
+});
+
+test('mobile sandbox warning dialog open has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/parts/pallet-fork/');
+  await page.getByRole('link', { name: 'Open the pallet fork in the sandbox' }).click();
+  const dialog = page.locator('#sim-mobile-warning');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('The sandbox works best on a larger screen');
+  await expectNoSeriousOrCritical(page, '/sandbox mobile warning dialog');
 });
 
 test('embedded working model (mounted) has no serious/critical axe violations', async ({

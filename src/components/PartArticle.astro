@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { render, type CollectionEntry } from 'astro:content';
 import type { PartDef } from '../data/types';
+import { parseKeyNumberRows } from '../data/learn';
+import Icon from './Icon.astro';
 
 interface Props {
   entry: CollectionEntry<'parts'>;
@@ -29,6 +31,8 @@ if (!hasImage) {
     `Learn page ${part.slug}: missing reference image at public/assets/learn/${part.slug}.png. Run node scripts/audit-parts/learn-images.mjs`,
   );
 }
+
+const keyRows = parseKeyNumberRows(keyNumbers);
 
 const layerLabel: Record<string, string> = {
   mainplate: 'Mainplate',
@@ -81,11 +85,26 @@ const layerLabel: Record<string, string> = {
   <h2 id="part-key-numbers-heading">Key numbers</h2>
   {
     keyNumbers.length > 0 ? (
-      <ul class="key-numbers">
-        {keyNumbers.map((line) => (
-          <li>{line}</li>
-        ))}
-      </ul>
+      keyRows ? (
+        <div class="key-numbers-scroll">
+          <table class="key-numbers" aria-labelledby="part-key-numbers-heading">
+            <tbody>
+              {keyRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  <td>{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ul class="key-numbers-list">
+          {keyNumbers.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      )
     ) : (
       <p>None.</p>
     )
@@ -101,7 +120,7 @@ const layerLabel: Record<string, string> = {
         {part.history.map((item) => (
           <li class="history-item">
             <span class="history-date">{item.date}:</span> {item.text}{' '}
-            <a class="source-link" href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source</a>
+            <a class="source-link" href={item.sourceUrl} rel="noopener" aria-label={`Source for ${item.date}, ${part.name}`}>Source<Icon name="external" size={14} /></a>
           </li>
         ))}
       </ul>
@@ -169,21 +188,52 @@ const layerLabel: Record<string, string> = {
     border-radius: 0.375rem;
     color: var(--muted);
   }
+  .key-numbers-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
   .key-numbers {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .key-numbers th,
+  .key-numbers td {
+    padding: 0.5rem 0;
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+  .key-numbers th {
+    width: 42%;
+    padding-inline-end: 1rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .key-numbers td {
+    color: var(--text);
+  }
+  .key-numbers tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .key-numbers tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .key-numbers-list {
     margin: 0;
     padding: 0;
     list-style: none;
     font-variant-numeric: tabular-nums;
   }
-  .key-numbers li {
+  .key-numbers-list li {
     display: flex;
     align-items: center;
-    min-height: 44px;
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--border);
     color: var(--text);
   }
-  .key-numbers li:last-child {
+  .key-numbers-list li:last-child {
     border-bottom: 0;
   }
   .panel .home-layer {
@@ -211,7 +261,10 @@ const layerLabel: Record<string, string> = {
   .source-link {
     display: inline-flex;
     align-items: center;
+    gap: 0.3rem;
     min-height: 44px;
+    font-size: 0.85rem;
+    color: var(--faint);
   }
   .part-content {
     color: var(--text);

@@ -2,7 +2,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PartArticle from '../../../components/PartArticle.astro';
+import PrevNextArrow from '../../../components/PrevNextArrow.astro';
+import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
+import Icon from '../../../components/Icon.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   GUIDED_STEPS,
@@ -65,8 +68,24 @@ const tryItHref = part
       <li><a href="/learn/guided/">Guided path</a></li>
       <li aria-hidden="true">/</li>
       <li aria-current="page">{step.title}</li>
+      {
+        part && (
+          <li>
+            <span
+              class="course-visited"
+              data-course-visited
+              data-course-current={part.slug}
+              hidden
+            >
+              <span aria-hidden="true">&#10003;</span> Visited
+            </span>
+          </li>
+        )
+      }
     </ol>
   </nav>
+
+  <CourseModeToggle />
 
   {
     isOverview ? (
@@ -75,16 +94,16 @@ const tryItHref = part
         <h1>{step.title}</h1>
         <p class="lead">{step.intro}</p>
         <p class="step-links">
-          <a class="step-cta" href="/learn/guided/mainspring-barrel/">Start with the barrel</a>
+          <a class="step-cta" href="/learn/guided/mainspring-barrel/">Start with the barrel<Icon name="arrow-right" size={16} /></a>
           <a class="step-cta step-cta--secondary" href="/learn/parts/going-train/">
-            Read the going train overview
+            Read the going train overview<Icon name="book" size={16} />
           </a>
         </p>
         <section class="panel" aria-labelledby="overview-sandbox-heading">
           <h2 id="overview-sandbox-heading">{OVERVIEW_SANDBOX_PANEL.heading}</h2>
           {OVERVIEW_SANDBOX_PANEL.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
           <p class="overview-sandbox-link">
-            <a href="/sandbox">Open the sandbox</a>
+            <a href="/sandbox"><Icon name="flask" size={16} />Open the sandbox</a>
           </p>
         </section>
       </>
@@ -94,6 +113,9 @@ const tryItHref = part
         <>
           <p class="step-kicker">
             Step {stepNumber} of {READING_ORDER.length} in the guided path
+          </p>
+          <p class="intro-link-line">
+            <a href={`/learn/intro/${part.slug}/`}>New to this part? Read its introduction</a>
           </p>
           <PartArticle entry={entry} def={def} keyNumbers={keyNumbers} heading={step.title}>
             <p class="step-intro">{step.intro}</p>
@@ -106,7 +128,15 @@ const tryItHref = part
   <section class="panel" aria-labelledby="guided-recall-heading">
     <h2 id="guided-recall-heading">Before you move on</h2>
     <details class="recall">
-      <summary>{step.recallQuestion}</summary>
+      <summary>
+        <span class="recall-main">
+          <span class="recall-eyebrow">Flashcard:</span>
+          <span class="recall-question">{step.recallQuestion}</span>
+        </span>
+        <span class="recall-action recall-action--show" aria-hidden="true">Show answer</span>
+        <span class="recall-action recall-action--hide" aria-hidden="true">Hide answer</span>
+        <span class="recall-marker" aria-hidden="true" />
+      </summary>
       <p>{step.recallAnswer}</p>
     </details>
   </section>
@@ -121,7 +151,7 @@ const tryItHref = part
       <section class="panel" aria-labelledby="guided-try-it-heading">
         <h2 id="guided-try-it-heading">Try it</h2>
         <p class="try-it">
-          <a class="try-it-link" href={tryItHref}>{tryItText}</a>
+          <a class="try-it-link" href={tryItHref}><Icon name="play" size={16} />{tryItText}</a>
         </p>
         <p class="reference-link">
           Reference: <a href={`/learn/parts/${part.slug}/`}>{part.name}</a>
@@ -136,7 +166,7 @@ const tryItHref = part
         prevStep && (
           <li>
             <a class="reading-order-link" href={`/learn/guided/${prevStep.slug}/`}>
-              Previous: {prevStep.title}
+              <PrevNextArrow direction="prev" />Previous: {prevStep.title}
             </a>
           </li>
         )
@@ -145,14 +175,14 @@ const tryItHref = part
         nextStep ? (
           <li>
             <a class="reading-order-link" href={`/learn/guided/${nextStep.slug}/`}>
-              Next: {nextStep.title}
+              Next: {nextStep.title}<PrevNextArrow direction="next" />
             </a>
           </li>
         ) : (
           isLastStep && (
             <li>
               <a class="reading-order-link" href="/sandbox?train=example">
-                Load the example train
+                <Icon name="play" size={16} />Load the example train<PrevNextArrow direction="next" />
               </a>
             </li>
           )
@@ -162,6 +192,7 @@ const tryItHref = part
   </nav>
 
   <script src="/scripts/guided-progress.js" defer></script>
+  <script src="/scripts/course-mode.js" defer></script>
 </BaseLayout>
 
 <style>
@@ -190,8 +221,19 @@ const tryItHref = part
     text-underline-offset: 0.2em;
   }
   }
+  .course-visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .course-visited[hidden] {
+    display: none;
+  }
   .step-kicker {
-    margin: 0 0 0.5rem;
+    margin: 0 0 0.75rem;
     color: var(--brass);
     font-family: 'Silkscreen', monospace;
     font-size: 0.95rem;
@@ -213,6 +255,26 @@ const tryItHref = part
     color: var(--text);
     line-height: 1.55;
   }
+  .intro-link-line {
+    margin: 0 0 0.25rem;
+    font-size: 0.95rem;
+  }
+  .intro-link-line a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  @media (hover: hover) {
+    .intro-link-line a:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .intro-link-line a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
   .step-links {
     display: flex;
     flex-wrap: wrap;
@@ -223,6 +285,7 @@ const tryItHref = part
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--brass);
@@ -262,6 +325,7 @@ const tryItHref = part
   .overview-sandbox-link a {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     color: var(--brass);
   }
@@ -269,22 +333,101 @@ const tryItHref = part
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
+  .recall {
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .recall[open] {
+    border-color: var(--brass);
+    background: color-mix(in srgb, var(--brass) 8%, var(--panel-deep));
+  }
+  @media (hover: hover) {
+    .recall:hover {
+      border-color: var(--brass);
+    }
+  }
   .recall summary {
     display: flex;
     align-items: center;
+    gap: 0.75rem;
     min-height: 44px;
+    padding: 0.85rem 1rem;
+    border-radius: 0.375rem;
     cursor: pointer;
     color: var(--text);
+    list-style: none;
+  }
+  .recall summary::-webkit-details-marker {
+    display: none;
+  }
+  .recall-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .recall-eyebrow {
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+  }
+  .recall-question {
     font-weight: 600;
+  }
+  .recall-action {
+    flex: none;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+    white-space: nowrap;
+  }
+  .recall-action--hide {
+    display: none;
+  }
+  .recall[open] .recall-action--hide {
+    display: inline;
+  }
+  .recall[open] .recall-action--show {
+    display: none;
+  }
+  .recall-marker {
+    flex: none;
+    width: 0;
+    height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--brass);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .recall-marker {
+      transition: transform 160ms ease;
+    }
+  }
+  .recall[open] .recall-marker {
+    transform: rotate(90deg);
   }
   .recall summary:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
   .recall p {
-    margin-top: 0.5rem;
+    margin: 0;
+    padding: 0 1rem 1rem;
     color: var(--muted);
     line-height: 1.55;
+  }
+  @media (max-width: 600px) {
+    .recall summary {
+      flex-wrap: wrap;
+    }
+    .recall-main {
+      flex-basis: 100%;
+    }
+    .recall-action {
+      margin-left: auto;
+    }
   }
   .try-it {
     display: flex;
@@ -297,6 +440,7 @@ const tryItHref = part
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--brass);
@@ -338,6 +482,7 @@ const tryItHref = part
     font-family: 'Silkscreen', monospace;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 1rem;
     background: var(--panel);

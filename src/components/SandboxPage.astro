@@ -19,7 +19,35 @@ const { canonicalPath } = Astro.props;
   description="Place the parts, mesh the gears, and watch the escapement tick. Learn how a watch movement works."
   canonicalPath={canonicalPath}
 >
-  <h1>Sandbox</h1>
+  <h1 tabindex="-1">Sandbox</h1>
+  <!-- Mobile warning (copy doc section 20): a native dialog that only
+       script opens, so the page stays usable and indexable without
+       it. The bundled page script gates the simulator boot on it. -->
+  <dialog
+    id="sim-mobile-warning"
+    aria-labelledby="sim-mobile-warning-heading"
+    aria-describedby="sim-mobile-warning-body"
+  >
+    <h2 id="sim-mobile-warning-heading">The sandbox works best on a larger screen</h2>
+    <p id="sim-mobile-warning-body">
+      The sandbox needs room for the plate, the part tray and the controls. On a phone it can
+      feel cramped, and dragging parts is fiddly. A desktop or laptop gives you a much larger
+      build area, with room to see the whole movement.
+    </p>
+    <label class="sim-mobile-warning-remember" for="sim-mobile-warning-remember">
+      <input type="checkbox" id="sim-mobile-warning-remember" checked aria-describedby="sim-mobile-warning-helper" />
+      <span>Remember my choice</span>
+    </label>
+    <p class="sim-mobile-warning-helper" id="sim-mobile-warning-helper">
+      If you leave this ticked, we will not show this warning again on this device.
+    </p>
+    <div class="sim-mobile-warning-actions">
+      <button type="button" id="sim-mobile-warning-back">Back to previous page</button>
+      <button type="button" id="sim-mobile-warning-continue" class="sim-mobile-warning-primary">
+        Continue and remember my choice
+      </button>
+    </div>
+  </dialog>
   <p data-sim-loading id="sim-loading">Loading the movement…</p>
   <div id="sim-root"></div>
   <div id="sim-chunk-failure" hidden>
@@ -46,6 +74,73 @@ const { canonicalPath } = Astro.props;
   #sim-root {
     min-height: 24rem;
   }
+  #sim-mobile-warning {
+    width: min(26rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    box-sizing: border-box;
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--panel);
+    color: var(--text);
+  }
+  #sim-mobile-warning::backdrop {
+    background: rgb(13 7 20 / 70%);
+  }
+  #sim-mobile-warning h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  #sim-mobile-warning p {
+    margin: 0 0 1rem;
+  }
+  .sim-mobile-warning-remember {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .sim-mobile-warning-remember input {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    accent-color: var(--brass);
+  }
+  .sim-mobile-warning-helper {
+    margin: 0 0 1.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .sim-mobile-warning-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .sim-mobile-warning-actions button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--brass);
+    background: transparent;
+    color: var(--brass);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sim-mobile-warning-actions .sim-mobile-warning-primary {
+    background: var(--brass);
+    color: var(--panel-deep);
+  }
+  .sim-mobile-warning-actions button:focus-visible,
+  .sim-mobile-warning-remember input:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
   @media (max-width: 899px) {
     :global(#main) {
       padding: 1rem 0.75rem;
@@ -57,12 +152,23 @@ const { canonicalPath } = Astro.props;
 </style>
 
 <script>
+  import { maybeShowMobileSandboxWarning } from '../ui/sandbox-mobile-warning';
+
   const root = document.getElementById('sim-root');
   const failure = document.getElementById('sim-chunk-failure');
   const retry = document.getElementById('sim-retry');
   retry?.addEventListener('click', () => location.reload());
 
   async function boot() {
+    // Mobile warning first (copy doc section 20): showModal makes
+    // the page inert behind it, and the simulator chunk is not even
+    // requested until the visitor continues. Query-string deep
+    // links are untouched, so they still apply after dismissing.
+    const warningDialog = document.getElementById('sim-mobile-warning');
+    const warningOutcome = await maybeShowMobileSandboxWarning(
+      warningDialog instanceof HTMLDialogElement ? warningDialog : null,
+    );
+    if (warningOutcome === 'back') return;
     try {
       const mod = await import('../ui/simulator-app');
       if (root) {

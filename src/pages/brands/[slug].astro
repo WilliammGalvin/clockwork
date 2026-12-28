@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PrevNextArrow from '../../components/PrevNextArrow.astro';
 import { TIMEPIECE_BRAND_SLUG } from '../../data/timepiece-brands';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -190,7 +191,7 @@ const inHouseWord =
         prevBrand && (
           <li>
             <a class="brand-order-link" href={`/brands/${prevBrand.slug}/`}>
-              Older: {prevBrand.name}
+              <PrevNextArrow direction="prev" />Older: {prevBrand.name}
             </a>
           </li>
         )
@@ -199,7 +200,7 @@ const inHouseWord =
         nextBrand && (
           <li>
             <a class="brand-order-link" href={`/brands/${nextBrand.slug}/`}>
-              Newer: {nextBrand.name}
+              Newer: {nextBrand.name}<PrevNextArrow direction="next" />
             </a>
           </li>
         )
@@ -274,7 +275,8 @@ const inHouseWord =
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--brass);
+    font-size: 0.85rem;
+    color: var(--faint);
   }
   .panel {
     margin-top: 1.25rem;
@@ -392,7 +394,8 @@ const inHouseWord =
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--brass);
+    font-size: 0.85rem;
+    color: var(--faint);
     text-underline-offset: 0.2em;
   }
   .brand-order ul {

@@ -137,10 +137,21 @@ test('guided overview teaches building in the sandbox', async ({ page }) => {
 test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
   await page.goto('/learn/guided/centre-wheel/');
   const summary = page.locator('.recall summary');
+  // Flashcard treatment (copy doc §3.14): accessible name now opens with
+  // "Flashcard:" before the question; the Show/Hide hint is decorative
+  // (aria-hidden) because native <details> already announces expanded.
+  await expect(summary).toContainText('Flashcard:');
+  await expect(summary).toContainText(
+    'How many times does the centre arbor turn per barrel turn?',
+  );
+  await expect(page.locator('.recall-action--show')).toBeVisible();
+  await expect(page.locator('.recall-action--hide')).toBeHidden();
   await expect(page.locator('.recall p')).toBeHidden();
   await summary.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.recall p')).toContainText('Seven times.');
+  await expect(page.locator('.recall-action--show')).toBeHidden();
+  await expect(page.locator('.recall-action--hide')).toBeVisible();
 });
 
 test('step try-it deep-links into the simulator', async ({ page }) => {
@@ -161,6 +172,62 @@ test('reference path opens the parts reference page and part pages link back to 
   ).toBeVisible();
   await page.getByRole('link', { name: 'Step 7 in the guided path' }).click();
   await expect(page).toHaveURL(/\/learn\/guided\/pallet-fork\/$/);
+});
+
+test('guided index reaches a part introduction, which leads into its guided step', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await page
+    .getByRole('link', { name: 'Introduction to the Centre wheel and pinion' })
+    .click();
+  await expect(page).toHaveURL(/\/learn\/intro\/centre-wheel\/$/);
+  await expect(page.getByRole('heading', { name: 'Centre wheel and pinion' })).toBeVisible();
+  await expect(page.locator('.eyebrow')).toContainText('Introduction · Step 2 of 13');
+  await expect(page.getByRole('heading', { name: 'What it is' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Why read this first' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Previous introduction: Mainspring barrel' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Next introduction: Third wheel and pinion' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Read the Centre wheel and pinion reference' }),
+  ).toHaveAttribute('href', '/learn/parts/centre-wheel/');
+
+  await page
+    .getByRole('link', { name: 'Continue to step 2: Meet the centre wheel' })
+    .click();
+  await expect(page).toHaveURL(/\/learn\/guided\/centre-wheel\/$/);
+  await expect(
+    page.getByRole('link', { name: 'New to this part? Read its introduction' }),
+  ).toHaveAttribute('href', '/learn/intro/centre-wheel/');
+});
+
+test('every part has an introduction, including going-train', async ({ page }) => {
+  const slugs = [
+    'mainspring-barrel',
+    'centre-wheel',
+    'third-wheel',
+    'fourth-wheel',
+    'going-train',
+    'escape-wheel',
+    'pallet-fork',
+    'balance-wheel',
+    'hairspring',
+    'bridges-and-cocks',
+    'mainplate-and-jewels',
+    'dial',
+    'hands',
+  ];
+  for (const slug of slugs) {
+    const response = await page.goto(`/learn/intro/${slug}/`);
+    expect(response?.status(), slug).toBe(200);
+    await expect(page.getByRole('heading', { name: 'What it is' })).toBeVisible();
+  }
+  await page.goto('/learn/parts/going-train/');
+  await expect(
+    page.getByRole('link', { name: 'Read the introduction to this part' }),
+  ).toHaveAttribute('href', '/learn/intro/going-train/');
 });
 
 test('watch types reachable from hub card and dropdown, standards index navigates', async ({ page }) => {
