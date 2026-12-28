@@ -18,8 +18,9 @@ connections: >-
 inSimulator: >-
   Flick the rim (drag it in a small circle) or use the inspector's Flick
   button. Coupled and running, it settles near 290° of amplitude; on its
-  own, it swings and slowly comes to rest. The escapement does not drive its
-  rate. It only tops it up.
+  own, it swings and slowly comes to rest. Take the balance away while
+  the fork is engaged and the train locks at the pallets. The escapement
+  does not drive its rate. It only tops it up.
 history:
   - date: "1675"
     text: >-

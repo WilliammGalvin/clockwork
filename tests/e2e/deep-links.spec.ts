@@ -79,11 +79,11 @@ test('?part= on a non-empty plate highlights without clearing; ?train=example as
   );
 });
 
-test('Learn part page Try-it CTA lands in the simulator with the part highlighted', async ({
+test('Learn part page Try-it CTA lands in the sandbox with the part highlighted', async ({
   page,
 }) => {
   await page.goto('/learn/parts/pallet-fork/');
-  await page.getByRole('link', { name: 'Open the pallet fork in the simulator' }).click();
+  await page.getByRole('link', { name: 'Open the pallet fork in the sandbox' }).click();
   await expect(page).toHaveURL(/\/sandbox\?part=pallet-fork/);
   await waitForSimulator(page);
   await expect(trayItem(page, 'pallet-fork')).toHaveClass(/sim-tray-item--highlighted/);

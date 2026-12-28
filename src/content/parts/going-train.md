@@ -20,8 +20,10 @@ connections: >-
 inSimulator: >-
   A wheel meshes a pinion of the same module, at the right distance and
   height. Build the canonical chain, branch it, or close a loop and
-  lock it. Speeds are set backwards from the escapement, so whatever you build,
-  the inspector shows each shaft's implied period.
+  lock it. Close a loop of gears and it locks itself: remove one link
+  in the red loop to free it. Speeds are set backwards from the
+  escapement, so whatever you build, the inspector shows each shaft's
+  implied period.
 history: []
 seeAlso:
   - mainspring-barrel
