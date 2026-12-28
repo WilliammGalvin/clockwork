@@ -51,9 +51,11 @@ const partStepCount = READING_ORDER.length;
     color: var(--brass);
     text-decoration: none;
   }
-  .eyebrow-link:hover {
+  @media (hover: hover) {
+    .eyebrow-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
   }
   h1 {
     margin: 0 0 1rem;
@@ -85,10 +87,12 @@ const partStepCount = READING_ORDER.length;
     color: var(--text);
     text-decoration: none;
   }
-  .step-link:hover {
+  @media (hover: hover) {
+    .step-link:hover {
     border-color: var(--brass);
     color: var(--brass);
     text-decoration: none;
+  }
   }
   .step-link:focus-visible {
     outline: 2px solid var(--brass);

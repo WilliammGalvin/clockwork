@@ -69,19 +69,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     font-weight: 400;
     text-decoration: none;
   }
-  .btn:hover {
+  @media (hover: hover) {
+    .btn:hover {
     border-color: var(--brass);
     color: var(--brass);
     text-decoration: none;
+  }
   }
   .btn--cta {
     background: var(--brass);
     border-color: var(--brass);
     color: var(--panel-deep);
   }
-  .btn--cta:hover {
+  @media (hover: hover) {
+    .btn--cta:hover {
     background: var(--brass);
     color: var(--panel-deep);
+  }
   }
   .btn:focus-visible {
     outline: 2px solid var(--brass);

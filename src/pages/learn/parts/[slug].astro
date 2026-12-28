@@ -148,9 +148,11 @@ const showExampleLink =
     color: var(--brass);
     text-decoration: none;
   }
-  .eyebrow-link:hover {
+  @media (hover: hover) {
+    .eyebrow-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
   }
   .guided-link {
     margin: 0 0 0.25rem;
@@ -202,12 +204,16 @@ const showExampleLink =
     border-color: var(--border);
     color: var(--brass);
   }
-  .try-it-link:hover {
+  @media (hover: hover) {
+    .try-it-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .try-it-link--secondary:hover {
+  }
+  @media (hover: hover) {
+    .try-it-link--secondary:hover {
     border-color: var(--brass);
+  }
   }
   .try-it-link:focus-visible {
     outline: 2px solid var(--brass);
@@ -231,10 +237,12 @@ const showExampleLink =
     color: var(--text);
     text-decoration: none;
   }
-  .see-also-link:hover {
+  @media (hover: hover) {
+    .see-also-link:hover {
     border-color: var(--brass);
     color: var(--brass);
     text-decoration: none;
+  }
   }
   .see-also-link:focus-visible {
     outline: 2px solid var(--brass);
@@ -260,10 +268,12 @@ const showExampleLink =
     color: var(--text);
     text-decoration: none;
   }
-  .reading-order-link:hover {
+  @media (hover: hover) {
+    .reading-order-link:hover {
     border-color: var(--brass);
     color: var(--brass);
     text-decoration: none;
+  }
   }
   .reading-order-link:focus-visible {
     outline: 2px solid var(--brass);

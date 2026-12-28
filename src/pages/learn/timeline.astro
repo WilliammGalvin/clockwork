@@ -216,10 +216,12 @@ function primaryId(entry: (typeof timeline)[number]): string {
     font-variant-numeric: tabular-nums;
     text-decoration: none;
   }
-  .date-chip:hover {
+  @media (hover: hover) {
+    .date-chip:hover {
     border-color: var(--brass);
     color: var(--brass);
     text-decoration: none;
+  }
   }
   .date-chip:focus-visible {
     outline: 2px solid var(--brass);
@@ -302,6 +304,11 @@ function primaryId(entry: (typeof timeline)[number]): string {
     border: 1px solid var(--border);
     border-radius: 0.375rem;
     color: var(--muted);
+  }
+  /* Sentence-internal link: keep it inline, but extend the hit area
+     vertically to at least the WCAG 2.5.8 24px minimum. */
+  .note a {
+    padding-block: 0.3rem;
   }
   @media (max-width: 899px) {
     .panel {

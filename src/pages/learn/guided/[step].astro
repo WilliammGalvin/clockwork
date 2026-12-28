@@ -175,9 +175,11 @@ const tryItHref = part
     color: var(--brass);
     text-decoration: none;
   }
-  .breadcrumb a:hover {
+  @media (hover: hover) {
+    .breadcrumb a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
   }
   .step-kicker {
     margin: 0 0 0.5rem;
@@ -285,9 +287,11 @@ const tryItHref = part
     text-decoration: none;
     font-weight: 400;
   }
-  .try-it-link:hover {
+  @media (hover: hover) {
+    .try-it-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
   }
   .try-it-link:focus-visible {
     outline: 2px solid var(--brass);
@@ -323,10 +327,12 @@ const tryItHref = part
     color: var(--text);
     text-decoration: none;
   }
-  .reading-order-link:hover {
+  @media (hover: hover) {
+    .reading-order-link:hover {
     border-color: var(--brass);
     color: var(--brass);
     text-decoration: none;
+  }
   }
   .reading-order-link:focus-visible {
     outline: 2px solid var(--brass);

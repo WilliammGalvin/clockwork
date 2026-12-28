@@ -151,9 +151,11 @@ const groups = STANDARD_GROUPS.map((group) => ({
     color: var(--brass);
     text-decoration: none;
   }
-  .eyebrow-link:hover {
+  @media (hover: hover) {
+    .eyebrow-link:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
   }
   .eyebrow-link:focus-visible {
     outline: 2px solid var(--brass);
@@ -254,10 +256,12 @@ const groups = STANDARD_GROUPS.map((group) => ({
     font-weight: 400;
     text-decoration: none;
   }
-  .btn:hover {
+  @media (hover: hover) {
+    .btn:hover {
     background: var(--brass);
     color: var(--panel-deep);
     text-decoration: none;
+  }
   }
   .btn:focus-visible {
     outline: 2px solid var(--brass);

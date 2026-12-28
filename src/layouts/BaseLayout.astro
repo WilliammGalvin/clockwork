@@ -56,6 +56,7 @@ const LEARN_MENU_PATHS = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -533,43 +534,6 @@ const LEARN_MENU_PATHS = [
       <slot />
     </main>
     <footer class="site-footer">Built with ❤️ by William Galvin</footer>
-    <script>
-      const learnButton = document.querySelector<HTMLButtonElement>('.nav-dropdown-button');
-      const learnMenu = document.getElementById('learn-menu');
-      if (learnButton && learnMenu) {
-        const setOpen = (open: boolean) => {
-          learnButton.setAttribute('aria-expanded', String(open));
-          learnMenu.hidden = !open;
-        };
-        learnButton.addEventListener('click', () => {
-          setOpen(learnMenu.hidden !== false);
-        });
-        document.addEventListener('click', (event) => {
-          if (
-            !learnMenu.hidden &&
-            !(event.target instanceof Element && event.target.closest('.nav-item--dropdown'))
-          ) {
-            setOpen(false);
-          }
-        });
-        // Tabbing past the last item (or back out) closes the menu, so it
-        // never stays open over the page while focus is elsewhere.
-        const dropdownItem = learnButton.closest<HTMLElement>('.nav-item--dropdown');
-        dropdownItem?.addEventListener('focusout', (event: FocusEvent) => {
-          if (
-            event.relatedTarget instanceof Node &&
-            !dropdownItem.contains(event.relatedTarget)
-          ) {
-            setOpen(false);
-          }
-        });
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && !learnMenu.hidden) {
-            setOpen(false);
-            learnButton.focus();
-          }
-        });
-      }
-    </script>
+    <script src="/scripts/learn-menu.js" defer></script>
   </body>
 </html>

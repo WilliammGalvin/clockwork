@@ -62,9 +62,12 @@ describe('cache rules: immutable assets, HTML excluded (Task 7)', () => {
       const cc = (entry.headers ?? []).find((h) => h.key === 'Cache-Control');
       if (cc) bySource.set(entry.source, cc.value);
     }
+    // Only /_astro/ filenames are content-hashed. public/ asset and font
+    // filenames are stable, so they revalidate daily instead of being
+    // frozen immutably (an update would otherwise never propagate).
     expect(bySource.get('/_astro/(.*)')).toBe('public, max-age=31536000, immutable');
-    expect(bySource.get('/assets/(.*)')).toBe('public, max-age=31536000, immutable');
-    expect(bySource.get('/fonts/(.*)')).toBe('public, max-age=31536000, immutable');
+    expect(bySource.get('/assets/(.*)')).toBe('public, max-age=86400, must-revalidate');
+    expect(bySource.get('/fonts/(.*)')).toBe('public, max-age=86400, must-revalidate');
   });
 
   test('catch-all HTML rule revalidates and is never immutable', () => {

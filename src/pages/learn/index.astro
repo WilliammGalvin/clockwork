@@ -167,9 +167,11 @@ const groups = LEARN_GROUPS.map((group) => ({
     border-radius: 0.375rem;
     text-decoration: none;
   }
-  .part-link:hover {
+  @media (hover: hover) {
+    .part-link:hover {
     border-color: var(--brass);
     text-decoration: none;
+  }
   }
   .part-link:focus-visible {
     outline: 2px solid var(--brass);

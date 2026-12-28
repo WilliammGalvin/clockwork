@@ -10,7 +10,9 @@ describe('vercel.json production config (Task 13 Step 1)', () => {
   test('CSP default-src self, cleanUrls, trailing-slash policy', () => {
     const cfg = JSON.parse(readRoot('vercel.json'));
     expect(cfg.cleanUrls).toBe(true);
-    expect(cfg.trailingSlash).toBe(false);
+    // Internal hrefs, canonicals and sitemap locs all carry trailing
+    // slashes, so the deployed site must serve them without a redirect.
+    expect(cfg.trailingSlash).toBe(true);
     const headerValues: Record<string, string> = {};
     for (const entry of cfg.headers ?? []) {
       for (const h of entry.headers ?? []) headerValues[h.key] = h.value;
@@ -27,6 +29,10 @@ describe('vercel.json production config (Task 13 Step 1)', () => {
     }
     expect(bySource.get('/_astro/(.*)')).toContain('immutable');
     expect(bySource.get('/(.*)')).toContain('must-revalidate');
+    // public/ asset and font filenames are not content-hashed, so they
+    // must revalidate instead of being cached immutably for a year.
+    expect(bySource.get('/assets/(.*)')).not.toContain('immutable');
+    expect(bySource.get('/fonts/(.*)')).not.toContain('immutable');
   });
 });
 
