@@ -321,4 +321,17 @@ const watchTypes = defineCollection({
   }),
 });
 
-export const collections = { parts, types, timepieces, timeline, brands, guides, models, watchTypes };
+// One introduction per Learn part (copy doc section 20), read before the
+// guided step at /learn/intro/<slug>/. Copy restates only what the parts
+// collection and guided steps already source; parity with READING_ORDER
+// is enforced by the content validator, not here.
+const intros = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/intros' }),
+  schema: z.object({
+    slug: z.string(),
+    overview: z.string(),
+    whyBeforeGuided: z.string(),
+  }),
+});
+
+export const collections = { parts, intros, types, timepieces, timeline, brands, guides, models, watchTypes };

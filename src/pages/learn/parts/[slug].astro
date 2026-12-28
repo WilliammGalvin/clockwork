@@ -72,6 +72,13 @@ const showExampleLink =
         </p>
       )
     }
+    {
+      index >= 0 && (
+        <p class="guided-link">
+          <a href={`/learn/intro/${part.slug}/`}>Read the introduction to this part</a>
+        </p>
+      )
+    }
   </PartArticle>
 
   <section class="panel" aria-labelledby="part-working-model-heading">

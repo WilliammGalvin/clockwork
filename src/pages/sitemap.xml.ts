@@ -33,6 +33,7 @@ const paths = [
   '/learn/guides/',
   ...GUIDE_SLUGS.map((slug) => `/learn/guides/${slug}/`),
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),
+  ...READING_ORDER.map((slug) => `/learn/intro/${slug}/`),
   '/learn/guided/',
   ...GUIDED_STEPS.map((step) => `/learn/guided/${step.slug}/`),
   '/brands/',

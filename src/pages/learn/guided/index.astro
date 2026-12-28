@@ -1,6 +1,11 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { GUIDED_STEPS, LEARN_GROUPS, READING_ORDER, guidedStepForSlug } from '../../../data/learn';
+
+const partBySlug = new Map(
+  (await getCollection('parts')).map((e) => [e.data.slug, e.data.name]),
+);
 
 const partStepCount = READING_ORDER.length;
 const overview = GUIDED_STEPS[0];
@@ -77,6 +82,9 @@ const groups = LEARN_GROUPS.map((group) => ({
                 </span>
                 <span class="step-title">{step.title}</span>
                 <span class="step-intro">{step.intro}</span>
+              </a>
+              <a class="intro-link" href={`/learn/intro/${step.slug}/`}>
+                Introduction to the {partBySlug.get(step.slug) ?? step.slug}
               </a>
             </li>
           ))}
@@ -251,6 +259,26 @@ const groups = LEARN_GROUPS.map((group) => ({
     color: var(--muted);
     font-size: 0.95rem;
     line-height: 1.45;
+  }
+  .intro-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.25rem;
+    padding: 0 0.9rem;
+    color: var(--brass);
+    font-size: 0.95rem;
+    overflow-wrap: break-word;
+  }
+  @media (hover: hover) {
+    .intro-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .intro-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
   @media (max-width: 899px) {
     .continue-panel {

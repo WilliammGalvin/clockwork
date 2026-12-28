@@ -203,6 +203,44 @@ describe('validate-content script (fixture dirs)', () => {
     expect(r.stderr + r.stdout).toMatch(/26 words|intro.*25|25 words/i);
   });
 
+  // Intros collection gates (copy doc section 20).
+  const INTROS_DIR = join(ROOT, 'src', 'content', 'intros');
+
+  const introFixtureDir = (): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'timepiece-intros-'));
+    temps.push(dir);
+    const dest = join(dir, 'intros');
+    cpSync(INTROS_DIR, dest, { recursive: true });
+    expect(readdirSync(dest).length).toBe(13);
+    return dest;
+  };
+
+  const runValidatorWithIntros = (partsDir: string, introsDir: string) =>
+    spawnSync(
+      process.execPath,
+      [VALIDATOR, `--content-dir=${partsDir}`, `--intros-dir=${introsDir}`],
+      { cwd: ROOT, encoding: 'utf8' },
+    );
+
+  test('intros: a missing introduction exits 1', () => {
+    const dest = fixtureDir();
+    const intros = introFixtureDir();
+    rmSync(join(intros, 'going-train.md'));
+    const r = runValidatorWithIntros(dest, intros);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/intros.*going-train|going-train.*introduction/i);
+  });
+
+  test('intros: an em dash in the overview exits 1', () => {
+    const dest = fixtureDir();
+    const intros = introFixtureDir();
+    const path = join(intros, 'dial.md');
+    writeFileSync(path, readFileSync(path, 'utf8').replace('The dial hides', 'The dial — it hides'));
+    const r = runValidatorWithIntros(dest, intros);
+    expect(r.status).toBe(1);
+    expect(r.stderr + r.stdout).toMatch(/em dash/);
+  });
+
   test('ALL-CAPS Tier-1 exits 1', () => {
     const dest = fixtureDir();
     editFile(dest, 'dial.md', (s) =>

@@ -17,6 +17,10 @@
 //   filenames, brandSlug resolving to a brands entry, sourced specs with
 //   enum-checked categories/movement/status/source kinds, image licence
 //   allowlist plus file under public/assets/models/, no em dashes in copy.
+// - intros (src/content/intros/*.md): slugs are exactly READING_ORDER
+//   (all 13 parts, including going-train), each slug matches its filename,
+//   overview/whyBeforeGuided are non-empty, within word caps, not ALL-CAPS,
+//   and carry no em dash or exclamation mark (copy doc section 20).
 // - timepieces (src/content/timepieces/*.md, may be empty): unique slugs
 //   matching filenames, required strings present, numeric year, at least
 //   one http(s) source, image fields non-empty with an allowlisted licence
@@ -1267,6 +1271,46 @@ export function validateWatchTypes(entries, options = {}) {
   return errors;
 }
 
+/** Part introductions (copy doc section 20): one per READING_ORDER slug. */
+export function validateIntros(entries, readingOrder = READING_ORDER) {
+  const errors = [];
+  const expected = new Set(readingOrder);
+  const seen = new Set();
+  const caps = { overview: 80, whyBeforeGuided: 40 };
+  for (const { file, data } of entries ?? []) {
+    const where = `intros: ${file}`;
+    if (!data || typeof data !== 'object') {
+      errors.push(`${where}: missing frontmatter data`);
+      continue;
+    }
+    const slug = data.slug;
+    if (typeof slug !== 'string' || slug.trim() === '') {
+      errors.push(`${where}: missing or empty "slug"`);
+    } else {
+      if (seen.has(slug)) errors.push(`${where}: duplicate slug "${slug}"`);
+      seen.add(slug);
+      if (file !== `${slug}.md`) errors.push(`${where}: slug "${slug}" must match its filename`);
+      if (!expected.has(slug)) errors.push(`${where}: unknown slug "${slug}" (not in READING_ORDER)`);
+    }
+    for (const field of ['overview', 'whyBeforeGuided']) {
+      const value = data[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`${where}: missing or empty "${field}"`);
+        continue;
+      }
+      if (value.includes('—')) errors.push(`${where}: ${field} contains an em dash`);
+      if (value.includes('!')) errors.push(`${where}: ${field} contains an exclamation mark`);
+      if (upperShare(value) > 0.8) errors.push(`${where}: ${field} is ALL-CAPS`);
+      const n = wordCount(value);
+      if (n > caps[field]) errors.push(`${where}: ${field} is ${n} words (max ${caps[field]}): "${value}"`);
+    }
+  }
+  for (const slug of readingOrder) {
+    if (!seen.has(slug)) errors.push(`intros: missing introduction content for slug "${slug}"`);
+  }
+  return errors;
+}
+
 function main() {
   const arg = process.argv.find((a) => a.startsWith('--content-dir='));
   const contentDir = arg ? resolve(arg.slice('--content-dir='.length)) : join(ROOT, 'src', 'content', 'parts');
@@ -1320,6 +1364,18 @@ function main() {
   const timelineResult = validateTimeline(timelineEntries, READING_ORDER, entries);
   errors.push(...timelineResult.errors);
   errors.push(...validateTimepieces(timepieceEntries, partSlugs));
+
+  const introsArg = process.argv.find((a) => a.startsWith('--intros-dir='));
+  const introsDir = introsArg
+    ? resolve(introsArg.slice('--intros-dir='.length))
+    : join(ROOT, 'src', 'content', 'intros');
+  let introEntries = [];
+  try {
+    introEntries = loadContent(introsDir);
+  } catch (err) {
+    errors.push(`intros content: ${err.message}`);
+  }
+  errors.push(...validateIntros(introEntries));
 
   let typeEntries = [];
   try {
@@ -1436,7 +1492,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guideEntries.length} guides, ${modelEntries.length} models, ${watchTypeEntries.length} watch types, ${guidedSteps.length} guided steps`,
+    `validate-content: ok — ${entries.length} content files (${READING_ORDER.length} Learn slugs), ${timelineEntries.length} timeline files, ${typeEntries.length} type files, ${timepieceEntries.length} timepieces, ${brandEntries.length} brands, ${guideEntries.length} guides, ${modelEntries.length} models, ${watchTypeEntries.length} watch types, ${introEntries.length} intros, ${guidedSteps.length} guided steps`,
   );
 }
 
