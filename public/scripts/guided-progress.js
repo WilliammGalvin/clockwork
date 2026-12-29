@@ -33,6 +33,22 @@ if (stepEl) {
     visited.push(slug);
     writeGuidedVisited(visited);
   }
+
+  // Step sidebar: tick every step visited in this tab (session scope,
+  // same store and semantics as the index). Course-mode ticks are
+  // applied separately by course-mode.js through its data-course-row
+  // and data-course-marker hooks on the same links.
+  if (visited !== null) {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('[data-guided-sidebar-link]'),
+      function (link) {
+        if (visited.indexOf(link.getAttribute('data-guided-sidebar-link')) === -1) return;
+        link.setAttribute('data-visited', '');
+        var marker = link.querySelector('[data-sidebar-visited]');
+        if (marker) marker.hidden = false;
+      },
+    );
+  }
 }
 
 // Guided index: show visited rows, progress count, and Continue action.

@@ -90,6 +90,28 @@ test('on: visiting a guided step records the same part', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('on: guided step sidebar shows course visited ticks and hides them when off', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  await courseToggle(page).check();
+  await expect(page.locator('[data-course-visited]')).toBeVisible();
+
+  // Sidebar ticks reflect the persistent course store, not the tab session.
+  await page.goto('/learn/guided/third-wheel/');
+  await expect(
+    page.locator('[data-guided-sidebar-link="centre-wheel"] [data-course-marker]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-guided-sidebar-link="hands"] [data-course-marker]'),
+  ).toBeHidden();
+
+  await courseToggle(page).uncheck();
+  await expect(
+    page.locator('[data-guided-sidebar-link="centre-wheel"] [data-course-marker]'),
+  ).toBeHidden();
+});
+
 test('off hides marking without deleting stored data; on again re-shows it', async ({ page }) => {
   await page.goto('/learn/guided/');
   await courseToggle(page).check();
