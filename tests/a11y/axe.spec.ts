@@ -177,6 +177,18 @@ test('Guided step page with course mode on has no serious/critical axe violation
   await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (course mode on)');
 });
 
+test('Guided step prediction prompt has no serious/critical axe violations before or after the outcome', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await expect(embed.locator('canvas[data-sim-canvas]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (prediction unanswered)');
+  await page.getByRole('radio', { name: 'Seven times' }).check();
+  await embed.locator('.sim-transport-play').click();
+  await expect(page.locator('[data-prediction-outcome]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (prediction outcome shown)');
+});
+
 test('Part introduction (centre wheel) has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/intro/centre-wheel/');
   await expect(page.getByRole('heading', { name: 'Centre wheel and pinion' })).toBeVisible();

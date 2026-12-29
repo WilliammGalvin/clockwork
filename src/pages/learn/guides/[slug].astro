@@ -5,6 +5,7 @@ import SimEmbed from '../../../components/SimEmbed.astro';
 import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import Icon from '../../../components/Icon.astro';
 import { truncateAtWord } from '../../../data/learn';
+import { predictionForGuide } from '../../../data/predictions';
 
 export async function getStaticPaths() {
   const entries = await getCollection('guides');
@@ -51,7 +52,7 @@ const KIND_LABEL: Record<string, string> = {
 
   <section class="panel" aria-labelledby="guide-working-model-heading">
     <h2 id="guide-working-model-heading">Working model</h2>
-    <SimEmbed />
+    <SimEmbed prediction={predictionForGuide(guide.slug)} />
   </section>
 
   <section class="panel" aria-labelledby="guide-try-heading">

@@ -1,5 +1,7 @@
 ---
 import { isolatedDemoPlacements, PART_BY_SLUG } from '../data/parts';
+import PredictionPrompt from './PredictionPrompt.astro';
+import type { PredictionExercise } from '../data/predictions';
 
 /**
  * Embedded isolated-part working model (simulator refactor Phase 4):
@@ -9,13 +11,21 @@ import { isolatedDemoPlacements, PART_BY_SLUG } from '../data/parts';
  * placeholder below is the no-JavaScript / pre-load state (copy
  * doc §17); under reduced motion the model loads only on request
  * and starts paused.
+ *
+ * With a `prediction` (copy doc §17.1) the prompt renders above the
+ * model and the model starts paused so the question is seen before
+ * anything runs. The prompt never gates the model: Play works with
+ * no choice made, and the outcome line appears only after a choice
+ * and a run (the simulator's `playing` host event).
  */
 interface Props {
   /** Focus PartDef slug; omit for a whole-train model (guides, guided overview). */
   part?: string;
+  /** Optional prediction exercise shown before the model runs. */
+  prediction?: PredictionExercise;
 }
 
-const { part } = Astro.props;
+const { part, prediction } = Astro.props;
 const focus = part && PART_BY_SLUG.has(part) ? part : undefined;
 const placements = isolatedDemoPlacements(focus ?? 'going-train');
 ---
@@ -25,9 +35,13 @@ const placements = isolatedDemoPlacements(focus ?? 'going-train');
   data-sim-embed
   data-part={focus ?? ''}
   data-placements={JSON.stringify(placements)}
+  data-prediction-correct={prediction?.correctValue}
+  data-prediction-outcome-correct={prediction?.outcomeCorrect}
+  data-prediction-outcome-other={prediction?.outcomeOther}
   role="region"
   aria-label="Working model"
 >
+  {prediction && <PredictionPrompt exercise={prediction} />}
   <div class="sim-embed-placeholder" data-sim-embed-placeholder>
     <p>A working model of this part loads here when you scroll to it.</p>
     <button type="button" data-sim-embed-load>Load the working model</button>
@@ -45,6 +59,31 @@ const placements = isolatedDemoPlacements(focus ?? 'going-train');
     let loaded = false;
     let loading = false;
     const placeholder = el.querySelector('[data-sim-embed-placeholder]');
+
+    // Prediction exercise (§17.1): track the chosen radio and whether
+    // the model has run; the outcome line shows only when both hold.
+    const correctValue = el.getAttribute('data-prediction-correct');
+    const outcomeEl = el.querySelector<HTMLElement>('[data-prediction-outcome]');
+    let predictionChoice: string | undefined;
+    let predictionHasRun = false;
+    function revealPredictionOutcome(): void {
+      if (!outcomeEl || !correctValue || predictionChoice === undefined || !predictionHasRun) {
+        return;
+      }
+      outcomeEl.textContent =
+        predictionChoice === correctValue
+          ? (el.getAttribute('data-prediction-outcome-correct') ?? '')
+          : (el.getAttribute('data-prediction-outcome-other') ?? '');
+      outcomeEl.hidden = false;
+    }
+    el.querySelectorAll<HTMLInputElement>('[data-prediction-choice]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (input.checked) {
+          predictionChoice = input.value;
+          revealPredictionOutcome();
+        }
+      });
+    });
 
     const suspendObserver =
       typeof IntersectionObserver !== 'undefined'
@@ -80,8 +119,16 @@ const placements = isolatedDemoPlacements(focus ?? 'going-train');
           mode: 'isolated',
           part: el.getAttribute('data-part') || undefined,
           placements,
-          autoplay: !reducedMotion,
+          // A prediction embed starts paused so the question is seen
+          // before anything runs; Play stays available either way.
+          autoplay: !reducedMotion && !correctValue,
           speed: 'study',
+          onEvent: (event) => {
+            if (event.type === 'playing') {
+              predictionHasRun = true;
+              revealPredictionOutcome();
+            }
+          },
         });
         loaded = true;
         el.setAttribute('data-sim-state', 'mounted');
