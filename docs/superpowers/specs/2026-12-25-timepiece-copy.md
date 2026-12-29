@@ -30,6 +30,26 @@ the 1969 timeline entry; atomic-clocks gains quartz-clocks (its body
 already states radio clocks keep time by quartz between syncs). (g)
 The §4 page eyebrow becomes a "Learn" link to `/learn/`, matching the
 §11 page. No other copy changes.
+Amendment (2026-12-29, home hero and source-boast sweep): the landing
+hero paragraph becomes "Horology is the study of timekeeping devices.
+This site is an encyclopedia of timepieces, currently focused primarily
+on watches. Learn how mechanical clocks work, then build your own in
+the sandbox." One hero action row serves every viewport: primary
+"Start learning" (link `/learn/guided/`), secondary "Enter the sandbox"
+(link `/sandbox/`). The former "Load the example train" hero link and
+the mobile-only "Start with Learn" variant are removed. The "Learn
+more" panel gains the intro line "The sections below cover horology,
+from watch mechanics to the history of watches." In the header Learn
+dropdown, the first entry reads "Start learning" with sub "Work through
+a complete movement" (link `/learn/guided/`), and the second reads
+"Parts" with sub "Look up an individual part" (link `/learn/parts/`).
+Site-wide, rendered copy no longer boasts about checking claims against
+sources or about each entry carrying a source: the phrases "checked
+against sources", "each with its source", "carries its source(s)",
+"sourced pages/facts", "ends with its sources" and equivalent clauses
+are removed from page leads, meta descriptions, index rows, dropdown
+subs and search snippets, and the sentences are reworded as plain
+descriptions. Source links and source lists themselves are unchanged.
 Status: Audited (find-skills: ux-writing + antislop-copywriting via
 `npx skills use`, not installed) — all 15 BLOCKING items from
 `2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified
@@ -88,29 +108,28 @@ actually works.
 
 **Hero eyebrow:** A watch movement simulator
 **Hero heading:** Build a watch, piece by piece.
-**Hero sub-copy:** Place the parts of a watch movement on the plate, mesh
-each pair of wheels, and press Play. The escapement lets the power
-through one beat at a time, so you can follow it in slow motion or at
-full speed.
+**Hero sub-copy:** Horology is the study of timekeeping devices. This
+site is an encyclopedia of timepieces, currently focused primarily on
+watches. Learn how mechanical clocks work, then build your own in the
+sandbox.
 
-**Primary CTA:** Enter the sandbox
-**Secondary CTA:** Load the example train
-**CTA microcopy (under buttons):** The example train starts paused, so
-nothing runs away from you.
+**Primary CTA:** Start learning (link `/learn/guided/`)
+**Secondary CTA:** Enter the sandbox (link `/sandbox/`)
 
-**Explore menu:** One calm panel headed "Learn more" with four quick
-link rows (name, then one sentence). It replaces the former teaser cards.
+**Explore menu:** One calm panel headed "Learn more", with the intro
+line "The sections below cover horology, from watch mechanics to the
+history of watches.", and four quick link rows (name, then one
+sentence). It replaces the former teaser cards.
 - **Browse the parts** — Every part has its own short page: what it does,
   what it connects to, and where it came from. (Link: `/learn/parts/`)
 - **Read the timeline** — From the verge escapement of the late 13th
-  century to silicon hairsprings and the quartz watch, each with its
-  source. (Link: `/learn/timeline/`)
+  century to silicon hairsprings and the quartz watch. (Link:
+  `/learn/timeline/`)
 - **Meet the timepieces** — From a longitude timekeeper in 1759 to the
-  first quartz wristwatch in 1969, eight watches and their stories, each
-  with its source. (Link: `/learn/timepieces/`)
-- **Meet the brands** — Twelve watch brands with their logos, each with
-  its founding, home and claims checked against sources.
-  (Link: `/brands/`)
+  first quartz wristwatch in 1969, eight watches and their stories.
+  (Link: `/learn/timepieces/`)
+- **Meet the brands** — Twelve watch brands with their logos, founding
+  places and histories. (Link: `/brands/`)
 
 **Header nav:** Four items. Home (link). Learn (dropdown button
 opening the guided path, parts reference, timeline, types, notable
@@ -118,9 +137,9 @@ timepieces, standards, then every part by name). Brands (link to
 `/brands/`). Sandbox (link to `/sandbox`).
 **Footer:** Built with ❤️ by William Galvin.
 
-**Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
-Learn works anywhere.
-Primary CTA becomes: Start with Learn
+**Mobile variant:** None for the hero paragraph or actions. The same
+paragraph and the same "Start learning" / "Enter the sandbox" row serve
+every viewport.
 
 **`<noscript>` (landing + sandbox):** This page works without JavaScript
 to read, but the sandbox needs it to run. The Learn pages are all here
@@ -136,9 +155,8 @@ reference, and the Learn landing page and header menu link to it as
 "Parts reference" / "Look up an individual part".
 
 **Title:** Parts reference: the parts of a watch movement
-**Meta description:** Short, sourced pages on each part of a watch
-movement: what it does, how it connects, and how to try it in the
-simulator.
+**Meta description:** Short pages on each part of a watch movement:
+what it does, how it connects, and how to try it in the simulator.
 
 **Intro:** A watch movement is a chain of small decisions. Power starts
 in the mainspring, is multiplied through the gear train, and is cut into
@@ -185,7 +203,7 @@ third-level heading.
 **Timeline row:**
 - **Title:** Read the timeline
 - **Body:** Dated entries from the verge escapement to silicon
-  hairsprings, each with its source.
+  hairsprings.
 - **Link:** Read the timeline
 
 **Watch types row (added 2026-12-28, §19):**
@@ -201,7 +219,7 @@ third-level heading.
 
 **Timepieces row:**
 - **Title:** Notable timepieces
-- **Body:** Eight timepieces, each with its source.
+- **Body:** Eight timepieces and their stories.
 - **Link:** Notable timepieces
 
 **Standards row:**
@@ -675,8 +693,8 @@ opens it, by pointer or keyboard.
 ## 4. Timeline page
 
 **Title:** Timeline — eleven dates in the history of the movement
-**Intro:** Eleven dates that explain the parts in this simulator. Each one
-carries its source; where historians argue, the page says so.
+**Intro:** Eleven dates that explain the parts in this simulator. Where
+historians argue, the page says so.
 
 Entries (innovation-name heading · short text — full with sourceUrl in
 content files; date labels stay as the card's date gutter):
@@ -1268,18 +1286,17 @@ notes for reviewers, not page copy.
 
 **Page title:** Notable timepieces: watches with stories
 **Meta description:** Eight timepieces with stories, from a longitude
-timekeeper to the first quartz wristwatch. Each entry gives its date,
-its story and its source.
+timekeeper to the first quartz wristwatch. Each entry gives its date
+and its story.
 **Eyebrow:** Learn
 **H1:** Notable timepieces
-**Intro (lead):** Eight timepieces, each with its source. The first
+**Intro (lead):** Eight timepieces. The first
 seven belong to the mechanical world this simulator reconstructs: a
 timekeeper for longitude at sea, a patent for carried pocket watches,
 early wristwatches, a navigation watch, and a watch qualified for
 space. The eighth is a coda, the first quartz wristwatch.
-**Closing note:** Every entry above carries its source. Where a claim
-is a maker's own, the entry says so. Image credits appear under each
-photograph.
+**Closing note:** Where a claim is a maker's own, the entry says so.
+Image credits appear under each photograph.
 **Layout note (under the lead, added 2026-12-28 with the spine layout):**
 Entries are in date order. The spacing is even, not to scale.
 **Index links (added 2026-12-28):** the date index now reads by name and
@@ -1300,8 +1317,7 @@ itself. No two entries share identical link text under this pattern.
   the first quartz wristwatch. (Link text: eight notable timepieces)
 - **Landing panel heading:** Eight timepieces with stories
 - **Landing panel copy:** From a longitude timekeeper in 1759 to the
-  first quartz wristwatch in 1969, eight watches and their stories,
-  each with its source.
+  first quartz wristwatch in 1969, eight watches and their stories.
 - **Landing panel link:** Meet the timepieces
 
 ### 10.1 Harrison H4 marine timekeeper
@@ -1560,8 +1576,8 @@ sourced per brand below; where a claim is the brand's own wording, the
 copy attributes it rather than stating it as settled fact.
 
 **Index (`/brands/`):** Title "Watch brands". Lead: "Twelve watch
-brands, each with its founding, home and claims checked against
-sources." Grid cards link to each brand page.
+brands, with their founding, home and histories." Grid cards link to
+each brand page.
 
 **Brand page fields:** name, founded year + label, location, summary
 (one or two sentences), known for (one sentence), movements made
@@ -1766,7 +1782,7 @@ copy is written yet; this section fixes fields and page headings only.
 
 **Learn hub row (added at encyclopedia integration):** in Ways to
 learn, after Supporting guides: **Watch models** — Famous models from
-the twelve brands, with movements, cases and sources. (Link:
+the twelve brands, with their movements and cases. (Link:
 `/watches/`) Timeline entries for the same event as a timepiece with a
 model entry also link the model by its name field in the entry refs.
 
@@ -1828,7 +1844,7 @@ learn, and the header Learn menu carries one entry. Both read:
 
 **Hub intro paragraph 1:** The part pages explain each part on its own.
 These guides follow one idea across several parts, with the counting
-shown step by step. Each guide ends with its sources.
+shown step by step.
 
 **Hub intro paragraph 2:** Read a guide when a number on a part page
 raises a question, or when you want to check a train of your own
@@ -2040,7 +2056,7 @@ Transcribed verbatim as shipped before the overhaul (`src/pages/learn/standards.
 
 **Lead paragraph 1:** A standard is a written specification. A certification is an independent check that one watch or movement met it. A law, such as the Swiss rules for the words Swiss Made, governs a marking by origin. The three are different things, and a marketing label is none of them.
 
-**Lead paragraph 2 (trimmed to one sentence in the overhaul):** Each entry below says what it applies to, what it requires, and carries its source. Where a figure comes from a maker's own production test rather than an independent body, the entry says so.
+**Lead paragraph 2 (trimmed to one sentence in the overhaul):** Each entry below says what it applies to and what it requires.
 
 ### Dive panel as shipped (moves to §19; short pointer stays)
 
@@ -2187,7 +2203,7 @@ designed to do. This section is distinct from section 10 (types of
 timekeeping device, organised by regulator at `/learn/types/`).
 
 **Page title:** Types of watch by function | Clockwork
-**Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function, each with its source.
+**Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function.
 **Eyebrow:** Learn
 **H1:** Watch types, by function
 
@@ -2206,7 +2222,7 @@ This sentence is mirrored on the types hub: For watches organised by what they d
 
 **Index-chip order:** Dive watches, GMT and dual-time watches, Chronographs, Pilot and field watches, Reversible watches (the Reverso).
 
-**Closing note:** Every entry above carries its sources. Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.
+**Closing note:** Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.
 
 ### 19.1 Dive watches (`dive-watches`)
 

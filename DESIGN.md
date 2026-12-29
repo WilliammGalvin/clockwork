@@ -338,10 +338,10 @@ embed subtree; suspended while offscreen. The sandbox remains the
 ## Per-Mode Notes
 
 - **Persuade — landing (`/`):** one dominant filled-brass CTA per viewport
-  ("Enter the sandbox" desktop, "Start with Learn" mobile) beside the
-  example-train secondary, full-bleed `--panel-deep` hero band inside the
+  ("Start learning" to the guided path, beside the "Enter the sandbox"
+  secondary) on every viewport, full-bleed `--panel-deep` hero band inside the
   72rem shell with decorative wheel glyph, then a "Learn more" panel with
-  four explore rows (parts, timeline, timepieces, brands).
+  an intro line and four explore rows (parts, timeline, timepieces, brands).
   Motion (the hero wheel) is decorative-only and off under reduced-motion.
 - **Read — Learn / timeline / part / 404:** 44rem measure (`read` prop),
   eyebrow → brass Silkscreen h1 → lead, panels/rows for scanning, boxed
