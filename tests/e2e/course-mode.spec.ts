@@ -35,6 +35,12 @@ async function turnCourseModeOff(page: import('@playwright/test').Page) {
   await expect(courseButton(page)).toHaveAttribute('aria-pressed', 'false');
 }
 
+// Course rows live inside the guided index course browser disclosure:
+// open it before asserting row marker visibility on that page.
+async function openCourseBrowser(page: import('@playwright/test').Page) {
+  await page.locator('[data-course-browser] summary').click();
+}
+
 test('default off: first visit to a part page is unmarked and stores nothing', async ({ page }) => {
   await page.goto('/learn/parts/mainspring-barrel/');
   await expect(courseButton(page)).toHaveAttribute('aria-pressed', 'false');
@@ -133,6 +139,7 @@ test('on: visiting a part marks it, persists across reload, and shows on the gui
   await page.goto('/learn/guided/');
   await expect(courseButton(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await openCourseBrowser(page);
   await expect(
     page.locator('[data-course-row="mainspring-barrel"] [data-course-marker]'),
   ).toBeVisible();
@@ -164,6 +171,7 @@ test('on: visiting a guided step records the same part', async ({ page }) => {
 
   await page.goto('/learn/guided/');
   await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await openCourseBrowser(page);
   await expect(
     page.locator('[data-course-row="centre-wheel"] [data-course-marker]'),
   ).toBeVisible();
@@ -215,6 +223,7 @@ test('off hides marking without deleting stored data; on again re-shows it', asy
 
   await turnCourseModeOn(page);
   await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await openCourseBrowser(page);
   await expect(
     page.locator('[data-course-row="mainspring-barrel"] [data-course-marker]'),
   ).toBeVisible();

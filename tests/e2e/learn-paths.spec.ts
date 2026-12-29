@@ -35,7 +35,9 @@ test('guided index starts at the barrel, then continues after a visit', async ({
     page.getByRole('link', { name: 'Continue with Meet the centre wheel', exact: true }),
   ).toBeVisible();
   await expect(page.locator('[data-guided-progress]')).toContainText('1 of 13 steps visited');
+  await page.locator('[data-course-browser] summary').click();
   await expect(page.locator('[data-guided-row="mainspring-barrel"]')).toContainText('Visited');
+  await expect(page.locator('[data-guided-row="mainspring-barrel"] .step-visited')).toBeVisible();
 
   await page.getByRole('button', { name: 'Reset progress' }).click();
   await expect(
@@ -99,6 +101,55 @@ test('guided sidebar collapses to a strip at 320px with no horizontal page scrol
   // Click-through still works from the strip (last step scrolls into view).
   await nav.locator('[data-guided-sidebar-link="hands"]').click();
   await expect(page).toHaveURL(/\/learn\/guided\/hands\/$/);
+
+test('guided browser is closed first, then opens by keyboard to ordered browsing', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/');
+  await expect(page.getByRole('heading', { name: 'Browse all steps' })).toBeVisible();
+  const browser = page.locator('[data-course-browser]');
+  const summary = browser.locator('summary');
+  await expect(browser).not.toHaveAttribute('open', '');
+  await expect(page.locator('[data-guided-row="centre-wheel"]')).toBeHidden();
+  await expect(summary).toContainText('All steps in order');
+  await expect(summary).toContainText('Show all steps');
+
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(browser).toHaveAttribute('open', '');
+  await expect(summary).toContainText('Hide step list');
+  await expect(page.getByRole('link', { name: /Start with the whole movement/ })).toBeVisible();
+  await expect(page.locator('[data-guided-row]')).toHaveCount(13);
+  await expect(page.locator('[data-guided-row="mainspring-barrel"]')).toContainText(
+    'Step 1 of 13',
+  );
+  await expect(page.locator('[data-guided-row="hands"]')).toContainText('Step 13 of 13');
+
+  await page.locator('[data-guided-row="centre-wheel"]').click();
+  await expect(page).toHaveURL(/\/learn\/guided\/centre-wheel\/$/);
+});
+
+test('seeded session progress moves Continue to the first unvisited step', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await page.evaluate(() => {
+    window.sessionStorage.setItem(
+      'clockwork:guided-visited:v1',
+      JSON.stringify(['mainspring-barrel', 'centre-wheel']),
+    );
+  });
+  await page.reload();
+  const cont = page.getByRole('link', {
+    name: 'Continue with Continue to the third wheel',
+    exact: true,
+  });
+  await expect(cont).toBeVisible();
+  await expect(cont).toHaveAttribute('href', '/learn/guided/third-wheel/');
+  await expect(page.locator('[data-guided-progress]')).toContainText('2 of 13 steps visited');
+
+  await page.locator('[data-course-browser] summary').click();
+  await expect(page.locator('[data-guided-row="mainspring-barrel"] .step-visited')).toBeVisible();
+  await expect(page.locator('[data-guided-row="centre-wheel"] .step-visited')).toBeVisible();
+  await expect(page.locator('[data-guided-row="third-wheel"] .step-visited')).toBeHidden();
 });
 
 test('guided progress does not leak into a fresh tab', async ({ page, context }) => {
@@ -231,6 +282,7 @@ test('reference path opens the parts reference page and part pages link back to 
 
 test('guided index reaches a part introduction, which leads into its guided step', async ({ page }) => {
   await page.goto('/learn/guided/');
+  await page.locator('[data-course-browser] summary').click();
   await page
     .getByRole('link', { name: 'Introduction to the Centre wheel and pinion' })
     .click();
