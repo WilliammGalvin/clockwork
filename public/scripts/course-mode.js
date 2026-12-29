@@ -62,6 +62,11 @@
   var toggles = Array.prototype.slice.call(
     document.querySelectorAll('[data-course-toggle]'),
   );
+  // Each root owns one trigger button and one dialog (one root per page
+  // at present); wire them per root so focus returns to its own opener.
+  var roots = Array.prototype.slice.call(
+    document.querySelectorAll('[data-course-mode-root]'),
+  );
   var status = document.querySelector('[data-course-status]');
   var progress = document.querySelector('[data-course-progress]');
   var currentEl = document.querySelector('[data-course-current]');
@@ -96,7 +101,21 @@
 
   function applyState() {
     toggles.forEach(function (toggle) {
-      toggle.checked = enabled;
+      toggle.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    });
+    roots.forEach(function (root) {
+      var action = root.querySelector('[data-course-action]');
+      if (action) {
+        action.textContent = enabled
+          ? 'Turn off course mode'
+          : 'Turn on course mode';
+      }
+      var state = root.querySelector('[data-course-dialog-state]');
+      if (state) {
+        state.textContent = enabled
+          ? 'Course mode is on.'
+          : 'Course mode is off.';
+      }
     });
 
     // Part and guided step pages: the visited indicator on this page.
@@ -128,19 +147,55 @@
   recordCurrentVisit();
   applyState();
 
-  toggles.forEach(function (toggle) {
-    toggle.addEventListener('change', function () {
-      enabled = toggle.checked;
-      writeEnabled(enabled);
-      recordCurrentVisit();
-      applyState();
-      if (status) {
-        status.textContent = enabled
-          ? indexRows.length
-            ? 'Course mode on. ' + progressText() + '.'
-            : 'Course mode on. Visited marking is on.'
-          : 'Course mode off. Visited marking is hidden.';
+  function setEnabled(on) {
+    enabled = on;
+    writeEnabled(enabled);
+    recordCurrentVisit();
+    applyState();
+    if (status) {
+      status.textContent = enabled
+        ? indexRows.length
+          ? 'Course mode on. ' + progressText() + '.'
+          : 'Course mode on. Visited marking is on.'
+        : 'Course mode off. Visited marking is hidden.';
+    }
+  }
+
+  // Native <dialog>: showModal() supplies Escape-to-close, the inert
+  // background and the focus trap; the close handler returns focus to
+  // the trigger that opened it (Escape, backdrop click, Close, action).
+  roots.forEach(function (root) {
+    var opener = root.querySelector('[data-course-toggle]');
+    var dialog = root.querySelector('[data-course-dialog]');
+    var action = root.querySelector('[data-course-action]');
+    var closeButton = root.querySelector('[data-course-close]');
+    if (!opener || !dialog) return;
+
+    opener.addEventListener('click', function () {
+      if (typeof dialog.showModal === 'function') {
+        opener.setAttribute('aria-expanded', 'true');
+        dialog.showModal();
+        var primary = dialog.querySelector('[data-course-action]');
+        if (primary) primary.focus();
       }
     });
+    dialog.addEventListener('close', function () {
+      opener.setAttribute('aria-expanded', 'false');
+      opener.focus();
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+    if (closeButton) {
+      closeButton.addEventListener('click', function () {
+        dialog.close();
+      });
+    }
+    if (action) {
+      action.addEventListener('click', function () {
+        setEnabled(!enabled);
+        dialog.close();
+      });
+    }
   });
 })();
