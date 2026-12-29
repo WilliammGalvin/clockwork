@@ -112,6 +112,15 @@ test('Guided path index has no serious/critical axe violations', async ({ page }
   await expectNoSeriousOrCritical(page, '/learn/guided/');
 });
 
+test('Guided path index with course mode popup open has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/');
+  await page.getByRole('button', { name: 'Course mode', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Course mode' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/ (course mode popup open)');
+});
+
 test('Guided path index with course mode on has no serious/critical axe violations', async ({
   page,
 }) => {
