@@ -2179,12 +2179,23 @@ Source: ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
 
 **CTA row as shipped:** Read the timeline (/learn/timeline/), Back to Learn (/learn/).
 
-**CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/#dive-watches), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+**CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/dive-watches/), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
 ## 19. Types of watch by function (added 2026-12-28)
 
 The new page at `/learn/watch-types/`, organised by what a watch was
 designed to do. This section is distinct from section 10 (types of
 timekeeping device, organised by regulator at `/learn/types/`).
+
+**Sub-pages (added 2026-12-29):** the hub at `/learn/watch-types/` is an
+icon-tile grid (existing lead and closing note above; each tile shows the
+type name and its standfirst's first sentence as the one-line essence, and
+keeps `id="<slug>"` so legacy `/learn/watch-types/#<slug>` links land on
+the tile). Each type has its own page at `/learn/watch-types/<slug>/`
+carrying sections 19.1-19.5 verbatim, with prev/next links in the
+index-chip order below. Internal links to a type point at its sub-page,
+not the hub fragment. Adding a type is one content file (plus an optional
+`icon` glyph name); hub grid, sitemap, search index and prev/next derive
+from `WATCH_TYPES_ORDER` and the `watchTypes` collection.
 
 **Page title:** Types of watch by function | Clockwork
 **Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function, each with its source.

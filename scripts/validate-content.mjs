@@ -444,8 +444,8 @@ export function validateTimepieces(entries, partSlugs) {
       if (!rel || typeof rel !== 'object' || Array.isArray(rel) ||
           typeof rel.label !== 'string' || rel.label.trim() === '' || rel.label.includes('—') ||
           typeof rel.href !== 'string' ||
-          !/^\/(learn\/timeline\/|learn\/timepieces\/|learn\/watch-types\/)#[a-z0-9-]+$/.test(rel.href)) {
-        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor>, /learn/timepieces/#<slug> or /learn/watch-types/#<slug>`);
+          !/^(\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+|\/learn\/watch-types\/[a-z0-9-]+\/)$/.test(rel.href)) {
+        errors.push(`${where}: related must be {label, href} with href /learn/timeline/#<anchor>, /learn/timepieces/#<slug> or /learn/watch-types/<slug>/`);
       }
     }
 
@@ -1116,6 +1116,13 @@ export const WATCH_TYPE_CATEGORIES = ['dive', 'gmt', 'chronograph', 'pilot-field
 
 export const WATCH_TYPE_SOURCE_KINDS = ['official', 'museum', 'reference'];
 
+/** Optional hub-tile glyphs (IconName in src/components/Icon.astro). */
+export const WATCH_TYPE_ICONS = [
+  'home', 'book', 'tag', 'flask', 'search', 'compass', 'gear', 'clock',
+  'grid', 'watch', 'gauge', 'seal', 'external', 'play', 'arrow-right',
+  'arrow-left', 'waves', 'globe', 'stopwatch', 'crosshair', 'flip',
+];
+
 const WATCH_TYPE_RELATED_RE =
   /^\/(learn\/standards\/#entry-[a-z0-9-]+|learn\/timepieces\/#[a-z0-9-]+|brands\/[a-z0-9-]+\/|watches\/[a-z0-9-]+\/[a-z0-9-]+\/)$/;
 
@@ -1163,6 +1170,9 @@ export function validateWatchTypes(entries, options = {}) {
     }
     if (!WATCH_TYPE_CATEGORIES.includes(data.category)) {
       errors.push(`${where}: category "${data.category}" is not one of ${WATCH_TYPE_CATEGORIES.join(', ')}`);
+    }
+    if (data.icon !== undefined && data.icon !== null && !WATCH_TYPE_ICONS.includes(data.icon)) {
+      errors.push(`${where}: icon "${data.icon}" is not one of ${WATCH_TYPE_ICONS.join(', ')}`);
     }
 
     if (!Array.isArray(data.sources) || data.sources.length < 2) {

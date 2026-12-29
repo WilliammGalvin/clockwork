@@ -105,7 +105,7 @@ export const GET: APIRoute = async () => {
     ...orderedWatchTypes.map(
       (entry): SearchEntry => ({
         title: entry!.name,
-        href: `/learn/watch-types/#${entry!.slug}`,
+        href: `/learn/watch-types/${entry!.slug}/`,
         group: 'Watch types by function',
         snippet: firstSentence(entry!.standfirst),
       }),

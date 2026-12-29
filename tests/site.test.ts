@@ -637,6 +637,38 @@ describe('watch model encyclopedia', () => {
   });
 });
 
+describe('watch types by function', () => {
+  const WATCH_TYPE_SLUGS = ['dive-watches', 'gmt', 'chronographs', 'pilot-field', 'reversible'];
+
+  test('hub is an icon-tile grid linking to each type page, keeping legacy anchors', () => {
+    const html = read('learn/watch-types/index.html');
+    for (const slug of WATCH_TYPE_SLUGS) {
+      expect(html).toContain(`href="/learn/watch-types/${slug}/"`);
+      expect(html).toContain(`id="${slug}"`);
+    }
+    expect(html).not.toContain('/learn/watch-types/dive-watches.webp');
+  });
+
+  test('each type has its own page with its researched entry', () => {
+    const html = read('learn/watch-types/dive-watches/index.html');
+    expect(html).toContain('Dive watches');
+    expect(html).toContain('Defining characteristics');
+    expect(html).toContain('href="/learn/watch-types/gmt/"');
+    expect(html).toContain('width="900"');
+    expect(html).toContain('height="1200"');
+    for (const slug of ['gmt', 'chronographs', 'pilot-field', 'reversible']) {
+      expect(existsSync(join(DIST, `learn/watch-types/${slug}/index.html`))).toBe(true);
+    }
+  });
+
+  test('sitemap lists every watch type page', () => {
+    const xml = read('sitemap.xml');
+    for (const slug of WATCH_TYPE_SLUGS) {
+      expect(xml).toContain(`/learn/watch-types/${slug}/`);
+    }
+  });
+});
+
 describe('sitemap and 404', () => {
   test('404 page exists at dist/404.html', () => {
     const html = read('404.html');

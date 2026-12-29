@@ -2,6 +2,7 @@
 slug: chronographs
 name: Chronographs
 category: chronograph
+icon: stopwatch
 standfirst: >-
   A watch that can time an interval on demand: start the hand, stop it,
   and send it back to zero.
@@ -41,17 +42,17 @@ related:
     href: /watches/omega/speedmaster-professional/
 ---
 
-### Defining characteristics
+## Defining characteristics
 
 - Time of day, plus a mechanism whose hand can be started, stopped and returned to zero on demand to measure an elapsed duration.
 - Usually one or more sub-counters, commonly a 30-minute register and a 12-hour register.
 - Strictly, the FHH notes, this mechanism is a chronoscope. Chronograph is the name watches carry.
 
-### Why it was designed
+## Why it was designed
 
 Short intervals had to be measured on demand. Astronomy came first, with Louis Moinet's compteur de tierces built for astronomical calculation. Horse-racing timing and then industry and sport followed. "First" has three layers here and they are kept separate: the earliest known instrument (Moinet, 1816, a maker-supported claim), the first marketed chronograph (Nicolas Rieussec's patented racing chronograph, from 1821 and 1822), and the first chronograph wristwatch movement (Longines calibre 13.33Z, 1913, an attributed claim).
 
-### Common examples
+## Common examples
 
 Longines calibre 13.33Z wristwatch (1913), presented as the first chronograph wristwatch movement. Attributed claim.
 
