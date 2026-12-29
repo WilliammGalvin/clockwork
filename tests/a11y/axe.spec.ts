@@ -288,6 +288,12 @@ test('Standards page has no serious/critical axe violations', async ({ page }) =
   await expectNoSeriousOrCritical(page, '/learn/standards/');
 });
 
+test('Standards category page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/standards/keeping-time/');
+  await expect(page.getByRole('heading', { name: 'Keeping time' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/standards/keeping-time/');
+});
+
 test('Watch types page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/watch-types/');
   await expect(

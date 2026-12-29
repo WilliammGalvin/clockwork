@@ -1,0 +1,118 @@
+---
+import type { StandardEntry } from '../data/learn';
+
+interface Props {
+  entry: StandardEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<article class="panel entry" aria-labelledby={`entry-${entry.id}`}>
+  <p class="entry-kind">{entry.kind}</p>
+  <h2 id={`entry-${entry.id}`}>{entry.name}</h2>
+  <p class="entry-applies">Applies to: {entry.appliesTo}</p>
+  <p>{entry.summary}</p>
+  <ul class="entry-requirements">
+    {entry.requirements.map((req) => (
+      <li>{req}</li>
+    ))}
+  </ul>
+  <p class="entry-source">
+    Source:
+    <a href={entry.sourceUrl} rel="noopener">
+      {entry.sourceLabel}
+    </a>
+  </p>
+  {
+    entry.related && (
+      <div class="entry-related-list">
+        {entry.related.map((link) => (
+          <p class="entry-related">
+            <a href={link.href}>{link.label}</a>
+          </p>
+        ))}
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .panel h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    line-height: 1.35;
+    scroll-margin-top: 6rem;
+  }
+  .panel p:not(.entry-kind) {
+    margin: 0 0 0.75rem;
+    color: var(--text);
+  }
+  .entry-related-list {
+    margin-top: 0.5rem;
+  }
+  .entry-related {
+    margin: 0 !important;
+  }
+  .entry-related a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .entry-related a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .panel ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    color: var(--text);
+  }
+  .panel li {
+    margin-bottom: 0.4rem;
+  }
+  .entry-kind {
+    margin: 0 0 0.25rem !important;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+  }
+  .entry-applies {
+    color: var(--muted) !important;
+  }
+  .entry-requirements {
+    font-variant-numeric: tabular-nums;
+  }
+  .entry-source {
+    margin-bottom: 0 !important;
+    color: var(--muted) !important;
+    font-size: 0.95rem;
+  }
+  .entry-source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.85rem;
+    color: var(--faint);
+  }
+  .entry-source a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (max-width: 899px) {
+    .panel {
+      padding: 1rem;
+    }
+    .panel h2 {
+      scroll-margin-top: 10.5rem;
+    }
+  }
+</style>

@@ -244,14 +244,22 @@ test('watch types reachable from hub card and dropdown, standards index navigate
   await expect(page).toHaveURL(/\/learn\/watch-types\/gmt\/$/);
 
   await page.goto('/learn/standards/');
-  await page.getByRole('link', { name: 'In the water' }).click();
-  await expect(page).toHaveURL(/\/learn\/standards\/#group-in-the-water$/);
   await page.getByRole('link', { name: /What makes a watch a dive watch, and why it was designed/ }).click();
   await expect(page).toHaveURL(/\/learn\/watch-types\/dive-watches\/$/);
 
   // Legacy fragment still lands on the hub tile for that type.
   await page.goto('/learn/watch-types/#dive-watches');
   await expect(page.locator('#dive-watches')).toBeVisible();
+
+  await page.goto('/learn/standards/');
+  await page.getByRole('link', { name: /In the water/ }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/in-the-water\/$/);
+  await expect(page.getByRole('heading', { name: 'In the water' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /ISO 22810/ })).toBeVisible();
+
+  // Legacy hub deep link redirects to the owning category page.
+  await page.goto('/learn/standards/#entry-iso-6425');
+  await expect(page).toHaveURL(/\/learn\/standards\/in-the-water\/#entry-iso-6425$/);
 
   await page.goto('/');
   await page.getByRole('button', { name: /Learn/ }).click();

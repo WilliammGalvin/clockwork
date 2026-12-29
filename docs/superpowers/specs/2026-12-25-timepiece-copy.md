@@ -2196,6 +2196,82 @@ Source: ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
 **CTA row as shipped:** Read the timeline (/learn/timeline/), Back to Learn (/learn/).
 
 **CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/dive-watches/), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+
+### Category subpages (added 2026-12-29)
+
+The four groups above become categories. The headings, intros and entry
+order are the shipped groups verbatim; no entry is reworded and no new
+factual claim is added. Each category gets a slug and a one-line scope for
+its hub card. Scopes are labels built from the entry names and the shipped
+intros only.
+
+| Heading (verbatim) | Slug | Route | Card scope (one line) | Entries (in order) |
+|---|---|---|---|---|
+| In the water | `in-the-water` | `/learn/standards/in-the-water/` | Water-resistance markings, and the standard for a divers' watch. | iso-22810, iso-6425 |
+| Keeping time | `keeping-time` | `/learn/standards/keeping-time/` | The chronometer definition, and the certifications that test against it. | iso-3159, cosc, metas |
+| Knocks and magnets | `knocks-and-magnets` | `/learn/standards/knocks-and-magnets/` | Shock resistance and magnetic resistance. | iso-764, iso-1413 |
+| Where it was made, and how well it was finished | `where-it-was-made` | `/learn/standards/where-it-was-made/` | Swiss Made by law, and the Geneva Seal as a voluntary certification. | swiss-made, geneva-seal |
+
+Keep these four and do not split "In the water" into water resistance and
+diving watches: each half would hold one entry, and the shipped intro
+already teaches the contrast between the two.
+
+**Hub (`/learn/standards/`), in order:**
+
+- Eyebrow: Learn. H1: Standards and certifications. Title and meta
+  description unchanged from above.
+- Lead paragraph 1: verbatim above.
+- Lead paragraph 2, adjusted only for the moved entries: "Each entry says
+  what it applies to, what it requires, and carries its source."
+- Dive panel: verbatim as shipped on the hub (short form, linking to
+  `/learn/watch-types/#dive-watches`).
+- Category cards, one per category in the table order: heading, card scope,
+  and entry count ("2 entries", "3 entries"). The whole card is one link to
+  the category route; its accessible name is the heading plus scope.
+- Reading-a-claim panel: verbatim above (five questions).
+- CTA row: verbatim overhaul row above.
+
+**Category page, in order:**
+
+- Eyebrow link: "Standards and certifications" → `/learn/standards/`.
+- H1: the category heading verbatim. Its `id` is `group-<slugified
+  heading>`, the id the hub index chips used before the split, so
+  `/learn/standards/in-the-water/#group-in-the-water` style links resolve.
+- Lead: the shipped group intro verbatim.
+- Entries: each entry rendered as before (kind label, name, applies-to,
+  summary, requirements, source, related links), with the entry name as
+  `h2` and its `id` unchanged (`entry-<id>`).
+- CTA row: "Standards and certifications" (`/learn/standards/`),
+  "Back to Learn" (`/learn/`).
+- Title pattern: `<Heading> | Standards and certifications | Clockwork`.
+  Meta description: the shipped intro verbatim.
+
+**Link migration (old hub anchor → new location):**
+
+- `iso-6425`, `iso-22810` → `/learn/standards/in-the-water/#entry-<id>`
+- `iso-3159`, `cosc`, `metas` → `/learn/standards/keeping-time/#entry-<id>`
+- `iso-764`, `iso-1413` → `/learn/standards/knocks-and-magnets/#entry-<id>`
+- `swiss-made`, `geneva-seal` → `/learn/standards/where-it-was-made/#entry-<id>`
+
+Every internal emitter is updated to the new form: the search index,
+`STANDARD_ENTRIES` related links (same-page links stay `#entry-<id>`;
+cross-category links use the full category URL), the watch-types dive
+entry (§19), and this spec. For links already shared outside the site, the
+hub carries a small script generated from the same data: if the fragment
+is a known `entry-<id>` or `group-<slugified heading>`, the hub replaces
+itself with the category URL plus the same fragment. Unknown fragments
+stay on the hub.
+
+**Search index:** hub entry unchanged. Each standard entry keeps group
+"Standards and certifications" (the existing pattern) and points at its
+new category URL above.
+
+**Extensibility (data only):** adding a category is one `STANDARD_GROUPS`
+row (`slug`, `heading`, `scope`, `intro`, `ids`); hub cards, the category
+route, sitemap paths, search hrefs and the hub redirect are all generated
+from `STANDARD_GROUPS` and `STANDARD_ENTRIES`. Adding an entry is one
+`STANDARD_ENTRIES` row plus its id in a group.
+
 ## 19. Types of watch by function (added 2026-12-28)
 
 The new page at `/learn/watch-types/`, organised by what a watch was
@@ -2240,7 +2316,7 @@ This sentence is mirrored on the types hub: For watches organised by what they d
 **Standfirst:** A tool for diving with breathing apparatus: readable in total darkness, with a secured way to time the dive, and tested far beyond a water-resistance figure.
 
 **Defining characteristics:**
-- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See Standards and certifications (/learn/standards/#entry-iso-6425) for the test programme.
+- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See Standards and certifications (/learn/standards/in-the-water/#entry-iso-6425) for the test programme.
 - A secured elapsed-time indicator, usually a rotating bezel with a scale to 60 minutes and clear markings every 5 minutes, protected against accidental rotation or handling.
 - The time, and a running indication, legible in total darkness.
 - Every watch pressure tested in production at 125% of its rated depth. Magnetism (ISO 764), thermal shock, salt spray and shock (ISO 1413) are type tests on the design, and the strap attachment is strength tested.
@@ -2263,7 +2339,7 @@ The word "first" carries a qualifier in both 1953 claims, and earlier military f
 
 **Image:** A Submariner reference 14060M from the mid 2000s, without a date window, showing the type. It is not a 1953 original. Photograph: Clyde94, CC BY-SA 4.0. The plan's first candidate (File:Rolex Submariner diving watch.jpg, CC BY 2.0) was rejected on visual check: a stock-site watermark is burned into the frame.
 
-**Related:** ISO 6425:2018, divers' watches (/learn/standards/#entry-iso-6425) · Watch model: Submariner (/watches/rolex/submariner/) · Brand: Rolex (/brands/rolex/)
+**Related:** ISO 6425:2018, divers' watches (/learn/standards/in-the-water/#entry-iso-6425) · Watch model: Submariner (/watches/rolex/submariner/) · Brand: Rolex (/brands/rolex/)
 
 ### 19.2 GMT and dual-time watches (`gmt`)
 

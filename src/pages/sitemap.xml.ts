@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE_DOMAIN } from '../../site.config';
-import { GUIDED_STEPS, READING_ORDER, TYPES_ORDER, WATCH_TYPES_ORDER } from '../data/learn';
+import { GUIDED_STEPS, READING_ORDER, STANDARD_GROUPS, TYPES_ORDER, WATCH_TYPES_ORDER } from '../data/learn';
 
 const brandEntries = await getCollection('brands');
 const BRAND_SLUGS = brandEntries.map((entry) => entry.data.slug).sort();
@@ -36,6 +36,7 @@ const paths = [
   '/learn/watch-types/',
   ...WATCH_TYPE_PATHS,
   '/learn/standards/',
+  ...STANDARD_GROUPS.map((group) => `/learn/standards/${group.slug}/`),
   '/learn/guides/',
   ...GUIDE_SLUGS.map((slug) => `/learn/guides/${slug}/`),
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),

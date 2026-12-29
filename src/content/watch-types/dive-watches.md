@@ -38,7 +38,7 @@ sources:
     kind: official
 related:
   - label: "ISO 6425:2018, divers' watches"
-    href: /learn/standards/#entry-iso-6425
+    href: /learn/standards/in-the-water/#entry-iso-6425
   - label: 'Watch model: Submariner'
     href: /watches/rolex/submariner/
   - label: 'Brand: Rolex'
@@ -47,7 +47,7 @@ related:
 
 ## Defining characteristics
 
-- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See [Standards and certifications](/learn/standards/#entry-iso-6425) for the test programme.
+- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See [Standards and certifications](/learn/standards/in-the-water/#entry-iso-6425) for the test programme.
 - A secured elapsed-time indicator, usually a rotating bezel with a scale to 60 minutes and clear markings every 5 minutes, protected against accidental rotation or handling.
 - The time, and a running indication, legible in total darkness.
 - Every watch pressure tested in production at 125% of its rated depth. Magnetism (ISO 764), thermal shock, salt spray and shock (ISO 1413) are type tests on the design, and the strap attachment is strength tested.

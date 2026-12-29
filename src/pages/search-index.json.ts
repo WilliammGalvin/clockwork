@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { GUIDED_STEPS, READING_ORDER, STANDARD_ENTRIES, WATCH_TYPES_ORDER } from '../data/learn';
+import { GUIDED_STEPS, READING_ORDER, STANDARD_ENTRIES, WATCH_TYPES_ORDER, standardEntryHref } from '../data/learn';
 import type { APIRoute } from 'astro';
 
 /** One searchable page. `snippet` carries the searchable text lines. */
@@ -113,7 +113,7 @@ export const GET: APIRoute = async () => {
     ...STANDARD_ENTRIES.map(
       (entry): SearchEntry => ({
         title: entry.name,
-        href: `/learn/standards/#entry-${entry.id}`,
+        href: standardEntryHref(entry.id),
         group: 'Standards and certifications',
         snippet: `${entry.appliesTo} ${firstSentence(entry.summary)}`,
       }),
