@@ -173,7 +173,7 @@ test('on: guided step sidebar shows course visited ticks and hides them when off
   page,
 }) => {
   await page.goto('/learn/guided/centre-wheel/');
-  await courseToggle(page).check();
+  await turnCourseModeOn(page);
   await expect(page.locator('[data-course-visited]')).toBeVisible();
 
   // Sidebar ticks reflect the persistent course store, not the tab session.
@@ -185,7 +185,7 @@ test('on: guided step sidebar shows course visited ticks and hides them when off
     page.locator('[data-guided-sidebar-link="hands"] [data-course-marker]'),
   ).toBeHidden();
 
-  await courseToggle(page).uncheck();
+  await turnCourseModeOff(page);
   await expect(
     page.locator('[data-guided-sidebar-link="centre-wheel"] [data-course-marker]'),
   ).toBeHidden();
