@@ -110,6 +110,9 @@ test('Guided path index has no serious/critical axe violations', async ({ page }
     page.getByRole('heading', { name: 'Work through a complete movement' }),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/guided/');
+  await page.locator('[data-course-browser] summary').click();
+  await expect(page.locator('[data-guided-row="hands"]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/ (course browser open)');
 });
 
 test('Guided path index with course mode on has no serious/critical axe violations', async ({
