@@ -6,6 +6,8 @@ import PrevNextArrow from '../../../components/PrevNextArrow.astro';
 import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
 import Icon from '../../../components/Icon.astro';
+import LookupTrail from '../../../components/LookupTrail.astro';
+import { PART_TRAILS } from '../../../data/trails';
 import { PART_BY_SLUG } from '../../../data/parts';
 import {
   EXAMPLE_TRAIN_PART_SLUGS,
@@ -161,6 +163,8 @@ const showExampleLink =
       )
     }
   </section>
+
+  <LookupTrail links={PART_TRAILS[part.slug] ?? []} />
 
   <nav class="reading-order" aria-label="Reading order">
     <ul>

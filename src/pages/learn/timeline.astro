@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TIMELINE_TIMEPIECE_SLUG } from '../../data/timepiece-brands';
 import Icon from '../../components/Icon.astro';
+import LookupTrail from '../../components/LookupTrail.astro';
+import { TIMELINE_TRAILS } from '../../data/trails';
 
 const partEntries = await getCollection('parts');
 const bySlug = new Map(partEntries.map((e) => [e.data.slug, e.data]));
@@ -143,6 +145,7 @@ function primaryId(entry: (typeof timeline)[number]): string {
               Source<Icon name="external" size={14} />
             </a>
           </p>
+          <LookupTrail links={TIMELINE_TRAILS[entry.data.slug] ?? []} />
         </section>
       );
     })

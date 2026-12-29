@@ -206,6 +206,13 @@
     writeEnabled(enabled);
     recordCurrentVisit();
     applyState();
+    // Seam for guided-progress.js (Stage 3): re-apply the guided index
+    // continue target and re-entry line for the new on/off state.
+    try {
+      window.dispatchEvent(new window.CustomEvent('clockwork:course-mode-changed'));
+    } catch (error) {
+      // No event support: the next page load applies the stored state.
+    }
     if (status) {
       status.textContent = enabled
         ? indexRows.length

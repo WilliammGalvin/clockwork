@@ -1,0 +1,59 @@
+---
+import type { TrailLink } from '../data/trails';
+
+interface Props {
+  links: TrailLink[];
+}
+
+const { links } = Astro.props as Props;
+---
+
+{
+  links.length > 0 && (
+    <p class="lookup-trail">
+      <span class="trail-label">Go deeper:</span>{' '}
+      {links.map((link, i) => (
+        <>
+          {i > 0 && (
+            <span class="trail-separator" aria-hidden="true">
+              {' '}
+              ·{' '}
+            </span>
+          )}
+          <a class="trail-link" href={link.href}>
+            {link.label}
+          </a>
+        </>
+      ))}
+    </p>
+  )
+}
+
+<style>
+  .lookup-trail {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .trail-label {
+    color: var(--muted);
+  }
+  .trail-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.15rem;
+    color: var(--muted);
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) {
+    .trail-link:hover {
+      color: var(--brass);
+    }
+  }
+  .trail-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+</style>
