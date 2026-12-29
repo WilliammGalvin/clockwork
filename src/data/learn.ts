@@ -480,8 +480,8 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     sourceLabel: 'ISO 6425:2018 catalogue page',
     related: [
       { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
-      { label: 'ISO 764:2002, magnetic-resistant watches', href: '#entry-iso-764' },
-      { label: 'ISO 1413:2016, shock-resistant wrist watches', href: '#entry-iso-1413' },
+      { label: 'ISO 764:2002, magnetic-resistant watches', href: '/learn/standards/knocks-and-magnets/#entry-iso-764' },
+      { label: 'ISO 1413:2016, shock-resistant wrist watches', href: '/learn/standards/knocks-and-magnets/#entry-iso-1413' },
     ],
   },
   {
@@ -552,7 +552,7 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     sourceUrl: 'https://www.iso.org/standard/23033.html',
     sourceLabel: 'ISO 764:2002 catalogue page',
     related: [
-      { label: "ISO 6425:2018, divers' watches", href: '#entry-iso-6425' },
+      { label: "ISO 6425:2018, divers' watches", href: '/learn/standards/in-the-water/#entry-iso-6425' },
     ],
   },
   {
@@ -570,7 +570,7 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     sourceUrl: 'https://www.iso.org/standard/62753.html',
     sourceLabel: 'ISO 1413:2016 catalogue page',
     related: [
-      { label: "ISO 6425:2018, divers' watches", href: '#entry-iso-6425' },
+      { label: "ISO 6425:2018, divers' watches", href: '/learn/standards/in-the-water/#entry-iso-6425' },
     ],
   },
   {
@@ -627,29 +627,64 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
   },
 ];
 
-/** Sections of the standards page, in reading order. */
-export const STANDARD_GROUPS: { heading: string; intro: string; ids: string[] }[] = [
+export interface StandardCategory {
+  /** Route segment under /learn/standards/. */
+  slug: string;
+  heading: string;
+  /** One-line scope shown on the hub card. */
+  scope: string;
+  intro: string;
+  ids: string[];
+}
+
+/**
+ * Standards categories, in reading order (copy spec section 18). Adding a
+ * category is one row here; the hub cards, category routes, sitemap paths,
+ * search hrefs and the legacy-anchor redirect all derive from this array.
+ */
+export const STANDARD_GROUPS: StandardCategory[] = [
   {
+    slug: 'in-the-water',
     heading: 'In the water',
+    scope: "Water-resistance markings, and the standard for a divers' watch.",
     intro: 'Two different standards. One is about a pressure figure. The other is about a tool for diving.',
     ids: ['iso-22810', 'iso-6425'],
   },
   {
+    slug: 'keeping-time',
     heading: 'Keeping time',
+    scope: 'The chronometer definition, and the certifications that test against it.',
     intro: 'A standard defines the word chronometer. A certification body checks one movement, or one watch, against it.',
     ids: ['iso-3159', 'cosc', 'metas'],
   },
   {
+    slug: 'knocks-and-magnets',
     heading: 'Knocks and magnets',
+    scope: 'Shock resistance and magnetic resistance.',
     intro: 'Small standards with narrow jobs. Each one says what field or what blow a watch survived, and what still had to hold afterwards.',
     ids: ['iso-764', 'iso-1413'],
   },
   {
+    slug: 'where-it-was-made',
     heading: 'Where it was made, and how well it was finished',
+    scope: 'Swiss Made by law, and the Geneva Seal as a voluntary certification.',
     intro: 'Origin is a matter of law in Switzerland. Finishing and provenance can also be certified, voluntarily.',
     ids: ['swiss-made', 'geneva-seal'],
   },
 ];
+
+/** Category slug for each standard entry id, derived from STANDARD_GROUPS. */
+export const STANDARD_CATEGORY_BY_ENTRY_ID: ReadonlyMap<string, string> = new Map(
+  STANDARD_GROUPS.flatMap((group) => group.ids.map((id) => [id, group.slug] as const)),
+);
+
+/** Canonical deep link to one standard entry on its category page. */
+export function standardEntryHref(entryId: string): string {
+  const category = STANDARD_CATEGORY_BY_ENTRY_ID.get(entryId);
+  return category
+    ? `/learn/standards/${category}/#entry-${entryId}`
+    : `/learn/standards/#entry-${entryId}`;
+}
 
 /** First sentence of a piece of prose (up to and including the first full stop). */
 export function firstSentence(text: string): string {

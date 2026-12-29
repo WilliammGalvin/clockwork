@@ -1117,7 +1117,7 @@ export const WATCH_TYPE_CATEGORIES = ['dive', 'gmt', 'chronograph', 'pilot-field
 export const WATCH_TYPE_SOURCE_KINDS = ['official', 'museum', 'reference'];
 
 const WATCH_TYPE_RELATED_RE =
-  /^\/(learn\/standards\/#entry-[a-z0-9-]+|learn\/timepieces\/#[a-z0-9-]+|brands\/[a-z0-9-]+\/|watches\/[a-z0-9-]+\/[a-z0-9-]+\/)$/;
+  /^\/(learn\/standards\/[a-z0-9-]+\/#entry-[a-z0-9-]+|learn\/timepieces\/#[a-z0-9-]+|brands\/[a-z0-9-]+\/|watches\/[a-z0-9-]+\/[a-z0-9-]+\/)$/;
 
 /** Watch types by function entries (copy doc section 19): sourced types with photos. */
 export function validateWatchTypes(entries, options = {}) {
@@ -1251,7 +1251,7 @@ export function validateWatchTypes(entries, options = {}) {
           if (timepieceMatch && timepieceSlugs.size > 0 && !timepieceSlugs.has(timepieceMatch[1])) {
             errors.push(`${at}: href "${rel.href}" has no timepiece entry`);
           }
-          const standardsMatch = rel.href.match(/^\/learn\/standards\/#entry-([a-z0-9-]+)$/);
+          const standardsMatch = rel.href.match(/^\/learn\/standards\/[a-z0-9-]+\/#entry-([a-z0-9-]+)$/);
           if (standardsMatch && standardsAnchors && !standardsAnchors.has(standardsMatch[1])) {
             errors.push(`${at}: href "${rel.href}" has no standards entry`);
           }
