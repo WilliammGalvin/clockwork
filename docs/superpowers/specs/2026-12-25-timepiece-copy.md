@@ -670,6 +670,8 @@ opens it, by pointer or keyboard.
 
 **Course mode (added 2026-12-28):** An opt-in persistent visited marking, separate from the session progress above. Toggle label: "Course mode". Helper text: "Your progress stays in this browser." The toggle appears in the guided index panel and on part and guided step pages. It is off by default, and while it is off no course visited marking shows anywhere, even when stored data exists. While it is on, opening a part page or a guided step page records that part as visited in localStorage under `clockwork:course-mode:visited`, with the on/off setting under `clockwork:course-mode:enabled`. A visited part page shows a brass check with the text "Visited" (never colour alone). The guided index panel then shows "{visited} of {count} visited" and marks each visited row "Course visited". Turning course mode off hides all of this marking without deleting the stored data, so turning it back on shows the same progress again.
 
+**Guided step sidebar (added 2026-12-29):** Every guided step page carries a step sidebar listing all steps in reading order, each row showing its step number (or "Overview" for the unnumbered overview step) and its existing step title. The sidebar landmark and its visible heading read "Guided steps". The current step is marked for assistive technology as the current step and is never shown by colour alone. A step visited in this tab shows the existing "Visited" mark, and a step visited under course mode shows the existing "Course visited" mark, reusing the course home wording. The prev/next nav at the foot labels itself "Previous and next step", so the two navigation landmarks stay distinct. No new step titles, numbers, or lesson copy.
+
 ---
 
 ## 4. Timeline page
