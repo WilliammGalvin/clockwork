@@ -440,7 +440,23 @@ describe('notable timepieces', () => {
       expect(existsSync(join(DIST, `assets/timepieces/${slug}.webp`)), `${slug} image in dist/`).toBe(true);
       expect(existsSync(join(ROOT, `public/assets/timepieces/${slug}.webp`)), `${slug} image in public/`).toBe(true);
     }
-    expect(html.match(/src="\/assets\/timepieces\/[^"]+"/g) ?? []).toHaveLength(8);
+    // Eight entry photographs plus eight decorative rail thumbnails
+    // reusing the same assets.
+    expect(html.match(/src="\/assets\/timepieces\/[^"]+"/g) ?? []).toHaveLength(16);
+  });
+
+  test('quick-jump rail links every entry by anchor with a decorative thumbnail', () => {
+    const html = read('learn/timepieces/index.html');
+    expect(html).toContain('data-quick-jump');
+    expect(html).toContain('aria-label="Timepiece dates"');
+    for (const slug of TIMEPIECE_SLUGS) {
+      expect(html).toContain(`href="#${slug}" data-target="${slug}"`);
+    }
+    const thumbs = html.match(/<img class="quick-jump-thumb"[^>]*>/g) ?? [];
+    expect(thumbs).toHaveLength(8);
+    for (const thumb of thumbs) {
+      expect(thumb).toContain('alt=""');
+    }
   });
 
   test('every entry has at least one https source link with rel="noopener"', () => {
