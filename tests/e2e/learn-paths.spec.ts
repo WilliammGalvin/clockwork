@@ -101,6 +101,7 @@ test('guided sidebar collapses to a strip at 320px with no horizontal page scrol
   // Click-through still works from the strip (last step scrolls into view).
   await nav.locator('[data-guided-sidebar-link="hands"]').click();
   await expect(page).toHaveURL(/\/learn\/guided\/hands\/$/);
+});
 
 test('guided browser is closed first, then opens by keyboard to ordered browsing', async ({
   page,
