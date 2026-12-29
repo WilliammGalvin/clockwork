@@ -46,6 +46,61 @@ test('guided index starts at the barrel, then continues after a visit', async ({
   ).toBeHidden();
 });
 
+test('guided step sidebar lists all steps, marks the current step, and navigates', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/mainspring-barrel/');
+  await page.goto('/learn/guided/centre-wheel/');
+
+  const nav = page.getByRole('navigation', { name: 'Guided steps' });
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveCount(14);
+
+  const current = nav.locator('[aria-current="step"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText('Meet the centre wheel');
+  await expect(current).toHaveAttribute('href', '/learn/guided/centre-wheel/');
+
+  // Session ticks: the barrel was visited earlier in this tab, hands was not.
+  await expect(
+    nav.locator('[data-guided-sidebar-link="mainspring-barrel"] [data-sidebar-visited]'),
+  ).toBeVisible();
+  await expect(
+    nav.locator('[data-guided-sidebar-link="hands"] [data-sidebar-visited]'),
+  ).toBeHidden();
+
+  await nav.locator('[data-guided-sidebar-link="third-wheel"]').click();
+  await expect(page).toHaveURL(/\/learn\/guided\/third-wheel\/$/);
+  await expect(
+    page.getByRole('navigation', { name: 'Guided steps' }).locator('[aria-current="step"]'),
+  ).toContainText('Continue to the third wheel');
+});
+
+test('guided sidebar collapses to a strip at 320px with no horizontal page scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/learn/guided/centre-wheel/');
+
+  const nav = page.getByRole('navigation', { name: 'Guided steps' });
+  await expect(nav).toBeVisible();
+  await expect(nav.locator('[aria-current="step"]')).toContainText('Meet the centre wheel');
+
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(320);
+
+  // The strip sits in flow above the article: it obscures nothing.
+  const navBox = await nav.boundingBox();
+  const kickerBox = await page.locator('.step-kicker').boundingBox();
+  expect(navBox).not.toBeNull();
+  expect(kickerBox).not.toBeNull();
+  expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(kickerBox!.y + 1);
+
+  // Click-through still works from the strip (last step scrolls into view).
+  await nav.locator('[data-guided-sidebar-link="hands"]').click();
+  await expect(page).toHaveURL(/\/learn\/guided\/hands\/$/);
+});
+
 test('guided progress does not leak into a fresh tab', async ({ page, context }) => {
   await page.goto('/learn/guided/centre-wheel/');
   const fresh = await context.browser()!.newContext();

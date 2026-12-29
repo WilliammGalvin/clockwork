@@ -173,6 +173,33 @@ test('help traps Tab and restores focus to the trigger (C1-15)', async ({ page }
   await expect(openHelp).toBeFocused();
 });
 
+test('guided sidebar link shows a visible focus ring and activates by keyboard', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  const link = page.locator('[data-guided-sidebar-link="third-wheel"]');
+  await expect(link).toBeVisible();
+
+  // Tab forward until the sidebar link holds focus (real keyboard path,
+  // so :focus-visible applies).
+  for (let i = 0; i < 80; i++) {
+    if (await link.evaluate((el) => el === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(link).toBeFocused();
+
+  const outline = await link.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { style: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
+  });
+  expect(outline.style).toBe('solid');
+  expect(outline.width).toBe('2px');
+  expect(outline.color).not.toBe('rgb(0, 0, 0)');
+
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/learn\/guided\/third-wheel\/$/);
+});
+
 // Grid-step constant is part of the mesh arithmetic above; keep the
 // import referenced so a future step change fails compilation here too.
 void PLACEMENT_GRID_STEP_MM;

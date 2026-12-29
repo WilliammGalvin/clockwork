@@ -191,6 +191,16 @@ test('Guided step page — centre wheel', async ({ page }) => {
   await expect(page).toHaveScreenshot('guided-step-centre.png', VISUAL_OPTS);
 });
 
+test('Guided step page mobile — centre wheel (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.getByRole('heading', { name: 'Meet the centre wheel' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guided-step-centre-mobile.png', VISUAL_OPTS);
+});
+
 test('Learn part page — pallet fork', async ({ page }) => {
   await page.goto('/learn/parts/pallet-fork/');
   await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();

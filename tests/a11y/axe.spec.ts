@@ -157,6 +157,23 @@ test('Guided step page (centre wheel) has no serious/critical axe violations', a
   await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/');
 });
 
+test('Guided step page with course mode on has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:visited',
+      JSON.stringify(['mainspring-barrel']),
+    );
+  });
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.locator('[data-guided-sidebar-link="mainspring-barrel"] [data-course-marker]'),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (course mode on)');
+});
+
 test('Part introduction (centre wheel) has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/intro/centre-wheel/');
   await expect(page.getByRole('heading', { name: 'Centre wheel and pinion' })).toBeVisible();
