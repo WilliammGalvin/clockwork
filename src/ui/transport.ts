@@ -92,6 +92,24 @@ export function mountTransport(
   const playbackBar = document.createElement('div');
   playbackBar.className = 'sim-playback';
 
+  // Grouped clusters (2026-12-29 sim UI redesign): the primary
+  // transport cluster (Play + Fit view, adjacent to each other) reads
+  // first; the speed cluster (segmented presets + current-speed badge)
+  // is one labelled group; the remaining full-variant actions sit
+  // quieter to its right. Tab order follows this visual grouping.
+  const primaryCluster = document.createElement('div');
+  primaryCluster.className = 'sim-transport-cluster sim-transport-cluster--primary';
+  const speedCluster = document.createElement('div');
+  speedCluster.className = 'sim-transport-cluster sim-speed-cluster';
+  const speedGroup = document.createElement('div');
+  speedGroup.className = 'sim-speed-group';
+  speedGroup.setAttribute('role', 'group');
+  speedGroup.setAttribute('aria-label', 'Speed');
+  const secondaryCluster = document.createElement('div');
+  secondaryCluster.className = 'sim-transport-cluster sim-transport-cluster--secondary';
+  playbackBar.append(primaryCluster, speedCluster);
+  speedCluster.appendChild(speedGroup);
+
   const playBtn = document.createElement('button');
   playBtn.type = 'button';
   playBtn.className = 'sim-transport-play';
@@ -130,7 +148,7 @@ export function mountTransport(
 
   function refresh() {
     playLabel.textContent = playing ? 'Pause' : 'Play';
-    playIcon.replaceChildren(uiIcon(playing ? 'pause' : 'play'));
+    playIcon.replaceChildren(uiIcon(playing ? 'pause' : 'play', 20));
     playBtn.setAttribute(
       'aria-label',
       playing ? 'Pause the simulation' : 'Play the simulation',
@@ -172,8 +190,7 @@ export function mountTransport(
   const onPlayClick = () => togglePlay();
   playBtn.addEventListener('click', onPlayClick);
   disposers.push(() => playBtn.removeEventListener('click', onPlayClick));
-  playbackBar.appendChild(playBtn);
-  playbackBar.appendChild(badge);
+  primaryCluster.appendChild(playBtn);
 
   SPEED_PRESETS.forEach((p, i) => {
     const btn = document.createElement('button');
@@ -191,8 +208,11 @@ export function mountTransport(
     btn.addEventListener('click', onClick);
     disposers.push(() => btn.removeEventListener('click', onClick));
     presetBtns.set(p.id, btn);
-    playbackBar.appendChild(btn);
+    speedGroup.appendChild(btn);
   });
+  // The badge sits beside the group it describes: a pill readout of
+  // the active preset (non-interactive; live announcements separate).
+  speedCluster.appendChild(badge);
 
   const onMuteClick = () => {
     setMuted(!isMuted());
@@ -202,17 +222,19 @@ export function mountTransport(
   if (!minimal) {
     muteBtn.addEventListener('click', onMuteClick);
     disposers.push(() => muteBtn.removeEventListener('click', onMuteClick));
-    playbackBar.appendChild(muteBtn);
+    secondaryCluster.appendChild(muteBtn);
   }
 
   const action = (
     label: string,
     ariaLabel: string,
-    fn?: () => void,
+    fn: (() => void) | undefined,
+    container: HTMLElement,
+    extraClass = '',
   ): HTMLElement => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'sim-transport-action';
+    btn.className = extraClass ? `sim-transport-action ${extraClass}` : 'sim-transport-action';
     const iconName = label === 'Fit view' ? 'fit' : label === 'Open help' ? 'help' : 'layers';
     const icon = document.createElement('span');
     icon.className = 'sim-transport-icon';
@@ -224,13 +246,17 @@ export function mountTransport(
     const onClick = () => fn?.();
     btn.addEventListener('click', onClick);
     disposers.push(() => btn.removeEventListener('click', onClick));
-    playbackBar.appendChild(btn);
+    container.appendChild(btn);
     return btn;
   };
-  action('Fit view', 'Fit view', opts.onFit);
+  // Fit view lives in the primary cluster, directly beside Play (its
+  // icon+label name and F-key behaviour are unchanged). It now tabs
+  // second, right after the control it frames for.
+  action('Fit view', 'Fit view', opts.onFit, primaryCluster, 'sim-transport-fit');
   if (!minimal) {
-    action('Open help', 'Open help', opts.onHelp);
-    action('Load example train', 'Load example train', opts.onLoadExample);
+    playbackBar.appendChild(secondaryCluster);
+    action('Open help', 'Open help', opts.onHelp, secondaryCluster);
+    action('Load example train', 'Load example train', opts.onLoadExample, secondaryCluster);
   }
 
   playbackBar.appendChild(status);

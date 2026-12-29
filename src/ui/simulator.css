@@ -1,16 +1,39 @@
 /* Simulator chrome — Night Workbench tokens only (DESIGN.md).
    Visual overhaul 2026-12-27: stage-first hierarchy, segmented layer
-   bar, aligned inspector rows, instrument transport. DOM order,
-   accessible names and class hooks are unchanged. */
+   bar, aligned inspector rows, instrument transport. Accessible
+   names and class hooks are unchanged.
+   Control redesign 2026-12-29: one button system across tray,
+   layers, inspector and transport (rest/hover/active/focus-visible/
+   disabled/pressed), transport grouped into primary (Play + Fit),
+   speed (segmented presets + badge pill) and secondary clusters. */
 .sim-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sim-shell { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0,1fr) 15.5rem; grid-template-rows: auto auto minmax(0,1fr); gap: 0.75rem; color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; height: clamp(30rem, calc(100dvh - 17.5rem), 58rem); }
 .sim-shell button, .sim-shell a { color: var(--text); }
-.sim-shell button { min-height: 44px; min-width: 24px; padding: 0.45rem 0.8rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; }
-@media (hover: hover) {
-  .sim-shell button:hover { border-color: var(--brass); }
+/* Base button: flat --panel-deep fill (never the UA face, so text
+   contrast never depends on it), 1px silent border, 44px targets.
+   State colours come from tokens only; pressed = brass wash, never
+   colour alone where a control also carries aria-pressed/icon cues. */
+.sim-shell button { min-height: 44px; min-width: 44px; padding: 0.45rem 0.8rem; background: var(--panel-deep); border: 1px solid var(--border); border-radius: 0.375rem; cursor: pointer; -webkit-tap-highlight-color: transparent; font: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  .sim-shell button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
 }
-.sim-shell a.sim-inspector-action { display: inline-flex; align-items: center; min-height: 44px; min-width: 24px; padding: 0.45rem 0.8rem; border: 1px solid var(--border); border-radius: 0.375rem; background: var(--panel-deep); }
+@media (hover: hover) {
+  .sim-shell button:hover { border-color: var(--brass); color: var(--brass); }
+}
+.sim-shell button:active { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 18%, var(--panel-deep)); }
+.sim-shell button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (hover: hover) {
+  .sim-shell button:disabled:hover { border-color: var(--border); color: var(--text); }
+}
+.sim-shell button:disabled:active { background: var(--panel-deep); }
+.sim-shell a.sim-inspector-action { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0.45rem 0.8rem; border: 1px solid var(--border); border-radius: 0.375rem; background: var(--panel-deep); }
+@media (hover: hover) {
+  .sim-shell a.sim-inspector-action:hover { border-color: var(--brass); color: var(--brass); }
+}
+.sim-shell a.sim-inspector-action:active { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 18%, var(--panel-deep)); }
 .sim-shell button:focus-visible, .sim-shell a:focus-visible { position: relative; z-index: 2; outline: 2px solid var(--brass); outline-offset: 2px; }
+/* Scrollable rails never chain scroll to the page behind them. */
+.sim-tray, .sim-inspector-mount { overscroll-behavior: contain; }
 
 /* Panels: tray / inspector / transport sit on raised --panel with a
    silent 1px border; the stage is the recessed --panel-deep hero. */
@@ -87,24 +110,47 @@
 .sim-inspector-list-item[aria-current="true"] { border-color: var(--brass); border-left-width: 3px; background: color-mix(in srgb, var(--brass) 14%, var(--panel-deep)); }
 .sim-confirm-replace { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.6rem 0.8rem; border: 1px solid var(--brass); border-radius: 0.375rem; background: var(--panel-deep); }
 
-/* Transport: one filled-brass primary (Play), segmented presets,
-   quiet badge + status readout. */
-.sim-transport-action { margin-left: 0.35rem; }
+/* Transport (2026-12-29 redesign): three clusters in one bar —
+   primary (Play + Fit view), speed (segmented presets + badge pill),
+   secondary (mute/help/example, full variant only). Play is the one
+   filled-brass primary; Fit sits beside it as a compact secondary
+   with its icon+label name unchanged; presets are one segmented
+   group whose active segment is also the badge readout. */
+.sim-playback { display: flex; flex-wrap: wrap; gap: 0.55rem 0.9rem; align-items: center; }
+.sim-transport-cluster { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.sim-speed-cluster { gap: 0.55rem; }
 /* Decorative transport glyphs (ui/icons.ts): inline-flex so the glyph
    sits optically centred with its text label at every button height. */
 .sim-transport-play, .sim-transport-mute, .sim-transport-action { display: inline-flex; align-items: center; gap: 0.45rem; }
 .sim-transport-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
-.sim-shell .sim-transport-play { background: var(--brass); border-color: var(--brass); border-radius: 999px; padding-left: 1.4rem; padding-right: 1.4rem; color: var(--panel-deep); font-weight: 700; }
+/* Play/Pause: the unmistakable primary. Taller pill, larger glyph,
+   asymmetric padding nudges the play triangle toward its point
+   (better-ui optical alignment). Playing state is carried by the
+   pause glyph + "Pause" label + aria-pressed, never colour alone. */
+.sim-shell .sim-transport-play { min-height: 48px; background: var(--brass); border-color: var(--brass); border-radius: 999px; padding: 0.5rem 1.5rem 0.5rem 1.65rem; color: var(--panel-deep); font-weight: 700; }
+.sim-shell .sim-transport-play[aria-pressed="true"] { background: color-mix(in srgb, var(--brass) 88%, var(--panel)); }
 @media (hover: hover) {
-  .sim-shell .sim-transport-play:hover { background: color-mix(in srgb, var(--brass) 85%, var(--text)); border-color: var(--brass); }
+  .sim-shell .sim-transport-play:hover { background: color-mix(in srgb, var(--brass) 85%, var(--text)); border-color: var(--brass); color: var(--panel-deep); }
 }
-.sim-speed-badge { color: var(--brass); font-size: 0.9rem; white-space: nowrap; }
+.sim-shell .sim-transport-play:active { background: color-mix(in srgb, var(--brass) 80%, var(--text)); border-color: var(--brass); color: var(--panel-deep); }
+/* Fit view: compact secondary in the primary cluster — square-ish
+   icon+label button at the same 44px target, brass on hover/active
+   like every other secondary action. */
+.sim-shell .sim-transport-fit { min-width: 44px; padding-left: 0.9rem; padding-right: 0.9rem; }
+/* Speed presets: one segmented group (shared borders, rounded only
+   at the outer ends) inside a labelled role="group". */
+.sim-speed-group { display: inline-flex; align-items: stretch; }
 .sim-shell .sim-speed-preset { background: var(--panel-deep); border-radius: 0; }
-.sim-shell .sim-speed-preset + .sim-speed-preset { margin-left: calc(-1px - 0.6rem); }
+.sim-shell .sim-speed-preset + .sim-speed-preset { margin-left: -1px; }
 .sim-shell .sim-speed-preset--first { border-radius: 0.375rem 0 0 0.375rem; }
 .sim-shell .sim-speed-preset--last { border-radius: 0 0.375rem 0.375rem 0; }
 .sim-shell .sim-speed-preset--active { position: relative; z-index: 1; border-color: var(--brass); color: var(--brass); background: color-mix(in srgb, var(--brass) 22%, var(--panel-deep)); font-weight: 600; }
-.sim-playback { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+/* Current-speed badge: a quiet pill readout beside the group it
+   describes (brass text/border on a brass wash, diamond marker like
+   the site eyebrows). Non-interactive; its text always matches the
+   active multiplier, including after a ?speed= deep link. */
+.sim-speed-badge { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 28px; padding: 0.2rem 0.65rem; color: var(--brass); background: color-mix(in srgb, var(--brass) 12%, var(--panel-deep)); border: 1px solid color-mix(in srgb, var(--brass) 55%, var(--border)); border-radius: 999px; font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim-speed-badge::before { content: ""; width: 0.4rem; height: 0.4rem; flex-shrink: 0; background: var(--brass); transform: rotate(45deg); }
 .sim-transport-status { color: var(--muted); margin-left: auto; font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sim-help-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgb(13 7 20 / .72); }
 .sim-help-overlay[hidden] { display: none; }
@@ -122,10 +168,13 @@
   .sim-tray-item { width: 100%; min-width: 0; }
   .sim-inspector-mount { grid-column: 1; grid-row: 5; }
   .sim-playback { flex-wrap: wrap; padding: 0.1rem 0; }
-  .sim-shell .sim-speed-preset { flex: 1 1 100%; }
-  .sim-shell .sim-speed-preset + .sim-speed-preset { margin-left: 0; margin-top: -1px; }
-  .sim-shell .sim-speed-preset--first { border-radius: 0.375rem 0.375rem 0 0; }
-  .sim-shell .sim-speed-preset--last { border-radius: 0 0 0.375rem 0.375rem; }
+  /* Primary cluster keeps Play + Fit on one row; the speed group
+     takes its own full-width row as three equal segments (no more
+     one-preset-per-line stack), badge pill beside them. */
+  .sim-transport-cluster--primary { flex: 1 1 auto; }
+  .sim-speed-cluster { flex: 1 1 100%; }
+  .sim-speed-group { flex: 1 1 100%; }
+  .sim-shell .sim-speed-preset { flex: 1 1 0; min-width: 0; padding-left: 0.45rem; padding-right: 0.45rem; }
   .sim-transport-status { margin-left: 0; }
   .sim-captions { left: 0.5rem; right: 0.5rem; top: auto; bottom: 0.5rem; max-width: none; }
   .sim-help { max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); overflow-y: auto; }
