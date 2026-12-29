@@ -24,7 +24,7 @@ sources:
 relatedPart: dial
 related:
   label: 'Types of watch by function: reversible watches'
-  href: /learn/watch-types/#reversible
+  href: /learn/watch-types/reversible/
 ---
 
 In 1930 British army officers who played polo in India challenged César de Trey to find a way to protect the glass of a watch during matches.

@@ -479,7 +479,7 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     sourceUrl: 'https://www.iso.org/standard/66517.html',
     sourceLabel: 'ISO 6425:2018 catalogue page',
     related: [
-      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
+      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/dive-watches/' },
       { label: 'ISO 764:2002, magnetic-resistant watches', href: '#entry-iso-764' },
       { label: 'ISO 1413:2016, shock-resistant wrist watches', href: '#entry-iso-1413' },
     ],
@@ -500,7 +500,7 @@ export const STANDARD_ENTRIES: StandardEntry[] = [
     sourceUrl: 'https://www.iso.org/standard/45334.html',
     sourceLabel: 'ISO 22810:2010 catalogue page',
     related: [
-      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/#dive-watches' },
+      { label: 'What makes a watch a dive watch', href: '/learn/watch-types/dive-watches/' },
     ],
   },
   {

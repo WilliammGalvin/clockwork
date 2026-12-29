@@ -2,6 +2,7 @@
 slug: dive-watches
 name: Dive watches
 category: dive
+icon: waves
 standfirst: >-
   A tool for diving with breathing apparatus: readable in total darkness,
   with a secured way to time the dive, and tested far beyond a
@@ -44,7 +45,7 @@ related:
     href: /brands/rolex/
 ---
 
-### Defining characteristics
+## Defining characteristics
 
 - Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See [Standards and certifications](/learn/standards/#entry-iso-6425) for the test programme.
 - A secured elapsed-time indicator, usually a rotating bezel with a scale to 60 minutes and clear markings every 5 minutes, protected against accidental rotation or handling.
@@ -54,11 +55,11 @@ related:
 
 Water resistance alone does not make a dive watch. ISO 22810 covers the water-resistance marking on ordinary watches, and leaves production testing to the maker.
 
-### Why it was designed
+## Why it was designed
 
 After the Second World War, self-contained underwater breathing apparatus made timed dives common, and bottom time became a safety question a pocket watch could not answer underwater. Naval combat-diver units specified a wrist instrument that could be read in dark water and could time a dive without being knocked into reading less time than had passed.
 
-### Common examples
+## Common examples
 
 Blancpain Fifty Fathoms (1953). Blancpain presents it as the first modern diver's watch.
 

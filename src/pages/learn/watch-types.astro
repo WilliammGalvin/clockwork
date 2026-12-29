@@ -1,7 +1,9 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { WATCH_TYPES_ORDER } from '../../data/learn';
+import Icon from '../../components/Icon.astro';
+import type { IconName } from '../../components/Icon.astro';
+import { WATCH_TYPES_ORDER, firstSentence } from '../../data/learn';
 
 // Page copy transcribed from copy doc section 19.
 const PAGE_TITLE = 'Types of watch by function | Clockwork';
@@ -12,35 +14,21 @@ const PAGE_LEAD =
 const CLOSING_NOTE =
   "Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.";
 
-// Derivative dimensions from docs/qa/watch-types-image-record.md.
-const IMAGE_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  'dive-watches': { width: 900, height: 1200 },
-  gmt: { width: 900, height: 900 },
-  chronographs: { width: 896, height: 1200 },
-  'pilot-field': { width: 900, height: 1352 },
-  reversible: { width: 836, height: 1200 },
+// Fallback glyph per category when a content file omits `icon`. Adding a
+// type needs no edit here when its file names an icon; the grid, sitemap,
+// search index and detail prev/next all derive from WATCH_TYPES_ORDER plus
+// the watchTypes collection.
+const CATEGORY_ICONS: Record<string, IconName> = {
+  dive: 'waves',
+  gmt: 'globe',
+  chronograph: 'stopwatch',
+  'pilot-field': 'crosshair',
+  reversible: 'flip',
 };
-
-function imageDimensions(slug: string): { width: number; height: number } {
-  const dimensions = IMAGE_DIMENSIONS[slug];
-  if (!dimensions) {
-    throw new Error(
-      `Missing image dimensions for watch type "${slug}". Add the derivative dimensions from docs/qa/watch-types-image-record.md.`,
-    );
-  }
-  return dimensions;
-}
 
 const entriesBySlug = new Map((await getCollection('watchTypes')).map((e) => [e.data.slug, e]));
 const entries = WATCH_TYPES_ORDER.map((slug) => entriesBySlug.get(slug)).filter(
   (e): e is NonNullable<typeof e> => Boolean(e),
-);
-
-const renderedEntries = await Promise.all(
-  entries.map(async (entry) => ({
-    entry,
-    Content: (await render(entry)).Content,
-  })),
 );
 ---
 
@@ -52,68 +40,34 @@ const renderedEntries = await Promise.all(
     <a class="lead-link" href="/learn/types/">Types of timekeeping device</a>.
   </p>
 
-  <nav class="type-index" aria-label="Watch types">
-    <ul>
-      {
-        entries.map((entry) => (
-          <li>
-            <a class="date-chip" href={`#${entry.data.slug}`}>
-              {entry.data.name}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
-
   {
-    renderedEntries.map(({ entry, Content }) => {
-      const { slug, name, standfirst, image, sources, related } = entry.data;
-      const { width, height } = imageDimensions(slug);
-      return (
-        <section class="panel entry" aria-labelledby={slug}>
-          <h2 id={slug}>{name}</h2>
-          <figure class={width < height ? 'figure--portrait' : undefined}>
-            <img
-              src={image.src}
-              alt={image.alt}
-              width={width}
-              height={height}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>
-              {image.caption ? `${image.caption} ${image.credit}.` : `${image.credit}.`}
-            </figcaption>
-          </figure>
-          <p class="entry-lead">{standfirst}</p>
-          <div class="entry-content">
-            <Content />
-          </div>
-          <div class="entry-footer">
-            <ul class="entry-sources">
-              {sources.map((source) => (
-                <li>
-                  <a href={source.url} rel="noopener">{`Source: ${source.label}`}</a>
-                </li>
-              ))}
-            </ul>
-            <p class="entry-credit">
-              {'Photograph: '}
-              <a href={image.sourceUrl} rel="noopener">{image.credit}</a>
-              {', '}
-              <a href={image.licenceUrl} rel="noopener">{`${image.licence} licence for this photograph`}</a>
-              {'.'}
-            </p>
-            {related.map((link) => (
-              <p class="entry-related">
-                <a href={link.href}>{link.label}</a>
-              </p>
-            ))}
-          </div>
-        </section>
-      );
-    })
+    /* Each tile keeps id=<slug> so legacy links to
+       /learn/watch-types/#<slug> still land on the type's tile. */
+    entries.length > 0 ? (
+      <ul class="type-grid">
+        {entries.map((entry) => {
+          const { slug, name, category, icon, standfirst } = entry.data;
+          return (
+            <li>
+              <a class="tile" id={slug} href={`/learn/watch-types/${slug}/`}>
+                <span class="tile-icon">
+                  <Icon name={(icon as IconName | undefined) ?? CATEGORY_ICONS[category] ?? 'watch'} size={40} />
+                </span>
+                <span class="tile-text">
+                  <span class="tile-name">{name}</span>
+                  <span class="tile-essence">{firstSentence(standfirst)}</span>
+                </span>
+                <span class="tile-arrow" aria-hidden="true">
+                  <Icon name="arrow-right" size={18} />
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="empty">No watch types are available yet.</p>
+    )
   }
 
   <p class="note">{CLOSING_NOTE}</p>
@@ -140,9 +94,9 @@ const renderedEntries = await Promise.all(
   }
   @media (hover: hover) {
     .eyebrow-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
   }
   .eyebrow-link:focus-visible {
     outline: 2px solid var(--brass);
@@ -169,165 +123,80 @@ const renderedEntries = await Promise.all(
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
-  .type-index ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .type-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .date-chip {
+  .tile {
     box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    height: 100%;
     min-height: 44px;
-    padding: 0.4rem 0.85rem;
+    padding: 1.1rem;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
     color: var(--text);
     text-decoration: none;
-  }
-  @media (hover: hover) {
-    .date-chip:hover {
-    border-color: var(--brass);
-    color: var(--brass);
-    text-decoration: none;
-  }
-  }
-  .date-chip:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-  .panel {
-    margin-top: 1.25rem;
-    padding: 1.25rem;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 0.375rem;
-  }
-  .entry h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.3rem;
-    line-height: 1.3;
     scroll-margin-top: 6rem;
   }
-  .entry figure {
-    margin: 0 0 1rem;
+  @media (hover: hover) {
+    .tile:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+      text-decoration: none;
+    }
+    .tile:hover .tile-essence {
+      color: var(--text);
+    }
   }
-  .entry figure.figure--portrait {
-    width: min(100%, 24rem);
-    margin-inline: auto;
+  .tile:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
-  .entry figure img {
-    display: block;
-    width: 100%;
-    height: auto;
+  .tile-icon {
+    flex-shrink: 0;
+    color: var(--brass);
+    line-height: 0;
+  }
+  .tile-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .tile-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+  .tile-essence {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+  .tile-arrow {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--brass);
+    line-height: 0;
+  }
+  .empty {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
-    background: var(--panel-deep);
-  }
-  .entry figcaption {
-    margin-top: 0.5rem;
     color: var(--muted);
-    font-size: 0.9rem;
-  }
-  .entry-lead {
-    margin: 0 0 0.75rem;
-    padding-inline-start: 0.75rem;
-    border-inline-start: 2px solid var(--brass);
-    font-size: 1.075rem;
-    color: var(--text);
-  }
-  .entry-content {
-    color: var(--text);
-  }
-  .entry-content :global(p) {
-    margin: 0 0 1rem;
-  }
-  .entry-content :global(p:last-child) {
-    margin-bottom: 0;
-  }
-  .entry-content :global(h3) {
-    margin: 1.25rem 0 0.5rem;
-    font-size: 1.15rem;
-    line-height: 1.35;
-  }
-  .entry-content :global(h3:first-child) {
-    margin-top: 0;
-  }
-  .entry-content :global(ul) {
-    margin: 0 0 1rem;
-    padding-left: 1.25rem;
-  }
-  .entry-content :global(li) {
-    margin-bottom: 0.4rem;
-  }
-  .entry-content :global(p:has(> strong:first-child)) {
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  .entry-content :global(a) {
-    color: var(--brass);
-  }
-  .entry-footer {
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
-  }
-  .entry-sources {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .entry-sources a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.85rem;
-    color: var(--faint);
-  }
-  .entry-sources a:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-  .entry-credit {
-    margin: 0.5rem 0 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-  .entry-credit a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.85rem;
-    color: var(--faint);
-  }
-  .entry-credit a:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-  .entry-related {
-    margin: 0.5rem 0 0;
-  }
-  .entry-related a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-  .entry-related a:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-  .entry-content :global(a:focus-visible) {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
   }
   .note {
     margin: 1.25rem 0 0;
@@ -358,20 +227,17 @@ const renderedEntries = await Promise.all(
   }
   @media (hover: hover) {
     .btn:hover {
-    background: var(--brass);
-    color: var(--panel-deep);
-    text-decoration: none;
-  }
+      background: var(--brass);
+      color: var(--panel-deep);
+      text-decoration: none;
+    }
   }
   .btn:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
   @media (max-width: 899px) {
-    .panel {
-      padding: 1rem;
-    }
-    .entry h2 {
+    .tile {
       scroll-margin-top: 10.5rem;
     }
   }

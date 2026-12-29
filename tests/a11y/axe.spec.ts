@@ -295,3 +295,9 @@ test('Watch types page has no serious/critical axe violations', async ({ page })
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/watch-types/');
 });
+
+test('Watch type detail page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/watch-types/dive-watches/');
+  await expect(page.getByRole('heading', { name: 'Dive watches' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/watch-types/dive-watches/');
+});

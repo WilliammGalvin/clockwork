@@ -236,14 +236,22 @@ test('watch types reachable from hub card and dropdown, standards index navigate
   await expect(page).toHaveURL(/\/learn\/watch-types\/$/);
   await expect(page.getByRole('heading', { name: 'Watch types, by function' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Dive watches' }).click();
-  await expect(page).toHaveURL(/\/learn\/watch-types\/#dive-watches$/);
+  await page.getByRole('link', { name: /Dive watches/ }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/dive-watches\/$/);
+  await expect(page.getByRole('heading', { name: 'Dive watches' })).toBeVisible();
+
+  await page.getByRole('link', { name: /Next: GMT and dual-time watches/ }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/gmt\/$/);
 
   await page.goto('/learn/standards/');
   await page.getByRole('link', { name: 'In the water' }).click();
   await expect(page).toHaveURL(/\/learn\/standards\/#group-in-the-water$/);
   await page.getByRole('link', { name: /What makes a watch a dive watch, and why it was designed/ }).click();
-  await expect(page).toHaveURL(/\/learn\/watch-types\/#dive-watches$/);
+  await expect(page).toHaveURL(/\/learn\/watch-types\/dive-watches\/$/);
+
+  // Legacy fragment still lands on the hub tile for that type.
+  await page.goto('/learn/watch-types/#dive-watches');
+  await expect(page.locator('#dive-watches')).toBeVisible();
 
   await page.goto('/');
   await page.getByRole('button', { name: /Learn/ }).click();
