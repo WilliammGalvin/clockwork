@@ -50,6 +50,7 @@ const groups = LEARN_GROUPS.map((group) => ({
     <p class="continue-progress" data-guided-progress hidden></p>
     <CourseModeToggle />
     <p class="continue-progress course-progress" data-course-progress hidden></p>
+    <p class="continue-reentry" data-return-reentry hidden></p>
   </section>
   </section>
 
@@ -88,6 +89,7 @@ const groups = LEARN_GROUPS.map((group) => ({
                 data-guided-row={step.slug}
                 data-course-row={step.slug}
                 data-guided-title={step.title}
+                data-guided-part-name={partBySlug.get(step.slug) ?? step.slug}
               >
                 <span class="step-name">
                   Step {number} of {partStepCount}
@@ -208,6 +210,29 @@ const groups = LEARN_GROUPS.map((group) => ({
   }
   .continue-progress {
     margin-top: 1rem;
+  }
+  .continue-reentry {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  .continue-reentry[hidden] {
+    display: none;
+  }
+  /* The re-check link is created by guided-progress.js, so it carries
+     no Astro scope attribute: keep this selector unscoped. */
+  .continue-reentry :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.15rem;
+    color: var(--brass);
+    text-underline-offset: 0.2em;
+  }
+  .continue-reentry :global(a:focus-visible) {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
   }
   .overview-row {
     margin: 0 0 1.5rem;

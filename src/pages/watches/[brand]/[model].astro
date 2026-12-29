@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PrevNextArrow from '../../../components/PrevNextArrow.astro';
+import LookupTrail from '../../../components/LookupTrail.astro';
+import { MODEL_TRAILS } from '../../../data/trails';
 
 const CATEGORY_LABELS: Record<string, string> = {
   dive: 'Dive',
@@ -306,6 +308,8 @@ const categoryLabel = (slug: string) => CATEGORY_LABELS[slug] ?? slug;
       }
     </ul>
   </section>
+
+  <LookupTrail links={MODEL_TRAILS[`${model.brandSlug}/${model.slug}`] ?? []} />
 
   {
     (prevModel || nextModel) && (
