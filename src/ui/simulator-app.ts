@@ -733,6 +733,7 @@ interface TrayDragState {
 export type SimulatorHostEvent =
   | { type: 'part-selected'; slug: string }
   | { type: 'first-beat' }
+  | { type: 'playing' }
   | { type: 'webgl-failed' };
 
 export interface MountSimulatorAppOpts {
@@ -1224,6 +1225,7 @@ export function mountSimulatorApp(
   function onPlayPause(next: boolean): void {
     playing = next;
     if (next) {
+      opts.onEvent?.({ type: 'playing' });
       clock.resume();
       clock.setSpeed(presetById(preset).multiplier);
       if (session.instances.length > 0) {

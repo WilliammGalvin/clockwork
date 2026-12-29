@@ -7,6 +7,7 @@ import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
 import Icon from '../../../components/Icon.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
+import { predictionForGuidedStep } from '../../../data/predictions';
 import {
   GUIDED_STEPS,
   OVERVIEW_SANDBOX_PANEL,
@@ -193,7 +194,13 @@ const tryItHref = part
 
   <section class="panel" aria-labelledby="guided-working-model-heading">
     <h2 id="guided-working-model-heading">Working model</h2>
-    {part ? <SimEmbed part={part.slug} /> : <SimEmbed />}
+    {
+      part ? (
+        <SimEmbed part={part.slug} prediction={predictionForGuidedStep(step.slug)} />
+      ) : (
+        <SimEmbed />
+      )
+    }
   </section>
 
   {

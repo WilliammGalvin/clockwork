@@ -2047,6 +2047,94 @@ Strings:
 - The sandbox-bound Try-it links stay as amended in §16; the embed
   sits directly above the Try-it panel on part and guided pages.
 
+### 17.1 Prediction exercises (added 2026-12-29, checked understanding plan Stage 2)
+
+Selected embeds gain one optional prediction prompt attached to the
+working model. The prompt pattern is fixed:
+
+- **Eyebrow:** "Prediction"
+- **Question:** one plain sentence, shown as the group legend, naming
+  the wheel or count the model is about to show.
+- **Choices:** exactly two, as real radio inputs in a fieldset. The
+  first choice is the common first guess; the second is the other
+  plausible answer. Choice labels are short noun phrases ("Once",
+  "Seven times", "30 beats").
+- **Helper line:** "Choose an answer, then run the model. You can skip
+  this and run the model straight away." Choosing is never required:
+  the model stays paused until Play is pressed, and Play works with
+  no choice made.
+- **Outcome line (chosen answer was the other one):** "Most people
+  guess {first choice, lower case} first. Look at the {part}: {fact}."
+  The miss is treated as information, never as failure. Correct-choice
+  outcomes state the same fact without the first sentence. There is no
+  score, streak or failure wording anywhere.
+- **Reveal:** the outcome line appears only after a choice has been
+  made and the model has been run. With no choice it never appears.
+  The standalone Sandbox has no prediction prompts.
+
+Every number below comes from `src/data/parts.ts`, the part pages or
+the gear ratios guide. No new facts are introduced.
+
+**Gear ratios guide (`gear-ratios`, whole-train embed):**
+- **Question:** The barrel turns once. How many times does the escape
+  wheel turn in the same time?
+- **Choices:** Once / 5,040 times
+- **Outcome (5,040 times):** 5,040 times. The four stages multiply
+  together: 7 × 8 × 7.5 × 12 = 5,040.
+- **Outcome (Once):** Most people guess once first. Look at the escape
+  wheel: 5,040 turns. The four stages multiply together:
+  7 × 8 × 7.5 × 12 = 5,040.
+
+**Guided step `centre-wheel`:**
+- **Question:** The barrel turns once. How many times does the centre
+  wheel turn?
+- **Choices:** Once / Seven times
+- **Outcome (Seven times):** Seven times. The great wheel has 84 teeth
+  and the centre pinion has 12 leaves: 84 ÷ 12 = 7.
+- **Outcome (Once):** Most people guess once first. Look at the centre
+  wheel: seven turns. The great wheel has 84 teeth and the pinion has
+  12 leaves: 84 ÷ 12 = 7.
+
+**Guided step `third-wheel`:**
+- **Question:** The centre wheel turns once. How many times does the
+  third wheel turn?
+- **Choices:** Once / Eight times
+- **Outcome (Eight times):** Eight times. The centre wheel has 80
+  teeth and the third pinion has 10 leaves: 80 ÷ 10 = 8.
+- **Outcome (Once):** Most people guess once first. Look at the third
+  wheel: eight turns. The centre wheel has 80 teeth and the third
+  pinion has 10 leaves: 80 ÷ 10 = 8.
+
+**Guided step `fourth-wheel`:**
+- **Question:** The centre wheel turns once an hour. How many times
+  does the fourth wheel turn in that hour?
+- **Choices:** Once / 60 times
+- **Outcome (60 times):** 60 times. Centre to third multiplies by 8,
+  and third to fourth by 7.5: 8 × 7.5 = 60. That is one turn a minute.
+- **Outcome (Once):** Most people guess once first. Look at the fourth
+  wheel: 60 turns in the hour. Centre to third multiplies by 8, and
+  third to fourth by 7.5: 8 × 7.5 = 60.
+
+**Guided step `escape-wheel`:**
+- **Question:** The escape wheel has 15 teeth and advances half a
+  tooth per beat. How many beats make one full turn?
+- **Choices:** 15 beats / 30 beats
+- **Outcome (30 beats):** 30 beats. Each tooth accounts for two beats,
+  so one turn is 15 × 2 = 30 beats.
+- **Outcome (15 beats):** Most people guess 15 first. Look at the
+  escape wheel stepping: 30 beats. Each tooth accounts for two beats,
+  so one turn is 15 × 2 = 30 beats.
+
+**Guided step `balance-wheel`:**
+- **Question:** The balance makes 3 oscillations a second. How many
+  beats is that each second?
+- **Choices:** 3 beats / 6 beats
+- **Outcome (6 beats):** 6 beats. This page's numbers give 21,600
+  beats an hour, and 21,600 ÷ 3,600 = 6 beats a second.
+- **Outcome (3 beats):** Most people guess 3 first. Look at the
+  balance and the escape wheel together: 6 beats a second. 21,600
+  beats an hour is 21,600 ÷ 3,600 = 6 beats a second.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
 ## 18. Standards and certifications page (pinned 2026-12-28)
 
