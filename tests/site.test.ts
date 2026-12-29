@@ -30,12 +30,16 @@ const LEARN_SLUGS = [
 describe('landing page', () => {
   test('contains both CTA hrefs', () => {
     const html = read('index.html');
+    // 2026-12-29: hero actions are Start learning (/learn/guided/) and
+    // Enter the sandbox (/sandbox/); the example-train hero link is gone.
+    expect(html).toContain('href="/learn/guided/"');
     expect(html).toContain('href="/sandbox/"');
-    expect(html).toContain('href="/sandbox/?train=example"');
+    expect(html).not.toContain('href="/sandbox/?train=example"');
     expect(html).toContain('>Horology</h1>');
     expect(html).toContain(
-      'Horology is the study of timekeeping devices. This site explains',
+      'Horology is the study of timekeeping devices. This site is an',
     );
+    expect(html).toContain('The sections below cover horology, from watch mechanics to the history of watches.');
     expect(html).not.toContain('The example train starts paused.');
     expect(html).not.toContain('Three small steps');
     expect(html).not.toContain('Or start with the textbook');

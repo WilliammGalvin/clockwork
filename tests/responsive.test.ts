@@ -30,21 +30,27 @@ const linkedCssText = (html: string): string => {
   return hrefs.map((h) => readFileSync(join(DIST, h), 'utf8')).join('\n');
 };
 
-describe('landing mobile variant (<900px, copy doc §1)', () => {
-  test('carries the mobile sub-copy and CTA from the copy doc', () => {
+describe('landing hero (copy doc §1, 2026-12-29 amendment)', () => {
+  // Rationale: the mobile-only sub-copy and "Start with Learn" variant
+  // are removed. One paragraph and one action row (Start learning /
+  // Enter the sandbox) serve every viewport.
+  test('carries the unified sub-copy and CTAs from the copy doc', () => {
     const html = readDist('index.html');
-    expect(html).toContain('Best on desktop for the simulator.');
-    expect(html).toContain('Start with Learn');
-    expect(html).toContain('href="/learn/"');
+    expect(html).toContain('currently focused primarily on watches.');
+    expect(html).toContain('Start learning');
+    expect(html).toContain('href="/learn/guided/"');
+    expect(html).toContain('Enter the sandbox');
+    expect(html).toContain('href="/sandbox/"');
+    expect(html).not.toContain('Start with Learn');
+    expect(html).not.toContain('hero-sub--mobile');
+    expect(html).not.toContain('hero-ctas--mobile');
   });
 
-  test('landing CSS switches copy below the 900px breakpoint', () => {
+  test('landing CSS keeps the 900px breakpoint for the hero treatment', () => {
     const html = readDist('index.html');
     const css = linkedCssText(html);
     // Astro's CSS minifier may rewrite max-width to range syntax.
     expect(css).toMatch(/(max-width:\s*899px|width<=899px)/);
-    expect(html).toContain('hero-sub--mobile');
-    expect(html).toContain('hero-ctas--mobile');
   });
 });
 

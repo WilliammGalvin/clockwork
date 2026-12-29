@@ -28,9 +28,12 @@ test('landing → example train → Play at Study ticks, pause freezes the phase
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Load the example train' }).click();
-  await expect(page).toHaveURL(/\/sandbox\/\?train=example/);
+  // 2026-12-29: the hero no longer links straight to the example train.
+  // Enter the sandbox from the hero, then load the example there.
+  await page.getByRole('link', { name: 'Enter the sandbox' }).click();
+  await expect(page).toHaveURL(/\/sandbox\/$/);
   await waitForSimulator(page);
+  await page.getByRole('button', { name: 'Load example train' }).click();
 
   // B1 at UI level: the load alone shows only the example-train caption
   // (copy doc §6.3) — no ticking milestone before Play — and the loaded
@@ -143,7 +146,7 @@ test('skip-link lands focus on main with no outline box (C2-04, revised)', async
   expect(outline.focused).toBe(true);
   expect(outline.style).toBe('none');
   await page.keyboard.press('Tab');
-  await expect(page.locator('.hero-ctas--desktop a').first()).toBeFocused();
+  await expect(page.locator('.hero-ctas a').first()).toBeFocused();
 });
 
 test('rim-flick on the balance sets the inspector amplitude readout above zero', async ({
