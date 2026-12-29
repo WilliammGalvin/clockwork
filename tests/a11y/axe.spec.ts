@@ -133,9 +133,13 @@ test('Guided path index with course mode on has no serious/critical axe violatio
       'clockwork:course-mode:visited',
       JSON.stringify(['mainspring-barrel']),
     );
+    window.localStorage.setItem(
+      'clockwork:course-mode:checked',
+      JSON.stringify(['mainspring-barrel']),
+    );
   });
   await page.goto('/learn/guided/');
-  await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 checked');
   await expectNoSeriousOrCritical(page, '/learn/guided/ (course mode on)');
 });
 
@@ -175,6 +179,30 @@ test('Guided step page with course mode on has no serious/critical axe violation
     page.locator('[data-guided-sidebar-link="mainspring-barrel"] [data-course-marker]'),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (course mode on)');
+});
+
+test('Guided step with the recall revealed and a check made has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:checked',
+      JSON.stringify(['centre-wheel']),
+    );
+  });
+  await page.goto('/learn/guided/centre-wheel/');
+  await page.locator('.recall summary').click();
+  await expect(page.locator('[data-self-check]')).toBeVisible();
+  await expect(page.locator('[data-course-checked]')).toBeVisible();
+  await page.getByRole('button', { name: 'I knew that' }).click();
+  await expect(page.locator('[data-checked-status]')).toContainText(
+    'Checked. You knew that one.',
+  );
+  await expectNoSeriousOrCritical(
+    page,
+    '/learn/guided/centre-wheel/ (recall revealed, checked)',
+  );
 });
 
 test('Part introduction (centre wheel) has no serious/critical axe violations', async ({ page }) => {

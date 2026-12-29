@@ -253,10 +253,12 @@ test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
   );
   await expect(page.locator('.recall-action--show')).toBeVisible();
   await expect(page.locator('.recall-action--hide')).toBeHidden();
-  await expect(page.locator('.recall p')).toBeHidden();
+  // The answer is the direct-child paragraph; the checked-understanding
+  // self-check prompt is a nested paragraph inside the same details.
+  await expect(page.locator('.recall > p')).toBeHidden();
   await summary.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.recall p')).toContainText('Seven times.');
+  await expect(page.locator('.recall > p')).toContainText('Seven times.');
   await expect(page.locator('.recall-action--show')).toBeHidden();
   await expect(page.locator('.recall-action--hide')).toBeVisible();
 });

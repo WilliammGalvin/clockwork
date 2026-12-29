@@ -79,6 +79,14 @@ const tryItHref = part
             >
               <span aria-hidden="true">&#10003;</span> Visited
             </span>
+            <span
+              class="course-visited course-checked"
+              data-course-checked
+              data-course-current={part.slug}
+              hidden
+            >
+              <Icon name="seal" size={16} /> Checked
+            </span>
           </li>
         )
       }
@@ -126,6 +134,11 @@ const tryItHref = part
                           &#10003; Course visited
                         </span>
                       )}
+                      {number !== undefined && (
+                        <span class="guided-sidebar-visited" data-course-checked-marker hidden>
+                          <Icon name="seal" size={14} /> Checked
+                        </span>
+                      )}
                     </span>
                   </a>
                 </li>
@@ -136,7 +149,7 @@ const tryItHref = part
       </nav>
     </aside>
 
-    <div class="guided-article">
+    <div class="guided-article" id="guided-step-content">
   {
     isOverview ? (
       <>
@@ -188,7 +201,42 @@ const tryItHref = part
         <span class="recall-marker" aria-hidden="true" />
       </summary>
       <p>{step.recallAnswer}</p>
+      {
+        part && stepNumber !== undefined && (
+          <div
+            class="self-check"
+            data-self-check
+            data-self-check-slug={step.slug}
+            hidden
+          >
+            <p class="self-check-prompt" id="self-check-prompt">
+              Did you know that before you looked?
+            </p>
+            <div class="self-check-actions" role="group" aria-labelledby="self-check-prompt">
+              <button
+                type="button"
+                class="self-check-button"
+                data-check-knew
+                aria-pressed="false"
+              >
+                I knew that
+              </button>
+              <button
+                type="button"
+                class="self-check-button self-check-button--secondary"
+                data-check-again
+              >
+                Show me again
+              </button>
+            </div>
+          </div>
+        )
+      }
     </details>
+    <p class="checked-status" data-checked-status role="status" aria-atomic="true" />
+    <p class="checked-again" data-checked-again hidden>
+      <a href="#guided-step-content">Read this step again</a>
+    </p>
   </section>
 
   <section class="panel" aria-labelledby="guided-working-model-heading">
@@ -470,6 +518,68 @@ const tryItHref = part
     color: var(--muted);
     line-height: 1.55;
   }
+  .self-check {
+    margin: 0 1rem 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+  .self-check[hidden] {
+    display: none;
+  }
+  .recall .self-check-prompt {
+    padding: 0;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .self-check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .self-check-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 0.375rem;
+    color: var(--panel-deep);
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .self-check-button--secondary {
+    background: var(--panel);
+    color: var(--brass);
+  }
+  .self-check-button[aria-pressed='true'] {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .self-check-button:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .checked-status:empty {
+    display: none;
+  }
+  .checked-status {
+    margin-top: 0.75rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .checked-again a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .checked-again a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
   @media (max-width: 600px) {
     .recall summary {
       flex-wrap: wrap;
@@ -571,6 +681,7 @@ const tryItHref = part
   .guided-article {
     min-width: 0;
     max-width: 44rem;
+    scroll-margin-block-start: 6rem;
   }
   .guided-sidebar {
     margin-bottom: 1.25rem;
