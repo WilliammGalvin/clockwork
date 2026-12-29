@@ -76,6 +76,14 @@ const showExampleLink =
     >
       <span aria-hidden="true">&#10003;</span> Visited
     </span>
+    <span
+      class="course-visited course-checked"
+      data-course-checked
+      data-course-current={part.slug}
+      hidden
+    >
+      <Icon name="seal" size={16} /> Checked
+    </span>
   </p>
   <CourseModeToggle />
   <PartArticle entry={entry} def={def} keyNumbers={keyNumbers}>

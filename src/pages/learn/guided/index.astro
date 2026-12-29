@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CourseModeToggle from '../../../components/CourseModeToggle.astro';
+import Icon from '../../../components/Icon.astro';
 import { GUIDED_STEPS, LEARN_GROUPS, READING_ORDER, guidedStepForSlug } from '../../../data/learn';
 
 const partBySlug = new Map(
@@ -96,6 +97,9 @@ const groups = LEARN_GROUPS.map((group) => ({
                   </span>
                   <span class="course-marker" data-course-marker hidden>
                     &#10003; Course visited
+                  </span>
+                  <span class="course-checked-marker" data-course-checked-marker hidden>
+                    <Icon name="seal" size={14} /> Checked
                   </span>
                 </span>
                 <span class="step-title">{step.title}</span>
@@ -358,8 +362,17 @@ const groups = LEARN_GROUPS.map((group) => ({
     font-weight: 600;
   }
   .course-marker {
+    margin-inline-start: 0.5rem;
     color: var(--brass);
     font-weight: 600;
+  }
+  .course-checked-marker {
+    margin-inline-start: 0.5rem;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .course-checked-marker[hidden] {
+    display: none;
   }
   .course-progress {
     color: var(--text);
