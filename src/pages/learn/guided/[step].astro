@@ -7,6 +7,7 @@ import CourseModeToggle from '../../../components/CourseModeToggle.astro';
 import SimEmbed from '../../../components/SimEmbed.astro';
 import Icon from '../../../components/Icon.astro';
 import { PART_BY_SLUG } from '../../../data/parts';
+import { predictionForGuidedStep } from '../../../data/predictions';
 import {
   GUIDED_STEPS,
   OVERVIEW_SANDBOX_PANEL,
@@ -60,7 +61,7 @@ const tryItHref = part
   : undefined;
 ---
 
-<BaseLayout read title={title} description={description}>
+<BaseLayout title={title} description={description}>
   <nav class="breadcrumb" aria-label="Breadcrumb" data-guided-step={step.slug}>
     <ol>
       <li><a href="/learn/">Learn</a></li>
@@ -79,6 +80,14 @@ const tryItHref = part
             >
               <span aria-hidden="true">&#10003;</span> Visited
             </span>
+            <span
+              class="course-visited course-checked"
+              data-course-checked
+              data-course-current={part.slug}
+              hidden
+            >
+              <Icon name="seal" size={16} /> Checked
+            </span>
           </li>
         )
       }
@@ -87,6 +96,61 @@ const tryItHref = part
 
   <CourseModeToggle />
 
+  <div class="guided-layout">
+    <aside class="guided-sidebar">
+      <nav aria-labelledby="guided-sidebar-heading">
+        <p class="guided-sidebar-heading" id="guided-sidebar-heading">Guided steps</p>
+        <ol class="guided-sidebar-list">
+          {
+            GUIDED_STEPS.map((s) => {
+              const idx = guidedIndexForSlug(s.slug);
+              const number = idx >= 0 ? idx + 1 : undefined;
+              const isCurrent = s.slug === step.slug;
+              return (
+                <li>
+                  <a
+                    class:list={['guided-sidebar-link', { 'is-current': isCurrent }]}
+                    href={`/learn/guided/${s.slug}/`}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    data-guided-sidebar-link={s.slug}
+                    data-course-row={number !== undefined ? s.slug : undefined}
+                  >
+                    <span class="guided-sidebar-number" aria-hidden="true">
+                      {number !== undefined ? number : 'Overview'}
+                    </span>
+                    <span class="guided-sidebar-text">
+                      <span class="guided-sidebar-title">
+                        <span class="guided-sidebar-sr">
+                          {number !== undefined
+                            ? `Step ${number} of ${READING_ORDER.length}: `
+                            : 'Overview: '}
+                        </span>
+                        {s.title}
+                      </span>
+                      <span class="guided-sidebar-visited" data-sidebar-visited hidden>
+                        &#10003; Visited
+                      </span>
+                      {number !== undefined && (
+                        <span class="guided-sidebar-visited" data-course-marker hidden>
+                          &#10003; Course visited
+                        </span>
+                      )}
+                      {number !== undefined && (
+                        <span class="guided-sidebar-visited" data-course-checked-marker hidden>
+                          <Icon name="seal" size={14} /> Checked
+                        </span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </nav>
+    </aside>
+
+    <div class="guided-article" id="guided-step-content">
   {
     isOverview ? (
       <>
@@ -138,12 +202,53 @@ const tryItHref = part
         <span class="recall-marker" aria-hidden="true" />
       </summary>
       <p>{step.recallAnswer}</p>
+      {
+        part && stepNumber !== undefined && (
+          <div
+            class="self-check"
+            data-self-check
+            data-self-check-slug={step.slug}
+            hidden
+          >
+            <p class="self-check-prompt" id="self-check-prompt">
+              Did you know that before you looked?
+            </p>
+            <div class="self-check-actions" role="group" aria-labelledby="self-check-prompt">
+              <button
+                type="button"
+                class="self-check-button"
+                data-check-knew
+                aria-pressed="false"
+              >
+                I knew that
+              </button>
+              <button
+                type="button"
+                class="self-check-button self-check-button--secondary"
+                data-check-again
+              >
+                Show me again
+              </button>
+            </div>
+          </div>
+        )
+      }
     </details>
+    <p class="checked-status" data-checked-status role="status" aria-atomic="true" />
+    <p class="checked-again" data-checked-again hidden>
+      <a href="#guided-step-content">Read this step again</a>
+    </p>
   </section>
 
   <section class="panel" aria-labelledby="guided-working-model-heading">
     <h2 id="guided-working-model-heading">Working model</h2>
-    {part ? <SimEmbed part={part.slug} /> : <SimEmbed />}
+    {
+      part ? (
+        <SimEmbed part={part.slug} prediction={predictionForGuidedStep(step.slug)} />
+      ) : (
+        <SimEmbed />
+      )
+    }
   </section>
 
   {
@@ -160,7 +265,7 @@ const tryItHref = part
     )
   }
 
-  <nav class="reading-order" aria-label="Guided steps">
+  <nav class="reading-order" aria-label="Previous and next step">
     <ul>
       {
         prevStep && (
@@ -190,6 +295,8 @@ const tryItHref = part
       }
     </ul>
   </nav>
+    </div>
+  </div>
 
   <script src="/scripts/guided-progress.js" defer></script>
   <script src="/scripts/course-mode.js" defer></script>
@@ -418,6 +525,68 @@ const tryItHref = part
     color: var(--muted);
     line-height: 1.55;
   }
+  .self-check {
+    margin: 0 1rem 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+  .self-check[hidden] {
+    display: none;
+  }
+  .recall .self-check-prompt {
+    padding: 0;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .self-check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .self-check-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1rem;
+    background: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 0.375rem;
+    color: var(--panel-deep);
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .self-check-button--secondary {
+    background: var(--panel);
+    color: var(--brass);
+  }
+  .self-check-button[aria-pressed='true'] {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .self-check-button:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .checked-status:empty {
+    display: none;
+  }
+  .checked-status {
+    margin-top: 0.75rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .checked-again a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--brass);
+  }
+  .checked-again a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
   @media (max-width: 600px) {
     .recall summary {
       flex-wrap: wrap;
@@ -505,6 +674,169 @@ const tryItHref = part
   @media (max-width: 899px) {
     .panel {
       padding: 1rem;
+    }
+  }
+  /* Guided step sidebar (copy spec §3.14, 2026-12-29). Below 1080px the
+     44rem read measure plus a 16rem sidebar and gap no longer fit the
+     shell, so the sidebar collapses to an in-flow horizontal strip above
+     the article: it scrolls away with the page, never obscures content
+     or the sticky header, and needs no toggle or JavaScript. At 1080px
+     and up it floats at the trailing edge as a sticky rail. */
+  .guided-layout {
+    display: block;
+  }
+  .guided-article {
+    min-width: 0;
+    max-width: 44rem;
+    scroll-margin-block-start: 6rem;
+  }
+  .guided-sidebar {
+    margin-bottom: 1.25rem;
+    padding: 0.85rem 0.75rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+  }
+  .guided-sidebar-heading {
+    margin: 0 0 0.5rem;
+    padding-inline: 0.35rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+  }
+  .guided-sidebar-list {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.15rem 0.15rem 0.35rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-padding-inline: 0.5rem;
+  }
+  .guided-sidebar-list li {
+    display: flex;
+    flex: none;
+    min-width: 0;
+  }
+  .guided-sidebar-link {
+    /* Positioned ancestor for the sr-only step label: without it the
+       absolute span resolves against the initial containing block and
+       inflates the page's scrollable overflow on mobile. */
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    max-inline-size: 14rem;
+    min-height: 44px;
+    padding: 0.5rem 0.6rem;
+    border-inline-start: 3px solid transparent;
+    border-radius: 0.375rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .guided-sidebar-number {
+    flex: none;
+    min-width: 2ch;
+    text-align: end;
+    padding-top: 0.1rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    color: var(--brass);
+  }
+  .guided-sidebar-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .guided-sidebar-title {
+    font-size: 0.95rem;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+  .guided-sidebar-visited {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--brass);
+  }
+  .guided-sidebar-visited[hidden] {
+    display: none;
+  }
+  .guided-sidebar-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .guided-sidebar-link.is-current {
+    background: color-mix(in srgb, var(--brass) 12%, var(--panel-deep));
+    border-inline-start-color: var(--brass);
+  }
+  .guided-sidebar-link.is-current .guided-sidebar-title {
+    font-weight: 600;
+    color: var(--brass);
+  }
+  .guided-sidebar-link[data-course-next] .guided-sidebar-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) {
+    .guided-sidebar-link:hover {
+      background: var(--panel-deep);
+      text-decoration: none;
+    }
+    .guided-sidebar-link:hover .guided-sidebar-title {
+      color: var(--brass);
+    }
+  }
+  .guided-sidebar-link:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  @media (min-width: 1080px) {
+    .guided-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 44rem) 16rem;
+      justify-content: space-between;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    /* DOM order keeps the nav before the article (tab order); visual
+       order puts the article in the read column and the rail trailing. */
+    .guided-article {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .guided-sidebar {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 5.75rem;
+      margin-bottom: 0;
+      max-height: calc(100dvh - 7rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding-block-start: 0.75rem;
+    }
+    .guided-sidebar-list {
+      display: grid;
+      gap: 0.15rem;
+      overflow: visible;
+      padding: 0.1rem;
+    }
+    .guided-sidebar-list li {
+      flex: none;
+      display: block;
+    }
+    .guided-sidebar-link {
+      max-inline-size: none;
+      width: 100%;
     }
   }
 </style>

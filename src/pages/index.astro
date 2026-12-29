@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 
 <BaseLayout
   title="Clockwork: Horology"
-  description="Horology is the study of timekeeping devices. Learn about timepieces, their parts, and their history, then build a working movement in the interactive simulator."
+  description="Horology is the study of timekeeping devices. This encyclopedia is currently focused primarily on watches. Learn how mechanical clocks work, then build your own in the sandbox."
 >
   <section class="hero" aria-labelledby="hero-heading">
     <svg
@@ -31,22 +31,14 @@ import Icon from '../components/Icon.astro';
     <div class="hero-inner">
       <p class="eyebrow">The study of timekeeping</p>
       <h1 id="hero-heading">Horology</h1>
-      <p class="hero-sub hero-sub--desktop">
-        Horology is the study of timekeeping devices. This site explains
-        timepieces, their parts, and their history. Then use the interactive
-        simulator to build a working movement and watch it run.
+      <p class="hero-sub">
+        Horology is the study of timekeeping devices. This site is an
+        encyclopedia of timepieces, currently focused primarily on watches.
+        Learn how mechanical clocks work, then build your own in the sandbox.
       </p>
-      <p class="hero-sub hero-sub--mobile">
-        Horology is the study of timekeeping devices. Learn about timepieces,
-        their parts, and their history here. Best on desktop for the simulator.
-      </p>
-      <p class="hero-ctas hero-ctas--desktop">
-        <a class="btn-primary" href="/sandbox/"><Icon name="flask" size={18} />Enter the sandbox</a>
-        <a class="btn-secondary" href="/sandbox/?train=example"><Icon name="play" size={18} />Load the example train</a>
-      </p>
-      <p class="hero-ctas hero-ctas--mobile">
-        <a class="btn-primary" href="/learn/"><Icon name="book" size={18} />Start with Learn</a>
-        <a class="btn-secondary" href="/sandbox/?train=example"><Icon name="play" size={18} />Load the example train</a>
+      <p class="hero-ctas">
+        <a class="btn-primary" href="/learn/guided/"><Icon name="book" size={18} />Start learning</a>
+        <a class="btn-secondary" href="/sandbox/"><Icon name="flask" size={18} />Enter the sandbox</a>
       </p>
     </div>
   </section>
@@ -54,6 +46,7 @@ import Icon from '../components/Icon.astro';
   <section class="below" aria-label="Learn and timeline">
     <section class="panel" aria-labelledby="explore-heading">
       <h2 id="explore-heading">Learn more</h2>
+      <p class="panel-intro">The sections below cover horology, from watch mechanics to the history of watches.</p>
       <ul class="explore-list">
         <li>
           <a class="explore-link" href="/learn/parts/">
@@ -64,19 +57,19 @@ import Icon from '../components/Icon.astro';
         <li>
           <a class="explore-link" href="/learn/timeline/">
             <span class="explore-name"><Icon name="clock" size={16} />Read the timeline</span>
-            <span class="explore-desc">From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch, each with its source.</span>
+            <span class="explore-desc">From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch.</span>
           </a>
         </li>
         <li>
           <a class="explore-link" href="/learn/timepieces/">
             <span class="explore-name"><Icon name="watch" size={16} />Meet the timepieces</span>
-            <span class="explore-desc">From a longitude timekeeper in 1759 to the first quartz wristwatch in 1969, eight watches and their stories, each with its source.</span>
+            <span class="explore-desc">From a longitude timekeeper in 1759 to the first quartz wristwatch in 1969, eight watches and their stories.</span>
           </a>
         </li>
         <li>
           <a class="explore-link" href="/brands/">
             <span class="explore-name"><Icon name="tag" size={16} />Meet the brands</span>
-            <span class="explore-desc">Twelve watch brands with their logos, each with its founding, home and claims checked against sources.</span>
+            <span class="explore-desc">Twelve watch brands with their logos, founding places and histories.</span>
           </a>
         </li>
       </ul>
@@ -217,6 +210,13 @@ import Icon from '../components/Icon.astro';
   .below h2 {
     font-size: 1.5rem;
     line-height: 1.3;
+    margin: 0 0 0.5rem;
+  }
+  .panel-intro {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    max-width: 38rem;
     margin: 0 0 1rem;
   }
   .panel {
@@ -280,10 +280,6 @@ import Icon from '../components/Icon.astro';
     border-radius: 0.375rem;
     color: var(--muted);
   }
-  .hero-sub--mobile,
-  .hero-ctas--mobile {
-    display: none;
-  }
   @media (max-width: 899px) {
     .hero {
       padding: 2.25rem 1.25rem;
@@ -323,16 +319,6 @@ import Icon from '../components/Icon.astro';
     .explore-link {
       flex-direction: column;
       gap: 0.15rem;
-    }
-    .hero-sub--desktop,
-    .hero-ctas--desktop {
-      display: none;
-    }
-    .hero-sub--mobile {
-      display: block;
-    }
-    .hero-ctas--mobile {
-      display: flex;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { GUIDED_STEPS, READING_ORDER, STANDARD_ENTRIES, WATCH_TYPES_ORDER } from '../data/learn';
+import { GUIDED_STEPS, READING_ORDER, STANDARD_ENTRIES, WATCH_TYPES_ORDER, standardEntryHref } from '../data/learn';
 import type { APIRoute } from 'astro';
 
 /** One searchable page. `snippet` carries the searchable text lines. */
@@ -45,13 +45,13 @@ export const GET: APIRoute = async () => {
     { title: 'Learn', href: '/learn/', group: 'Learn', snippet: 'Ways to learn: guided path, parts reference, timeline, types of timekeeping device, notable timepieces and standards.' },
     { title: 'Parts reference', href: '/learn/parts/', group: 'Learn', snippet: 'Every part of a working movement, grouped by job.' },
     { title: 'Guided path', href: '/learn/guided/', group: 'Learn', snippet: 'Work through a complete movement, one part at a time.' },
-    { title: 'Timeline', href: '/learn/timeline/', group: 'Learn', snippet: 'Dates in the history of the movement, each with its source.' },
+    { title: 'Timeline', href: '/learn/timeline/', group: 'Learn', snippet: 'Dates in the history of the movement.' },
     { title: 'Types of timekeeping device', href: '/learn/types/', group: 'Learn', snippet: 'Sundials to atomic clocks, grouped by the regulator that keeps count.' },
-    { title: 'Notable timepieces', href: '/learn/timepieces/', group: 'Learn', snippet: 'Eight timepieces, each with its source.' },
+    { title: 'Notable timepieces', href: '/learn/timepieces/', group: 'Learn', snippet: 'Eight timepieces and their stories.' },
     { title: 'Types of watch by function', href: '/learn/watch-types/', group: 'Learn', snippet: 'What makes a dive watch a dive watch, what a GMT is for, and why the Reverso flips.' },
     { title: 'Standards and certifications', href: '/learn/standards/', group: 'Learn', snippet: 'What ISO 6425, ISO 22810, COSC and Swiss Made actually require.' },
     { title: 'Supporting guides', href: '/learn/guides/', group: 'Learn', snippet: 'Short worked guides that sit beside the part pages. Start with gear ratios.' },
-    { title: 'Brands', href: '/brands/', group: 'Page', snippet: 'Watch brands with their founding, home and claims checked against sources.' },
+    { title: 'Brands', href: '/brands/', group: 'Page', snippet: 'Watch brands, with their founding, home and histories.' },
     ...orderedParts.map(
       (part): SearchEntry => ({
         title: part!.name,
@@ -105,7 +105,7 @@ export const GET: APIRoute = async () => {
     ...orderedWatchTypes.map(
       (entry): SearchEntry => ({
         title: entry!.name,
-        href: `/learn/watch-types/#${entry!.slug}`,
+        href: `/learn/watch-types/${entry!.slug}/`,
         group: 'Watch types by function',
         snippet: firstSentence(entry!.standfirst),
       }),
@@ -113,7 +113,7 @@ export const GET: APIRoute = async () => {
     ...STANDARD_ENTRIES.map(
       (entry): SearchEntry => ({
         title: entry.name,
-        href: `/learn/standards/#entry-${entry.id}`,
+        href: standardEntryHref(entry.id),
         group: 'Standards and certifications',
         snippet: `${entry.appliesTo} ${firstSentence(entry.summary)}`,
       }),

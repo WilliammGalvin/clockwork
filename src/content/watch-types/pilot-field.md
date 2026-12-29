@@ -2,6 +2,7 @@
 slug: pilot-field
 name: Pilot and field watches
 category: pilot-field
+icon: crosshair
 standfirst: >-
   Built to be read at a glance: in a cockpit, in a trench, or with gloves
   on. There is no ISO definition. This is a type defined by use.
@@ -33,18 +34,18 @@ related:
     href: /watches/breguet/type-xx/
 ---
 
-### Defining characteristics
+## Defining characteristics
 
 - Legibility at a glance: a high-contrast dial with large luminous markers or numerals.
 - Robustness, and a secure strap.
 - Readable while wearing gloves.
 - Two specification traditions share that core. The pilot or observer tradition is for navigation: large cases, a triangle marker, and later GMT, chronograph and flyback variants. The field or general-issue tradition is smaller, with hacking seconds for synchronisation, under specifications such as the United States "Watch, Wristlet, Waterproof" (W.W.W.) spec.
 
-### Why it was designed
+## Why it was designed
 
 In the First World War a pocket watch was impractical in a trench or a cockpit, where hands were on controls or on artillery timing. The wristlet watch answered that, and the Second World War standardised it: the United States Type A-11 navigation specification, and the German Beobachtungsuhr (B-Uhr) observer watches issued to aircrew.
 
-### Common examples
+## Common examples
 
 IWC Special Watch for Pilots, the Mark IX (1936). 1936 is the launch year as IWC presents it.
 

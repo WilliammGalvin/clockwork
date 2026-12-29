@@ -110,6 +110,18 @@ test('Guided path index has no serious/critical axe violations', async ({ page }
     page.getByRole('heading', { name: 'Work through a complete movement' }),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/guided/');
+  await page.locator('[data-course-browser] summary').click();
+  await expect(page.locator('[data-guided-row="hands"]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/ (course browser open)');
+});
+
+test('Guided path index with course mode popup open has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/');
+  await page.getByRole('button', { name: 'Course mode', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Course mode' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/ (course mode popup open)');
 });
 
 test('Guided path index with course mode on has no serious/critical axe violations', async ({
@@ -121,9 +133,13 @@ test('Guided path index with course mode on has no serious/critical axe violatio
       'clockwork:course-mode:visited',
       JSON.stringify(['mainspring-barrel']),
     );
+    window.localStorage.setItem(
+      'clockwork:course-mode:checked',
+      JSON.stringify(['mainspring-barrel']),
+    );
   });
   await page.goto('/learn/guided/');
-  await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 visited');
+  await expect(page.locator('[data-course-progress]')).toContainText('1 of 13 checked');
   await expectNoSeriousOrCritical(page, '/learn/guided/ (course mode on)');
 });
 
@@ -146,6 +162,59 @@ test('Guided step page (centre wheel) has no serious/critical axe violations', a
     page.getByRole('heading', { name: 'Meet the centre wheel' }),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/');
+});
+
+test('Guided step page with course mode on has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:visited',
+      JSON.stringify(['mainspring-barrel']),
+    );
+  });
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.locator('[data-guided-sidebar-link="mainspring-barrel"] [data-course-marker]'),
+  ).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (course mode on)');
+});
+
+test('Guided step prediction prompt has no serious/critical axe violations before or after the outcome', async ({ page }) => {
+  await page.goto('/learn/guided/centre-wheel/');
+  const embed = page.locator('[data-sim-embed]');
+  await embed.scrollIntoViewIfNeeded();
+  await expect(embed.locator('canvas[data-sim-canvas]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (prediction unanswered)');
+  await page.getByRole('radio', { name: 'Seven times' }).check();
+  await embed.locator('.sim-transport-play').click();
+  await expect(page.locator('[data-prediction-outcome]')).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/guided/centre-wheel/ (prediction outcome shown)');
+});
+
+test('Guided step with the recall revealed and a check made has no serious/critical axe violations', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('clockwork:course-mode:enabled', '1');
+    window.localStorage.setItem(
+      'clockwork:course-mode:checked',
+      JSON.stringify(['centre-wheel']),
+    );
+  });
+  await page.goto('/learn/guided/centre-wheel/');
+  await page.locator('.recall summary').click();
+  await expect(page.locator('[data-self-check]')).toBeVisible();
+  await expect(page.locator('[data-course-checked]')).toBeVisible();
+  await page.getByRole('button', { name: 'I knew that' }).click();
+  await expect(page.locator('[data-checked-status]')).toContainText(
+    'Checked. You knew that one.',
+  );
+  await expectNoSeriousOrCritical(
+    page,
+    '/learn/guided/centre-wheel/ (recall revealed, checked)',
+  );
 });
 
 test('Part introduction (centre wheel) has no serious/critical axe violations', async ({ page }) => {
@@ -279,10 +348,22 @@ test('Standards page has no serious/critical axe violations', async ({ page }) =
   await expectNoSeriousOrCritical(page, '/learn/standards/');
 });
 
+test('Standards category page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/standards/keeping-time/');
+  await expect(page.getByRole('heading', { name: 'Keeping time' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/standards/keeping-time/');
+});
+
 test('Watch types page has no serious/critical axe violations', async ({ page }) => {
   await page.goto('/learn/watch-types/');
   await expect(
     page.getByRole('heading', { name: 'Watch types, by function' }),
   ).toBeVisible();
   await expectNoSeriousOrCritical(page, '/learn/watch-types/');
+});
+
+test('Watch type detail page has no serious/critical axe violations', async ({ page }) => {
+  await page.goto('/learn/watch-types/dive-watches/');
+  await expect(page.getByRole('heading', { name: 'Dive watches' })).toBeVisible();
+  await expectNoSeriousOrCritical(page, '/learn/watch-types/dive-watches/');
 });

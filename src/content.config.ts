@@ -89,7 +89,9 @@ const timepieces = defineCollection({
     related: zod
       .object({
         label: zod.string(),
-        href: zod.string().regex(/^\/(learn\/timeline\/|learn\/timepieces\/|learn\/watch-types\/)#[a-z0-9-]+$/),
+        href: zod
+          .string()
+          .regex(/^(\/(learn\/timeline\/|learn\/timepieces\/)#[a-z0-9-]+|\/learn\/watch-types\/[a-z0-9-]+\/)$/),
       })
       .optional(),
   }),
@@ -291,6 +293,15 @@ const watchTypes = defineCollection({
     slug: zod.string(),
     name: zod.string(),
     category: zod.enum(['dive', 'gmt', 'chronograph', 'pilot-field', 'reversible']),
+    // Optional hub-tile glyph (IconName in src/components/Icon.astro); the
+    // hub falls back to a category map, then 'watch'.
+    icon: zod
+      .enum([
+        'home', 'book', 'tag', 'flask', 'search', 'compass', 'gear', 'clock',
+        'grid', 'watch', 'gauge', 'seal', 'external', 'play', 'arrow-right',
+        'arrow-left', 'waves', 'globe', 'stopwatch', 'crosshair', 'flip',
+      ])
+      .optional(),
     standfirst: zod.string(),
     image: zod.object({
       src: zod.string(),

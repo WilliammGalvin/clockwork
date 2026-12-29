@@ -30,6 +30,26 @@ the 1969 timeline entry; atomic-clocks gains quartz-clocks (its body
 already states radio clocks keep time by quartz between syncs). (g)
 The §4 page eyebrow becomes a "Learn" link to `/learn/`, matching the
 §11 page. No other copy changes.
+Amendment (2026-12-29, home hero and source-boast sweep): the landing
+hero paragraph becomes "Horology is the study of timekeeping devices.
+This site is an encyclopedia of timepieces, currently focused primarily
+on watches. Learn how mechanical clocks work, then build your own in
+the sandbox." One hero action row serves every viewport: primary
+"Start learning" (link `/learn/guided/`), secondary "Enter the sandbox"
+(link `/sandbox/`). The former "Load the example train" hero link and
+the mobile-only "Start with Learn" variant are removed. The "Learn
+more" panel gains the intro line "The sections below cover horology,
+from watch mechanics to the history of watches." In the header Learn
+dropdown, the first entry reads "Start learning" with sub "Work through
+a complete movement" (link `/learn/guided/`), and the second reads
+"Parts" with sub "Look up an individual part" (link `/learn/parts/`).
+Site-wide, rendered copy no longer boasts about checking claims against
+sources or about each entry carrying a source: the phrases "checked
+against sources", "each with its source", "carries its source(s)",
+"sourced pages/facts", "ends with its sources" and equivalent clauses
+are removed from page leads, meta descriptions, index rows, dropdown
+subs and search snippets, and the sentences are reworded as plain
+descriptions. Source links and source lists themselves are unchanged.
 Status: Audited (find-skills: ux-writing + antislop-copywriting via
 `npx skills use`, not installed) — all 15 BLOCKING items from
 `2026-12-25-timepiece-copy-audit.md` folded in; Tier-1 lines re-verified
@@ -88,29 +108,28 @@ actually works.
 
 **Hero eyebrow:** A watch movement simulator
 **Hero heading:** Build a watch, piece by piece.
-**Hero sub-copy:** Place the parts of a watch movement on the plate, mesh
-each pair of wheels, and press Play. The escapement lets the power
-through one beat at a time, so you can follow it in slow motion or at
-full speed.
+**Hero sub-copy:** Horology is the study of timekeeping devices. This
+site is an encyclopedia of timepieces, currently focused primarily on
+watches. Learn how mechanical clocks work, then build your own in the
+sandbox.
 
-**Primary CTA:** Enter the sandbox
-**Secondary CTA:** Load the example train
-**CTA microcopy (under buttons):** The example train starts paused, so
-nothing runs away from you.
+**Primary CTA:** Start learning (link `/learn/guided/`)
+**Secondary CTA:** Enter the sandbox (link `/sandbox/`)
 
-**Explore menu:** One calm panel headed "Learn more" with four quick
-link rows (name, then one sentence). It replaces the former teaser cards.
+**Explore menu:** One calm panel headed "Learn more", with the intro
+line "The sections below cover horology, from watch mechanics to the
+history of watches.", and four quick link rows (name, then one
+sentence). It replaces the former teaser cards.
 - **Browse the parts** — Every part has its own short page: what it does,
   what it connects to, and where it came from. (Link: `/learn/parts/`)
 - **Read the timeline** — From the verge escapement of the late 13th
-  century to silicon hairsprings and the quartz watch, each with its
-  source. (Link: `/learn/timeline/`)
+  century to silicon hairsprings and the quartz watch. (Link:
+  `/learn/timeline/`)
 - **Meet the timepieces** — From a longitude timekeeper in 1759 to the
-  first quartz wristwatch in 1969, eight watches and their stories, each
-  with its source. (Link: `/learn/timepieces/`)
-- **Meet the brands** — Twelve watch brands with their logos, each with
-  its founding, home and claims checked against sources.
-  (Link: `/brands/`)
+  first quartz wristwatch in 1969, eight watches and their stories.
+  (Link: `/learn/timepieces/`)
+- **Meet the brands** — Twelve watch brands with their logos, founding
+  places and histories. (Link: `/brands/`)
 
 **Header nav:** Four items. Home (link). Learn (dropdown button
 opening the guided path, parts reference, timeline, types, notable
@@ -118,9 +137,9 @@ timepieces, standards, then every part by name). Brands (link to
 `/brands/`). Sandbox (link to `/sandbox`).
 **Footer:** Built with ❤️ by William Galvin.
 
-**Mobile variant (hero sub-copy swap, <900px):** Best on desktop —
-Learn works anywhere.
-Primary CTA becomes: Start with Learn
+**Mobile variant:** None for the hero paragraph or actions. The same
+paragraph and the same "Start learning" / "Enter the sandbox" row serve
+every viewport.
 
 **`<noscript>` (landing + sandbox):** This page works without JavaScript
 to read, but the sandbox needs it to run. The Learn pages are all here
@@ -136,9 +155,8 @@ reference, and the Learn landing page and header menu link to it as
 "Parts reference" / "Look up an individual part".
 
 **Title:** Parts reference: the parts of a watch movement
-**Meta description:** Short, sourced pages on each part of a watch
-movement: what it does, how it connects, and how to try it in the
-simulator.
+**Meta description:** Short pages on each part of a watch movement:
+what it does, how it connects, and how to try it in the simulator.
 
 **Intro:** A watch movement is a chain of small decisions. Power starts
 in the mainspring, is multiplied through the gear train, and is cut into
@@ -185,7 +203,7 @@ third-level heading.
 **Timeline row:**
 - **Title:** Read the timeline
 - **Body:** Dated entries from the verge escapement to silicon
-  hairsprings, each with its source.
+  hairsprings.
 - **Link:** Read the timeline
 
 **Watch types row (added 2026-12-28, §19):**
@@ -201,7 +219,7 @@ third-level heading.
 
 **Timepieces row:**
 - **Title:** Notable timepieces
-- **Body:** Eight timepieces, each with its source.
+- **Body:** Eight timepieces and their stories.
 - **Link:** Notable timepieces
 
 **Standards row:**
@@ -668,15 +686,25 @@ opens it, by pointer or keyboard.
 
 **Course home at `/learn/guided/` (redesigned 2026-12-28):** Steps grouped by job under an "All steps" heading. Primary action reads "Start with the barrel" before any visit in the tab, then "Continue with {step title}". Panel count line: "{count} steps". Progress line: "{visited} of {count} steps visited". Visited rows are marked "Visited". Reset action: "Reset progress". The power flow strip is removed; orientation comes from the step list and the "Step N of 13" kicker on each step page. Progress is session scoped (sessionStorage visited ticks), per the 2026-12-27 two-paths plan Decision 4.
 
-**Course mode (added 2026-12-28):** An opt-in persistent visited marking, separate from the session progress above. Toggle label: "Course mode". Helper text: "Your progress stays in this browser." The toggle appears in the guided index panel and on part and guided step pages. It is off by default, and while it is off no course visited marking shows anywhere, even when stored data exists. While it is on, opening a part page or a guided step page records that part as visited in localStorage under `clockwork:course-mode:visited`, with the on/off setting under `clockwork:course-mode:enabled`. A visited part page shows a brass check with the text "Visited" (never colour alone). The guided index panel then shows "{visited} of {count} visited" and marks each visited row "Course visited". Turning course mode off hides all of this marking without deleting the stored data, so turning it back on shows the same progress again.
+**Course home restructure at `/learn/guided/` (amended 2026-12-29):** Two sections. The introduction keeps the existing title, lead, start or continue action, panel count line, progress line, reset action, and course mode toggle wording above, unchanged. Below it, a course browser section headed "Browse all steps" holds the overview entry and every step inside one native disclosure. The disclosure summary's main text is "All steps in order". Its decorative show and hide hints (aria-hidden, following the flashcard pattern in §3.14) read "Show all steps" and "Hide step list". The browser replaces the former "All steps" heading; the overview stays the unnumbered first entry inside it, and the steps stay grouped by job, each keeping its step number, title, introduction line, introduction sibling link, and visited marking. No other wording on the page changes.
+
+**Course mode (added 2026-12-28; control redesigned 2026-12-29):** An opt-in persistent visited marking, separate from the session progress above. The control is a bookmark icon button with the visible label "Course mode" (its accessible name; the glyph alone would not say what it does), at least 44px tall, carrying `aria-pressed` for the on/off state and `aria-haspopup="dialog"`/`aria-expanded` for the popup it opens. It is filled and brass while on, so the state is never colour alone. The control appears in the guided index panel and on part and guided step pages, hidden until script reveals it, so a no-JavaScript visit never sees an inert control. Activating it opens a native dialog: heading "Course mode"; body "When it is on, opening a part or a guided step marks that part visited, checking a recall answer marks the step checked, and the guided path keeps a count. Your progress stays in this browser."; a status line reading "Course mode is on." or "Course mode is off."; the action "Turn on course mode" while off or "Turn off course mode" while on; and a "Close" button. Escape, the backdrop, and "Close" dismiss the dialog and return focus to the button; choosing the action applies it, dismisses the dialog, and returns focus to the button. It is off by default, and while it is off no course visited marking shows anywhere, even when stored data exists. While it is on, opening a part page or a guided step page records that part as visited in localStorage under `clockwork:course-mode:visited`, with the on/off setting under `clockwork:course-mode:enabled`. A visited part page shows a brass check with the text "Visited" (never colour alone). The guided index panel then shows the checked count in "Checked understanding" below and marks each visited row "Course visited". Turning course mode off hides all of this marking without deleting the stored data, so turning it back on shows the same progress again. Announcements for the polite status region stay: "Course mode on. {checked} of {count} checked." on the guided index (and "Course mode on. Visited marking is on." elsewhere), and "Course mode off. Visited marking is hidden." when turned off. (The checked count wording supersedes the earlier "{visited} of {count} visited" count; per-item visited marks are unchanged.)
+
+**Guided step sidebar (added 2026-12-29):** Every guided step page carries a step sidebar listing all steps in reading order, each row showing its step number (or "Overview" for the unnumbered overview step) and its existing step title. The sidebar landmark and its visible heading read "Guided steps". The current step is marked for assistive technology as the current step and is never shown by colour alone. A step visited in this tab shows the existing "Visited" mark, and a step visited under course mode shows the existing "Course visited" mark, reusing the course home wording. The prev/next nav at the foot labels itself "Previous and next step", so the two navigation landmarks stay distinct. No new step titles, numbers, or lesson copy.
+
+**Checked understanding (added 2026-12-29, checked-understanding plan Stage 1):** After a guided step flashcard answer is revealed, the learner may record that they knew it. The self-check appears only on the 13 numbered steps (the overview step has no place in the checked count), only while course mode is on, and only once script has revealed it, so a no-JavaScript visit keeps today's reveal-only flashcard. Its prompt reads "Did you know that before you looked?" with two choices, "I knew that" and "Show me again" (sentence case, at least 44px tall). A miss is information, never failure: no score, streak, or failure wording appears anywhere. "I knew that" adds the step slug to a second course-mode list in localStorage under `clockwork:course-mode:checked` (a JSON array of slugs), gated exactly like visited: inert while course mode is off, retained while off, and never recorded while off. The polite status region by the flashcard then reads "Checked. You knew that one." and the step shows the checked mark. "Show me again" leaves the step unchecked (removing any existing check for that step, so a mistaken tap can be undone), collapses the flashcard, and the status region reads "Not checked yet. Looking again is fine." with one link, "Read this step again", to the top of the step content on the same page. If the step is already checked when its flashcard is opened again, the status line reads "This step is checked." and both choices stay available. The checked mark is the existing seal icon with the text "Checked" (never colour alone, and distinct from the visited check glyph and text), shown everywhere the course visited mark is shown: guided index rows, the step sidebar, the guided step breadcrumb, and part pages (the part-page mark sits beside its visited mark in the same eyebrow line, so it adds no new line). The guided index course progress count reads "{checked} of {count} checked", replacing the course visited count; session progress wording and ticks are unchanged and stay distinct. Turning course mode off hides checked marking and the self-check without deleting stored checks.
+
+**Return trails and continue targets (added 2026-12-29, checked understanding Stage 3):** The continue action on the guided index points at the weakest unfinished step, decided per state. With neither session visits nor stored course data, the server-rendered default reads "Start with the barrel" and links to the first step, so a no-JavaScript visit and a fresh device both start there. With session visits only (course mode off, or on with no stored course data), the action reads "Continue with {step title}" and links to the first step not visited in this tab, as before. With course mode on and stored course data, the action still reads "Continue with {step title}" but links to the first step not yet checked, even when that step was opened earlier; if every step is checked, the action reads "Re-check the {part name}" and links to the oldest checked step. On a guided step page, the first unchecked sidebar row carries the same emphasis when course mode is on and stored course data exists. Returning after a gap adds one re-entry line to the continue panel, shown only while course mode is on, at least one step is checked, and no step has been visited yet in this tab: "{checked} of {count} checked, {opened} opened but not checked. [Re-check the {part name}]", where the bracketed words are a link to the oldest checked step and the middle clause is dropped when nothing is merely opened. The offer is invitational only: no badges, streaks, scores or guilt copy anywhere. A fresh device or empty store shows no re-entry line and the default start action above.
+
+**Lookup trails (added 2026-12-29, checked understanding Stage 3):** Part pages, watch model pages and timeline entries may carry one footer trail line: the label "Go deeper:" followed by two authored links that answer the natural next question, separated by a middle dot. The line is static server-rendered text (it works with JavaScript off), uses the existing subtext link treatment at the usual 44px target height, and is authored per page in `src/data/trails.ts`, reusing existing link targets only. A page with no genuinely apt pair of links carries no trail line; coverage is not a goal. Part pages trail to the gear-ratios guide and the guided step where the train arithmetic is the natural next question, or to the matching timeline entry and guided step; dive model pages trail to the dive watch types page and ISO 6425; timeline entries trail to the part or standard the date leads to next.
 
 ---
 
 ## 4. Timeline page
 
 **Title:** Timeline — eleven dates in the history of the movement
-**Intro:** Eleven dates that explain the parts in this simulator. Each one
-carries its source; where historians argue, the page says so.
+**Intro:** Eleven dates that explain the parts in this simulator. Where
+historians argue, the page says so.
 
 Entries (innovation-name heading · short text — full with sourceUrl in
 content files; date labels stay as the card's date gutter):
@@ -1268,18 +1296,17 @@ notes for reviewers, not page copy.
 
 **Page title:** Notable timepieces: watches with stories
 **Meta description:** Eight timepieces with stories, from a longitude
-timekeeper to the first quartz wristwatch. Each entry gives its date,
-its story and its source.
+timekeeper to the first quartz wristwatch. Each entry gives its date
+and its story.
 **Eyebrow:** Learn
 **H1:** Notable timepieces
-**Intro (lead):** Eight timepieces, each with its source. The first
+**Intro (lead):** Eight timepieces. The first
 seven belong to the mechanical world this simulator reconstructs: a
 timekeeper for longitude at sea, a patent for carried pocket watches,
 early wristwatches, a navigation watch, and a watch qualified for
 space. The eighth is a coda, the first quartz wristwatch.
-**Closing note:** Every entry above carries its source. Where a claim
-is a maker's own, the entry says so. Image credits appear under each
-photograph.
+**Closing note:** Where a claim is a maker's own, the entry says so.
+Image credits appear under each photograph.
 **Layout note (under the lead, added 2026-12-28 with the spine layout):**
 Entries are in date order. The spacing is even, not to scale.
 **Index links (added 2026-12-28):** the date index now reads by name and
@@ -1300,8 +1327,7 @@ itself. No two entries share identical link text under this pattern.
   the first quartz wristwatch. (Link text: eight notable timepieces)
 - **Landing panel heading:** Eight timepieces with stories
 - **Landing panel copy:** From a longitude timekeeper in 1759 to the
-  first quartz wristwatch in 1969, eight watches and their stories,
-  each with its source.
+  first quartz wristwatch in 1969, eight watches and their stories.
 - **Landing panel link:** Meet the timepieces
 
 ### 10.1 Harrison H4 marine timekeeper
@@ -1560,8 +1586,8 @@ sourced per brand below; where a claim is the brand's own wording, the
 copy attributes it rather than stating it as settled fact.
 
 **Index (`/brands/`):** Title "Watch brands". Lead: "Twelve watch
-brands, each with its founding, home and claims checked against
-sources." Grid cards link to each brand page.
+brands, with their founding, home and histories." Grid cards link to
+each brand page.
 
 **Brand page fields:** name, founded year + label, location, summary
 (one or two sentences), known for (one sentence), movements made
@@ -1766,7 +1792,7 @@ copy is written yet; this section fixes fields and page headings only.
 
 **Learn hub row (added at encyclopedia integration):** in Ways to
 learn, after Supporting guides: **Watch models** — Famous models from
-the twelve brands, with movements, cases and sources. (Link:
+the twelve brands, with their movements and cases. (Link:
 `/watches/`) Timeline entries for the same event as a timepiece with a
 model entry also link the model by its name field in the entry refs.
 
@@ -1828,7 +1854,7 @@ learn, and the header Learn menu carries one entry. Both read:
 
 **Hub intro paragraph 1:** The part pages explain each part on its own.
 These guides follow one idea across several parts, with the counting
-shown step by step. Each guide ends with its sources.
+shown step by step.
 
 **Hub intro paragraph 2:** Read a guide when a number on a part page
 raises a question, or when you want to check a train of your own
@@ -2027,6 +2053,94 @@ Strings:
 - The sandbox-bound Try-it links stay as amended in §16; the embed
   sits directly above the Try-it panel on part and guided pages.
 
+### 17.1 Prediction exercises (added 2026-12-29, checked understanding plan Stage 2)
+
+Selected embeds gain one optional prediction prompt attached to the
+working model. The prompt pattern is fixed:
+
+- **Eyebrow:** "Prediction"
+- **Question:** one plain sentence, shown as the group legend, naming
+  the wheel or count the model is about to show.
+- **Choices:** exactly two, as real radio inputs in a fieldset. The
+  first choice is the common first guess; the second is the other
+  plausible answer. Choice labels are short noun phrases ("Once",
+  "Seven times", "30 beats").
+- **Helper line:** "Choose an answer, then run the model. You can skip
+  this and run the model straight away." Choosing is never required:
+  the model stays paused until Play is pressed, and Play works with
+  no choice made.
+- **Outcome line (chosen answer was the other one):** "Most people
+  guess {first choice, lower case} first. Look at the {part}: {fact}."
+  The miss is treated as information, never as failure. Correct-choice
+  outcomes state the same fact without the first sentence. There is no
+  score, streak or failure wording anywhere.
+- **Reveal:** the outcome line appears only after a choice has been
+  made and the model has been run. With no choice it never appears.
+  The standalone Sandbox has no prediction prompts.
+
+Every number below comes from `src/data/parts.ts`, the part pages or
+the gear ratios guide. No new facts are introduced.
+
+**Gear ratios guide (`gear-ratios`, whole-train embed):**
+- **Question:** The barrel turns once. How many times does the escape
+  wheel turn in the same time?
+- **Choices:** Once / 5,040 times
+- **Outcome (5,040 times):** 5,040 times. The four stages multiply
+  together: 7 × 8 × 7.5 × 12 = 5,040.
+- **Outcome (Once):** Most people guess once first. Look at the escape
+  wheel: 5,040 turns. The four stages multiply together:
+  7 × 8 × 7.5 × 12 = 5,040.
+
+**Guided step `centre-wheel`:**
+- **Question:** The barrel turns once. How many times does the centre
+  wheel turn?
+- **Choices:** Once / Seven times
+- **Outcome (Seven times):** Seven times. The great wheel has 84 teeth
+  and the centre pinion has 12 leaves: 84 ÷ 12 = 7.
+- **Outcome (Once):** Most people guess once first. Look at the centre
+  wheel: seven turns. The great wheel has 84 teeth and the pinion has
+  12 leaves: 84 ÷ 12 = 7.
+
+**Guided step `third-wheel`:**
+- **Question:** The centre wheel turns once. How many times does the
+  third wheel turn?
+- **Choices:** Once / Eight times
+- **Outcome (Eight times):** Eight times. The centre wheel has 80
+  teeth and the third pinion has 10 leaves: 80 ÷ 10 = 8.
+- **Outcome (Once):** Most people guess once first. Look at the third
+  wheel: eight turns. The centre wheel has 80 teeth and the third
+  pinion has 10 leaves: 80 ÷ 10 = 8.
+
+**Guided step `fourth-wheel`:**
+- **Question:** The centre wheel turns once an hour. How many times
+  does the fourth wheel turn in that hour?
+- **Choices:** Once / 60 times
+- **Outcome (60 times):** 60 times. Centre to third multiplies by 8,
+  and third to fourth by 7.5: 8 × 7.5 = 60. That is one turn a minute.
+- **Outcome (Once):** Most people guess once first. Look at the fourth
+  wheel: 60 turns in the hour. Centre to third multiplies by 8, and
+  third to fourth by 7.5: 8 × 7.5 = 60.
+
+**Guided step `escape-wheel`:**
+- **Question:** The escape wheel has 15 teeth and advances half a
+  tooth per beat. How many beats make one full turn?
+- **Choices:** 15 beats / 30 beats
+- **Outcome (30 beats):** 30 beats. Each tooth accounts for two beats,
+  so one turn is 15 × 2 = 30 beats.
+- **Outcome (15 beats):** Most people guess 15 first. Look at the
+  escape wheel stepping: 30 beats. Each tooth accounts for two beats,
+  so one turn is 15 × 2 = 30 beats.
+
+**Guided step `balance-wheel`:**
+- **Question:** The balance makes 3 oscillations a second. How many
+  beats is that each second?
+- **Choices:** 3 beats / 6 beats
+- **Outcome (6 beats):** 6 beats. This page's numbers give 21,600
+  beats an hour, and 21,600 ÷ 3,600 = 6 beats a second.
+- **Outcome (3 beats):** Most people guess 3 first. Look at the
+  balance and the escape wheel together: 6 beats a second. 21,600
+  beats an hour is 21,600 ÷ 3,600 = 6 beats a second.
+
 *End of copy document. Audit: `2026-12-25-timepiece-copy-audit.md` (find-skills: ux-writing + antislop-copywriting via `skills use`).*
 ## 18. Standards and certifications page (pinned 2026-12-28)
 
@@ -2040,7 +2154,7 @@ Transcribed verbatim as shipped before the overhaul (`src/pages/learn/standards.
 
 **Lead paragraph 1:** A standard is a written specification. A certification is an independent check that one watch or movement met it. A law, such as the Swiss rules for the words Swiss Made, governs a marking by origin. The three are different things, and a marketing label is none of them.
 
-**Lead paragraph 2 (trimmed to one sentence in the overhaul):** Each entry below says what it applies to, what it requires, and carries its source. Where a figure comes from a maker's own production test rather than an independent body, the entry says so.
+**Lead paragraph 2 (trimmed to one sentence in the overhaul):** Each entry below says what it applies to and what it requires.
 
 ### Dive panel as shipped (moves to §19; short pointer stays)
 
@@ -2179,15 +2293,102 @@ Source: ISO 6425:2018 catalogue page, https://www.iso.org/standard/66517.html
 
 **CTA row as shipped:** Read the timeline (/learn/timeline/), Back to Learn (/learn/).
 
-**CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/#dive-watches), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+**CTA row in the overhaul:** What makes a watch a dive watch (/learn/watch-types/dive-watches/), Read the timeline (/learn/timeline/), Back to Learn (/learn/).
+
+### Category subpages (added 2026-12-29)
+
+The four groups above become categories. The headings, intros and entry
+order are the shipped groups verbatim; no entry is reworded and no new
+factual claim is added. Each category gets a slug and a one-line scope for
+its hub card. Scopes are labels built from the entry names and the shipped
+intros only.
+
+| Heading (verbatim) | Slug | Route | Card scope (one line) | Entries (in order) |
+|---|---|---|---|---|
+| In the water | `in-the-water` | `/learn/standards/in-the-water/` | Water-resistance markings, and the standard for a divers' watch. | iso-22810, iso-6425 |
+| Keeping time | `keeping-time` | `/learn/standards/keeping-time/` | The chronometer definition, and the certifications that test against it. | iso-3159, cosc, metas |
+| Knocks and magnets | `knocks-and-magnets` | `/learn/standards/knocks-and-magnets/` | Shock resistance and magnetic resistance. | iso-764, iso-1413 |
+| Where it was made, and how well it was finished | `where-it-was-made` | `/learn/standards/where-it-was-made/` | Swiss Made by law, and the Geneva Seal as a voluntary certification. | swiss-made, geneva-seal |
+
+Keep these four and do not split "In the water" into water resistance and
+diving watches: each half would hold one entry, and the shipped intro
+already teaches the contrast between the two.
+
+**Hub (`/learn/standards/`), in order:**
+
+- Eyebrow: Learn. H1: Standards and certifications. Title and meta
+  description unchanged from above.
+- Lead paragraph 1: verbatim above.
+- Lead paragraph 2, adjusted only for the moved entries: "Each entry says
+  what it applies to, what it requires, and carries its source."
+- Dive panel: verbatim as shipped on the hub (short form, linking to
+  `/learn/watch-types/#dive-watches`).
+- Category cards, one per category in the table order: heading, card scope,
+  and entry count ("2 entries", "3 entries"). The whole card is one link to
+  the category route; its accessible name is the heading plus scope.
+- Reading-a-claim panel: verbatim above (five questions).
+- CTA row: verbatim overhaul row above.
+
+**Category page, in order:**
+
+- Eyebrow link: "Standards and certifications" → `/learn/standards/`.
+- H1: the category heading verbatim. Its `id` is `group-<slugified
+  heading>`, the id the hub index chips used before the split, so
+  `/learn/standards/in-the-water/#group-in-the-water` style links resolve.
+- Lead: the shipped group intro verbatim.
+- Entries: each entry rendered as before (kind label, name, applies-to,
+  summary, requirements, source, related links), with the entry name as
+  `h2` and its `id` unchanged (`entry-<id>`).
+- CTA row: "Standards and certifications" (`/learn/standards/`),
+  "Back to Learn" (`/learn/`).
+- Title pattern: `<Heading> | Standards and certifications | Clockwork`.
+  Meta description: the shipped intro verbatim.
+
+**Link migration (old hub anchor → new location):**
+
+- `iso-6425`, `iso-22810` → `/learn/standards/in-the-water/#entry-<id>`
+- `iso-3159`, `cosc`, `metas` → `/learn/standards/keeping-time/#entry-<id>`
+- `iso-764`, `iso-1413` → `/learn/standards/knocks-and-magnets/#entry-<id>`
+- `swiss-made`, `geneva-seal` → `/learn/standards/where-it-was-made/#entry-<id>`
+
+Every internal emitter is updated to the new form: the search index,
+`STANDARD_ENTRIES` related links (same-page links stay `#entry-<id>`;
+cross-category links use the full category URL), the watch-types dive
+entry (§19), and this spec. For links already shared outside the site, the
+hub carries a small script generated from the same data: if the fragment
+is a known `entry-<id>` or `group-<slugified heading>`, the hub replaces
+itself with the category URL plus the same fragment. Unknown fragments
+stay on the hub.
+
+**Search index:** hub entry unchanged. Each standard entry keeps group
+"Standards and certifications" (the existing pattern) and points at its
+new category URL above.
+
+**Extensibility (data only):** adding a category is one `STANDARD_GROUPS`
+row (`slug`, `heading`, `scope`, `intro`, `ids`); hub cards, the category
+route, sitemap paths, search hrefs and the hub redirect are all generated
+from `STANDARD_GROUPS` and `STANDARD_ENTRIES`. Adding an entry is one
+`STANDARD_ENTRIES` row plus its id in a group.
+
 ## 19. Types of watch by function (added 2026-12-28)
 
 The new page at `/learn/watch-types/`, organised by what a watch was
 designed to do. This section is distinct from section 10 (types of
 timekeeping device, organised by regulator at `/learn/types/`).
 
+**Sub-pages (added 2026-12-29):** the hub at `/learn/watch-types/` is an
+icon-tile grid (existing lead and closing note above; each tile shows the
+type name and its standfirst's first sentence as the one-line essence, and
+keeps `id="<slug>"` so legacy `/learn/watch-types/#<slug>` links land on
+the tile). Each type has its own page at `/learn/watch-types/<slug>/`
+carrying sections 19.1-19.5 verbatim, with prev/next links in the
+index-chip order below. Internal links to a type point at its sub-page,
+not the hub fragment. Adding a type is one content file (plus an optional
+`icon` glyph name); hub grid, sitemap, search index and prev/next derive
+from `WATCH_TYPES_ORDER` and the `watchTypes` collection.
+
 **Page title:** Types of watch by function | Clockwork
-**Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function, each with its source.
+**Meta description:** What makes a dive watch a dive watch, what a GMT watch is for, and why the Reverso flips: five watch types by function.
 **Eyebrow:** Learn
 **H1:** Watch types, by function
 
@@ -2206,14 +2407,14 @@ This sentence is mirrored on the types hub: For watches organised by what they d
 
 **Index-chip order:** Dive watches, GMT and dual-time watches, Chronographs, Pilot and field watches, Reversible watches (the Reverso).
 
-**Closing note:** Every entry above carries its sources. Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.
+**Closing note:** Where a claim is a maker's own, the entry says so. Image credits appear under each photograph.
 
 ### 19.1 Dive watches (`dive-watches`)
 
 **Standfirst:** A tool for diving with breathing apparatus: readable in total darkness, with a secured way to time the dive, and tested far beyond a water-resistance figure.
 
 **Defining characteristics:**
-- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See Standards and certifications (/learn/standards/#entry-iso-6425) for the test programme.
+- Designed for diving to at least 100 m with breathing apparatus, under ISO 6425:2018. See Standards and certifications (/learn/standards/in-the-water/#entry-iso-6425) for the test programme.
 - A secured elapsed-time indicator, usually a rotating bezel with a scale to 60 minutes and clear markings every 5 minutes, protected against accidental rotation or handling.
 - The time, and a running indication, legible in total darkness.
 - Every watch pressure tested in production at 125% of its rated depth. Magnetism (ISO 764), thermal shock, salt spray and shock (ISO 1413) are type tests on the design, and the strap attachment is strength tested.
@@ -2236,7 +2437,7 @@ The word "first" carries a qualifier in both 1953 claims, and earlier military f
 
 **Image:** A Submariner reference 14060M from the mid 2000s, without a date window, showing the type. It is not a 1953 original. Photograph: Clyde94, CC BY-SA 4.0. The plan's first candidate (File:Rolex Submariner diving watch.jpg, CC BY 2.0) was rejected on visual check: a stock-site watermark is burned into the frame.
 
-**Related:** ISO 6425:2018, divers' watches (/learn/standards/#entry-iso-6425) · Watch model: Submariner (/watches/rolex/submariner/) · Brand: Rolex (/brands/rolex/)
+**Related:** ISO 6425:2018, divers' watches (/learn/standards/in-the-water/#entry-iso-6425) · Watch model: Submariner (/watches/rolex/submariner/) · Brand: Rolex (/brands/rolex/)
 
 ### 19.2 GMT and dual-time watches (`gmt`)
 

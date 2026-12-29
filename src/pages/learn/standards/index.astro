@@ -1,18 +1,19 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
-  STANDARD_ENTRIES,
   STANDARD_GROUPS,
   slugify,
-} from '../../data/learn';
+} from '../../../data/learn';
 
-const byId = new Map(STANDARD_ENTRIES.map((e) => [e.id, e]));
-const groups = STANDARD_GROUPS.map((group) => ({
-  ...group,
-  entries: group.ids
-    .map((id) => byId.get(id))
-    .filter((e): e is NonNullable<typeof e> => Boolean(e)),
-}));
+// Legacy hub fragments (/learn/standards/#entry-<id>, #group-<heading>)
+// redirect to the category page that now owns the anchor. Generated from
+// the same data as the routes, so new categories/entries need no edit here.
+const legacyRedirects: Record<string, string> = Object.fromEntries(
+  STANDARD_GROUPS.flatMap((group) => [
+    [`group-${slugify(group.heading)}`, `/learn/standards/${group.slug}/#group-${slugify(group.heading)}`],
+    ...group.ids.map((id) => [`entry-${id}`, `/learn/standards/${group.slug}/#entry-${id}`] as const),
+  ]),
+);
 ---
 
 <BaseLayout
@@ -29,23 +30,8 @@ const groups = STANDARD_GROUPS.map((group) => ({
     different things, and a marketing label is none of them.
   </p>
   <p class="lead">
-    Each entry below says what it applies to, what it requires, and carries
-    its source.
+    Each entry below says what it applies to and what it requires.
   </p>
-
-  <nav class="standard-index" aria-label="On this page">
-    <ul>
-      {
-        groups.map((group) => (
-          <li>
-            <a class="date-chip" href={`#group-${slugify(group.heading)}`}>
-              {group.heading}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
 
   <section class="panel dive" aria-labelledby="dive-watch-heading">
     <h2 id="dive-watch-heading">What makes a watch a dive watch</h2>
@@ -56,52 +42,29 @@ const groups = STANDARD_GROUPS.map((group) => ({
       Ask what was tested, and by whom.
     </p>
     <p class="entry-related">
-      <a href="/learn/watch-types/#dive-watches">
+      <a href="/learn/watch-types/dive-watches/">
         What makes a watch a dive watch, and why it was designed
       </a>
     </p>
   </section>
 
-  {
-    groups.map((group) => (
-      <section aria-labelledby={`group-${slugify(group.heading)}`}>
-        <h2 class="group-heading" id={`group-${slugify(group.heading)}`}>
-          {group.heading}
-        </h2>
-        <p class="group-intro">{group.intro}</p>
-        {group.entries.map((entry) => (
-          <article class="panel entry" aria-labelledby={`entry-${entry.id}`}>
-            <p class="entry-kind">{entry.kind}</p>
-            <h3 id={`entry-${entry.id}`}>{entry.name}</h3>
-            <p class="entry-applies">Applies to: {entry.appliesTo}</p>
-            <p>{entry.summary}</p>
-            <ul class="entry-requirements">
-              {entry.requirements.map((req) => (
-                <li>{req}</li>
-              ))}
-            </ul>
-            <p class="entry-source">
-              Source:
-              <a href={entry.sourceUrl} rel="noopener">
-                {entry.sourceLabel}
-              </a>
-            </p>
-            {
-              entry.related && (
-                <div class="entry-related-list">
-                  {entry.related.map((link) => (
-                    <p class="entry-related">
-                      <a href={link.href}>{link.label}</a>
-                    </p>
-                  ))}
-                </div>
-              )
-            }
-          </article>
-        ))}
-      </section>
-    ))
-  }
+  <nav aria-label="Standards categories">
+    <ul class="category-list">
+      {
+        STANDARD_GROUPS.map((group) => (
+          <li>
+            <a class="category-card" href={`/learn/standards/${group.slug}/`}>
+              <span class="category-name">{group.heading}</span>
+              <span class="category-scope">{group.scope}</span>
+              <span class="category-count">
+                {group.ids.length} {group.ids.length === 1 ? 'entry' : 'entries'}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 
   <section class="panel" aria-labelledby="read-a-claim-heading">
     <h2 id="read-a-claim-heading">Reading a claim, in five questions</h2>
@@ -139,11 +102,17 @@ const groups = STANDARD_GROUPS.map((group) => ({
   </section>
 
   <p class="cta-row">
-    <a class="btn" href="/learn/watch-types/#dive-watches">What makes a watch a dive watch</a>
+    <a class="btn" href="/learn/watch-types/dive-watches/">What makes a watch a dive watch</a>
     <a class="btn" href="/learn/timeline/">Read the timeline</a>
     <a class="btn" href="/learn/">Back to Learn</a>
   </p>
 </BaseLayout>
+
+<script define:vars={{ legacyRedirects }}>
+  const fragment = window.location.hash.slice(1);
+  const target = fragment ? legacyRedirects[fragment] : undefined;
+  if (target) window.location.replace(target);
+</script>
 
 <style>
   .eyebrow {
@@ -197,20 +166,22 @@ const groups = STANDARD_GROUPS.map((group) => ({
     margin: 0 0 0.75rem;
     color: var(--text);
   }
-  .standard-index ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
+  .category-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0 0;
     padding: 0;
     list-style: none;
   }
-  .date-chip {
+  .category-card {
     box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
     min-height: 44px;
-    padding: 0.4rem 0.85rem;
+    height: 100%;
+    padding: 1.25rem;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 0.375rem;
@@ -218,21 +189,39 @@ const groups = STANDARD_GROUPS.map((group) => ({
     text-decoration: none;
   }
   @media (hover: hover) {
-    .date-chip:hover {
-    border-color: var(--brass);
-    color: var(--brass);
-    text-decoration: none;
+    .category-card:hover {
+      border-color: var(--brass);
+      color: var(--brass);
+    }
+    .category-card:hover .category-scope,
+    .category-card:hover .category-count {
+      color: var(--brass);
+    }
   }
-  }
-  .date-chip:focus-visible {
+  .category-card:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
-  .entry-related-list {
-    margin-top: 0.5rem;
+  .category-name {
+    font-family: 'Silkscreen', monospace;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: var(--text);
+    overflow-wrap: break-word;
   }
-  .entry-related {
-    margin: 0 !important;
+  .category-scope {
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .category-count {
+    margin-top: auto;
+    color: var(--faint);
+    font-size: 0.9rem;
+  }
+  @media (hover: hover) {
+    .category-card:hover .category-name {
+      color: var(--brass);
+    }
   }
   .entry-related a,
   .panel li a {
@@ -254,46 +243,6 @@ const groups = STANDARD_GROUPS.map((group) => ({
   }
   .panel li {
     margin-bottom: 0.4rem;
-  }
-  .group-heading {
-    margin: 2rem 0 0.5rem;
-    font-size: 1.4rem;
-    line-height: 1.3;
-    scroll-margin-top: 6rem;
-  }
-  .group-intro {
-    margin: 0 0 0.5rem;
-    color: var(--muted);
-  }
-  .entry-kind {
-    margin: 0 0 0.25rem !important;
-    font-family: 'Silkscreen', monospace;
-    font-size: 0.85rem;
-    color: var(--brass);
-  }
-  .entry h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.15rem;
-    line-height: 1.35;
-    scroll-margin-top: 6rem;
-  }
-  .entry-applies {
-    color: var(--muted) !important;
-  }
-  .entry-requirements {
-    font-variant-numeric: tabular-nums;
-  }
-  .entry-source {
-    margin-bottom: 0 !important;
-    color: var(--muted) !important;
-    font-size: 0.95rem;
-  }
-  .entry-source a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.85rem;
-    color: var(--faint);
   }
   .cta-row {
     display: flex;
@@ -329,10 +278,11 @@ const groups = STANDARD_GROUPS.map((group) => ({
     .panel {
       padding: 1rem;
     }
-    .panel h2,
-    .group-heading,
-    .entry h3 {
+    .panel h2 {
       scroll-margin-top: 10.5rem;
+    }
+    .category-card {
+      padding: 1rem;
     }
   }
 </style>

@@ -30,12 +30,16 @@ const LEARN_SLUGS = [
 describe('landing page', () => {
   test('contains both CTA hrefs', () => {
     const html = read('index.html');
+    // 2026-12-29: hero actions are Start learning (/learn/guided/) and
+    // Enter the sandbox (/sandbox/); the example-train hero link is gone.
+    expect(html).toContain('href="/learn/guided/"');
     expect(html).toContain('href="/sandbox/"');
-    expect(html).toContain('href="/sandbox/?train=example"');
+    expect(html).not.toContain('href="/sandbox/?train=example"');
     expect(html).toContain('>Horology</h1>');
     expect(html).toContain(
-      'Horology is the study of timekeeping devices. This site explains',
+      'Horology is the study of timekeeping devices. This site is an',
     );
+    expect(html).toContain('The sections below cover horology, from watch mechanics to the history of watches.');
     expect(html).not.toContain('The example train starts paused.');
     expect(html).not.toContain('Three small steps');
     expect(html).not.toContain('Or start with the textbook');
@@ -440,7 +444,23 @@ describe('notable timepieces', () => {
       expect(existsSync(join(DIST, `assets/timepieces/${slug}.webp`)), `${slug} image in dist/`).toBe(true);
       expect(existsSync(join(ROOT, `public/assets/timepieces/${slug}.webp`)), `${slug} image in public/`).toBe(true);
     }
-    expect(html.match(/src="\/assets\/timepieces\/[^"]+"/g) ?? []).toHaveLength(8);
+    // Eight entry photographs plus eight decorative rail thumbnails
+    // reusing the same assets.
+    expect(html.match(/src="\/assets\/timepieces\/[^"]+"/g) ?? []).toHaveLength(16);
+  });
+
+  test('quick-jump rail links every entry by anchor with a decorative thumbnail', () => {
+    const html = read('learn/timepieces/index.html');
+    expect(html).toContain('data-quick-jump');
+    expect(html).toContain('aria-label="Timepiece dates"');
+    for (const slug of TIMEPIECE_SLUGS) {
+      expect(html).toContain(`href="#${slug}" data-target="${slug}"`);
+    }
+    const thumbs = html.match(/<img class="quick-jump-thumb"[^>]*>/g) ?? [];
+    expect(thumbs).toHaveLength(8);
+    for (const thumb of thumbs) {
+      expect(thumb).toContain('alt=""');
+    }
   });
 
   test('every entry has at least one https source link with rel="noopener"', () => {
@@ -634,6 +654,38 @@ describe('watch model encyclopedia', () => {
     expect(xml).toContain('/watches/');
     expect(xml).toContain('/watches/omega/');
     expect(xml).toContain('/watches/omega/speedmaster-professional/');
+  });
+});
+
+describe('watch types by function', () => {
+  const WATCH_TYPE_SLUGS = ['dive-watches', 'gmt', 'chronographs', 'pilot-field', 'reversible'];
+
+  test('hub is an icon-tile grid linking to each type page, keeping legacy anchors', () => {
+    const html = read('learn/watch-types/index.html');
+    for (const slug of WATCH_TYPE_SLUGS) {
+      expect(html).toContain(`href="/learn/watch-types/${slug}/"`);
+      expect(html).toContain(`id="${slug}"`);
+    }
+    expect(html).not.toContain('/learn/watch-types/dive-watches.webp');
+  });
+
+  test('each type has its own page with its researched entry', () => {
+    const html = read('learn/watch-types/dive-watches/index.html');
+    expect(html).toContain('Dive watches');
+    expect(html).toContain('Defining characteristics');
+    expect(html).toContain('href="/learn/watch-types/gmt/"');
+    expect(html).toContain('width="900"');
+    expect(html).toContain('height="1200"');
+    for (const slug of ['gmt', 'chronographs', 'pilot-field', 'reversible']) {
+      expect(existsSync(join(DIST, `learn/watch-types/${slug}/index.html`))).toBe(true);
+    }
+  });
+
+  test('sitemap lists every watch type page', () => {
+    const xml = read('sitemap.xml');
+    for (const slug of WATCH_TYPE_SLUGS) {
+      expect(xml).toContain(`/learn/watch-types/${slug}/`);
+    }
   });
 });
 

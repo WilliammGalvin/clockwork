@@ -2,6 +2,7 @@
 slug: reversible
 name: Reversible watches (the Reverso)
 category: reversible
+icon: flip
 standfirst: >-
   The case slides out of its carrier and flips completely over, dial
   against the wrist, so the back faces outward and the glass is
@@ -34,17 +35,17 @@ related:
     href: /brands/jaeger-lecoultre/
 ---
 
-### Defining characteristics
+## Defining characteristics
 
 - A case that slides from its carrier and turns over completely, the dial against the wrist and the back of the case facing outward.
 - The outward face is often engraved, or carries a second dial.
 - The generic term is a reversible or swivelling case. Reverso is Jaeger-LeCoultre's model name, not a generic type name.
 
-### Why it was designed
+## Why it was designed
 
 Protection. In 1930, British officers playing polo in India challenged César de Trey to protect a watch glass during matches. Jacques-David LeCoultre partnered de Trey, René-Alfred Chauvot designed the sliding and swivelling case, and a patent was filed on 4 March 1931. The Reverso name was registered in November 1931. The full story is told in [Notable timepieces](/learn/timepieces/#jaeger-lecoultre-reverso).
 
-### Common examples
+## Common examples
 
 Jaeger-LeCoultre Reverso (1931).
 

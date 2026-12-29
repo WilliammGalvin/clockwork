@@ -1,0 +1,134 @@
+---
+import {
+  PREDICTION_EYEBROW,
+  PREDICTION_HELPER,
+  type PredictionExercise,
+} from '../data/predictions';
+
+/**
+ * Optional prediction prompt for an embedded working model (copy doc
+ * §17.1). Native radios in a fieldset with the question as legend:
+ * the browser gives the group arrow-key movement, one tab stop and
+ * checked-state semantics for free, where toggle buttons with
+ * aria-pressed would need script to hold state. Each label is a
+ * 44px target. The outcome region is a stable, initially empty
+ * polite live region (role="status"); the embed script fills it only
+ * after a choice and a run.
+ */
+interface Props {
+  exercise: PredictionExercise;
+}
+
+const { exercise } = Astro.props;
+---
+
+<fieldset class="prediction" data-prediction={exercise.id}>
+  <legend class="prediction-legend">
+    <span class="prediction-eyebrow">{PREDICTION_EYEBROW}</span>
+    <span class="prediction-question">{exercise.question}</span>
+  </legend>
+  <div class="prediction-choices">
+    {
+      exercise.choices.map((choice) => (
+        <label class="prediction-choice">
+          <input
+            type="radio"
+            name={`prediction-${exercise.id}`}
+            value={choice.value}
+            data-prediction-choice={choice.value}
+          />
+          <span>{choice.label}</span>
+        </label>
+      ))
+    }
+  </div>
+  <p class="prediction-helper">{PREDICTION_HELPER}</p>
+  <p class="prediction-outcome" role="status" data-prediction-outcome hidden></p>
+</fieldset>
+
+<style>
+  .prediction {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    background: var(--panel-deep);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+  }
+  .prediction-legend {
+    padding: 0;
+  }
+  .prediction-eyebrow {
+    display: block;
+    font-family: 'Silkscreen', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--brass);
+  }
+  .prediction-question {
+    display: block;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .prediction-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .prediction-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .prediction-choice:has(input:checked) {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+  .prediction-choice input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    accent-color: var(--brass);
+    margin: 0;
+  }
+  .prediction-choice input:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+  .prediction-helper {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .prediction-outcome {
+    margin: 0.75rem 0 0;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .prediction-outcome[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .prediction-outcome:not([hidden]) {
+      animation: prediction-outcome-reveal 200ms ease-out;
+    }
+    @keyframes prediction-outcome-reveal {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  }
+</style>

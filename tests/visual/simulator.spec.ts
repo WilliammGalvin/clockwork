@@ -191,6 +191,16 @@ test('Guided step page — centre wheel', async ({ page }) => {
   await expect(page).toHaveScreenshot('guided-step-centre.png', VISUAL_OPTS);
 });
 
+test('Guided step page mobile — centre wheel (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/guided/centre-wheel/');
+  await expect(
+    page.getByRole('heading', { name: 'Meet the centre wheel' }),
+  ).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('guided-step-centre-mobile.png', VISUAL_OPTS);
+});
+
 test('Learn part page — pallet fork', async ({ page }) => {
   await page.goto('/learn/parts/pallet-fork/');
   await expect(page.getByRole('heading', { name: 'Pallet fork' })).toBeVisible();
@@ -326,12 +336,34 @@ test('standards mobile (390×844)', async ({ page }) => {
   await expect(page).toHaveScreenshot('learn-standards-mobile.png', VISUAL_OPTS);
 });
 
+test('standards category desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/standards/in-the-water/');
+  await expect(page.getByRole('heading', { name: 'In the water' })).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-standards-category.png', VISUAL_OPTS);
+});
+
+test('standards category mobile (390×844)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/learn/standards/in-the-water/');
+  await expect(page.getByRole('heading', { name: 'In the water' })).toBeVisible();
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-standards-category-mobile.png', VISUAL_OPTS);
+});
+
 test('watch types desktop (1440×900)', async ({ page }) => {
   await page.goto('/learn/watch-types/');
   await expect(
     page.getByRole('heading', { name: 'Watch types, by function' }),
   ).toBeVisible();
-  await page.locator('.entry figure img').first().evaluate((img) => {
+  await settlePage(page);
+  await expect(page).toHaveScreenshot('learn-watch-types.png', VISUAL_OPTS);
+});
+
+test('watch type detail desktop (1440×900)', async ({ page }) => {
+  await page.goto('/learn/watch-types/dive-watches/');
+  await expect(page.getByRole('heading', { name: 'Dive watches' })).toBeVisible();
+  await page.locator('.entry-figure img').evaluate((img) => {
     const image = img as HTMLImageElement;
     return image.complete && image.naturalWidth > 0
       ? Promise.resolve()
@@ -340,7 +372,7 @@ test('watch types desktop (1440×900)', async ({ page }) => {
         });
   });
   await settlePage(page);
-  await expect(page).toHaveScreenshot('learn-watch-types.png', VISUAL_OPTS);
+  await expect(page).toHaveScreenshot('learn-watch-type-dive.png', VISUAL_OPTS);
 });
 
 test('watch types mobile (390×844)', async ({ page }) => {

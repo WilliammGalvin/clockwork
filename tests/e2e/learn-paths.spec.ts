@@ -35,7 +35,9 @@ test('guided index starts at the barrel, then continues after a visit', async ({
     page.getByRole('link', { name: 'Continue with Meet the centre wheel', exact: true }),
   ).toBeVisible();
   await expect(page.locator('[data-guided-progress]')).toContainText('1 of 13 steps visited');
+  await page.locator('[data-course-browser] summary').click();
   await expect(page.locator('[data-guided-row="mainspring-barrel"]')).toContainText('Visited');
+  await expect(page.locator('[data-guided-row="mainspring-barrel"] .step-visited')).toBeVisible();
 
   await page.getByRole('button', { name: 'Reset progress' }).click();
   await expect(
@@ -44,6 +46,111 @@ test('guided index starts at the barrel, then continues after a visit', async ({
   await expect(
     page.locator('[data-guided-row="mainspring-barrel"] .step-visited'),
   ).toBeHidden();
+});
+
+test('guided step sidebar lists all steps, marks the current step, and navigates', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/mainspring-barrel/');
+  await page.goto('/learn/guided/centre-wheel/');
+
+  const nav = page.getByRole('navigation', { name: 'Guided steps' });
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole('link')).toHaveCount(14);
+
+  const current = nav.locator('[aria-current="step"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText('Meet the centre wheel');
+  await expect(current).toHaveAttribute('href', '/learn/guided/centre-wheel/');
+
+  // Session ticks: the barrel was visited earlier in this tab, hands was not.
+  await expect(
+    nav.locator('[data-guided-sidebar-link="mainspring-barrel"] [data-sidebar-visited]'),
+  ).toBeVisible();
+  await expect(
+    nav.locator('[data-guided-sidebar-link="hands"] [data-sidebar-visited]'),
+  ).toBeHidden();
+
+  await nav.locator('[data-guided-sidebar-link="third-wheel"]').click();
+  await expect(page).toHaveURL(/\/learn\/guided\/third-wheel\/$/);
+  await expect(
+    page.getByRole('navigation', { name: 'Guided steps' }).locator('[aria-current="step"]'),
+  ).toContainText('Continue to the third wheel');
+});
+
+test('guided sidebar collapses to a strip at 320px with no horizontal page scroll', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/learn/guided/centre-wheel/');
+
+  const nav = page.getByRole('navigation', { name: 'Guided steps' });
+  await expect(nav).toBeVisible();
+  await expect(nav.locator('[aria-current="step"]')).toContainText('Meet the centre wheel');
+
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(320);
+
+  // The strip sits in flow above the article: it obscures nothing.
+  const navBox = await nav.boundingBox();
+  const kickerBox = await page.locator('.step-kicker').boundingBox();
+  expect(navBox).not.toBeNull();
+  expect(kickerBox).not.toBeNull();
+  expect(navBox!.y + navBox!.height).toBeLessThanOrEqual(kickerBox!.y + 1);
+
+  // Click-through still works from the strip (last step scrolls into view).
+  await nav.locator('[data-guided-sidebar-link="hands"]').click();
+  await expect(page).toHaveURL(/\/learn\/guided\/hands\/$/);
+});
+
+test('guided browser is closed first, then opens by keyboard to ordered browsing', async ({
+  page,
+}) => {
+  await page.goto('/learn/guided/');
+  await expect(page.getByRole('heading', { name: 'Browse all steps' })).toBeVisible();
+  const browser = page.locator('[data-course-browser]');
+  const summary = browser.locator('summary');
+  await expect(browser).not.toHaveAttribute('open', '');
+  await expect(page.locator('[data-guided-row="centre-wheel"]')).toBeHidden();
+  await expect(summary).toContainText('All steps in order');
+  await expect(summary).toContainText('Show all steps');
+
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(browser).toHaveAttribute('open', '');
+  await expect(summary).toContainText('Hide step list');
+  await expect(page.getByRole('link', { name: /Start with the whole movement/ })).toBeVisible();
+  await expect(page.locator('[data-guided-row]')).toHaveCount(13);
+  await expect(page.locator('[data-guided-row="mainspring-barrel"]')).toContainText(
+    'Step 1 of 13',
+  );
+  await expect(page.locator('[data-guided-row="hands"]')).toContainText('Step 13 of 13');
+
+  await page.locator('[data-guided-row="centre-wheel"]').click();
+  await expect(page).toHaveURL(/\/learn\/guided\/centre-wheel\/$/);
+});
+
+test('seeded session progress moves Continue to the first unvisited step', async ({ page }) => {
+  await page.goto('/learn/guided/');
+  await page.evaluate(() => {
+    window.sessionStorage.setItem(
+      'clockwork:guided-visited:v1',
+      JSON.stringify(['mainspring-barrel', 'centre-wheel']),
+    );
+  });
+  await page.reload();
+  const cont = page.getByRole('link', {
+    name: 'Continue with Continue to the third wheel',
+    exact: true,
+  });
+  await expect(cont).toBeVisible();
+  await expect(cont).toHaveAttribute('href', '/learn/guided/third-wheel/');
+  await expect(page.locator('[data-guided-progress]')).toContainText('2 of 13 steps visited');
+
+  await page.locator('[data-course-browser] summary').click();
+  await expect(page.locator('[data-guided-row="mainspring-barrel"] .step-visited')).toBeVisible();
+  await expect(page.locator('[data-guided-row="centre-wheel"] .step-visited')).toBeVisible();
+  await expect(page.locator('[data-guided-row="third-wheel"] .step-visited')).toBeHidden();
 });
 
 test('guided progress does not leak into a fresh tab', async ({ page, context }) => {
@@ -146,10 +253,12 @@ test('recall prompt reveals by keyboard on a step page', async ({ page }) => {
   );
   await expect(page.locator('.recall-action--show')).toBeVisible();
   await expect(page.locator('.recall-action--hide')).toBeHidden();
-  await expect(page.locator('.recall p')).toBeHidden();
+  // The answer is the direct-child paragraph; the checked-understanding
+  // self-check prompt is a nested paragraph inside the same details.
+  await expect(page.locator('.recall > p')).toBeHidden();
   await summary.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.recall p')).toContainText('Seven times.');
+  await expect(page.locator('.recall > p')).toContainText('Seven times.');
   await expect(page.locator('.recall-action--show')).toBeHidden();
   await expect(page.locator('.recall-action--hide')).toBeVisible();
 });
@@ -176,6 +285,7 @@ test('reference path opens the parts reference page and part pages link back to 
 
 test('guided index reaches a part introduction, which leads into its guided step', async ({ page }) => {
   await page.goto('/learn/guided/');
+  await page.locator('[data-course-browser] summary').click();
   await page
     .getByRole('link', { name: 'Introduction to the Centre wheel and pinion' })
     .click();
@@ -236,14 +346,30 @@ test('watch types reachable from hub card and dropdown, standards index navigate
   await expect(page).toHaveURL(/\/learn\/watch-types\/$/);
   await expect(page.getByRole('heading', { name: 'Watch types, by function' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Dive watches' }).click();
-  await expect(page).toHaveURL(/\/learn\/watch-types\/#dive-watches$/);
+  await page.getByRole('link', { name: /Dive watches/ }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/dive-watches\/$/);
+  await expect(page.getByRole('heading', { name: 'Dive watches' })).toBeVisible();
+
+  await page.getByRole('link', { name: /Next: GMT and dual-time watches/ }).click();
+  await expect(page).toHaveURL(/\/learn\/watch-types\/gmt\/$/);
 
   await page.goto('/learn/standards/');
-  await page.getByRole('link', { name: 'In the water' }).click();
-  await expect(page).toHaveURL(/\/learn\/standards\/#group-in-the-water$/);
   await page.getByRole('link', { name: /What makes a watch a dive watch, and why it was designed/ }).click();
-  await expect(page).toHaveURL(/\/learn\/watch-types\/#dive-watches$/);
+  await expect(page).toHaveURL(/\/learn\/watch-types\/dive-watches\/$/);
+
+  // Legacy fragment still lands on the hub tile for that type.
+  await page.goto('/learn/watch-types/#dive-watches');
+  await expect(page.locator('#dive-watches')).toBeVisible();
+
+  await page.goto('/learn/standards/');
+  await page.getByRole('link', { name: /In the water/ }).click();
+  await expect(page).toHaveURL(/\/learn\/standards\/in-the-water\/$/);
+  await expect(page.getByRole('heading', { name: 'In the water' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /ISO 22810/ })).toBeVisible();
+
+  // Legacy hub deep link redirects to the owning category page.
+  await page.goto('/learn/standards/#entry-iso-6425');
+  await expect(page).toHaveURL(/\/learn\/standards\/in-the-water\/#entry-iso-6425$/);
 
   await page.goto('/');
   await page.getByRole('button', { name: /Learn/ }).click();

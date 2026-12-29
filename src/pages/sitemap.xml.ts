@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE_DOMAIN } from '../../site.config';
-import { GUIDED_STEPS, READING_ORDER, TYPES_ORDER } from '../data/learn';
+import { GUIDED_STEPS, READING_ORDER, STANDARD_GROUPS, TYPES_ORDER, WATCH_TYPES_ORDER } from '../data/learn';
 
 const brandEntries = await getCollection('brands');
 const BRAND_SLUGS = brandEntries.map((entry) => entry.data.slug).sort();
@@ -15,6 +15,11 @@ const MODEL_BRAND_SLUGS = [...new Set(modelEntries.map((entry) => entry.data.bra
 const MODEL_PATHS = modelEntries
   .map((entry) => `/watches/${entry.data.brandSlug}/${entry.data.slug}/`)
   .sort();
+const watchTypeEntries = await getCollection('watchTypes');
+const WATCH_TYPE_SLUGS = new Set(watchTypeEntries.map((entry) => entry.data.slug));
+const WATCH_TYPE_PATHS = WATCH_TYPES_ORDER.filter((slug) => WATCH_TYPE_SLUGS.has(slug)).map(
+  (slug) => `/learn/watch-types/${slug}/`,
+);
 
 const isPlaceholder =
   SITE_DOMAIN.includes('TBD') || SITE_DOMAIN.includes('<');
@@ -29,7 +34,9 @@ const paths = [
   ...TYPES_ORDER.map((slug) => `/learn/types/${slug}/`),
   '/learn/timepieces/',
   '/learn/watch-types/',
+  ...WATCH_TYPE_PATHS,
   '/learn/standards/',
+  ...STANDARD_GROUPS.map((group) => `/learn/standards/${group.slug}/`),
   '/learn/guides/',
   ...GUIDE_SLUGS.map((slug) => `/learn/guides/${slug}/`),
   ...READING_ORDER.map((slug) => `/learn/parts/${slug}/`),

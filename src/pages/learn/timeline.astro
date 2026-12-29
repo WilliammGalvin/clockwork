@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { TIMELINE_TIMEPIECE_SLUG } from '../../data/timepiece-brands';
 import Icon from '../../components/Icon.astro';
+import LookupTrail from '../../components/LookupTrail.astro';
+import { TIMELINE_TRAILS } from '../../data/trails';
 
 const partEntries = await getCollection('parts');
 const bySlug = new Map(partEntries.map((e) => [e.data.slug, e.data]));
@@ -37,15 +39,15 @@ function primaryId(entry: (typeof timeline)[number]): string {
 <BaseLayout
   read
   title="Timeline: dates in the history of the movement"
-  description="From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch. Each date is explained in a few lines, linked to the part it belongs to where it has one, and given its source. Where historians argue, the page says so."
+  description="From the verge escapement of the late 13th century to silicon hairsprings and the quartz watch. Each date is explained in a few lines and linked to the part it belongs to where it has one. Where historians argue, the page says so."
 >
   <p class="eyebrow"><a class="eyebrow-link" href="/learn/">Learn</a></p>
   <h1>Dates in the history of the movement</h1>
   <p class="lead">
     From the verge escapement of the late 13th century to silicon hairsprings
     and the quartz watch. Each date is explained in a few lines, linked to the
-    part it belongs to where it has one, and given its source. Where historians
-    argue, the page says so.
+    part it belongs to where it has one. Where historians argue, the page
+    says so.
   </p>
 
   <p class="spine-note">Entries are in date order. The spacing is even, not to scale.</p>
@@ -143,6 +145,7 @@ function primaryId(entry: (typeof timeline)[number]): string {
               Source<Icon name="external" size={14} />
             </a>
           </p>
+          <LookupTrail links={TIMELINE_TRAILS[entry.data.slug] ?? []} />
         </section>
       );
     })
