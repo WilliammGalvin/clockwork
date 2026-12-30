@@ -263,6 +263,9 @@ export type DragResolution =
 const COINCIDENCE_EPS_MM = 1e-6;
 /** Hands-to-arbor coaxial snap window, in mm. */
 export const HANDS_COAXIAL_SNAP_MM = 1.5;
+/** Hands near-arbor window: inside this the seat rings brighten and a
+ * release seats on the arbor (the drop catches at the carrier centre). */
+export const HANDS_NEAR_SNAP_MM = 3;
 
 /**
  * Resolve a drag pointer position: coincident-shaft spring-back wins over
@@ -305,11 +308,25 @@ export function resolveDragPosition(args: {
         window: 'in-tolerance',
       };
     }
+    if (bestCarrier && bestDist <= HANDS_NEAR_SNAP_MM) {
+      return {
+        kind: 'brightened',
+        mateId: bestCarrier.id,
+        position: gridSnapPosition(pointer),
+        magnetTarget: { x: bestCarrier.x, y: bestCarrier.y },
+        idealDistanceMm: 0,
+        window: 'brightened',
+      };
+    }
   }
 
+  // Coincidence is judged on the snapped drop position, not the raw
+  // pointer: placement always lands on the grid, so aiming exactly at a
+  // placed centre (within a grid step) already predicts the spring-back.
+  const snappedPointer = gridSnapPosition(pointer);
   for (const other of others) {
-    if (Math.hypot(other.x - pointer.x, other.y - pointer.y) <= COINCIDENCE_EPS_MM) {
-      return { kind: 'spring-back', position: original ?? { ...pointer } };
+    if (Math.hypot(other.x - snappedPointer.x, other.y - snappedPointer.y) <= COINCIDENCE_EPS_MM) {
+      return { kind: 'spring-back', position: original ?? snappedPointer };
     }
   }
 
@@ -924,6 +941,31 @@ export function mountSimulatorApp(
     renderFrame();
   }
 
+  /**
+   * Where a release lands: a brightened drag catches at the exact
+   * magnet target (the chip promised "release to catch"), every other
+   * resolution lands at its resolved position.
+   */
+  function dropPositionFor(res: DragResolution): { x: number; y: number } {
+    return res.kind === 'brightened' ? res.magnetTarget : res.position;
+  }
+
+  /**
+   * Preserve the grabbed part's accumulated angle across the drop:
+   * motion drops absent ids from its angle map and reseeds from the
+   * stored shaftAngle, so without this a running wheel pops back to
+   * its stale stored angle on grab and again on drop.
+   */
+  function seedGrabbedAngle(): void {
+    const id = session.grabbedId;
+    const held = session.grabbedInstance;
+    if (!id || !held || dragGhostAngle === undefined) return;
+    if (held.shaftAngle !== dragGhostAngle) {
+      session = { ...session, grabbedInstance: { ...held, shaftAngle: dragGhostAngle } };
+    }
+    motion.angles.set(id, dragGhostAngle);
+  }
+
   function stageSize(): { w: number; h: number } {
     const el = handle?.stage;
     return {
@@ -942,9 +984,65 @@ export function mountSimulatorApp(
   let dragResolution: DragResolution | undefined;
   let dragGhost: Instance | undefined;
 
-  function chipText(slug: string): string {
+  function chipText(
+    slug: string,
+    state?: 'in-tolerance' | 'near-mesh' | 'no-match',
+  ): string {
     const home = PART_BY_SLUG.get(slug)?.homeLayer ?? 'gear-train';
-    return `${partDisplayName(slug)} · ${layerLabel(home)} layer`;
+    const base = `${partDisplayName(slug)} · ${layerLabel(home)} layer`;
+    if (state === 'in-tolerance') {
+      return slug === 'hands'
+        ? `${base} · Seats on the arbor`
+        : `${base} · Mesh will catch here`;
+    }
+    if (state === 'near-mesh') {
+      return slug === 'hands'
+        ? `${base} · Near the arbor, release to seat`
+        : `${base} · Near a mesh, release to catch`;
+    }
+    if (state === 'no-match') {
+      return slug === 'hands' ? base : `${base} · No matching mesh here`;
+    }
+    return base;
+  }
+
+  /**
+   * Drag-chip state from a resolved drag: inside tolerance the mesh will
+   * catch on release; inside twice the tolerance it is close; parts that
+   * are adjacent but cannot mate (wrong pitch or same kind) read as no
+   * match, so the silence of the rings is explained instead of felt.
+   */
+  function dragChipState(res: DragResolution | undefined, slug: string): 'in-tolerance' | 'near-mesh' | 'no-match' | undefined {
+    if (!res) return undefined;
+    if (res.kind === 'magnet') return 'in-tolerance';
+    if (res.kind === 'brightened') return 'near-mesh';
+    if (res.kind === 'spring-back') return undefined;
+    // Plain grid: explain the pinch only beside a geared part the user
+    // could plausibly be aiming at, so the hint never fires on an empty
+    // plate or beside coupling-only neighbours (fork, dial, bridges).
+    // The band is pair-relative: just outside the catch window of a
+    // real mating pair (0.85×–1.15× its ideal distances — the fourth
+    // wheel's 16.25mm ideal sits beyond any single absolute band), or
+    // within the summed pitch radii of a pair that cannot mate at all.
+    if (slug === 'hands') return undefined;
+    const draggedRefs = mateableElements(slug);
+    if (draggedRefs.length === 0) return undefined;
+    const others = session.instances.filter((i) => i.id !== (drag?.id ?? ''));
+    const near = others.some((other) => {
+      const otherRefs = mateableElements(other.slug);
+      if (otherRefs.length === 0) return false;
+      const dist = Math.hypot(other.x - res.position.x, other.y - res.position.y);
+      const ideals = mateableIdeals(slug, other.slug);
+      if (ideals.length > 0) {
+        return dist >= Math.min(...ideals) * 0.85 && dist <= Math.max(...ideals) * 1.15;
+      }
+      const reach =
+        (Math.max(...draggedRefs.map((r) => r.el.pitchRadiusMm)) +
+          Math.max(...otherRefs.map((r) => r.el.pitchRadiusMm))) *
+        1.05;
+      return dist <= reach;
+    });
+    return near ? 'no-match' : undefined;
   }
 
   function showChip(text: string, clientX: number, clientY: number): void {
@@ -952,8 +1050,18 @@ export function mountSimulatorApp(
     const rect = handle.stage.getBoundingClientRect();
     ghostChip.hidden = false;
     ghostChip.textContent = text;
-    ghostChip.style.left = `${clientX - rect.left + 12}px`;
-    ghostChip.style.top = `${clientY - rect.top + 12}px`;
+    // Keep the chip inside the stage at the right/bottom edges instead
+    // of letting it spill past the plate where the state text is cut off.
+    const left = Math.min(
+      Math.max(0, clientX - rect.left + 12),
+      Math.max(0, rect.width - ghostChip.offsetWidth),
+    );
+    const top = Math.min(
+      Math.max(0, clientY - rect.top + 12),
+      Math.max(0, rect.height - ghostChip.offsetHeight),
+    );
+    ghostChip.style.left = `${left}px`;
+    ghostChip.style.top = `${top}px`;
   }
 
   function hideChip(): void {
@@ -1085,7 +1193,7 @@ export function mountSimulatorApp(
           instances: renderInstances,
           selectedId: session.selectedId,
           emphasisedIds: new Set(
-            [session.selectedId, session.grabbedId, drag?.id].filter(
+            [session.selectedId, session.grabbedId, drag?.id, dragGhost?.id].filter(
               (id): id is string => typeof id === 'string',
             ),
           ),
@@ -1188,14 +1296,26 @@ export function mountSimulatorApp(
     ctx.save();
     ctx.lineWidth = 3;
     ctx.strokeStyle = inTolerance ? 'rgba(126, 211, 160, 1)' : 'rgba(240, 208, 140, 1)';
+    // Dashed while merely near, solid once the release will catch: the
+    // window is carried by shape as well as hue (colour-not-alone), and
+    // reuses the dashed/× metaphor the conflict cue already establishes.
+    if (!inTolerance && typeof ctx.setLineDash === 'function') ctx.setLineDash([7, 5]);
     const ring = (cx: number, cy: number, rMm: number) => {
       const c = worldToScreen(cx, cy, camera, w, h);
       ctx.beginPath();
       ctx.arc(c.x, c.y, rMm * camera.zoom, 0, Math.PI * 2);
       ctx.stroke();
     };
-    for (const ref of mateableElements(ghostSlug)) ring(dragGhost.x, dragGhost.y, ref.el.pitchRadiusMm);
-    for (const ref of mateableElements(mate.slug)) ring(mate.x, mate.y, ref.el.pitchRadiusMm);
+    if (ghostSlug === 'hands') {
+      // A hand seats on the arbor; it does not mesh. One small seat ring
+      // at the carrier (and under the ghost) replaces pitch circles.
+      ring(mate.x, mate.y, HANDS_COAXIAL_SNAP_MM);
+      ring(dragGhost.x, dragGhost.y, HANDS_COAXIAL_SNAP_MM);
+    } else {
+      for (const ref of mateableElements(ghostSlug)) ring(dragGhost.x, dragGhost.y, ref.el.pitchRadiusMm);
+      for (const ref of mateableElements(mate.slug)) ring(mate.x, mate.y, ref.el.pitchRadiusMm);
+    }
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
     ctx.restore();
   }
 
@@ -1253,6 +1373,7 @@ export function mountSimulatorApp(
   function cancelDrag(): void {
     if (!drag) return;
     if (drag.mode === 'move' && drag.id && session.grabbedId === drag.id) {
+      seedGrabbedAngle();
       applySimulatorEdit({ kind: 'drop', id: drag.id, x: drag.original.x, y: drag.original.y });
     }
     drag = undefined;
@@ -1313,7 +1434,7 @@ export function mountSimulatorApp(
       dragGhost = held
         ? { ...held, x: res.position.x, y: res.position.y, shaftAngle: dragGhostAngle ?? held.shaftAngle }
         : { id: drag.id, slug: drag.slug, x: res.position.x, y: res.position.y, shaftAngle: 0 };
-      showChip(chipText(drag.slug), event.clientX, event.clientY);
+      showChip(chipText(drag.slug, dragChipState(dragResolution, drag.slug)), event.clientX, event.clientY);
       renderFrame();
     }
   }
@@ -1369,11 +1490,9 @@ export function mountSimulatorApp(
       dragGhost = undefined;
       dragResolution = undefined;
       hideChip();
-      if (session.grabbedId === finished.id) {
-        applySimulatorEdit({ kind: 'drop', id: finished.id, x: res.position.x, y: res.position.y });
-      } else {
-        applySimulatorEdit({ kind: 'drop', id: finished.id, x: res.position.x, y: res.position.y });
-      }
+      seedGrabbedAngle();
+      const drop = dropPositionFor(res);
+      applySimulatorEdit({ kind: 'drop', id: finished.id, x: drop.x, y: drop.y });
       return;
     }
     dragGhost = undefined;
@@ -1384,6 +1503,9 @@ export function mountSimulatorApp(
 
   function onStagePointerDown(event: PointerEvent): void {
     if (!handle) return;
+    // One active drag at a time: a second pointer must not overwrite
+    // the drag state (and strand its ghost) mid-gesture.
+    if (drag || trayDrag) return;
     const world = pointerWorld(event);
     const hit = pickInstanceAt(world, [...session.instances], session.activeLayer);
     handle.stage.setPointerCapture?.(event.pointerId);
@@ -1404,6 +1526,9 @@ export function mountSimulatorApp(
       };
       return;
     }
+    // Capture the accumulated angle before selection/grab renders can
+    // overwrite lastAngles once the part leaves the solver graph.
+    dragGhostAngle = lastAngles.get(hit.id) ?? hit.shaftAngle;
     selectInstance(hit.id);
     // Isolated embeds are view-only for placed parts: selection and
     // camera (pan/zoom/dblclick) work, dragging/flicking does not.
@@ -1447,7 +1572,7 @@ export function mountSimulatorApp(
     // at its current accumulated angle so a running wheel does not snap
     // back to its stored shaftAngle in the hand.
     const held = session.grabbedInstance;
-    dragGhostAngle = lastAngles.get(hit.id) ?? held?.shaftAngle;
+    dragGhostAngle ??= held?.shaftAngle;
     if (held) dragGhost = { ...held, shaftAngle: dragGhostAngle ?? held.shaftAngle };
     showChip(chipText(hit.slug), event.clientX, event.clientY);
   }
@@ -1545,6 +1670,7 @@ export function mountSimulatorApp(
   }
 
   function onTrayPointerDown(event: PointerEvent): void {
+    if (trayDrag || drag) return;
     const el = (event.target as HTMLElement).closest?.('[data-slug]') as HTMLElement | null;
     const slug = el?.getAttribute('data-slug');
     if (!slug) return;
@@ -1585,7 +1711,7 @@ export function mountSimulatorApp(
       y: res.position.y,
       shaftAngle: 0,
     };
-    showChip(chipText(trayDrag.slug), event.clientX, event.clientY);
+    showChip(chipText(trayDrag.slug, dragChipState(dragResolution, trayDrag.slug)), event.clientX, event.clientY);
     renderFrame();
   }
 
@@ -1623,11 +1749,21 @@ export function mountSimulatorApp(
       .querySelector(`[data-slug="${slug}"]`)
       ?.setAttribute('data-drag-placed', String(Date.now()));
     if (res) {
-      applySimulatorEdit({ kind: 'place', slug, x: res.position.x, y: res.position.y });
+      const drop = dropPositionFor(res);
+      applySimulatorEdit({ kind: 'place', slug, x: drop.x, y: drop.y });
     } else {
       const world = pointerWorld(event);
       applySimulatorEdit({ kind: 'place', slug, x: world.x, y: world.y });
     }
+  }
+
+  function onWindowPointerCancel(): void {
+    if (!trayDrag) return;
+    trayDrag = undefined;
+    dragGhost = undefined;
+    dragResolution = undefined;
+    hideChip();
+    renderFrame();
   }
 
   // Mount the UI shell (Task 10 composition).
@@ -1750,6 +1886,7 @@ export function mountSimulatorApp(
   root.addEventListener('pointerdown', onTrayPointerDown);
   globalThis.addEventListener('pointermove', onWindowPointerMove as EventListener);
   globalThis.addEventListener('pointerup', onWindowPointerUp as EventListener);
+  globalThis.addEventListener('pointercancel', onWindowPointerCancel as EventListener);
   document.addEventListener('visibilitychange', onVisibilityChange);
   // Deep-link popstate re-evaluation is a sandbox-page behaviour;
   // isolated embeds ignore the host page URL entirely.
@@ -1759,6 +1896,7 @@ export function mountSimulatorApp(
     root.removeEventListener('pointerdown', onTrayPointerDown);
     globalThis.removeEventListener('pointermove', onWindowPointerMove as EventListener);
     globalThis.removeEventListener('pointerup', onWindowPointerUp as EventListener);
+    globalThis.removeEventListener('pointercancel', onWindowPointerCancel as EventListener);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     globalThis.removeEventListener('popstate', onPopState);
     globalThis.removeEventListener('keydown', onKeyDown as EventListener);

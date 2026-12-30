@@ -309,8 +309,28 @@ export function mountSimulator(
     stage,
     tray,
     update(next, events = []) {
+      const previousActiveLayer = session.activeLayer;
       session = next;
       handleEvents(events, next);
+      // Tray drags place through applySimulatorEdit directly, bypassing
+      // the tray click wrapper that queues this caption; announce the
+      // layer follow here once per layer (the wrapper's set prevents a
+      // duplicate when it already queued one).
+      if (chromeOn('captions') && previousActiveLayer !== next.activeLayer) {
+        for (const event of events) {
+          if (event.kind !== 'placed') continue;
+          const home = homeLayerForSlug(event.slug);
+          if (home && home === next.activeLayer && !homeCaptionShownFor.has(home)) {
+            homeCaptionShownFor.add(home);
+            queue.push({
+              priority: 'mesh',
+              tier: 'state',
+              text: `On the ${layerLabel(home)} layer.`,
+              key: `home-layer:${home}`,
+            });
+          }
+        }
+      }
       inspector?.update(next, chainState(next.instances).solve);
       layers?.setActiveLayer(next.activeLayer);
       transport?.setState({ playing, preset });

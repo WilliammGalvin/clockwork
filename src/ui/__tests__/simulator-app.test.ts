@@ -219,6 +219,16 @@ describe('resolveDragPosition (magnet vs grid vs spring-back)', () => {
     expect(res.kind).toBe('spring-back');
     if (res.kind !== 'spring-back') return;
     expect(res.position).toEqual({ x: 30, y: 30 });
+
+    // Grid-predicted: the pointer is a fraction of a grid step away,
+    // but the snapped drop point lands exactly on the placed centre.
+    const snapped = resolveDragPosition({
+      slug: 'centre-wheel',
+      pointer: { x: 0.06, y: 0 },
+      instances: [barrel],
+      original: { x: 30, y: 30 },
+    });
+    expect(snapped.kind).toBe('spring-back');
   });
 
   test('hands magnet-snap coaxially onto centre/fourth shafts only', () => {
@@ -241,6 +251,18 @@ describe('resolveDragPosition (magnet vs grid vs spring-back)', () => {
       original: { x: 40, y: 40 },
     });
     expect(exact.kind).toBe('magnet');
+
+    // Just outside the seat window: near, so the drop seats on release.
+    const nearArbor = resolveDragPosition({
+      slug: 'hands',
+      pointer: { x: 12, y: 5 },
+      instances: [centre],
+    });
+    expect(nearArbor.kind).toBe('brightened');
+    if (nearArbor.kind === 'brightened') {
+      expect(nearArbor.mateId).toBe(centre.id);
+      expect(nearArbor.magnetTarget).toEqual({ x: 10, y: 5 });
+    }
 
     const far = resolveDragPosition({
       slug: 'hands',

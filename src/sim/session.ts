@@ -469,6 +469,10 @@ function handleDrop(s: Session, id: string, x: number, y: number): HandlerResult
         instances: [...s.instances.map(cloneInstance), { ...held, x, y }],
         grabbedId: undefined,
         grabbedInstance: null,
+        // The tab follows the dropped part home, as placement does, so a
+        // part moved while another layer was active is not left dimmed
+        // and invisible-looking on the wrong tab.
+        activeLayer: PART_BY_SLUG.get(held.slug)?.homeLayer ?? s.activeLayer,
       },
       changed: true,
       events: [{ kind: 'dropped', id }],
@@ -486,6 +490,7 @@ function handleDrop(s: Session, id: string, x: number, y: number): HandlerResult
       ...s,
       instances: s.instances.map((i) => (i.id === id ? { ...i, x, y } : cloneInstance(i))),
       undoStack: pushedStack(s),
+      activeLayer: PART_BY_SLUG.get(target.slug)?.homeLayer ?? s.activeLayer,
     },
     changed: true,
     events: [{ kind: 'dropped', id }],

@@ -118,6 +118,19 @@ describe('session edits', () => {
     expect(back.shaftAngle % ((2 * Math.PI) / 80)).toBeCloseTo(angle % ((2 * Math.PI) / 80), 12);
   });
 
+  test('drop follows the part home layer', () => {
+    const centre: Instance = { id: 'centre-wheel-1', slug: 'centre-wheel', x: 0, y: 0, shaftAngle: 0 };
+    const session: Session = {
+      ...createSession(),
+      activeLayer: 'bridges',
+      instances: [centre],
+      counters: { 'centre-wheel': 1 },
+    };
+    const grabbed = applyEdit(session, { kind: 'grab', id: centre.id }).session;
+    const dropped = applyEdit(grabbed, { kind: 'drop', id: centre.id, x: 20, y: 20 }).session;
+    expect(dropped.activeLayer).toBe('gear-train');
+  });
+
   test('balanceRemovedMidImpulseSettlesToLock', () => {
     let session = placeCompleteChain(createSession());
     const esc = at('escape-wheel');

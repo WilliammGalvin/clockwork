@@ -770,6 +770,16 @@ Turn sound off / Turn sound on (one button, label = next action) · Fit
 view · Open help · Load example train. (No Go home button: the wordmark
 and Home nav link serve that.)
 
+**Drag chip (while dragging or moving):** "{name} · {layer} layer", with
+a state suffix when the pointer is near another part, joined with a
+middle dot: " · Mesh will catch here" once inside the catch distance,
+" · Near a mesh, release to catch" inside twice the distance, and
+" · No matching mesh here" when beside a geared part at a distance
+where no mesh can catch (wrong pitch or same kind, or just outside the
+catch window). The base text stands alone when no geared part is nearby.
+Hands read "Seats on the arbor" / "Near the arbor, release to seat" in
+place of the mesh wording, since a hand seats rather than meshes.
+
 **Inspector:** heading = instance name ("Centre wheel 2"); rows: "Wheel
 80 teeth · pinion 12 leaves", "Meshes with: Barrel 1, Third wheel 1",
 "Implied period: 1 hour (canonical 1 hour)" or "…47 minutes (canonical
